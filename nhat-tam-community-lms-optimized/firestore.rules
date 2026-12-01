@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Collection bài đăng cộng đồng chung
+    match /posts/{postId} {
+      allow read: if true;
+
+      // Chặn spam payload rỗng hoặc quá dài (> 5000 ký tự)
+      allow create: if request.resource.data.author is string
+                    && request.resource.data.author.size() > 0
+                    && request.resource.data.author.size() <= 100
+                    && request.resource.data.tag is string
+                    && request.resource.data.tag.size() <= 50
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() <= 5000;
+
+      // Cho phép cập nhật reactions và comments mà không cho sửa nội dung gốc bài viết
+      allow update: if request.resource.data.content == resource.data.content
+                    && request.resource.data.author == resource.data.author;
+
+      // Lưu ý bảo mật: Khi nâng cấp lên Firebase Authentication, siết điều kiện delete thành:
+      // allow delete: if request.auth != null && (request.auth.uid == resource.data.authorId || request.auth.token.role in ['super_admin', 'deputy_super_admin']);
+      allow delete: if true;
+    }
+  }
+}
