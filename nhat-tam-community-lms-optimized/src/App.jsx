@@ -14,6 +14,14 @@ import {
   clearAuthSession, loadAuthSession, loadLocalState,
   saveAuthSession, saveLocalState
 } from './lib/storage';
+import { isFirebaseConfigured } from './lib/firebase';
+import {
+  createPost,
+  subscribePosts,
+  deletePostFromFirestore,
+  togglePostReactionInFirestore,
+  addCommentToFirestore
+} from './lib/postsService';
 import {
   INITIAL_CHAT_MESSAGES, INITIAL_CLASSES, INITIAL_FRIEND_REQUESTS,
   INITIAL_POSTS, INITIAL_REPORTS, INITIAL_USERS, INITIAL_VOCAB
@@ -80,7 +88,11 @@ export default function App() {
   );
   const [currentUserId, setCurrentUserId] = useState(() => loadAuthSession());
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
-  const [posts, setPosts] = useState(() => loadLocalState('nt_posts_v8', INITIAL_POSTS));
+  const [posts, setPosts] = useState(() =>
+    isFirebaseConfigured ? [] : loadLocalState('nt_posts_v8', INITIAL_POSTS)
+  );
+  const [postsLoading, setPostsLoading] = useState(() => isFirebaseConfigured);
+  const [postsSyncError, setPostsSyncError] = useState('');
   const [vocabList, setVocabList] = useState(() => loadLocalState('nt_vocab_v8', INITIAL_VOCAB));
   const [reports, setReports] = useState(() => loadLocalState('nt_reports_v8', INITIAL_REPORTS));
   const [friendRequests, setFriendRequests] = useState(() =>
@@ -132,7 +144,31 @@ export default function App() {
   // Persist states
   useEffect(() => saveLocalState('nt_users_v8', users), [users]);
   useEffect(() => saveLocalState('nt_classes_v8', classes), [classes]);
-  useEffect(() => saveLocalState('nt_posts_v8', posts), [posts]);
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      saveLocalState('nt_posts_v8', posts);
+    }
+  }, [posts]);
+
+  // Lắng nghe danh sách bài đăng cộng đồng chung theo thời gian thực từ Firestore
+  useEffect(() => {
+    if (!isFirebaseConfigured) return undefined;
+    setPostsLoading(true);
+    const unsubscribe = subscribePosts(
+      (cloudPosts) => {
+        setPosts(cloudPosts);
+        setPostsLoading(false);
+        setPostsSyncError('');
+      },
+      (err) => {
+        setPostsLoading(false);
+        setPostsSyncError(err?.message || 'Không thể kết nối Firestore. Vui lòng kiểm tra cấu hình & Firestore Rules.');
+      }
+    );
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+  }, []);
   useEffect(() => saveLocalState('nt_vocab_v8', vocabList), [vocabList]);
   useEffect(() => saveLocalState('nt_reports_v8', reports), [reports]);
   useEffect(() => saveLocalState('nt_friends_v8', friendRequests), [friendRequests]);
@@ -144,7 +180,7 @@ export default function App() {
     const onStorageSync = (e) => {
       if (e.key === 'nt_users_v8' && e.newValue) {
         try { setUsers(hydrateUsers(JSON.parse(e.newValue))); } catch {}
-      } else if (e.key === 'nt_posts_v8' && e.newValue) {
+      } else if (!isFirebaseConfigured && e.key === 'nt_posts_v8' && e.newValue) {
         try { setPosts(JSON.parse(e.newValue)); } catch {}
       } else if (e.key === 'nt_friends_v8' && e.newValue) {
         try { setFriendRequests(JSON.parse(e.newValue)); } catch {}
@@ -428,14 +464,32 @@ export default function App() {
     setActiveTab('welfare');
   }, []);
 
-  // --- FEED HANDLERS (POST, DELETE, YELLOW SMILEY REACTIONS, COMMENT) ---
+  // --- FEED HANDLERS (FIRESTORE REAL-TIME + FALLBACK LOCAL) ---
   const handleAddPost = useCallback(
-    (content, tag) => {
-      if (!currentUser) return;
+    async (content, tag) => {
+      if (!currentUser) return false;
       const roleBadge = isAnyAdminRole(currentUser.systemRole) ? 'Admin' : 'Thành viên';
+
+      if (isFirebaseConfigured) {
+        try {
+          await createPost(currentUser.name, tag, content, {
+            authorId: currentUser.id,
+            authorUsername: currentUser.username || '',
+            roleBadge
+          });
+          showToast('Đã đăng bài lên cộng đồng chung!');
+          return true;
+        } catch (err) {
+          console.error('[Firestore] Lỗi createPost:', err);
+          showToast('Không thể đăng bài lên Firestore. Vui lòng kiểm tra kết nối hoặc Rules.');
+          return false;
+        }
+      }
+
       const post = {
         id: 'p_' + Date.now(),
         authorId: currentUser.id,
+        authorUsername: currentUser.username || '',
         author: currentUser.name,
         roleBadge,
         time: 'Vừa xong',
@@ -446,21 +500,36 @@ export default function App() {
       };
       setPosts((prev) => [post, ...prev]);
       showToast('Đã đăng bài lên bảng tin cộng đồng!');
+      return true;
     },
     [currentUser, showToast]
   );
 
   const handleDeletePost = useCallback(
-    (postId) => {
+    async (postId) => {
       if (!currentUser) return;
       const target = posts.find((p) => p.id === postId);
       if (!target) return;
-      const allowed =
-        isSuperOrDeputy(currentUser.systemRole) || target.authorId === currentUser.id;
+      const isOwner =
+        target.authorId === currentUser.id ||
+        (target.authorUsername && target.authorUsername === currentUser.username);
+      const allowed = isSuperOrDeputy(currentUser.systemRole) || isOwner;
       if (!allowed) {
         showToast('Bạn chỉ có thể tự xóa bài đăng của mình!');
         return;
       }
+
+      if (isFirebaseConfigured) {
+        try {
+          await deletePostFromFirestore(postId);
+          showToast('Đã xóa bài đăng!');
+        } catch (err) {
+          console.error('[Firestore] Lỗi xóa bài:', err);
+          showToast('Không thể xóa bài đăng trên Firestore.');
+        }
+        return;
+      }
+
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       showToast('Đã xóa bài đăng!');
     },
@@ -468,42 +537,72 @@ export default function App() {
   );
 
   const handleToggleReaction = useCallback(
-    (postId, emojiId) => {
+    async (postId, emojiId) => {
       if (!currentUser) return;
+      const userKey = currentUser.username || currentUser.id;
+
+      if (isFirebaseConfigured) {
+        const target = posts.find((p) => p.id === postId);
+        const currentList = target?.reactions?.[emojiId] || [];
+        const hasReacted = currentList.includes(userKey) || currentList.includes(currentUser.id);
+        const keyToToggle = currentList.includes(currentUser.id) && !currentList.includes(userKey)
+          ? currentUser.id
+          : userKey;
+        try {
+          await togglePostReactionInFirestore(postId, emojiId, keyToToggle, hasReacted);
+        } catch (err) {
+          console.error('[Firestore] Lỗi reaction:', err);
+          showToast('Không thể cập nhật tương tác lúc này.');
+        }
+        return;
+      }
+
       setPosts((prev) =>
         prev.map((p) => {
           if (p.id !== postId) return p;
           const reactions = { ...(p.reactions || {}) };
           const currentList = reactions[emojiId] || [];
-          const hasReacted = currentList.includes(currentUser.id);
+          const hasReacted = currentList.includes(userKey) || currentList.includes(currentUser.id);
           reactions[emojiId] = hasReacted
-            ? currentList.filter((id) => id !== currentUser.id)
-            : [...currentList, currentUser.id];
+            ? currentList.filter((id) => id !== userKey && id !== currentUser.id)
+            : [...currentList, userKey];
           return { ...p, reactions };
         })
       );
     },
-    [currentUser]
+    [currentUser, posts, showToast]
   );
 
   const handleAddComment = useCallback(
-    (postId, text) => {
+    async (postId, text) => {
       if (!currentUser) return;
+      const newComment = {
+        id: 'c_' + Date.now(),
+        authorId: currentUser.id,
+        authorUsername: currentUser.username || '',
+        author: currentUser.name,
+        text
+      };
+
+      if (isFirebaseConfigured) {
+        try {
+          await addCommentToFirestore(postId, newComment);
+        } catch (err) {
+          console.error('[Firestore] Lỗi comment:', err);
+          showToast('Không thể gửi bình luận lúc này.');
+        }
+        return;
+      }
+
       setPosts((prev) =>
         prev.map((p) =>
           p.id === postId
-            ? {
-                ...p,
-                comments: [
-                  ...p.comments,
-                  { id: 'c_' + Date.now(), authorId: currentUser.id, author: currentUser.name, text }
-                ]
-              }
+            ? { ...p, comments: [...(p.comments || []), newComment] }
             : p
         )
       );
     },
-    [currentUser]
+    [currentUser, showToast]
   );
 
   // --- VOCAB HANDLERS ---
@@ -985,6 +1084,9 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
             <FeedTab
               t={t}
               posts={posts}
+              postsLoading={postsLoading}
+              postsSyncError={postsSyncError}
+              isCloudFeed={isFirebaseConfigured}
               users={users}
               currentUser={currentUser}
               onlineCount={onlineCount}

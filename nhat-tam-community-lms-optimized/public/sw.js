@@ -1,4 +1,4 @@
-const APP_SW_VERSION = '2.8.0';
+const APP_SW_VERSION = '2.9.1';
 const CACHE_NAME = `nhat-tam-lms-v${APP_SW_VERSION}`;
 const ASSETS = [
   '/',

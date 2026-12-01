@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Send, MessageSquare, Flag, User, Trash2, Smile,
-  ShieldAlert, HeartHandshake, Users, UserPlus
+  ShieldAlert, HeartHandshake, Users, UserPlus, Loader2, Globe, AlertCircle
 } from 'lucide-react';
 import { TranslatableText } from '../components/TranslatableText';
 import {
@@ -25,10 +25,11 @@ function getCommunityRoleLabel(user, fallbackBadge) {
 export function FeedTab({
   t,
   posts,
+  postsLoading = false,
+  postsSyncError = '',
+  isCloudFeed = false,
   users,
   currentUser,
-  onlineCount,
-  onlineFriendsCount,
   pendingFriendCount,
   acceptedFriendIds,
   onAddPost,
@@ -43,17 +44,25 @@ export function FeedTab({
 }) {
   const [newPostText, setNewPostText] = useState('');
   const [newPostTag, setNewPostTag] = useState('Hỏi đáp');
+  const [submittingPost, setSubmittingPost] = useState(false);
   const [commentInputs, setCommentInputs] = useState({});
   const [quickText, setQuickText] = useState('');
   const [showQuickTranslator, setShowQuickTranslator] = useState(false);
   const [openPickerPostId, setOpenPickerPostId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
-  const handleSubmitPost = (e) => {
+  const handleSubmitPost = async (e) => {
     e.preventDefault();
-    if (!newPostText.trim()) return;
-    onAddPost(newPostText.trim(), newPostTag);
-    setNewPostText('');
+    if (!newPostText.trim() || submittingPost) return;
+    setSubmittingPost(true);
+    try {
+      const ok = await onAddPost(newPostText.trim(), newPostTag);
+      if (ok !== false) {
+        setNewPostText('');
+      }
+    } finally {
+      setSubmittingPost(false);
+    }
   };
 
   const handleComment = (postId) => {
@@ -63,23 +72,44 @@ export function FeedTab({
     setCommentInputs({ ...commentInputs, [postId]: '' });
   };
 
-  const openAuthorProfile = (authorId) => {
-    const u = users.find((item) => item.id === authorId);
+  const openAuthorProfile = (authorId, authorUsername) => {
+    const u = users.find(
+      (item) =>
+        (authorId && item.id === authorId) ||
+        (authorUsername && item.username === authorUsername)
+    );
     if (u) onViewProfile(u);
   };
 
+  const isPostOwner = (post) =>
+    post.authorId === currentUser.id ||
+    (Boolean(post.authorUsername) && post.authorUsername === currentUser.username);
+
   const canDeletePost = (post) => {
     if (isSuperOrDeputy(currentUser.systemRole)) return true;
-    return post.authorId === currentUser.id;
+    return isPostOwner(post);
   };
 
+  const currentUserKey = currentUser.username || currentUser.id;
   const currentUserBadge = getCommunityRoleLabel(currentUser);
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      {/* Thanh tiêu đề Cộng đồng + Danh sách bạn bè */}
+      {/* Thanh tiêu đề Cộng đồng + Trạng thái đồng bộ Firestore + Danh sách bạn bè */}
       <div className="bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
-        <h2 className="font-extrabold text-slate-900 text-base">Cộng đồng</h2>
+        <div className="flex items-center gap-2 flex-wrap">
+          <h2 className="font-extrabold text-slate-900 text-base">Cộng đồng</h2>
+          {isCloudFeed ? (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+              <Globe className="w-3 h-3" />
+              <span>Bảng tin chung (Real-time)</span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+              <span>Chế độ cục bộ</span>
+            </span>
+          )}
+        </div>
 
         <button
           type="button"
@@ -95,6 +125,14 @@ export function FeedTab({
           )}
         </button>
       </div>
+
+      {/* Thông báo lỗi kết nối Firestore (nếu có) */}
+      {postsSyncError && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <span>{postsSyncError}</span>
+        </div>
+      )}
 
       {/* Banner Logo, Slogan & Cảnh báo hoàn toàn miễn phí */}
       <section className="rounded-2xl bg-gradient-to-br from-rose-600 via-rose-700 to-red-700 text-white p-4 sm:p-5 shadow-md space-y-3">
@@ -181,6 +219,7 @@ export function FeedTab({
 
         <textarea
           rows={3}
+          maxLength={5000}
           value={newPostText}
           onChange={(e) => setNewPostText(e.target.value)}
           placeholder={t.newPostPlaceholder}
@@ -190,10 +229,15 @@ export function FeedTab({
         <div className="flex justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            disabled={submittingPost || !newPostText.trim()}
+            className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>{t.postBtn}</span>
+            {submittingPost ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Send className="w-3.5 h-3.5" />
+            )}
+            <span>{submittingPost ? 'Đang đăng...' : t.postBtn}</span>
           </button>
         </div>
       </form>
@@ -219,8 +263,13 @@ export function FeedTab({
         </div>
       )}
 
-      {/* Danh sách bài viết (hoặc trạng thái sạch khi chưa có bài đăng) */}
-      {posts.length === 0 ? (
+      {/* Danh sách bài viết (Loading / Trống / Dữ liệu thời gian thực) */}
+      {postsLoading ? (
+        <div className="bg-white rounded-2xl p-8 border border-slate-200/90 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
+          <Loader2 className="w-6 h-6 text-rose-600 animate-spin" />
+          <span>Đang tải bài đăng cộng đồng từ Firestore...</span>
+        </div>
+      ) : posts.length === 0 ? (
         <div className="bg-white rounded-2xl p-8 border border-slate-200/90 text-center space-y-1.5">
           <p className="font-bold text-sm text-slate-800">Chưa có bài đăng nào trong Cộng đồng</p>
           <p className="text-xs text-slate-500">
@@ -229,12 +278,17 @@ export function FeedTab({
         </div>
       ) : (
         posts.map((post) => {
-          const authorObj = users.find((u) => u.id === post.authorId);
+          const authorObj = users.find(
+            (u) =>
+              (post.authorId && u.id === post.authorId) ||
+              (post.authorUsername && u.username === post.authorUsername)
+          );
           const displayBadge = getCommunityRoleLabel(authorObj, post.roleBadge);
-          const isOwnPost = post.authorId === currentUser.id;
+          const isOwnPost = isPostOwner(post);
           const allowDelete = canDeletePost(post);
-          const isFriendWithAuthor = acceptedFriendIds.has(post.authorId);
+          const isFriendWithAuthor = authorObj ? acceptedFriendIds.has(authorObj.id) : false;
           const reactions = post.reactions || {};
+          const comments = Array.isArray(post.comments) ? post.comments : [];
 
           return (
             <article key={post.id} className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
@@ -243,7 +297,7 @@ export function FeedTab({
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
-                      onClick={() => openAuthorProfile(post.authorId)}
+                      onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
                       className="font-bold text-sm text-slate-900 hover:text-rose-600 hover:underline inline-flex items-center gap-1.5"
                     >
                       {authorObj?.isOnline && (
@@ -258,11 +312,10 @@ export function FeedTab({
                       #{post.tag}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">{post.time}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{post.time || 'Vừa xong'}</p>
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  {/* Nút Thêm bạn hoặc Chat nhanh nếu tác giả là người khác */}
                   {!isOwnPost && authorObj && (
                     isFriendWithAuthor ? (
                       <button
@@ -285,7 +338,6 @@ export function FeedTab({
                     )
                   )}
 
-                  {/* Nút tự xóa bài đăng (hoặc Super Admin / Phó Super Admin xóa mọi bài) */}
                   {allowDelete && (
                     confirmDeleteId === post.id ? (
                       <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-0.5">
@@ -342,7 +394,7 @@ export function FeedTab({
 
               <TranslatableText text={post.content} t={t} defaultTarget="vi" />
 
-              {/* Thanh tương tác icon mặt cười màu vàng */}
+              {/* Tương tác icon mặt cười màu vàng */}
               <div className="pt-2 border-t border-slate-100 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -359,7 +411,8 @@ export function FeedTab({
                   {YELLOW_SMILEY_ICONS.map((ic) => {
                     const userIds = reactions[ic.id] || [];
                     if (userIds.length === 0) return null;
-                    const reactedByMe = userIds.includes(currentUser.id);
+                    const reactedByMe =
+                      userIds.includes(currentUserKey) || userIds.includes(currentUser.id);
                     return (
                       <button
                         key={ic.id}
@@ -380,14 +433,15 @@ export function FeedTab({
 
                   <span className="ml-auto flex items-center gap-1 text-xs text-slate-500">
                     <MessageSquare className="w-3.5 h-3.5" />
-                    <span>{post.comments.length} Bình luận</span>
+                    <span>{comments.length} Bình luận</span>
                   </span>
                 </div>
 
                 {openPickerPostId === post.id && (
                   <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm">
                     {YELLOW_SMILEY_ICONS.map((ic) => {
-                      const active = (reactions[ic.id] || []).includes(currentUser.id);
+                      const list = reactions[ic.id] || [];
+                      const active = list.includes(currentUserKey) || list.includes(currentUser.id);
                       return (
                         <button
                           key={ic.id}
@@ -411,11 +465,11 @@ export function FeedTab({
 
               {/* Bình luận */}
               <div className="space-y-2 pt-1">
-                {post.comments.map((c) => (
+                {comments.map((c) => (
                   <div key={c.id} className="bg-slate-50 rounded-xl px-3 py-2 text-xs">
                     <button
                       type="button"
-                      onClick={() => openAuthorProfile(c.authorId)}
+                      onClick={() => openAuthorProfile(c.authorId, c.authorUsername)}
                       className="font-bold text-slate-800 hover:text-rose-600 mr-1.5"
                     >
                       {c.author}:
