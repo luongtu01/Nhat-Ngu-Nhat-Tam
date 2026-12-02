@@ -117,7 +117,7 @@ export function FriendsChatModal({
       aria-modal="true"
       className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4"
     >
-      <div className="bg-white rounded-2xl max-w-lg w-full h-[82vh] sm:h-[76vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-2xl max-w-lg w-full h-[82dvh] sm:h-[76dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
         {/* Header */}
         <div className="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">

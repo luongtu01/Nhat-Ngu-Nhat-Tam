@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  ShieldAlert, Eye, Flag, FileText, BookOpen, Lock,
+  ShieldAlert, Eye, FileText, BookOpen, Lock,
   Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
 } from 'lucide-react';
 import { canUserSeeLessons } from '../lib/constants';
@@ -235,21 +235,7 @@ export function LessonsTab({
                       </div>
 
                       <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onOpenReport({
-                              targetType: 'lesson_pdf',
-                              targetId: ls.id,
-                              targetLabel: `Giáo án: ${ls.title}`,
-                              defaultCategory: 'app_bug'
-                            })
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 text-xs font-semibold"
-                        >
-                          <Flag className="w-3.5 h-3.5" />
-                          <span>Báo lỗi</span>
-                        </button>
+
                         <button
                           type="button"
                           onClick={() => setSelectedLesson(ls)}
@@ -292,21 +278,7 @@ export function LessonsTab({
                   >
                     ← Quay lại danh sách bài giảng
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenReport({
-                        targetType: 'lesson_pdf',
-                        targetId: selectedLesson.id,
-                        targetLabel: `Giáo án: ${selectedLesson.title}`,
-                        defaultCategory: 'app_bug'
-                      })
-                    }
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline"
-                  >
-                    <Flag className="w-3.5 h-3.5" />
-                    <span>Báo lỗi tài liệu</span>
-                  </button>
+
                 </div>
 
                 <div>

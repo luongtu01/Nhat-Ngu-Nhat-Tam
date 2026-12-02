@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Globe, Loader2, Copy, Check, EyeOff } from 'lucide-react';
 import { getCachedTranslation, setCachedTranslation } from '../lib/storage';
+import { copyTextSafely } from '../lib/deviceNotifications';
 
 const LOCAL_GLOSSARY = [
   ['社会福祉士', 'Chuyên viên Công tác Xã hội (社会福祉士)'],
@@ -89,12 +90,13 @@ export function TranslatableText({
     setLoading(false);
   };
 
-  const handleCopy = () => {
-    if (!translated || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    navigator.clipboard.writeText(translated).then(() => {
+  const handleCopy = async () => {
+    if (!translated) return;
+    const ok = await copyTextSafely(translated);
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-    }).catch(() => {});
+    }
   };
 
   return (

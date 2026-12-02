@@ -21,7 +21,7 @@ export function AiTutorTab({
   const samples = mode === 'grammar' ? SAMPLE_GRAMMAR : SAMPLE_VOCAB;
 
   return (
-    <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col h-[74vh] sm:h-[70vh]">
+    <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col h-[72dvh] sm:h-[68dvh]">
       {/* Header Gia sư Ngọc Lâm — Từ điển Từ vựng & Ngữ pháp tiếng Nhật */}
       <div className="p-3.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-rose-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">

@@ -1,19 +1,27 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Copy, Check, ExternalLink, X } from 'lucide-react';
+import { copyTextSafely, isStandalonePwa } from '../lib/deviceNotifications';
 
 export function detectInAppBrowser() {
   if (typeof navigator === 'undefined') return false;
+  // QUAN TRỌNG: Nếu đang chạy dưới dạng PWA đã cài lên màn hình chính iPhone/Android -> KHÔNG bao giờ báo In-App Browser
+  if (isStandalonePwa()) return false;
+
   const ua = navigator.userAgent || '';
   if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Zalo|Line|Messenger/i.test(ua)) {
     return true;
   }
-  // Phát hiện thêm trường hợp trình duyệt nhúng iOS WebView mở từ Facebook
   if (typeof window !== 'undefined') {
     const hasFbclid = window.location.search.includes('fbclid=');
-    const isIosWebView = /iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua);
+    const isIosWebView = /iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua) && !/CriOS|FxiOS/i.test(ua);
     const isAndroidWebView = /Android/i.test(ua) && /; wv\)/i.test(ua);
     if (isIosWebView || isAndroidWebView) return true;
-    if (hasFbclid && document.referrer && /facebook\.com|l\.facebook\.com/i.test(document.referrer) && /Mobile/i.test(ua)) {
+    if (
+      hasFbclid &&
+      document.referrer &&
+      /facebook\.com|l\.facebook\.com/i.test(document.referrer) &&
+      /Mobile/i.test(ua)
+    ) {
       return true;
     }
   }
@@ -32,19 +40,16 @@ export function InAppBrowserBanner({ t }) {
       ? `${window.location.origin}${window.location.pathname}`
       : '';
 
-  const handleCopyUrl = () => {
-    if (!cleanUrl || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    navigator.clipboard
-      .writeText(cleanUrl)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2200);
-      })
-      .catch(() => {});
+  const handleCopyUrl = async () => {
+    const ok = await copyTextSafely(cleanUrl);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    }
   };
 
   return (
-    <div className="sticky top-0 z-50 bg-amber-500 text-white px-3 sm:px-4 py-2.5 text-xs font-medium shadow-md">
+    <div className="sticky top-0 z-50 pt-safe bg-amber-500 text-white px-3 sm:px-4 py-2.5 text-xs font-medium shadow-md">
       <div className="max-w-5xl mx-auto flex items-start justify-between gap-2.5">
         <div className="flex items-start gap-2 min-w-0">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-100" />

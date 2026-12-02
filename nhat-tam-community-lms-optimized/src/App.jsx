@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   Users, Video, BookOpen, Shield, Lock, GraduationCap,
-  Smartphone, ExternalLink, CheckCircle2, X, Flag, ShieldCheck,
+  Smartphone, ExternalLink, CheckCircle2, X, ShieldCheck,
   Loader2, ArrowLeft, Bell
 } from 'lucide-react';
 
@@ -10,7 +10,8 @@ import {
   APP_SLOGAN, LATEST_POLICY_VERSION, ROLE_META, SYSTEM_ROLES,
   canUserSeeLessons, isAnyAdminRole, isSuperOrDeputy, normalizeRole
 } from './lib/constants';
-import { DEFAULT_THEME_ID, getThemeById } from './lib/themes';
+import { DEFAULT_THEME_ID, applyThemeMetaColor, getThemeById } from './lib/themes';
+import { showOsScreenNotification } from './lib/deviceNotifications';
 import {
   clearAuthSession, loadAuthSession, loadLocalState,
   saveAuthSession, saveLocalState
@@ -47,7 +48,7 @@ import { ReportModal } from './components/ReportModal';
 import { SettingsModal } from './components/SettingsModal';
 import { UserProfileModal } from './components/UserProfileModal';
 
-// Code-splitting (React.lazy) tối ưu tốc độ tải ban đầu & hiệu suất
+// Code-splitting (React.lazy) tối ưu tốc độ tải ban đầu & hiệu suất trên iOS / Android
 const AboutTab = lazy(() => import('./features/AboutTab').then((m) => ({ default: m.AboutTab })));
 const FeedTab = lazy(() => import('./features/FeedTab').then((m) => ({ default: m.FeedTab })));
 const ClassesTab = lazy(() => import('./features/ClassesTab').then((m) => ({ default: m.ClassesTab })));
@@ -55,6 +56,7 @@ const WelfareTab = lazy(() => import('./features/WelfareTab').then((m) => ({ def
 const AiTutorTab = lazy(() => import('./features/AiTutorTab').then((m) => ({ default: m.AiTutorTab })));
 const LessonsTab = lazy(() => import('./features/LessonsTab').then((m) => ({ default: m.LessonsTab })));
 const AdminTab = lazy(() => import('./features/AdminTab').then((m) => ({ default: m.AdminTab })));
+const NotificationsTab = lazy(() => import('./features/NotificationsTab').then((m) => ({ default: m.NotificationsTab })));
 
 function TabLoadingFallback() {
   return (
@@ -96,7 +98,7 @@ export default function App() {
   const [lang, setLang] = useState('vi');
   const t = TRANSLATIONS[lang];
 
-  // Dữ liệu hệ thống (tự kế thừa từ v8/v11 sang v12)
+  // Dữ liệu hệ thống (tự kế thừa từ v12/v11)
   const [users, setUsers] = useState(() =>
     hydrateUsers(loadLocalState('nt_users_v8', INITIAL_USERS))
   );
@@ -125,7 +127,7 @@ export default function App() {
     loadLocalState('nt_notifications_v12', [])
   );
 
-  // Tùy chọn cá nhân theo từng user trên thiết bị (Chủ đề, Cỡ chữ, Tắt thông báo)
+  // Tùy chọn cá nhân theo từng user (Chủ đề, Cỡ chữ, Tắt thông báo)
   const [userPrefs, setUserPrefs] = useState(() => {
     const uid = loadAuthSession();
     return {
@@ -134,7 +136,7 @@ export default function App() {
     };
   });
 
-  // Kho từ vựng cá nhân & Chủ đề từ vựng riêng cho từng user
+  // Kho từ vựng cá nhân theo chủ đề
   const [vocabTopics, setVocabTopics] = useState(() => {
     const uid = loadAuthSession();
     return loadLocalState(`nt_vocab_topics_v12_${uid || 'guest'}`, DEFAULT_VOCAB_TOPICS);
@@ -160,6 +162,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState('feed');
   const [previousTab, setPreviousTab] = useState('feed');
+  const [highlightedNotificationId, setHighlightedNotificationId] = useState(null);
   const [welfareTrack, setWelfareTrack] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const [liveAlertBanner, setLiveAlertBanner] = useState(null);
@@ -201,11 +204,17 @@ export default function App() {
     setTimeout(() => setLiveAlertBanner(null), 4200);
   }, []);
 
-  // Quản lý cập nhật tự động (Có / Không + Tự cập nhật khi kết thúc phiên)
   const updater = useAppUpdater({ onToast: showToast });
   const { applyDeferredUpdateOnSessionEnd } = updater;
 
-  // Nạp lại sở thích cá nhân & kho từ vựng cá nhân khi đổi tài khoản đăng nhập
+  const activeTheme = useMemo(() => getThemeById(userPrefs.themeId), [userPrefs.themeId]);
+
+  // Đồng bộ màu thanh trạng thái iPhone / Android theo chủ đề đang chọn
+  useEffect(() => {
+    applyThemeMetaColor(activeTheme);
+  }, [activeTheme]);
+
+  // Nạp lại sở thích cá nhân & kho từ vựng khi đổi tài khoản
   useEffect(() => {
     const keySuffix = currentUserId || 'guest';
     const loadedPrefs = {
@@ -221,12 +230,25 @@ export default function App() {
     setVocabList(Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB);
   }, [currentUserId]);
 
-  // Áp dụng kích cỡ chữ viết & văn bản lên root HTML (ảnh hưởng chuẩn xác mọi lớp rem Tailwind)
+  // Áp dụng kích cỡ chữ lên root HTML
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.style.fontSize = `${userPrefs.fontSizePx || 16}px`;
     }
   }, [userPrefs.fontSizePx]);
+
+  // Lắng nghe sự kiện người dùng bấm vào thông báo màn hình (iOS & Android) từ Service Worker
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return undefined;
+    const onSwMessage = (event) => {
+      if (event.data?.type === 'OPEN_NOTIFICATIONS_VIEW') {
+        setHighlightedNotificationId(event.data.notificationId || null);
+        setActiveTab('notifications');
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onSwMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onSwMessage);
+  }, []);
 
   // Persist states
   useEffect(() => saveLocalState('nt_users_v8', users), [users]);
@@ -285,10 +307,10 @@ export default function App() {
     return set;
   }, [users, acceptedFriendIds]);
 
-  // Hàm tạo thông báo (Quy tắc: thông báo từ Admin/Phó Super Admin/Super Admin luôn phát cho tất cả user kể cả khi tắt thông báo)
+  // Phát thông báo trong app + thông báo màn hình native cho iPhone & Android
   const pushNotification = useCallback(
     ({
-      targetUserId, // 'ALL' hoặc userId cụ thể
+      targetUserId,
       type,
       detail,
       isAdminBroadcast = false,
@@ -313,18 +335,23 @@ export default function App() {
         currentUser && (targetUserId === 'ALL' || targetUserId === currentUser.id);
       if (isForCurrent && (isAdminBroadcast || !userPrefs.notificationsMuted)) {
         triggerLiveAlert(detail, isAdminBroadcast);
+        showOsScreenNotification({
+          title: 'Bạn có tin mới',
+          body: detail,
+          tag: isAdminBroadcast ? 'nhat-tam-admin' : `nhat-tam-${type}`,
+          notificationId: entry.id
+        });
       }
     },
     [currentUser, userPrefs.notificationsMuted, triggerLiveAlert]
   );
 
-  // Lắng nghe danh sách bài đăng cộng đồng chung theo thời gian thực từ Firestore
+  // Lắng nghe danh sách bài đăng cộng đồng theo thời gian thực từ Firestore
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined;
     setPostsLoading(true);
     const unsubscribe = subscribePosts(
       (cloudPosts) => {
-        // Phát hiện bài đăng mới từ Admin hoặc Bạn bè để báo "Bạn có tin mới"
         if (!firstSnapshotRef.current && currentUser) {
           cloudPosts.forEach((p) => {
             if (seenPostIdsRef.current.has(p.id)) return;
@@ -376,7 +403,7 @@ export default function App() {
     };
   }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, pushNotification]);
 
-  // Đồng bộ dữ liệu real-time giữa các tab cùng thiết bị
+  // Đồng bộ giữa các tab trên cùng thiết bị
   useEffect(() => {
     const onStorageSync = (e) => {
       if (e.key === 'nt_users_v8' && e.newValue) {
@@ -397,12 +424,24 @@ export default function App() {
     return () => window.removeEventListener('storage', onStorageSync);
   }, []);
 
-  // Online presence & session check
+  // Online presence tương thích tuyệt đối với iOS Safari (dùng pagehide & visibilitychange thay vì chỉ beforeunload)
   useEffect(() => {
     if (!currentUserId) {
       applyDeferredUpdateOnSessionEnd();
       return;
     }
+
+    const markPresence = (online) => {
+      try {
+        const latest = loadLocalState('nt_users_v8', []);
+        const updated = latest.map((u) =>
+          u.id === currentUserId
+            ? { ...u, isOnline: online, ...(online ? { lastLoginAt: new Date().toISOString() } : {}) }
+            : u
+        );
+        saveLocalState('nt_users_v8', updated);
+      } catch {}
+    };
 
     setUsers((prev) =>
       prev.map((u) =>
@@ -412,14 +451,19 @@ export default function App() {
       )
     );
 
-    const handleBeforeUnload = () => {
-      try {
-        const latest = loadLocalState('nt_users_v8', []);
-        const updated = latest.map((u) =>
-          u.id === currentUserId ? { ...u, isOnline: false } : u
-        );
-        saveLocalState('nt_users_v8', updated);
-      } catch {}
+    const handleLeave = () => markPresence(false);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        markPresence(false);
+      } else if (document.visibilityState === 'visible') {
+        const validUid = loadAuthSession();
+        if (!validUid) {
+          setCurrentUserId(null);
+          applyDeferredUpdateOnSessionEnd();
+        } else {
+          markPresence(true);
+        }
+      }
     };
 
     const verifySession = () => {
@@ -430,10 +474,14 @@ export default function App() {
       }
     };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', handleLeave);
+    window.addEventListener('beforeunload', handleLeave);
+    document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('focus', verifySession);
     return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', handleLeave);
+      window.removeEventListener('beforeunload', handleLeave);
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('focus', verifySession);
     };
   }, [currentUserId, applyDeferredUpdateOnSessionEnd]);
@@ -452,8 +500,6 @@ export default function App() {
     [friendRequests, currentUser]
   );
 
-  // Danh sách thông báo hiển thị cho user hiện tại
-  // (Nếu user bật Tắt thông báo -> chỉ ẩn thông báo thường, LUÔN giữ thông báo từ Admin / Phó Super Admin / Super Admin)
   const myVisibleNotifications = useMemo(() => {
     if (!currentUser) return [];
     return notifications
@@ -470,6 +516,22 @@ export default function App() {
     [myVisibleNotifications]
   );
 
+  const handleMarkOneNotificationRead = useCallback(
+    (notiId) => {
+      if (!currentUser) return;
+      setNotifications((prev) =>
+        prev.map((n) => {
+          if (n.id !== notiId) return n;
+          const readBy = Array.isArray(n.readBy) ? n.readBy : [];
+          return readBy.includes(currentUser.id)
+            ? n
+            : { ...n, readBy: [...readBy, currentUser.id] };
+        })
+      );
+    },
+    [currentUser]
+  );
+
   const handleMarkAllNotificationsRead = useCallback(() => {
     if (!currentUser) return;
     setNotifications((prev) =>
@@ -481,27 +543,32 @@ export default function App() {
     );
   }, [currentUser]);
 
-  const handleClickNotification = useCallback(
-    (noti) => {
-      if (currentUser) {
-        setNotifications((prev) =>
-          prev.map((n) => {
-            if (n.id !== noti.id) return n;
-            const readBy = Array.isArray(n.readBy) ? n.readBy : [];
-            return readBy.includes(currentUser.id)
-              ? n
-              : { ...n, readBy: [...readBy, currentUser.id] };
-          })
-        );
-      }
+  // Mở giao diện chi tiết tất cả thông báo khi nhấn "Mở xem" trong Check nhanh thông báo mới
+  const handleOpenFullNotifications = useCallback(
+    (focusNotiId = null) => {
       setShowNotificationsModal(false);
+      if (focusNotiId) {
+        handleMarkOneNotificationRead(focusNotiId);
+      }
+      setHighlightedNotificationId(focusNotiId);
+      if (activeTab !== 'notifications') {
+        setPreviousTab(activeTab);
+      }
+      setActiveTab('notifications');
+    },
+    [activeTab, handleMarkOneNotificationRead]
+  );
+
+  const handleJumpToNotificationSource = useCallback(
+    (noti) => {
+      handleMarkOneNotificationRead(noti.id);
       if (noti.type === 'friend_chat' && noti.relatedUserId) {
         setFriendsModalState({ open: true, chatUserId: noti.relatedUserId });
       } else {
         setActiveTab('feed');
       }
     },
-    [currentUser]
+    [handleMarkOneNotificationRead]
   );
 
   const getFriendRelationWith = useCallback(
@@ -602,7 +669,7 @@ export default function App() {
     [showToast]
   );
 
-  // --- VIOLATION LOGGING (Requirement 4 & 5) ---
+  // --- VIOLATION LOGGING ---
   const handleRecordViolation = useCallback((entry) => {
     setViolationLogs((prev) => [
       {
@@ -695,7 +762,6 @@ export default function App() {
           createdAt: new Date().toISOString()
         }
       ]);
-      // Gửi thông báo tin nhắn mới cho người bạn nhận tin
       pushNotification({
         targetUserId: toUserId,
         type: 'friend_chat',
@@ -707,7 +773,7 @@ export default function App() {
     [currentUser, acceptedFriendIds, pushNotification, showToast]
   );
 
-  // --- MENU NAVIGATION HANDLERS ---
+  // --- MENU & LOGO NAVIGATION HANDLERS ---
   const handleOpenAbout = useCallback(() => {
     if (activeTab !== 'about') setPreviousTab(activeTab);
     setActiveTab('about');
@@ -718,7 +784,7 @@ export default function App() {
     setActiveTab('welfare');
   }, []);
 
-  // --- FEED HANDLERS (FIRESTORE REAL-TIME + IMAGES + EDIT + DELETE + COMMENTS) ---
+  // --- FEED HANDLERS ---
   const handleAddPost = useCallback(
     async (content, tag, images = []) => {
       if (!currentUser) return false;
@@ -761,7 +827,6 @@ export default function App() {
         showToast('Đã đăng bài lên bảng tin cộng đồng!');
       }
 
-      // Phát thông báo hệ thống bắt buộc nếu Admin/Phó Super Admin/Super Admin đăng #Thông báo
       if (isAdminAuthor && tag === 'Thông báo') {
         pushNotification({
           targetUserId: 'ALL',
@@ -771,7 +836,6 @@ export default function App() {
           relatedPostId: createdId
         });
       } else {
-        // Thông báo cho tất cả bạn bè của user đang đăng bài
         acceptedFriendIds.forEach((friendId) => {
           pushNotification({
             targetUserId: friendId,
@@ -919,7 +983,6 @@ export default function App() {
         );
       }
 
-      // Thông báo cho chủ bài viết khi bạn bè bình luận trong bài viết của mình
       if (targetPost && targetPost.authorId && targetPost.authorId !== currentUser.id) {
         pushNotification({
           targetUserId: targetPost.authorId,
@@ -933,7 +996,7 @@ export default function App() {
     [currentUser, posts, pushNotification, showToast]
   );
 
-  // --- PERSONAL VOCABULARY & CUSTOM TOPICS HANDLERS (Requirement 7) ---
+  // --- PERSONAL VOCABULARY & CUSTOM TOPICS HANDLERS ---
   const handleAddVocabTopic = useCallback(
     ({ name, description, icon, colorKey }) => {
       const id = 'topic_custom_' + Date.now();
@@ -953,7 +1016,7 @@ export default function App() {
       setVocabList((prev) =>
         prev.map((v) => (v.topicId === topicId ? { ...v, topicId: 'topic_daily' } : v))
       );
-      showToast('Đã xóa chủ đề tùy chỉnh (từ vựng bên trong được chuyển về Giao tiếp & Đời sống).');
+      showToast('Đã xóa chủ đề tùy chỉnh.');
     },
     [showToast]
   );
@@ -987,7 +1050,7 @@ export default function App() {
     setVocabList((prev) => prev.filter((item) => item.id !== vid));
   }, []);
 
-  // --- GIA SƯ NGỌC LÂM (TỪ ĐIỂN) ---
+  // --- GIA SƯ NGỌC LÂM ---
   const lookupWithDictionary = useCallback(
     async (queryText, forcedMode) => {
       const cleanQuery = queryText.trim();
@@ -1258,7 +1321,7 @@ export default function App() {
         detail: `[${ROLE_META[currentUser.systemRole]?.label} — ${currentUser.name}]: ${messageText}`,
         isAdminBroadcast: true
       });
-      showToast('Đã phát thông báo hệ thống đến toàn bộ người dùng!');
+      showToast('Đã phát thông báo đến toàn bộ người dùng!');
     },
     [currentUser, pushNotification, showToast]
   );
@@ -1303,7 +1366,6 @@ export default function App() {
     });
   }, []);
 
-  const activeTheme = useMemo(() => getThemeById(userPrefs.themeId), [userPrefs.themeId]);
   const isAnyAdmin = !!currentUser && isAnyAdminRole(currentUser.systemRole);
   const userCanSeeLessons = canUserSeeLessons(currentUser);
 
@@ -1352,14 +1414,10 @@ export default function App() {
   }
 
   return (
-    <div className={`min-h-screen pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
-      {/* Vuốt màn hình từ trên xuống để tải lại trang */}
+    <div className={`min-h-dvh pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
       <PullToRefresh />
-
-      {/* Banner nhắc mở bằng Safari / Chrome nếu vào từ Facebook / Zalo */}
       <InAppBrowserBanner t={t} />
 
-      {/* Hộp thoại hỏi "Có / Không" cập nhật phiên bản mới */}
       <AppUpdateOverlay
         showPrompt={updater.showPrompt}
         updating={updater.updating}
@@ -1374,9 +1432,9 @@ export default function App() {
           type="button"
           onClick={() => {
             setLiveAlertBanner(null);
-            setShowNotificationsModal(true);
+            handleOpenFullNotifications(null);
           }}
-          className={`fixed top-16 right-3 z-50 max-w-xs text-left px-4 py-3 rounded-2xl shadow-xl border flex items-start gap-2.5 transition ${
+          className={`fixed top-16 right-3 pt-safe z-50 max-w-xs text-left px-4 py-3 rounded-2xl shadow-xl border flex items-start gap-2.5 transition ${
             liveAlertBanner.isAdminBroadcast
               ? 'bg-rose-700 text-white border-rose-500'
               : 'bg-slate-900 text-white border-slate-700'
@@ -1398,11 +1456,17 @@ export default function App() {
         </div>
       )}
 
-      {/* Header: Xếp thành 1 hàng duy nhất ở góc phải gồm [Tải App] [Lá cờ] [Menu] */}
-      <header className={`sticky top-0 z-30 backdrop-blur border-b ${activeTheme.headerClass}`}>
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-white p-0.5 border border-rose-100 shadow-xs shrink-0 flex items-center justify-center">
+      {/* Header (pt-safe cho tai thỏ / Dynamic Island iPhone + Icon bấm mở Giới thiệu Nhất Tâm) */}
+      <header className={`sticky top-0 z-30 pt-safe backdrop-blur border-b transition-colors duration-300 ${activeTheme.headerClass}`}>
+        <div className="max-w-5xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+          {/* Nhấn vào icon Nhật Ngữ Nhất Tâm -> mở Giới thiệu Nhất Tâm */}
+          <button
+            type="button"
+            onClick={handleOpenAbout}
+            title="Giới thiệu Nhật Ngữ Nhất Tâm"
+            className="flex items-center gap-2 min-w-0 text-left group rounded-xl py-1 pr-1 hover:opacity-90 active:scale-[0.98] transition"
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-0.5 border border-black/10 shadow-xs shrink-0 flex items-center justify-center group-hover:ring-2 group-hover:ring-rose-300 transition">
               <img
                 src="/logo.png"
                 alt="Logo Nhật Ngữ Nhất Tâm"
@@ -1411,20 +1475,20 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <h1 className="font-bold text-slate-900 leading-tight">
-                <span className="block text-sm sm:text-base truncate">{t.appName}</span>
-                <span className="block text-[11px] sm:text-xs font-semibold text-rose-600 truncate">
+                <span className="block text-[13px] sm:text-base truncate">{t.appName}</span>
+                <span className={`block text-[11px] sm:text-xs font-semibold truncate ${activeTheme.subTitleClass}`}>
                   {t.appSubName}
                 </span>
               </h1>
             </div>
-          </div>
+          </button>
 
           {/* 1 hàng ngang duy nhất bên phải trên cùng: Tải App | Lá cờ | Menu */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setShowInstallModal(true)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 text-xs font-semibold transition whitespace-nowrap"
+              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${activeTheme.softBtnClass}`}
               title="Tải App"
             >
               <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -1435,6 +1499,7 @@ export default function App() {
 
             <HeaderMenuDropdown
               t={t}
+              activeTheme={activeTheme}
               currentUser={currentUser}
               pendingFriendCount={pendingFriendCount}
               unreadNotificationCount={unreadNotificationCount}
@@ -1455,8 +1520,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Desktop Tab Bar */}
-        <div className={`hidden md:block border-t ${activeTheme.tabBarClass}`}>
+        {/* Desktop Tab Bar đồng bộ màu chủ đề */}
+        <div className={`hidden md:block border-t transition-colors duration-300 ${activeTheme.tabBarClass}`}>
           <div className="max-w-5xl mx-auto px-6 flex items-center gap-1 overflow-x-auto">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -1468,7 +1533,7 @@ export default function App() {
                   onClick={() => setActiveTab(item.id)}
                   className={`flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap ${
                     active
-                      ? 'border-rose-600 text-rose-700 bg-white'
+                      ? activeTheme.activeTabDesktopClass
                       : 'border-transparent text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1490,7 +1555,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab(previousTab === 'about' ? 'feed' : previousTab)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-rose-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-xs transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-xs transition"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Quay lại</span>
@@ -1498,15 +1563,28 @@ export default function App() {
               </div>
               <AboutTab
                 t={t}
+                activeTheme={activeTheme}
                 onNavigateTab={setActiveTab}
-                onOpenReport={setReportContext}
               />
             </div>
+          )}
+
+          {activeTab === 'notifications' && (
+            <NotificationsTab
+              activeTheme={activeTheme}
+              notifications={myVisibleNotifications}
+              highlightedId={highlightedNotificationId}
+              onMarkOneRead={handleMarkOneNotificationRead}
+              onMarkAllRead={handleMarkAllNotificationsRead}
+              onJumpToSource={handleJumpToNotificationSource}
+              onBack={() => setActiveTab(previousTab === 'notifications' ? 'feed' : previousTab)}
+            />
           )}
 
           {activeTab === 'feed' && (
             <FeedTab
               t={t}
+              activeTheme={activeTheme}
               posts={posts}
               postsLoading={postsLoading}
               postsSyncError={postsSyncError}
@@ -1523,7 +1601,6 @@ export default function App() {
               onOpenChatWithUser={(uid) => setFriendsModalState({ open: true, chatUserId: uid })}
               onSendFriendRequest={handleSendFriendRequest}
               onViewProfile={setProfileUser}
-              onOpenReport={setReportContext}
               showToast={showToast}
             />
           )}
@@ -1584,6 +1661,7 @@ export default function App() {
 
           {activeTab === 'admin' && isAnyAdmin && (
             <AdminTab
+              activeTheme={activeTheme}
               currentUser={currentUser}
               users={users}
               posts={posts}
@@ -1605,8 +1683,8 @@ export default function App() {
           )}
         </Suspense>
 
-        {/* Footer 2 dòng: Bold trên, Màu đỏ dưới */}
-        <footer className="mt-10 pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
+        {/* Footer 2 dòng (đã gỡ nút Báo lỗi ở Footer — Báo cáo & Phản hồi vi phạm chỉ nằm trong Menu) */}
+        <footer className={`mt-10 pt-5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 ${activeTheme.footerBorderClass}`}>
           <div className="space-y-0.5">
             <p className="font-bold text-slate-900 text-xs sm:text-sm">
               ©︎Thiện Nguyện Nhật Ngữ Nhất Tâm
@@ -1624,27 +1702,12 @@ export default function App() {
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Chính sách & Quyền riêng tư (v{LATEST_POLICY_VERSION})</span>
             </button>
-            <button
-              type="button"
-              onClick={() =>
-                setReportContext({
-                  targetType: 'general',
-                  targetId: 'footer',
-                  targetLabel: 'Báo lỗi / Báo cáo vi phạm / Góp ý cải tiến app',
-                  defaultCategory: 'app_bug'
-                })
-              }
-              className="inline-flex items-center gap-1 hover:text-rose-600 font-medium"
-            >
-              <Flag className="w-3.5 h-3.5" />
-              <span>Báo lỗi & Phản hồi</span>
-            </button>
           </div>
         </footer>
       </main>
 
-      {/* Bottom Navigation Mobile */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto">
+      {/* Bottom Navigation Mobile (pb-safe chuẩn iPhone Home Indicator + đồng bộ màu chủ đề) */}
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe backdrop-blur border-t flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto transition-colors duration-300 ${activeTheme.bottomNavClass}`}>
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -1653,8 +1716,8 @@ export default function App() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center justify-center py-1 px-1.5 rounded-xl min-w-[52px] transition ${
-                active ? 'text-rose-600 font-bold' : 'text-slate-500'
+              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl min-w-[52px] transition ${
+                active ? activeTheme.activeTabMobileClass : 'text-slate-500'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -1701,27 +1764,29 @@ export default function App() {
         />
       )}
 
-      {/* Modal Check nhanh thông báo mới */}
+      {/* Modal Check nhanh thông báo mới -> nhấn "Mở xem" mở giao diện chi tiết toàn bộ thông báo */}
       {showNotificationsModal && (
         <NotificationsModal
+          activeTheme={activeTheme}
           notifications={myVisibleNotifications}
           notificationsMuted={userPrefs.notificationsMuted}
           onMarkAllRead={handleMarkAllNotificationsRead}
-          onClickNotification={handleClickNotification}
+          onOpenFullNotifications={handleOpenFullNotifications}
           onOpenSettings={(sec) => setSettingsModalState({ open: true, section: sec || 'notifications' })}
           onClose={() => setShowNotificationsModal(false)}
         />
       )}
 
-      {/* Modal Cài đặt (Chủ đề, Cỡ chữ, Thông báo, Lịch sử đăng bài, Cập nhật) */}
+      {/* Modal Cài đặt (Chủ đề có Xem trước + Áp dụng, Cỡ chữ, Thông báo màn hình iPhone/Android, Lịch sử bài, Cập nhật) */}
       {settingsModalState.open && (
         <SettingsModal
           initialSection={settingsModalState.section}
+          activeTheme={activeTheme}
           currentUser={currentUser}
           themeId={userPrefs.themeId}
           onSelectTheme={(nextThemeId) => {
             setUserPrefs((prev) => ({ ...prev, themeId: nextThemeId }));
-            showToast('Đã áp dụng chủ đề giao diện mới!');
+            showToast('Đã áp dụng chủ đề mới cho toàn bộ hệ thống!');
           }}
           fontSizePx={userPrefs.fontSizePx}
           onSelectFontSize={(px) => setUserPrefs((prev) => ({ ...prev, fontSizePx: px }))}
@@ -1739,6 +1804,7 @@ export default function App() {
           checkingUpdate={updater.checking}
           onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
           onClose={() => setSettingsModalState({ open: false, section: 'theme' })}
+          showToast={showToast}
         />
       )}
 
@@ -1792,7 +1858,7 @@ export default function App() {
         />
       )}
 
-      {/* Modal Báo lỗi & Phản hồi vi phạm */}
+      {/* Modal Báo cáo & Phản hồi vi phạm (chỉ mở từ Menu) */}
       {reportContext && (
         <ReportModal
           context={reportContext}
@@ -1802,10 +1868,10 @@ export default function App() {
         />
       )}
 
-      {/* Modal Hướng Dẫn Tải App (Đã đổi thành "Tải App") */}
+      {/* Modal Hướng Dẫn Tải App */}
       {showInstallModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 pb-safe space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-rose-600" />
@@ -1819,6 +1885,7 @@ export default function App() {
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <p className="font-bold text-slate-900">1. Trên iPhone / iPad (Safari):</p>
                 <p>• Mở link bằng <strong>Safari</strong> → bấm <strong>Chia sẻ (Share)</strong> → <strong>Thêm vào MH chính</strong>.</p>
+                <p>• Sau khi mở app từ Màn hình chính, vào <strong>Menu → Cài đặt → Thông báo</strong> để bật thông báo màn hình iPhone.</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <p className="font-bold text-slate-900">2. Trên Android (Chrome):</p>
@@ -1828,7 +1895,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowInstallModal(false)}
-              className="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold"
+              className={`w-full py-2.5 rounded-xl text-xs font-bold ${activeTheme.primaryBtnClass}`}
             >
               Đã hiểu
             </button>

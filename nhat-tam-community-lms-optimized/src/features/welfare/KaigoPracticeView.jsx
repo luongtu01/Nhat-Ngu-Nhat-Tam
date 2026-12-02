@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   HeartHandshake, ArrowLeft, ExternalLink, Award,
-  ChevronRight, CheckCircle2, Flag
+  ChevronRight, CheckCircle2
 } from 'lucide-react';
 import { KAIGO_REF_URL, getKaigoExamSets } from '../../data/kaigoExamBank';
 import { KAIGO_KNOWLEDGE } from '../../data/welfareData';
@@ -161,20 +161,6 @@ export function KaigoPracticeView({
                   <h3 className="font-bold text-slate-900 text-base mt-1.5">{item.titleJa}</h3>
                   <p className="text-xs font-semibold text-emerald-700">{item.titleVi}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenReport({
-                      targetType: 'kaigo_knowledge',
-                      targetId: item.id,
-                      targetLabel: `Kiến thức 介護福祉士 — ${item.titleJa}`,
-                      defaultCategory: 'app_bug'
-                    })
-                  }
-                  className="text-slate-400 hover:text-rose-600 p-1"
-                >
-                  <Flag className="w-3.5 h-3.5" />
-                </button>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                 <TranslatableText text={item.summaryJa} t={t} defaultTarget="vi" className="text-sm text-slate-800" />

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  CheckCircle2, X, RotateCcw, Sparkles, Flag, Clock,
+  CheckCircle2, X, RotateCcw, Sparkles, Clock,
   AlertCircle, ChevronLeft, ChevronRight, ArrowLeft, ExternalLink, Award
 } from 'lucide-react';
 import { TranslatableText } from '../../components/TranslatableText';
@@ -297,22 +297,6 @@ export function ExamRunner({
                   </span>
                 )}
               </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenReport({
-                    targetType: 'exam_question',
-                    targetId: q.id,
-                    targetLabel: `${trackLabel} (${examSet.code}) — Câu #${realIndex + 1}`,
-                    defaultCategory: 'app_bug'
-                  })
-                }
-                title="Báo lỗi câu hỏi"
-                className="text-slate-400 hover:text-rose-600 p-1"
-              >
-                <Flag className="w-3.5 h-3.5" />
-              </button>
             </div>
 
             <TranslatableText

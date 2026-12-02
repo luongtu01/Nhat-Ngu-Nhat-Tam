@@ -2,6 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+  }
+
+  /* Tránh iOS Safari tự động phóng to màn hình khi chạm vào ô nhập liệu nhỏ hơn 16px */
+  @supports (-webkit-touch-callout: none) {
+    input[type='text'],
+    input[type='password'],
+    input[type='email'],
+    input[type='url'],
+    input[type='search'],
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
 @layer utilities {
   .no-select {
     -webkit-user-select: none;
@@ -10,39 +38,55 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .min-h-dvh {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
 }
 
-/* Họa tiết nền dịu nhẹ cho 5 chủ đề */
+/* 5 Chủ đề giao diện đồng bộ toàn hệ thống */
 .nt-theme-cute {
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(251, 113, 133, 0.12) 0, transparent 28%),
-    radial-gradient(circle at 88% 82%, rgba(253, 186, 116, 0.14) 0, transparent 30%);
+    radial-gradient(circle at 12% 14%, rgba(244, 114, 182, 0.22) 0, transparent 34%),
+    radial-gradient(circle at 88% 80%, rgba(251, 146, 60, 0.18) 0, transparent 36%),
+    radial-gradient(circle at 50% 45%, rgba(251, 207, 232, 0.28) 0, transparent 48%);
 }
 
 .nt-theme-nature {
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.12) 0, transparent 30%),
-    radial-gradient(circle at 85% 75%, rgba(132, 204, 22, 0.12) 0, transparent 32%);
+    radial-gradient(circle at 14% 12%, rgba(16, 185, 129, 0.20) 0, transparent 34%),
+    radial-gradient(circle at 86% 74%, rgba(132, 204, 22, 0.20) 0, transparent 36%),
+    radial-gradient(circle at 50% 95%, rgba(20, 184, 166, 0.14) 0, transparent 40%);
 }
 
 .nt-theme-focus {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
 .nt-theme-energy {
   background-image:
-    radial-gradient(circle at 10% 20%, rgba(251, 191, 36, 0.18) 0, transparent 30%),
-    radial-gradient(circle at 90% 15%, rgba(249, 115, 22, 0.14) 0, transparent 28%);
+    radial-gradient(circle at 10% 15%, rgba(251, 191, 36, 0.28) 0, transparent 35%),
+    radial-gradient(circle at 90% 18%, rgba(249, 115, 22, 0.22) 0, transparent 32%),
+    radial-gradient(circle at 50% 90%, rgba(250, 204, 21, 0.20) 0, transparent 42%);
 }
 
 .nt-theme-tet {
   background-image:
-    radial-gradient(circle at 8% 12%, rgba(220, 38, 38, 0.13) 0, transparent 30%),
-    radial-gradient(circle at 92% 16%, rgba(245, 158, 11, 0.16) 0, transparent 32%),
-    radial-gradient(circle at 50% 95%, rgba(225, 29, 72, 0.10) 0, transparent 36%);
+    radial-gradient(circle at 8% 10%, rgba(220, 38, 38, 0.20) 0, transparent 32%),
+    radial-gradient(circle at 92% 14%, rgba(245, 158, 11, 0.24) 0, transparent 35%),
+    radial-gradient(circle at 50% 95%, rgba(185, 28, 28, 0.14) 0, transparent 40%);
 }
 
 @media print {

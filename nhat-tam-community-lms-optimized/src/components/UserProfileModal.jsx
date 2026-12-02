@@ -397,24 +397,7 @@ export function UserProfileModal({
                     <ShieldCheck className="w-4 h-4" />
                     <span>Đã đồng ý Chính sách ({targetUser.acceptedPolicyVersion})</span>
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onReportUser({
-                        targetType: 'user',
-                        targetId: targetUser.id,
-                        targetLabel: `Tài khoản: ${targetUser.name} (@${targetUser.username})`,
-                        defaultCategory: 'violation_report'
-                      });
-                    }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline"
-                  >
-                    <Flag className="w-3.5 h-3.5" />
-                    <span>Báo cáo vi phạm</span>
-                  </button>
-                )}
+                ) : null}
               </div>
             </div>
           )}

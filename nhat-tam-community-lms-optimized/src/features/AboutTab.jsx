@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  HeartHandshake, ShieldAlert, Flag, Calendar, Users, BookOpen,
+  HeartHandshake, Calendar, Users, BookOpen,
   GraduationCap, Award, Mail, ExternalLink, ArrowRight, CheckCircle2,
   Sparkles, Globe
 } from 'lucide-react';
@@ -77,12 +77,12 @@ const VALUES = [
   }
 ];
 
-export function AboutTab({ t, onNavigateTab, onOpenReport }) {
+export function AboutTab({ t, activeTheme, onNavigateTab }) {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       {/* 1. Hero Card — Giới thiệu tổng quan ngắn gọn */}
       <section className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div className="bg-gradient-to-br from-rose-600 via-rose-700 to-red-700 text-white p-5 sm:p-6">
+        <div className={`p-5 sm:p-6 ${activeTheme?.bannerClass || "bg-gradient-to-br from-red-700 via-rose-700 to-amber-600 text-white"}`}>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 shadow-lg ring-4 ring-white/20 shrink-0">
               <img
@@ -110,29 +110,9 @@ export function AboutTab({ t, onNavigateTab, onOpenReport }) {
           </p>
         </div>
 
-        {/* Thông báo hoàn toàn miễn phí & chống lừa đảo */}
-        <div className="p-4 bg-amber-50/90 border-t border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2 text-xs text-amber-950 leading-relaxed">
-            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            <span>
-              <strong>Cảnh giác lừa đảo:</strong> Mọi lớp học và hoạt động tại Nhất Tâm đều <strong className="text-rose-700">miễn phí 100%</strong>. Nếu phát hiện mạo danh thu phí, hãy báo ngay cho Admin.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              onOpenReport({
-                targetType: 'scam_alert',
-                targetId: 'about_free_notice',
-                targetLabel: 'Báo cáo hành vi lừa đảo / mạo danh thu phí',
-                defaultCategory: 'violation_report'
-              })
-            }
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
-          >
-            <Flag className="w-3.5 h-3.5" />
-            <span>Báo cáo cho Admin</span>
-          </button>
+        {/* Khẳng định hoạt động hoàn toàn miễn phí */}
+        <div className="p-4 bg-amber-50/90 border-t border-amber-200 text-xs text-amber-950 leading-relaxed">
+          Mọi lớp học và hoạt động học tập tại Thiện Nguyện Nhật Ngữ Nhất Tâm đều <strong className="text-rose-700">hoàn toàn miễn phí 100%</strong> vì cộng đồng.
         </div>
       </section>
 
@@ -293,7 +273,7 @@ export function AboutTab({ t, onNavigateTab, onOpenReport }) {
           <button
             type="button"
             onClick={() => onNavigateTab('feed')}
-            className="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition"
+            className={`flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition ${activeTheme?.primaryBtnClass || "bg-rose-600 hover:bg-rose-700 text-white"}`}
           >
             <span>Vào Cộng đồng</span>
             <ArrowRight className="w-4 h-4" />

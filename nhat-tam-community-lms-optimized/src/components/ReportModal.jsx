@@ -72,7 +72,7 @@ export function ReportModal({
         <div className="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Flag className="w-4 h-4 text-rose-400" />
-            <h3 className="font-bold text-sm">Báo Lỗi & Phản Hồi Vi Phạm</h3>
+            <h3 className="font-bold text-sm">Báo Cáo & Phản Hồi Vi Phạm</h3>
           </div>
           <button onClick={onClose} className="p-1 text-slate-300 hover:text-white">
             <X className="w-5 h-5" />
@@ -117,7 +117,7 @@ export function ReportModal({
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-start gap-2 leading-relaxed">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
                 <span>
-                  Mọi hoạt động trên Nhật Ngữ Nhất Tâm đều <strong>hoàn toàn miễn phí</strong>. Báo cáo hành vi lừa đảo, thu phí, vi phạm chính sách hoặc xâm phạm quyền riêng tư sẽ được gửi thẳng bảo mật tới <strong>Admin</strong> để xử lý ngay.
+                  Báo cáo vi phạm chính sách hoặc xâm phạm quyền riêng tư sẽ được gửi trực tiếp bảo mật tới <strong>Ban Quản Trị</strong> để kiểm tra và xử lý kịp thời.
                 </span>
               </div>
             )}

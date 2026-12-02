@@ -3,8 +3,8 @@ export const TRANSLATIONS = {
     appName: 'Nhật Ngữ Nhất Tâm',
     appSubName: 'Cộng đồng',
     slogan: 'Chia sẻ yêu thương - nâng tầm tri thức',
-    freeNoticeTitle: 'Hoàn toàn miễn phí — Cảnh giác lừa đảo',
-    freeNoticeBody: 'Mọi hoạt động dạy học và học tập trên Nhật Ngữ Nhất Tâm đều hoàn toàn miễn phí. Tất cả người dùng cần cảnh giác với các chiêu trò lừa đảo, mạo danh thu phí. Nếu phát hiện hành vi lừa đảo hoặc thu phí, hãy báo cáo ngay cho Admin.',
+    freeNoticeTitle: 'Hoàn toàn miễn phí',
+    freeNoticeBody: 'Mọi hoạt động dạy học và học tập trên Nhật Ngữ Nhất Tâm đều hoàn toàn miễn phí và phi lợi nhuận vì cộng đồng.',
     tabs: {
       about: 'Giới thiệu Nhất Tâm',
       aboutShort: 'Giới thiệu',
@@ -17,8 +17,7 @@ export const TRANSLATIONS = {
       admin: 'Quản trị',
       menu: 'Menu'
     },
-    installBtn: 'Tải app',
-    reportBtn: 'Báo lỗi',
+    installBtn: 'Tải App',
     fbBanner: 'Bạn đang mở từ trình duyệt Facebook / ứng dụng. Hãy bấm dấu 3 chấm (⋯) ở góc phải và chọn "Mở bằng trình duyệt" (Safari / Chrome) để sử dụng ổn định và tải app ra màn hình chính!',
     newPostPlaceholder: 'Chia sẻ kinh nghiệm học tiếng Nhật, luyện đề JLPT / 介護福祉士 / 社会福祉士 hoặc hỏi đáp với cộng đồng Nhất Tâm...',
     postBtn: 'Đăng bài',
@@ -28,7 +27,7 @@ export const TRANSLATIONS = {
     confirmJoin: 'Tôi đã hiểu & Vào phòng học',
     aiPlaceholder: 'Nhập từ vựng hoặc cấu trúc ngữ pháp tiếng Nhật cần tra (VD: 思いやり, 〜おかげで)...',
     saveVocab: 'Lưu từ vựng',
-    watermarkNotice: 'Tài liệu gắn định danh chống sao chép & chia sẻ trái phép. Nếu phát hiện lỗi, hãy bấm nút Báo lỗi.',
+    watermarkNotice: 'Tài liệu gắn định danh chống sao chép & chia sẻ trái phép thuộc bản quyền Nhật Ngữ Nhất Tâm.',
     translateBtn: 'Dịch sang ngôn ngữ khác',
     translatedHeading: 'Văn bản được dịch',
     hideTranslation: 'Ẩn bản dịch'
@@ -37,8 +36,8 @@ export const TRANSLATIONS = {
     appName: 'Nhật Ngữ Nhất Tâm',
     appSubName: 'Cộng đồng',
     slogan: 'Chia sẻ yêu thương - nâng tầm tri thức',
-    freeNoticeTitle: '完全無料 — 詐欺にご注意ください',
-    freeNoticeBody: '一心日本語ボランティア会での授業・学習活動はすべて完全無料です。受講料請求などの詐欺行為にご注意いただき、不審な行為を発見した場合は直ちに管理者へご報告ください。',
+    freeNoticeTitle: '完全無料',
+    freeNoticeBody: '一心日本語ボランティア会での授業・学習活動はすべて完全無料・非営利で行われています。',
     tabs: {
       about: '一心について',
       aboutShort: '紹介',
@@ -51,8 +50,7 @@ export const TRANSLATIONS = {
       admin: '管理画面',
       menu: 'メニュー'
     },
-    installBtn: 'アプリ取得',
-    reportBtn: '報告',
+    installBtn: 'Tải App',
     fbBanner: 'Facebookなどのアプリ内ブラウザで開いています。右上のメニュー（⋯）から「外部ブラウザで開く（Safari / Chrome）」を選択してください。',
     newPostPlaceholder: '日本語学習やJLPT・介護福祉士・社会福祉士の勉強メモを共有しましょう...',
     postBtn: '投稿する',
@@ -62,7 +60,7 @@ export const TRANSLATIONS = {
     confirmJoin: '同意して教室に入る',
     aiPlaceholder: '調べたい日本語の単語や文法を入力してください（例：思いやり、〜おかげで）...',
     saveVocab: '単語帳に保存',
-    watermarkNotice: '不正コピー防止のため閲覧者情報の透かしが表示されています。不具合は報告ボタンからお知らせください。',
+    watermarkNotice: '不正コピー防止のため閲覧者情報の透かしが表示されています。',
     translateBtn: '他の言語に翻訳',
     translatedHeading: '翻訳されたテキスト',
     hideTranslation: '翻訳を隠す'
@@ -71,8 +69,8 @@ export const TRANSLATIONS = {
     appName: 'Nhật Ngữ Nhất Tâm',
     appSubName: 'Cộng đồng',
     slogan: 'Chia sẻ yêu thương - nâng tầm tri thức',
-    freeNoticeTitle: '100% Free — Beware of Scams',
-    freeNoticeBody: 'All teaching and learning activities on Nhat Tam are completely free of charge. Please stay vigilant against scams or fee requests, and report immediately to Admin if detected.',
+    freeNoticeTitle: '100% Free of Charge',
+    freeNoticeBody: 'All teaching and learning activities on Nhat Tam are completely free and non-profit for the community.',
     tabs: {
       about: 'About Nhat Tam',
       aboutShort: 'About',
@@ -85,8 +83,7 @@ export const TRANSLATIONS = {
       admin: 'Admin',
       menu: 'Menu'
     },
-    installBtn: 'Get App',
-    reportBtn: 'Report',
+    installBtn: 'Tải App',
     fbBanner: 'Opened inside an in-app browser (Facebook/Zalo). Tap (⋯) and choose "Open in Browser" (Safari / Chrome) to install on your Home Screen.',
     newPostPlaceholder: 'Share Japanese study tips, JLPT / Care / Social Worker exam notes, or questions...',
     postBtn: 'Post',
@@ -96,7 +93,7 @@ export const TRANSLATIONS = {
     confirmJoin: 'I Agree & Enter Classroom',
     aiPlaceholder: 'Enter a Japanese word or grammar pattern to look up (e.g. 思いやり, 〜おかげで)...',
     saveVocab: 'Save Vocab',
-    watermarkNotice: 'Dynamic identity watermark active. Use the Report button for any issues.',
+    watermarkNotice: 'Dynamic identity watermark active to protect Nhat Tam teaching materials.',
     translateBtn: 'Translate to another language',
     translatedHeading: 'Translated Text',
     hideTranslation: 'Hide translation'
@@ -105,8 +102,8 @@ export const TRANSLATIONS = {
     appName: 'Nhật Ngữ Nhất Tâm',
     appSubName: 'Cộng đồng',
     slogan: 'Chia sẻ yêu thương - nâng tầm tri thức',
-    freeNoticeTitle: '完全免费 — 谨防诈骗',
-    freeNoticeBody: '一心日语志愿社的所有教学与学习活动完全免费。请警惕任何收费或诈骗行为，如发现请立即向管理员举报。',
+    freeNoticeTitle: '完全免费',
+    freeNoticeBody: '一心日语志愿社的所有教学与学习活动均为完全免费、非营利公益项目。',
     tabs: {
       about: '关于一心',
       aboutShort: '简介',
@@ -119,8 +116,7 @@ export const TRANSLATIONS = {
       admin: '后台管理',
       menu: '菜单'
     },
-    installBtn: '下载应用',
-    reportBtn: '反馈报错',
+    installBtn: 'Tải App',
     fbBanner: '您正在使用Facebook等内置浏览器。请点击右上角（⋯）选择“在外部浏览器中打开（Safari / Chrome）”。',
     newPostPlaceholder: '与一心社区分享您的日语、JLPT或介护・社会福祉士学习心得...',
     postBtn: '发布',
@@ -130,7 +126,7 @@ export const TRANSLATIONS = {
     confirmJoin: '我已了解并进入教室',
     aiPlaceholder: '输入要查询的日语词汇或语法结构（如：思いやり、〜おかげで）...',
     saveVocab: '收藏生词',
-    watermarkNotice: '已启用动态身份水印。如发现问题请点击反馈按钮。',
+    watermarkNotice: '已启用动态身份水印以保护内部教案版权。',
     translateBtn: '翻译成其他语言',
     translatedHeading: '翻译文本',
     hideTranslation: '隐藏译文'

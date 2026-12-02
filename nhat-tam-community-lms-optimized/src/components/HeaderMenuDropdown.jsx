@@ -8,6 +8,7 @@ import { APP_VERSION, MEMBER_TYPE_LABELS, ROLE_META } from '../lib/constants';
 
 export function HeaderMenuDropdown({
   t,
+  activeTheme,
   currentUser,
   pendingFriendCount = 0,
   unreadNotificationCount = 0,
@@ -47,6 +48,7 @@ export function HeaderMenuDropdown({
   }, [open]);
 
   const roleMeta = ROLE_META[currentUser.systemRole] || ROLE_META.normal_user;
+  const primaryBtn = activeTheme?.primaryBtnClass || 'bg-rose-600 hover:bg-rose-700 text-white';
 
   const runAndClose = (fn) => () => {
     setOpen(false);
@@ -62,9 +64,9 @@ export function HeaderMenuDropdown({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`relative flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition whitespace-nowrap ${
+        className={`relative flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border text-xs font-bold transition whitespace-nowrap ${
           open
-            ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+            ? `${primaryBtn} border-transparent shadow-xs`
             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
         }`}
       >
@@ -82,43 +84,20 @@ export function HeaderMenuDropdown({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-[305px] sm:w-[325px] max-w-[calc(100vw-20px)] max-h-[82vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 divide-y divide-slate-100"
+          className="absolute right-0 mt-2 w-[305px] sm:w-[325px] max-w-[calc(100vw-20px)] max-h-[78dvh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 divide-y divide-slate-100"
         >
-          {/* HÀNG ĐẦU TIÊN MẶC ĐỊNH: Giới thiệu Nhất Tâm */}
-          <div className="p-1.5 bg-rose-50/40">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runAndClose(onOpenAbout)}
-              className="w-full px-3 py-2.5 rounded-xl hover:bg-rose-100/70 flex items-center justify-between gap-2 text-left transition"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
-                  <Info className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-bold text-xs text-slate-900 truncate">
-                    {t?.tabs?.about || 'Giới thiệu Nhất Tâm'}
-                  </p>
-                  <p className="text-[10px] text-rose-700 truncate">Sứ mệnh, dấu ấn & kênh chính thức</p>
-                </div>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-            </button>
-          </div>
-
-          {/* Tài khoản người dùng (hỗ trợ Avatar) */}
-          <div className="p-3.5 bg-slate-50/70">
+          {/* 1. HỒ SƠ (Nằm phía trên mục Giới thiệu Nhất Tâm) */}
+          <div className="p-3.5 bg-slate-50/80">
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 {currentUser.avatarUrl ? (
                   <img
                     src={currentUser.avatarUrl}
                     alt={currentUser.name}
-                    className="w-10 h-10 rounded-xl object-cover border border-rose-200 shrink-0"
+                    className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center shrink-0">
+                  <div className={`w-10 h-10 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${activeTheme?.softBtnClass || 'bg-rose-100 text-rose-700'}`}>
                     {currentUser.name.slice(0, 1).toUpperCase()}
                   </div>
                 )}
@@ -132,7 +111,7 @@ export function HeaderMenuDropdown({
               <button
                 type="button"
                 onClick={runAndClose(() => onOpenProfile(currentUser))}
-                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold"
+                className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${primaryBtn}`}
               >
                 <User className="w-3 h-3" />
                 <span>Hồ sơ</span>
@@ -150,7 +129,30 @@ export function HeaderMenuDropdown({
             </div>
           </div>
 
-          {/* Bạn bè + Check nhanh thông báo mới (ngay dưới Bạn bè) */}
+          {/* 2. GIỚI THIỆU NHẤT TÂM (ngay dưới mục Hồ sơ) */}
+          <div className="p-1.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={runAndClose(onOpenAbout)}
+              className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between gap-2 text-left transition"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${primaryBtn}`}>
+                  <Info className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-xs text-slate-900 truncate">
+                    {t?.tabs?.about || 'Giới thiệu Nhất Tâm'}
+                  </p>
+                  <p className="text-[10px] text-slate-500 truncate">Sứ mệnh, dấu ấn & kênh chính thức</p>
+                </div>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            </button>
+          </div>
+
+          {/* 3. Bạn bè + Check nhanh thông báo mới */}
           <div className="p-1.5 space-y-0.5">
             <button
               type="button"
@@ -189,7 +191,7 @@ export function HeaderMenuDropdown({
                 <div className="min-w-0">
                   <p className="font-bold text-xs text-slate-900 truncate">Check nhanh thông báo mới</p>
                   <p className="text-[10px] text-slate-500 truncate">
-                    {unreadNotificationCount > 0 ? 'Bạn có tin mới!' : 'Xem thông báo hệ thống & bạn bè'}
+                    {unreadNotificationCount > 0 ? 'Bạn có tin mới!' : 'Xem nhanh các thông báo mới'}
                   </p>
                 </div>
               </div>
@@ -203,7 +205,7 @@ export function HeaderMenuDropdown({
             </button>
           </div>
 
-          {/* Luyện đề nhanh */}
+          {/* 4. Luyện đề nhanh */}
           <div className="p-1.5 space-y-0.5">
             <p className="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Luyện đề nhanh
@@ -234,7 +236,7 @@ export function HeaderMenuDropdown({
             })}
           </div>
 
-          {/* Cài đặt (ngay trên Cập nhật phiên bản mới), Cập nhật, Báo lỗi, Chính sách, Tải App */}
+          {/* 5. Cài đặt, Cập nhật phiên bản mới, Báo cáo & Phản hồi vi phạm (DUY NHẤT ở đây), Chính sách, Tải App */}
           <div className="p-1.5 space-y-0.5">
             <button
               type="button"
@@ -288,7 +290,7 @@ export function HeaderMenuDropdown({
                 onOpenReport({
                   targetType: 'general',
                   targetId: 'menu',
-                  targetLabel: 'Báo lỗi / Báo cáo vi phạm / Góp ý cải tiến app',
+                  targetLabel: 'Báo cáo & Phản hồi vi phạm',
                   defaultCategory: 'app_bug'
                 })
               )}
@@ -297,7 +299,7 @@ export function HeaderMenuDropdown({
               <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                 <Flag className="w-3.5 h-3.5" />
               </div>
-              <span className="font-semibold text-xs text-slate-800">Báo lỗi & Phản hồi vi phạm</span>
+              <span className="font-semibold text-xs text-slate-800">Báo cáo & Phản hồi vi phạm</span>
             </button>
 
             <button
@@ -325,7 +327,7 @@ export function HeaderMenuDropdown({
             </button>
           </div>
 
-          {/* Đăng xuất */}
+          {/* 6. Đăng xuất */}
           <div className="p-1.5">
             <button
               type="button"

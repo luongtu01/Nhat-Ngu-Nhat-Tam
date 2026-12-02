@@ -177,13 +177,12 @@ export function AuthModal({
           </div>
         </div>
 
-        {/* Cảnh báo hoàn toàn miễn phí & chống lừa đảo */}
+        {/* Thông điệp cộng đồng miễn phí */}
         <div className="mx-4 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 flex items-start gap-2 leading-relaxed">
           <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
           <p>
             Các hoạt động dạy học và học tập trên Nhất Tâm đều{' '}
-            <strong className="text-rose-700 uppercase">hoàn toàn miễn phí</strong>. Người dùng cần cảnh giác với các chiêu trò lừa đảo, thu phí. Nếu phát hiện, hãy{' '}
-            <strong>báo cáo ngay cho Admin</strong>.
+            <strong className="text-rose-700 uppercase">hoàn toàn miễn phí</strong> và phi lợi nhuận vì cộng đồng.
           </p>
         </div>
 

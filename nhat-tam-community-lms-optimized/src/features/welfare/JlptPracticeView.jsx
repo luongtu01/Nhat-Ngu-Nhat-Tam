@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2, Flag
+  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2
 } from 'lucide-react';
 import { JLPT_LEVELS, JLPT_LEVEL_META, getJlptExamSets } from '../../data/jlptExamBank';
 import { JLPT_KNOWLEDGE } from '../../data/welfareData';
@@ -180,20 +180,6 @@ export function JlptPracticeView({
                   <h3 className="font-bold text-slate-900 text-base mt-1.5">{item.titleJa}</h3>
                   <p className="text-xs font-semibold text-indigo-700">{item.titleVi}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenReport({
-                      targetType: 'jlpt_knowledge',
-                      targetId: item.id,
-                      targetLabel: `Kiến thức JLPT — ${item.titleJa}`,
-                      defaultCategory: 'app_bug'
-                    })
-                  }
-                  className="text-slate-400 hover:text-rose-600 p-1"
-                >
-                  <Flag className="w-3.5 h-3.5" />
-                </button>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                 <TranslatableText text={item.summaryJa} t={t} defaultTarget="vi" className="text-sm text-slate-800" />

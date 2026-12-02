@@ -1,10 +1,9 @@
 import React, { useState, useRef } from 'react';
 import {
-  Send, MessageSquare, Flag, User, Trash2, Smile,
-  ShieldAlert, HeartHandshake, Users, UserPlus, Loader2,
+  Send, MessageSquare, User, Trash2, Smile,
+  HeartHandshake, Users, UserPlus, Loader2,
   AlertCircle, Image as ImageIcon, X
 } from 'lucide-react';
-import { TranslatableText } from '../components/TranslatableText';
 import {
   APP_SLOGAN, SYSTEM_ROLES, YELLOW_SMILEY_ICONS, isSuperOrDeputy
 } from '../lib/constants';
@@ -28,6 +27,7 @@ function getCommunityRoleLabel(user, fallbackBadge) {
 
 export function FeedTab({
   t,
+  activeTheme,
   posts,
   postsLoading = false,
   postsSyncError = '',
@@ -44,29 +44,30 @@ export function FeedTab({
   onOpenChatWithUser,
   onSendFriendRequest,
   onViewProfile,
-  onOpenReport,
   showToast
 }) {
   const [newPostText, setNewPostText] = useState('');
   const [newPostTag, setNewPostTag] = useState('Hỏi đáp');
-  const [pendingImages, setPendingImages] = useState([]); // Array of dataUrl strings (max 2)
+  const [pendingImages, setPendingImages] = useState([]);
   const [checkingImages, setCheckingImages] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
   const [commentInputs, setCommentInputs] = useState({});
-  const [quickText, setQuickText] = useState('');
-  const [showQuickTranslator, setShowQuickTranslator] = useState(false);
   const [openPickerPostId, setOpenPickerPostId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [lightboxImage, setLightboxImage] = useState(null);
 
   const imageInputRef = useRef(null);
 
+  const primaryBtn = activeTheme?.primaryBtnClass || 'bg-rose-600 hover:bg-rose-700 text-white';
+  const cardCls = activeTheme?.cardClass || 'bg-white/95 border-slate-200';
+  const bannerCls = activeTheme?.bannerClass || 'bg-gradient-to-br from-red-700 via-rose-700 to-amber-600 text-white';
+  const badgeCls = activeTheme?.accentBadgeClass || 'bg-rose-50 text-rose-700 border-rose-200';
+
   const handleSelectImages = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (files.length === 0) return;
 
-    // Kiểm tra hạn mức ngầm (2/bài, 20/ngày, 100/tuần) — KHÔNG hiển thị thông báo hạn mức
     const quota = getImageQuotaStatus(currentUser.id);
     const perPostRemaining = Math.max(0, IMAGE_LIMITS.MAX_PER_POST - pendingImages.length);
     const allowedSlots = Math.min(perPostRemaining, quota.remainingNow);
@@ -96,7 +97,7 @@ export function FeedTab({
             });
           }
           if (showToast && result.blocked) {
-            showToast('Hình ảnh không đạt tiêu chuẩn cộng đồng (nhạy cảm / vi phạm) và đã bị hệ thống chặn.');
+            showToast('Hình ảnh không đạt tiêu chuẩn cộng đồng và đã bị hệ thống chặn.');
           }
           continue;
         }
@@ -119,7 +120,6 @@ export function FeedTab({
     e.preventDefault();
     if ((!newPostText.trim() && pendingImages.length === 0) || submittingPost || checkingImages) return;
 
-    // Kiểm tra lại quota ngầm trước khi gửi
     const quota = getImageQuotaStatus(currentUser.id);
     const finalImages = pendingImages.slice(0, Math.min(IMAGE_LIMITS.MAX_PER_POST, quota.remainingNow));
 
@@ -172,18 +172,18 @@ export function FeedTab({
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       {/* Thanh tiêu đề Cộng đồng */}
-      <div className="bg-white/95 rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+      <div className={`rounded-2xl px-4 py-3 border shadow-xs flex flex-wrap items-center justify-between gap-2.5 ${cardCls}`}>
         <h2 className="font-extrabold text-slate-900 text-base">Cộng đồng</h2>
 
         <button
           type="button"
           onClick={() => onOpenFriendsModal(null)}
-          className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+          className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${primaryBtn}`}
         >
-          <Users className="w-3.5 h-3.5 text-emerald-400" />
+          <Users className="w-3.5 h-3.5" />
           <span>Bạn bè</span>
           {pendingFriendCount > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
+            <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white text-rose-700 text-[10px] font-extrabold">
               +{pendingFriendCount}
             </span>
           )}
@@ -198,8 +198,8 @@ export function FeedTab({
         </div>
       )}
 
-      {/* Banner Logo, Slogan & Cảnh báo hoàn toàn miễn phí */}
-      <section className="rounded-2xl bg-gradient-to-br from-rose-600 via-rose-700 to-red-700 text-white p-4 sm:p-5 shadow-md space-y-3">
+      {/* Banner Logo & Slogan đồng bộ màu theo chủ đề user chọn */}
+      <section className={`rounded-2xl p-4 sm:p-5 shadow-md space-y-3 ${bannerCls}`}>
         <div className="flex items-center gap-3.5">
           <div className="w-14 h-14 rounded-2xl bg-white p-1.5 shadow-md shrink-0 ring-2 ring-white/30">
             <img
@@ -209,7 +209,7 @@ export function FeedTab({
             />
           </div>
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold text-amber-200">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-extrabold text-amber-100">
               <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
               <span>{t.slogan || APP_SLOGAN}</span>
             </div>
@@ -219,74 +219,45 @@ export function FeedTab({
           </div>
         </div>
 
-        <div className="rounded-xl bg-white/12 border border-white/20 p-3 text-xs leading-relaxed text-rose-50 space-y-2">
-          <p className="flex items-start gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-            <span>{t.freeNoticeBody}</span>
-          </p>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() =>
-                onOpenReport({
-                  targetType: 'scam_alert',
-                  targetId: 'community_free_notice',
-                  targetLabel: 'Báo cáo hành vi lừa đảo / mạo danh thu phí',
-                  defaultCategory: 'violation_report'
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] shadow-xs transition"
-            >
-              <Flag className="w-3.5 h-3.5" />
-              <span>Báo cáo lừa đảo / thu phí cho Admin</span>
-            </button>
-          </div>
-        </div>
+        <p className="rounded-xl bg-white/12 border border-white/20 p-3 text-xs leading-relaxed text-white/95">
+          {t.freeNoticeBody}
+        </p>
       </section>
 
       {/* Khung đăng bài + Chia sẻ hình ảnh */}
-      <form onSubmit={handleSubmitPost} className="bg-white/95 rounded-2xl p-4 shadow-xs border border-slate-200 space-y-2.5">
+      <form onSubmit={handleSubmitPost} className={`rounded-2xl p-4 shadow-xs border space-y-2.5 ${cardCls}`}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => onViewProfile(currentUser)}
-            className="text-xs font-semibold text-slate-700 hover:text-rose-600 inline-flex items-center gap-2"
+            className="text-xs font-semibold text-slate-700 hover:opacity-80 inline-flex items-center gap-2"
           >
             {currentUser.avatarUrl ? (
               <img
                 src={currentUser.avatarUrl}
                 alt={currentUser.name}
-                className="w-6 h-6 rounded-full object-cover border border-rose-200"
+                className="w-6 h-6 rounded-full object-cover border border-slate-200"
               />
             ) : (
-              <User className="w-3.5 h-3.5 text-rose-600" />
+              <User className="w-3.5 h-3.5 text-slate-500" />
             )}
             <span>
               {currentUser.name} •{' '}
-              <span className="text-rose-600">{currentUserBadge}</span>
+              <span className={activeTheme?.subTitleClass || 'text-rose-600'}>{currentUserBadge}</span>
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowQuickTranslator((v) => !v)}
-              className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
-            >
-              {showQuickTranslator ? 'Ẩn khung dịch nhanh' : 'Dịch đoạn văn nhanh'}
-            </button>
-            <select
-              value={newPostTag}
-              onChange={(e) => setNewPostTag(e.target.value)}
-              className="text-xs bg-slate-100 rounded-lg px-2 py-1 text-slate-700"
-            >
-              <option value="Hỏi đáp">Hỏi đáp</option>
-              <option value="Thông báo">Thông báo</option>
-              <option value="Mẹo JLPT">Mẹo JLPT</option>
-              <option value="社会福祉士">社会福祉士</option>
-              <option value="介護福祉士">介護福祉士</option>
-            </select>
-          </div>
+          <select
+            value={newPostTag}
+            onChange={(e) => setNewPostTag(e.target.value)}
+            className="text-xs bg-slate-100 rounded-lg px-2 py-1 text-slate-700"
+          >
+            <option value="Hỏi đáp">Hỏi đáp</option>
+            <option value="Thông báo">Thông báo</option>
+            <option value="Mẹo JLPT">Mẹo JLPT</option>
+            <option value="社会福祉士">社会福祉士</option>
+            <option value="介護福祉士">介護福祉士</option>
+          </select>
         </div>
 
         <textarea
@@ -298,7 +269,6 @@ export function FeedTab({
           className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
         />
 
-        {/* Xem trước hình ảnh đính kèm */}
         {pendingImages.length > 0 && (
           <div className="grid grid-cols-2 gap-2">
             {pendingImages.map((src, idx) => (
@@ -326,7 +296,7 @@ export function FeedTab({
             <input
               ref={imageInputRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/*"
               multiple
               onChange={handleSelectImages}
               className="hidden"
@@ -349,7 +319,7 @@ export function FeedTab({
           <button
             type="submit"
             disabled={submittingPost || checkingImages || (!newPostText.trim() && pendingImages.length === 0)}
-            className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
+            className={`inline-flex items-center gap-1.5 disabled:opacity-45 text-xs font-bold px-4 py-2 rounded-xl transition ${primaryBtn}`}
           >
             {submittingPost ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -361,35 +331,14 @@ export function FeedTab({
         </div>
       </form>
 
-      {/* Công cụ dịch nhanh */}
-      {showQuickTranslator && (
-        <div className="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
-          <p className="text-xs font-bold text-indigo-900">
-            Công cụ Dịch thuật Văn bản nhanh (bản dịch sẽ hiển thị ngay bên dưới văn bản gốc)
-          </p>
-          <textarea
-            rows={2}
-            value={quickText}
-            onChange={(e) => setQuickText(e.target.value)}
-            placeholder="Dán câu tiếng Nhật hoặc đoạn đề thi 介護・社会福祉士 vào đây..."
-            className="w-full rounded-xl border border-indigo-200 bg-white p-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          {quickText.trim() && (
-            <div className="bg-white p-3 rounded-xl border border-indigo-100">
-              <TranslatableText text={quickText.trim()} t={t} defaultTarget="vi" />
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Danh sách bài viết */}
+      {/* Danh sách bài viết (KHÔNG còn nút dịch sang ngôn ngữ khác & KHÔNG có nút báo cáo) */}
       {postsLoading ? (
-        <div className="bg-white/95 rounded-2xl p-8 border border-slate-200/90 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
+        <div className={`rounded-2xl p-8 border flex flex-col items-center justify-center gap-2 text-xs text-slate-500 ${cardCls}`}>
           <Loader2 className="w-6 h-6 text-rose-600 animate-spin" />
           <span>Đang tải bài đăng cộng đồng...</span>
         </div>
       ) : posts.length === 0 ? (
-        <div className="bg-white/95 rounded-2xl p-8 border border-slate-200/90 text-center space-y-1.5">
+        <div className={`rounded-2xl p-8 border text-center space-y-1.5 ${cardCls}`}>
           <p className="font-bold text-sm text-slate-800">Chưa có bài đăng nào trong Cộng đồng</p>
           <p className="text-xs text-slate-500">
             Hãy là người đầu tiên chia sẻ bài viết, hình ảnh học tập hoặc câu hỏi với cộng đồng Nhất Tâm!
@@ -412,7 +361,7 @@ export function FeedTab({
           const images = Array.isArray(post.images) ? post.images : [];
 
           return (
-            <article key={post.id} className="bg-white/95 rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
+            <article key={post.id} className={`rounded-2xl p-4 shadow-xs border space-y-3 ${cardCls}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2.5 min-w-0">
                   <button
@@ -424,10 +373,10 @@ export function FeedTab({
                       <img
                         src={avatarSrc}
                         alt={post.author}
-                        className="w-9 h-9 rounded-xl object-cover border border-rose-200"
+                        className="w-9 h-9 rounded-xl object-cover border border-slate-200"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 font-bold text-sm flex items-center justify-center">
+                      <div className={`w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center ${activeTheme?.softBtnClass || 'bg-rose-50 text-rose-700'}`}>
                         {(post.author || 'U').slice(0, 1).toUpperCase()}
                       </div>
                     )}
@@ -438,14 +387,14 @@ export function FeedTab({
                       <button
                         type="button"
                         onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
-                        className="font-bold text-sm text-slate-900 hover:text-rose-600 hover:underline inline-flex items-center gap-1.5"
+                        className="font-bold text-sm text-slate-900 hover:underline inline-flex items-center gap-1.5"
                       >
                         {authorObj?.isOnline && (
                           <span className="w-2 h-2 rounded-full bg-emerald-500" title="Đang online" />
                         )}
                         <span>{post.author}</span>
                       </button>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeCls}`}>
                         {displayBadge}
                       </span>
                       <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
@@ -512,28 +461,15 @@ export function FeedTab({
                       </button>
                     )
                   )}
-
-                  {!isOwnPost && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onOpenReport({
-                          targetType: 'post',
-                          targetId: post.id,
-                          targetLabel: `Bài viết của ${post.author} (#${post.tag})`,
-                          defaultCategory: 'violation_report'
-                        })
-                      }
-                      title="Báo cáo vi phạm"
-                      className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition"
-                    >
-                      <Flag className="w-3.5 h-3.5" />
-                    </button>
-                  )}
                 </div>
               </div>
 
-              {post.content && <TranslatableText text={post.content} t={t} defaultTarget="vi" />}
+              {/* Nội dung bài đăng nguyên bản (đã bỏ chức năng Dịch sang ngôn ngữ khác) */}
+              {post.content && (
+                <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                  {post.content}
+                </p>
+              )}
 
               {/* Hiển thị hình ảnh bài đăng */}
               {images.length > 0 && (
@@ -634,7 +570,7 @@ export function FeedTab({
                     <button
                       type="button"
                       onClick={() => openAuthorProfile(c.authorId, c.authorUsername)}
-                      className="font-bold text-slate-800 hover:text-rose-600 mr-1.5"
+                      className="font-bold text-slate-800 hover:underline mr-1.5"
                     >
                       {c.author}:
                     </button>
@@ -653,7 +589,7 @@ export function FeedTab({
                   <button
                     type="button"
                     onClick={() => handleComment(post.id)}
-                    className="p-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700"
+                    className={`p-2 rounded-xl ${primaryBtn}`}
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>
@@ -675,7 +611,7 @@ export function FeedTab({
           <button
             type="button"
             onClick={() => setLightboxImage(null)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-white/15 text-white hover:bg-white/25"
+            className="absolute top-4 right-4 pt-safe p-2 rounded-full bg-white/15 text-white hover:bg-white/25"
           >
             <X className="w-6 h-6" />
           </button>
@@ -683,7 +619,7 @@ export function FeedTab({
             src={lightboxImage}
             alt="Ảnh phóng to"
             onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain"
+            className="max-w-full max-h-[85dvh] rounded-2xl shadow-2xl object-contain"
           />
         </div>
       )}

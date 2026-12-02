@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 
-const TRIGGER_THRESHOLD = 78;
+const TRIGGER_THRESHOLD = 82;
 const MAX_PULL = 120;
 
 export function PullToRefresh() {
@@ -9,6 +9,7 @@ export function PullToRefresh() {
   const [refreshing, setRefreshing] = useState(false);
 
   const startYRef = useRef(0);
+  const startXRef = useRef(0);
   const pullingRef = useRef(false);
   const pullDistRef = useRef(0);
 
@@ -18,16 +19,16 @@ export function PullToRefresh() {
 
     const onTouchStart = (e) => {
       if (refreshing || e.touches.length !== 1) return;
-      // Chỉ kích hoạt khi đang ở đỉnh trang và không vuốt bên trong hộp thoại cuộn riêng
       const insideModal = e.target?.closest?.('[role="dialog"], [role="menu"]');
       if (insideModal || getScrollTop() > 2) return;
       startYRef.current = e.touches[0].clientY;
+      startXRef.current = e.touches[0].clientX;
       pullingRef.current = true;
       pullDistRef.current = 0;
     };
 
     const onTouchMove = (e) => {
-      if (!pullingRef.current || refreshing) return;
+      if (!pullingRef.current || refreshing || e.touches.length !== 1) return;
       if (getScrollTop() > 2) {
         pullingRef.current = false;
         pullDistRef.current = 0;
@@ -35,8 +36,16 @@ export function PullToRefresh() {
         return;
       }
       const deltaY = e.touches[0].clientY - startYRef.current;
-      if (deltaY > 8) {
-        const damped = Math.min(MAX_PULL, Math.round(deltaY * 0.55));
+      const deltaX = Math.abs(e.touches[0].clientX - startXRef.current);
+      // Bỏ qua nếu người dùng đang vuốt ngang
+      if (deltaX > Math.abs(deltaY) && deltaX > 15) {
+        pullingRef.current = false;
+        pullDistRef.current = 0;
+        setPullDistance(0);
+        return;
+      }
+      if (deltaY > 10) {
+        const damped = Math.min(MAX_PULL, Math.round(deltaY * 0.52));
         pullDistRef.current = damped;
         setPullDistance(damped);
       } else {
@@ -50,10 +59,10 @@ export function PullToRefresh() {
       pullingRef.current = false;
       if (pullDistRef.current >= TRIGGER_THRESHOLD) {
         setRefreshing(true);
-        setPullDistance(64);
+        setPullDistance(66);
         setTimeout(() => {
           window.location.reload();
-        }, 450);
+        }, 420);
       } else {
         pullDistRef.current = 0;
         setPullDistance(0);
@@ -80,13 +89,13 @@ export function PullToRefresh() {
   return (
     <div
       aria-live="polite"
-      style={{ transform: `translateY(${Math.min(pullDistance, 72) - 48}px)` }}
-      className="fixed top-0 inset-x-0 z-[90] flex justify-center pointer-events-none transition-transform duration-150"
+      style={{ transform: `translateY(${Math.min(pullDistance, 72) - 44}px)` }}
+      className="fixed top-0 inset-x-0 pt-safe z-[90] flex justify-center pointer-events-none transition-transform duration-150"
     >
       <div
         className={`mt-2 px-4 py-2 rounded-full shadow-lg border text-xs font-bold inline-flex items-center gap-2 ${
           ready
-            ? 'bg-rose-600 text-white border-rose-500'
+            ? 'bg-slate-900 text-white border-slate-700'
             : 'bg-white text-slate-700 border-slate-200'
         }`}
       >

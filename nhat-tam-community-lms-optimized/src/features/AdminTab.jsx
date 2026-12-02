@@ -10,6 +10,7 @@ import {
 } from '../lib/constants';
 
 export function AdminTab({
+  activeTheme,
   currentUser,
   users,
   posts,
@@ -154,7 +155,7 @@ export function AdminTab({
   return (
     <div className="max-w-4xl mx-auto space-y-4">
       {/* Tổng quan Bảng điều khiển + Tổng số user đã đăng ký trên Hệ thống */}
-      <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className={`rounded-2xl p-4 sm:p-5 space-y-4 shadow-md ${activeTheme?.adminHeaderClass || "bg-slate-900 text-white"}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-bold text-base sm:text-lg flex items-center gap-2">

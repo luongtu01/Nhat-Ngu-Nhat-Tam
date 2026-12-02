@@ -167,6 +167,9 @@ export async function processAndModerateImage(file, { maxDim = 900, quality = 0.
 
   const dataUrl = canvas.toDataURL('image/jpeg', quality);
   const skinRatio = analyzeSkinRatioHeuristic(canvas);
+  // Giải phóng bộ nhớ canvas ngay lập tức cho iOS Safari
+  canvas.width = 0;
+  canvas.height = 0;
 
   // 2. Gọi AI Vision kiểm duyệt phía server (/api/moderate-image)
   try {
