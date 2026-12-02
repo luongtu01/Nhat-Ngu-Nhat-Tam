@@ -23,6 +23,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 1c. Kho lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn (Tên hiển thị, Giới tính, Giới thiệu bản thân, Mục tiêu học tập)
+    match /profiles/{userId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string
+                            && request.resource.data.name.size() > 0
+                            && request.resource.data.name.size() <= 100
+                            && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 1000))
+                            && (!('studyGoal' in request.resource.data) || (request.resource.data.studyGoal is string && request.resource.data.studyGoal.size() <= 300));
+      allow delete: if false;
+    }
+
     // 2. Bài đăng cộng đồng chung
     match /posts/{postId} {
       allow read: if true;

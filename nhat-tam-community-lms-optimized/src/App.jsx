@@ -31,6 +31,15 @@ import {
   subscribeAvatarsFromFirestore
 } from './lib/avatarStore';
 import {
+  loadAllProfilesFromIndexedDb,
+  loadProfileMapFromLocal,
+  persistProfilePermanently,
+  resolveBestProfile,
+  saveProfileToIndexedDb,
+  saveProfileToLocalMap,
+  subscribeProfilesFromFirestore
+} from './lib/profileStore';
+import {
   createPost,
   subscribePosts,
   updatePostInFirestore,
@@ -101,22 +110,28 @@ function TabLoadingFallback({ label }) {
   );
 }
 
-function hydrateUsers(rawUsers, avatarMap = {}) {
+function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
   const list = Array.isArray(rawUsers) && rawUsers.length > 0 ? rawUsers : INITIAL_USERS;
   const byId = new Map();
   list.forEach((u) => {
     if (!u || !u.id) return;
     const resolvedAvatar = resolveBestAvatar(u, avatarMap);
-    const cachedRec = avatarMap?.[u.id];
+    const cachedAvatar = avatarMap?.[u.id];
     const resolvedAvatarTs = Math.max(
       typeof u.avatarUpdatedAt === 'number' ? u.avatarUpdatedAt : 0,
-      typeof cachedRec?.avatarUpdatedAt === 'number' ? cachedRec.avatarUpdatedAt : 0
+      typeof cachedAvatar?.avatarUpdatedAt === 'number' ? cachedAvatar.avatarUpdatedAt : 0
     );
+    const resolvedProf = resolveBestProfile(u, profileMap);
+
     byId.set(u.id, {
       ...u,
+      name: resolvedProf.name,
+      gender: resolvedProf.gender,
+      bio: resolvedProf.bio,
+      studyGoal: resolvedProf.studyGoal,
+      profileUpdatedAt: resolvedProf.profileUpdatedAt,
       systemRole: normalizeRole(u.systemRole),
       accessStatus: u.accessStatus || 'active',
-      gender: u.gender || 'Khác',
       avatarUrl: resolvedAvatar,
       avatarUpdatedAt: resolvedAvatarTs,
       lessonAccessApproved: Boolean(u.lessonAccessApproved),
@@ -132,10 +147,18 @@ function hydrateUsers(rawUsers, avatarMap = {}) {
   );
   const missingDefaults = INITIAL_USERS
     .filter((defUser) => !existingUsernames.has(defUser.username.toLowerCase()))
-    .map((defUser) => ({
-      ...defUser,
-      avatarUrl: resolveBestAvatar(defUser, avatarMap)
-    }));
+    .map((defUser) => {
+      const resolvedProf = resolveBestProfile(defUser, profileMap);
+      return {
+        ...defUser,
+        name: resolvedProf.name,
+        gender: resolvedProf.gender,
+        bio: resolvedProf.bio,
+        studyGoal: resolvedProf.studyGoal,
+        profileUpdatedAt: resolvedProf.profileUpdatedAt,
+        avatarUrl: resolveBestAvatar(defUser, avatarMap)
+      };
+    });
   if (missingDefaults.length > 0) {
     return [...missingDefaults, ...normalized];
   }
@@ -155,12 +178,17 @@ export default function App() {
   const [lang, setLang] = useState(() => loadLocalState('nt_lang_v14', 'vi'));
   const t = TRANSLATIONS[lang] || TRANSLATIONS.vi;
 
-  // Kho Avatar bền vững (Firestore + IndexedDB + localStorage) chống mất ảnh trên iOS & Android
+  // Kho Avatar & Hồ sơ cá nhân bền vững (Firestore + IndexedDB + localStorage) trên iOS & Android
   const avatarMapRef = useRef(loadAvatarMapFromLocal());
+  const profileMapRef = useRef(loadProfileMapFromLocal());
 
   // Dữ liệu đồng bộ thời gian thực qua Firestore + bộ đệm localStorage
   const [users, setUsers] = useState(() =>
-    hydrateUsers(loadLocalState('nt_users_v8', INITIAL_USERS), avatarMapRef.current)
+    hydrateUsers(
+      loadLocalState('nt_users_v8', INITIAL_USERS),
+      avatarMapRef.current,
+      profileMapRef.current
+    )
   );
   const [currentUserId, setCurrentUserId] = useState(() => loadAuthSession());
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
@@ -349,21 +377,43 @@ export default function App() {
   }, []);
 
   // Persist local caches
-  // Nạp kho Avatar từ IndexedDB ngay khi mở app trên iOS / Android
+  // Nạp kho Avatar & Hồ sơ cá nhân từ IndexedDB ngay khi mở app trên iOS / Android
   useEffect(() => {
     let active = true;
-    loadAllAvatarsFromIndexedDb().then((idbMap) => {
-      if (!active || !idbMap || Object.keys(idbMap).length === 0) return;
-      const merged = { ...avatarMapRef.current };
-      Object.entries(idbMap).forEach(([uid, rec]) => {
-        const prev = merged[uid];
-        if (!prev || (rec.avatarUpdatedAt || 0) >= (prev.avatarUpdatedAt || 0)) {
-          merged[uid] = rec;
+    Promise.all([loadAllAvatarsFromIndexedDb(), loadAllProfilesFromIndexedDb()]).then(
+      ([idbAvatars, idbProfiles]) => {
+        if (!active) return;
+        let changed = false;
+
+        if (idbAvatars && Object.keys(idbAvatars).length > 0) {
+          const mergedAv = { ...avatarMapRef.current };
+          Object.entries(idbAvatars).forEach(([uid, rec]) => {
+            const prev = mergedAv[uid];
+            if (!prev || (rec.avatarUpdatedAt || 0) >= (prev.avatarUpdatedAt || 0)) {
+              mergedAv[uid] = rec;
+              changed = true;
+            }
+          });
+          avatarMapRef.current = mergedAv;
         }
-      });
-      avatarMapRef.current = merged;
-      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current));
-    });
+
+        if (idbProfiles && Object.keys(idbProfiles).length > 0) {
+          const mergedPr = { ...profileMapRef.current };
+          Object.entries(idbProfiles).forEach(([uid, rec]) => {
+            const prev = mergedPr[uid];
+            if (!prev || (rec.profileUpdatedAt || 0) >= (prev.profileUpdatedAt || 0)) {
+              mergedPr[uid] = rec;
+              changed = true;
+            }
+          });
+          profileMapRef.current = mergedPr;
+        }
+
+        if (changed) {
+          setUsers((prev) => hydrateUsers(prev, avatarMapRef.current, profileMapRef.current));
+        }
+      }
+    );
     return () => { active = false; };
   }, []);
 
@@ -442,7 +492,32 @@ export default function App() {
         }
       });
 
-      setUsers(hydrateUsers(cloudUsers, avatarMapRef.current));
+      // Đồng bộ hồ sơ cá nhân từ cloudUsers vào bộ đệm bền vững trên máy
+      cloudUsers.forEach((cu) => {
+        if (!cu?.id) return;
+        const existingPr = profileMapRef.current[cu.id];
+        const cuPrTs = typeof cu.profileUpdatedAt === 'number' ? cu.profileUpdatedAt : 0;
+        const exPrTs = typeof existingPr?.profileUpdatedAt === 'number' ? existingPr.profileUpdatedAt : 0;
+        if (cuPrTs > exPrTs || (!existingPr && cu.name)) {
+          const prRec = {
+            userId: cu.id,
+            username: cu.username || '',
+            name: cu.name || '',
+            gender: cu.gender || 'Khác',
+            bio: cu.bio || '',
+            studyGoal: cu.studyGoal || '',
+            profileUpdatedAt: cuPrTs
+          };
+          profileMapRef.current = { ...profileMapRef.current, [cu.id]: prRec };
+          saveProfileToLocalMap(prRec);
+          saveProfileToIndexedDb(prRec);
+        } else if (existingPr && exPrTs > cuPrTs) {
+          // Nếu máy vừa sửa hồ sơ lúc mất mạng và mới có mạng lại -> tự đẩy bản mới nhất lên Firestore
+          persistProfilePermanently({ ...cu, ...existingPr }, existingPr);
+        }
+      });
+
+      setUsers(hydrateUsers(cloudUsers, avatarMapRef.current, profileMapRef.current));
     });
 
     const unsubAvatars = subscribeAvatarsFromFirestore((cloudAvatarMap) => {
@@ -458,7 +533,23 @@ export default function App() {
         }
       });
       avatarMapRef.current = merged;
-      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current));
+      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current, profileMapRef.current));
+    });
+
+    const unsubProfiles = subscribeProfilesFromFirestore((cloudProfileMap) => {
+      const merged = { ...profileMapRef.current };
+      Object.entries(cloudProfileMap).forEach(([uid, rec]) => {
+        const prev = merged[uid];
+        const recTs = typeof rec.profileUpdatedAt === 'number' ? rec.profileUpdatedAt : 0;
+        const prevTs = typeof prev?.profileUpdatedAt === 'number' ? prev.profileUpdatedAt : 0;
+        if (!prev || recTs >= prevTs) {
+          merged[uid] = rec;
+          saveProfileToLocalMap(rec);
+          saveProfileToIndexedDb(rec);
+        }
+      });
+      profileMapRef.current = merged;
+      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current, profileMapRef.current));
     });
 
     const unsubFriends = subscribeFriendRequestsFromFirestore((cloudFr) => {
@@ -482,6 +573,7 @@ export default function App() {
     return () => {
       unsubUsers();
       unsubAvatars();
+      unsubProfiles();
       unsubFriends();
       unsubChats();
       unsubGroups();
@@ -870,12 +962,26 @@ export default function App() {
   );
 
   const handleCompleteOnboarding = useCallback(
-    (profilePatch) => {
+    async (profilePatch) => {
       if (!currentUser) return;
+      const stamped = { ...profilePatch, profileUpdatedAt: Date.now() };
+      const updatedUser = { ...currentUser, ...stamped };
+      profileMapRef.current = {
+        ...profileMapRef.current,
+        [currentUser.id]: {
+          userId: currentUser.id,
+          username: updatedUser.username || '',
+          name: updatedUser.name || '',
+          gender: updatedUser.gender || 'Khác',
+          bio: updatedUser.bio || '',
+          studyGoal: updatedUser.studyGoal || '',
+          profileUpdatedAt: stamped.profileUpdatedAt
+        }
+      };
       setUsers((prev) =>
-        prev.map((u) => (u.id === currentUser.id ? { ...u, ...profilePatch } : u))
+        prev.map((u) => (u.id === currentUser.id ? updatedUser : u))
       );
-      updateUserInFirestore(currentUser.id, profilePatch, { ...currentUser, ...profilePatch });
+      await persistProfilePermanently(updatedUser, stamped);
       showToast('✓ ' + t.common.save);
     },
     [currentUser, showToast, t.common.save]
@@ -956,11 +1062,35 @@ export default function App() {
         return res;
       }
 
-      await updateUserInFirestore(uid, enrichedPatch, mergedUser);
-      showToast('✓ ' + t.common.save);
-      return { ok: true, cloudSaved: true };
+      const profTs = enrichedPatch.profileUpdatedAt || nowMs;
+      const profPatch = { ...enrichedPatch, profileUpdatedAt: profTs };
+      const fullProfUser = { ...mergedUser, ...profPatch };
+
+      profileMapRef.current = {
+        ...profileMapRef.current,
+        [uid]: {
+          userId: uid,
+          username: fullProfUser.username || '',
+          name: fullProfUser.name || '',
+          gender: fullProfUser.gender || 'Khác',
+          bio: fullProfUser.bio || '',
+          studyGoal: fullProfUser.studyGoal || '',
+          profileUpdatedAt: profTs
+        }
+      };
+
+      setUsers((prev) => prev.map((u) => (u.id === uid ? { ...u, ...profPatch } : u)));
+      setProfileUser((prev) => (prev && prev.id === uid ? { ...prev, ...profPatch } : prev));
+
+      const res = await persistProfilePermanently(fullProfUser, profPatch);
+      showToast(
+        res.cloudSaved
+          ? 'Đã lưu thông tin hồ sơ vĩnh viễn!'
+          : 'Đã lưu thông tin hồ sơ trên thiết bị!'
+      );
+      return res;
     },
-    [users, showToast, t.common.save]
+    [users, showToast]
   );
 
   // --- VIOLATION LOGGING ---
@@ -1615,7 +1745,7 @@ export default function App() {
   );
 
   const handleAdminEditUser = useCallback(
-    (targetUid, patch) => {
+    async (targetUid, patch) => {
       if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) return;
       const target = users.find((u) => u.id === targetUid);
       if (!target) return;
@@ -1625,9 +1755,23 @@ export default function App() {
       ) {
         return;
       }
-      setUsers((prev) => prev.map((u) => (u.id === targetUid ? { ...u, ...patch } : u)));
-      updateUserInFirestore(targetUid, patch, { ...target, ...patch });
-      showToast(`✓ ${target.name}`);
+      const stamped = { ...patch, profileUpdatedAt: Date.now() };
+      const updatedUser = { ...target, ...stamped };
+      profileMapRef.current = {
+        ...profileMapRef.current,
+        [targetUid]: {
+          userId: targetUid,
+          username: updatedUser.username || '',
+          name: updatedUser.name || '',
+          gender: updatedUser.gender || 'Khác',
+          bio: updatedUser.bio || '',
+          studyGoal: updatedUser.studyGoal || '',
+          profileUpdatedAt: stamped.profileUpdatedAt
+        }
+      };
+      setUsers((prev) => prev.map((u) => (u.id === targetUid ? updatedUser : u)));
+      await persistProfilePermanently(updatedUser, stamped);
+      showToast(`✓ ${updatedUser.name}`);
     },
     [currentUser, users, showToast]
   );

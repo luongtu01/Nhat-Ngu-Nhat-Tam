@@ -340,6 +340,7 @@ export function FeedTab({
               (post.authorId && u.id === post.authorId) ||
               (post.authorUsername && u.username === post.authorUsername)
           );
+          const displayAuthorName = authorObj?.name || post.author || 'Thành viên';
           const displayBadge = getCommunityRoleLabel(authorObj, post.roleBadge, t);
           const avatarSrc = authorObj?.avatarUrl || post.authorAvatar || '';
           const authorOnline = isUserOnlineNow(authorObj);
@@ -368,12 +369,12 @@ export function FeedTab({
                     {avatarSrc ? (
                       <img
                         src={avatarSrc}
-                        alt={post.author}
+                        alt={displayAuthorName}
                         className="w-9 h-9 rounded-xl object-cover border border-slate-200"
                       />
                     ) : (
                       <div className={`w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center ${activeTheme?.softBtnClass || 'bg-rose-50 text-rose-700'}`}>
-                        {(post.author || 'U').slice(0, 1).toUpperCase()}
+                        {displayAuthorName.slice(0, 1).toUpperCase()}
                       </div>
                     )}
                     {authorOnline && (
@@ -391,7 +392,7 @@ export function FeedTab({
                         onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
                         className="font-bold text-sm text-slate-900 hover:underline inline-flex items-center gap-1.5"
                       >
-                        <span>{post.author}</span>
+                        <span>{displayAuthorName}</span>
                       </button>
                       <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeCls}`}>
                         {displayBadge}

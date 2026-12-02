@@ -1,4 +1,4 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.7` / `v14.7`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.8` / `v14.8`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
@@ -31,3 +31,6 @@
 - **Lưu trữ Avatar 3 tầng (`src/lib/avatarStore.js` + `firestore.rules`):** Lưu đồng thời lên **Firebase Firestore** (cả `users/{id}` đầy đủ định danh lẫn kho riêng `avatars/{id}`), **IndexedDB** (vượt giới hạn 5MB `localStorage` trên iPhone/Android) và bộ đệm `localStorage` để ảnh Avatar của tất cả user luôn tồn tại vĩnh viễn trên mọi thiết bị cho tới khi người dùng tự đổi/gỡ ảnh.
 - **Tối ưu giải mã & nén ảnh cho iOS / Android (`src/lib/imageUtils.js`):** Hỗ trợ nhận diện cả ảnh có `file.type` rỗng / HEIC trên thư viện điện thoại, giải mã qua `createImageBitmap` / `ObjectURL` (không tràn RAM Safari) và nén thích ứng 240×240 JPEG ≤ 55KB.
 - **Hiển thị Avatar đồng bộ khắp ứng dụng:** Tự đồng bộ `UserProfileModal` với dữ liệu thời gian thực và hiển thị ảnh Avatar trên cả danh sách **Bạn bè / Đang online** (`FriendsChatModal.jsx`).
+
+## Lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn trong bản v14.8 (`v2.12.8`)
+- **Kho lưu trữ Hồ sơ 3 tầng (`src/lib/profileStore.js` + `firestore.rules`):** Tất cả tài khoản user có thể tự do chỉnh sửa **`Tên hiển thị`**, **`Giới tính`**, **`Giới thiệu bản thân`**, và **`Mục tiêu học tập`**. Dữ liệu được lưu đồng thời lên **Firebase Firestore** (cả `users/{id}` lẫn `profiles/{id}`), **IndexedDB**, và **`localStorage`** kèm dấu thời gian `profileUpdatedAt` để giữ nguyên vĩnh viễn trên mọi thiết bị cho tới khi chính user tự cập nhật mới hoặc tự thay đổi.

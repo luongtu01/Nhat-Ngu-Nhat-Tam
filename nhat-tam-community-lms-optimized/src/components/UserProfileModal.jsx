@@ -32,15 +32,21 @@ export function UserProfileModal({
   const [studyGoal, setStudyGoal] = useState(targetUser.studyGoal || '');
   const [avatarUrl, setAvatarUrl] = useState(targetUser.avatarUrl || '');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
 
-  // Đồng bộ lại Avatar và thông tin khi dữ liệu từ Firestore / IndexedDB tải về
+  // Đồng bộ lại Avatar từ Firestore / IndexedDB
   useEffect(() => {
     setAvatarUrl(targetUser.avatarUrl || '');
+  }, [targetUser.id, targetUser.avatarUrl]);
+
+  // Chỉ đồng bộ 4 trường thông tin hồ sơ khi không đang mở form chỉnh sửa (tránh ghi đè lúc user đang gõ)
+  useEffect(() => {
+    if (editing) return;
     setName(targetUser.name || '');
     setGender(targetUser.gender || 'Khác');
     setBio(targetUser.bio || '');
     setStudyGoal(targetUser.studyGoal || '');
-  }, [targetUser.id, targetUser.avatarUrl, targetUser.name, targetUser.gender, targetUser.bio, targetUser.studyGoal]);
+  }, [editing, targetUser.id, targetUser.name, targetUser.gender, targetUser.bio, targetUser.studyGoal]);
 
   const roleMeta = ROLE_META[targetUser.systemRole] || ROLE_META.normal_user;
   const joinedClasses = classes.filter(
@@ -100,17 +106,22 @@ export function UserProfileModal({
     }
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    onUpdateProfile(targetUser.id, {
-      name: name.trim(),
-      gender,
-      bio: bio.trim(),
-      studyGoal: studyGoal.trim(),
-      avatarUrl
-    });
-    setEditing(false);
+    if (!name.trim() || savingProfile) return;
+    setSavingProfile(true);
+    try {
+      await onUpdateProfile(targetUser.id, {
+        name: name.trim(),
+        gender,
+        bio: bio.trim(),
+        studyGoal: studyGoal.trim(),
+        profileUpdatedAt: Date.now()
+      });
+      setEditing(false);
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   // Chặn tuyệt đối thao tác copy / cắt / chuột phải khi xem hồ sơ user khác
@@ -332,7 +343,7 @@ export function UserProfileModal({
                   maxLength={500}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Viết vài dòng giới thiệu về bản thân..."
+                  placeholder="Nhập giới thiệu bản thân của bạn..."
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                 />
               </div>
@@ -342,6 +353,7 @@ export function UserProfileModal({
                   type="text"
                   value={studyGoal}
                   onChange={(e) => setStudyGoal(e.target.value)}
+                  placeholder="Nhập mục tiêu học tập của bạn (VD: Đỗ JLPT N2, 介護福祉士...)"
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                 />
               </div>
@@ -355,10 +367,15 @@ export function UserProfileModal({
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
+                  disabled={savingProfile || !name.trim()}
+                  className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
                 >
-                  <Check className="w-4 h-4" />
-                  <span>Lưu hồ sơ</span>
+                  {savingProfile ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                  <span>{savingProfile ? 'Đang lưu...' : 'Lưu hồ sơ'}</span>
                 </button>
               </div>
             </form>
