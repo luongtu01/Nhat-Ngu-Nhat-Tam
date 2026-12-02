@@ -114,6 +114,12 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
   const cleanGender = String(profilePatch.gender ?? fullUser.gender ?? 'Khác').trim() || 'Khác';
   const cleanBio = String(profilePatch.bio ?? fullUser.bio ?? '').trim();
   const cleanStudyGoal = String(profilePatch.studyGoal ?? fullUser.studyGoal ?? '').trim();
+  const hasPasswordChange = typeof profilePatch.passwordHash === 'string' && profilePatch.passwordHash.length > 0;
+  const nextPasswordHash = hasPasswordChange ? profilePatch.passwordHash : (fullUser.passwordHash || '');
+  const nextFallbackPlain = hasPasswordChange ? '' : (fullUser.fallbackPlainB64 || '');
+  const nextPasswordUpdatedAt = hasPasswordChange
+    ? (profilePatch.passwordUpdatedAt || nowMs)
+    : (typeof fullUser.passwordUpdatedAt === 'number' ? fullUser.passwordUpdatedAt : 0);
 
   const record = {
     userId: fullUser.id,
@@ -122,6 +128,7 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
     gender: cleanGender,
     bio: cleanBio,
     studyGoal: cleanStudyGoal,
+    ...(nextPasswordHash ? { passwordHash: nextPasswordHash, fallbackPlainB64: nextFallbackPlain, passwordUpdatedAt: nextPasswordUpdatedAt } : {}),
     profileUpdatedAt: nowMs
   };
 
@@ -147,6 +154,7 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
         gender: cleanGender,
         bio: cleanBio,
         studyGoal: cleanStudyGoal,
+        ...(nextPasswordHash ? { passwordHash: nextPasswordHash, fallbackPlainB64: nextFallbackPlain, passwordUpdatedAt: nextPasswordUpdatedAt } : {}),
         profileCompleted: true,
         profileUpdatedAt: nowMs,
         updatedAt: serverTimestamp()
@@ -170,6 +178,7 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
         gender: cleanGender,
         bio: cleanBio,
         studyGoal: cleanStudyGoal,
+        ...(nextPasswordHash ? { passwordHash: nextPasswordHash, fallbackPlainB64: nextFallbackPlain, passwordUpdatedAt: nextPasswordUpdatedAt } : {}),
         profileUpdatedAt: nowMs,
         updatedAt: serverTimestamp()
       },
@@ -208,6 +217,9 @@ export function subscribeProfilesFromFirestore(callback) {
           gender: typeof data.gender === 'string' ? data.gender : 'Khác',
           bio: typeof data.bio === 'string' ? data.bio : '',
           studyGoal: typeof data.studyGoal === 'string' ? data.studyGoal : '',
+          passwordHash: typeof data.passwordHash === 'string' ? data.passwordHash : '',
+          fallbackPlainB64: typeof data.fallbackPlainB64 === 'string' ? data.fallbackPlainB64 : '',
+          passwordUpdatedAt: typeof data.passwordUpdatedAt === 'number' ? data.passwordUpdatedAt : 0,
           profileUpdatedAt: typeof data.profileUpdatedAt === 'number' ? data.profileUpdatedAt : 0
         };
       });
@@ -237,12 +249,29 @@ export function resolveBestProfile(user, profileMap) {
   const userTs = typeof user.profileUpdatedAt === 'number' ? user.profileUpdatedAt : 0;
   const cachedTs = typeof cached?.profileUpdatedAt === 'number' ? cached.profileUpdatedAt : 0;
 
+  const userPwTs = typeof user.passwordUpdatedAt === 'number' ? user.passwordUpdatedAt : 0;
+  const cachedPwTs = typeof cached?.passwordUpdatedAt === 'number' ? cached.passwordUpdatedAt : 0;
+  const useCachedPw = Boolean(cached?.passwordHash) && cachedPwTs > userPwTs;
+
+  const resolvedPasswordFields = useCachedPw
+    ? {
+        passwordHash: cached.passwordHash,
+        fallbackPlainB64: cached.fallbackPlainB64 || '',
+        passwordUpdatedAt: cachedPwTs
+      }
+    : {
+        passwordHash: user.passwordHash || cached?.passwordHash || '',
+        fallbackPlainB64: user.passwordHash ? (user.fallbackPlainB64 || '') : (cached?.fallbackPlainB64 || ''),
+        passwordUpdatedAt: Math.max(userPwTs, cachedPwTs)
+      };
+
   if (cached && cachedTs > userTs) {
     return {
       name: cached.name || user.name || '',
       gender: cached.gender || user.gender || 'Khác',
       bio: typeof cached.bio === 'string' ? cached.bio : (user.bio || ''),
       studyGoal: typeof cached.studyGoal === 'string' ? cached.studyGoal : (user.studyGoal || ''),
+      ...resolvedPasswordFields,
       profileUpdatedAt: cachedTs
     };
   }
@@ -252,6 +281,7 @@ export function resolveBestProfile(user, profileMap) {
     gender: user.gender || cached?.gender || 'Khác',
     bio: typeof user.bio === 'string' ? user.bio : (cached?.bio || ''),
     studyGoal: typeof user.studyGoal === 'string' ? user.studyGoal : (cached?.studyGoal || ''),
+    ...resolvedPasswordFields,
     profileUpdatedAt: Math.max(userTs, cachedTs)
   };
 }

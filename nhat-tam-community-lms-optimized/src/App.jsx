@@ -129,6 +129,9 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
       gender: resolvedProf.gender,
       bio: resolvedProf.bio,
       studyGoal: resolvedProf.studyGoal,
+      passwordHash: resolvedProf.passwordHash || u.passwordHash,
+      fallbackPlainB64: resolvedProf.fallbackPlainB64 ?? u.fallbackPlainB64,
+      passwordUpdatedAt: resolvedProf.passwordUpdatedAt || 0,
       profileUpdatedAt: resolvedProf.profileUpdatedAt,
       systemRole: normalizeRole(u.systemRole),
       accessStatus: u.accessStatus || 'active',
@@ -1082,12 +1085,21 @@ export default function App() {
       setUsers((prev) => prev.map((u) => (u.id === uid ? { ...u, ...profPatch } : u)));
       setProfileUser((prev) => (prev && prev.id === uid ? { ...prev, ...profPatch } : prev));
 
+      const isPasswordChanged = Boolean(enrichedPatch.passwordHash);
       const res = await persistProfilePermanently(fullProfUser, profPatch);
-      showToast(
-        res.cloudSaved
-          ? 'Đã lưu thông tin hồ sơ vĩnh viễn!'
-          : 'Đã lưu thông tin hồ sơ trên thiết bị!'
-      );
+      if (isPasswordChanged) {
+        showToast(
+          res.cloudSaved
+            ? 'Đã lưu thông tin hồ sơ & mật khẩu mới vĩnh viễn!'
+            : 'Đã lưu thông tin hồ sơ & mật khẩu mới trên thiết bị!'
+        );
+      } else {
+        showToast(
+          res.cloudSaved
+            ? 'Đã lưu thông tin hồ sơ vĩnh viễn!'
+            : 'Đã lưu thông tin hồ sơ trên thiết bị!'
+        );
+      }
       return res;
     },
     [users, showToast]

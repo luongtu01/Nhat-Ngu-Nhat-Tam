@@ -1,11 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  User, Edit3, Check, X, ShieldCheck, Flag, BookOpen,
-  UserPlus, MessageSquare, Camera, Loader2, Trash2
+  User, Edit3, Check, X, ShieldCheck, BookOpen,
+  UserPlus, MessageSquare, Camera, Loader2, Trash2, KeyRound
 } from 'lucide-react';
 import { GENDER_OPTIONS, MEMBER_TYPE_LABELS, ROLE_META } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { maskSensitiveContact, processAndModerateImage } from '../lib/imageUtils';
+import { hashPassword } from '../lib/storage';
+
+// Chỉ cho phép chữ cái không dấu và chữ số (tối thiểu 6 ký tự, không chứa ký tự đặc biệt)
+const VALID_NEW_PASSWORD_REGEX = /^[a-zA-Z0-9]+$/;
 
 export function UserProfileModal({
   targetUser,
@@ -17,7 +21,6 @@ export function UserProfileModal({
   onSendFriendRequest,
   onRespondFriendRequest,
   onOpenChatWithUser,
-  onReportUser,
   onOpenPolicy,
   onClose,
   showToast
@@ -33,6 +36,13 @@ export function UserProfileModal({
   const [avatarUrl, setAvatarUrl] = useState(targetUser.avatarUrl || '');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+
+  // Mục "Thay đổi mật khẩu mới" (tùy chọn theo sở thích của user)
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   // Đồng bộ lại Avatar từ Firestore / IndexedDB
   useEffect(() => {
@@ -52,6 +62,24 @@ export function UserProfileModal({
   const joinedClasses = classes.filter(
     (c) => c.teacherIds.includes(targetUser.id) || c.studentIds.includes(targetUser.id)
   );
+
+  const resetPasswordFields = () => {
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setShowNewPassword(false);
+    setShowConfirmNewPassword(false);
+    setPasswordError('');
+  };
+
+  const handleOpenEdit = () => {
+    resetPasswordFields();
+    setEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    resetPasswordFields();
+    setEditing(false);
+  };
 
   const handleAvatarFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -106,9 +134,70 @@ export function UserProfileModal({
     }
   };
 
+  const handleNewPasswordChange = (val) => {
+    setNewPassword(val);
+    if (!val) {
+      setConfirmNewPassword('');
+      setPasswordError('');
+      return;
+    }
+    if (!VALID_NEW_PASSWORD_REGEX.test(val)) {
+      setPasswordError('Mật khẩu mới không được chứa ký tự đặc biệt (chỉ dùng chữ không dấu và số).');
+    } else if (val.length < 6) {
+      setPasswordError('Mật khẩu mới phải có tối thiểu 6 chữ số / ký tự.');
+    } else if (confirmNewPassword && val !== confirmNewPassword) {
+      setPasswordError('Xác nhận mật khẩu mới chưa khớp.');
+    } else {
+      setPasswordError('');
+    }
+  };
+
+  const handleConfirmNewPasswordChange = (val) => {
+    setConfirmNewPassword(val);
+    if (!newPassword) {
+      setPasswordError('');
+      return;
+    }
+    if (!VALID_NEW_PASSWORD_REGEX.test(newPassword)) {
+      setPasswordError('Mật khẩu mới không được chứa ký tự đặc biệt (chỉ dùng chữ không dấu và số).');
+    } else if (newPassword.length < 6) {
+      setPasswordError('Mật khẩu mới phải có tối thiểu 6 chữ số / ký tự.');
+    } else if (val !== newPassword) {
+      setPasswordError('Xác nhận mật khẩu mới chưa khớp.');
+    } else {
+      setPasswordError('');
+    }
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     if (!name.trim() || savingProfile) return;
+
+    const trimmedNewPw = newPassword.trim();
+    let passwordPatch = {};
+
+    if (trimmedNewPw.length > 0) {
+      if (!VALID_NEW_PASSWORD_REGEX.test(trimmedNewPw)) {
+        setPasswordError('Mật khẩu mới không được chứa ký tự đặc biệt (chỉ dùng chữ không dấu và số).');
+        return;
+      }
+      if (trimmedNewPw.length < 6) {
+        setPasswordError('Mật khẩu mới phải có tối thiểu 6 chữ số / ký tự.');
+        return;
+      }
+      if (trimmedNewPw !== confirmNewPassword.trim()) {
+        setPasswordError('Xác nhận mật khẩu mới chưa khớp. Vui lòng kiểm tra lại.');
+        return;
+      }
+
+      const hashedNewPw = await hashPassword(trimmedNewPw);
+      passwordPatch = {
+        passwordHash: hashedNewPw,
+        fallbackPlainB64: '',
+        passwordUpdatedAt: Date.now()
+      };
+    }
+
     setSavingProfile(true);
     try {
       await onUpdateProfile(targetUser.id, {
@@ -116,8 +205,10 @@ export function UserProfileModal({
         gender,
         bio: bio.trim(),
         studyGoal: studyGoal.trim(),
+        ...passwordPatch,
         profileUpdatedAt: Date.now()
       });
+      resetPasswordFields();
       setEditing(false);
     } finally {
       setSavingProfile(false);
@@ -214,7 +305,7 @@ export function UserProfileModal({
             {isSelf && !editing && (
               <button
                 type="button"
-                onClick={() => setEditing(true)}
+                onClick={handleOpenEdit}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg shrink-0"
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -315,6 +406,7 @@ export function UserProfileModal({
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                 />
               </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Giới tính</label>
                 <div className="grid grid-cols-3 gap-2">
@@ -334,6 +426,7 @@ export function UserProfileModal({
                   ))}
                 </div>
               </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Giới thiệu bản thân ({bio.length}/500)
@@ -347,6 +440,7 @@ export function UserProfileModal({
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                 />
               </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Mục tiêu học tập</label>
                 <input
@@ -357,17 +451,91 @@ export function UserProfileModal({
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                 />
               </div>
+
+              {/* MỤC THAY ĐỔI MẬT KHẨU MỚI (TÙY CHỌN CHO TẤT CẢ USER) */}
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  <label className="text-xs font-bold text-slate-800">
+                    Thay đổi mật khẩu mới
+                  </label>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-snug">
+                  Tùy chọn (bỏ trống nếu giữ mật khẩu cũ). Tối thiểu 6 chữ số / ký tự và không chứa ký tự đặc biệt.
+                </p>
+
+                {/* Ô nhập mật khẩu mới có icon 👁 ở ngoài cùng bên phải */}
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => handleNewPasswordChange(e.target.value)}
+                    placeholder="Nhập mật khẩu mới..."
+                    className="w-full pl-3 pr-11 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    aria-label={showNewPassword ? 'Ẩn mật khẩu mới' : 'Hiện mật khẩu mới'}
+                    aria-pressed={showNewPassword}
+                    title={showNewPassword ? 'Ẩn mật khẩu mới' : 'Hiện mật khẩu mới'}
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-base leading-none select-none transition ${
+                      showNewPassword
+                        ? 'bg-rose-100 ring-1 ring-rose-300'
+                        : 'opacity-70 hover:opacity-100 hover:bg-slate-100'
+                    }`}
+                  >
+                    👁
+                  </button>
+                </div>
+
+                {/* Ô xác nhận mật khẩu mới (hiện ngay khi user nhập mật khẩu mới, cũng có 👁) */}
+                {newPassword.length > 0 && (
+                  <div className="relative">
+                    <input
+                      type={showConfirmNewPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={confirmNewPassword}
+                      onChange={(e) => handleConfirmNewPasswordChange(e.target.value)}
+                      placeholder="Nhập lại mật khẩu mới để xác nhận..."
+                      className="w-full pl-3 pr-11 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmNewPassword((v) => !v)}
+                      aria-label={showConfirmNewPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'}
+                      aria-pressed={showConfirmNewPassword}
+                      title={showConfirmNewPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'}
+                      className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-base leading-none select-none transition ${
+                        showConfirmNewPassword
+                          ? 'bg-rose-100 ring-1 ring-rose-300'
+                          : 'opacity-70 hover:opacity-100 hover:bg-slate-100'
+                      }`}
+                    >
+                      👁
+                    </button>
+                  </div>
+                )}
+
+                {passwordError && (
+                  <p className="text-[11px] font-semibold text-rose-600 leading-snug">
+                    {passwordError}
+                  </p>
+                )}
+              </div>
+
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setEditing(false)}
+                  onClick={handleCancelEdit}
                   className="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  disabled={savingProfile || !name.trim()}
+                  disabled={savingProfile || !name.trim() || Boolean(passwordError)}
                   className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
                 >
                   {savingProfile ? (
