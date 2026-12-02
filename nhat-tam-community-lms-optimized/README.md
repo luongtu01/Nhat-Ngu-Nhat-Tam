@@ -1,4 +1,4 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.9` / `v14.9`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.10` / `v14.10`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
@@ -35,5 +35,9 @@
 ## Lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn trong bản v14.8 (`v2.12.8`)
 - **Kho lưu trữ Hồ sơ 3 tầng (`src/lib/profileStore.js` + `firestore.rules`):** Tất cả tài khoản user có thể tự do chỉnh sửa **`Tên hiển thị`**, **`Giới tính`**, **`Giới thiệu bản thân`**, và **`Mục tiêu học tập`**. Dữ liệu được lưu đồng thời lên **Firebase Firestore** (cả `users/{id}` lẫn `profiles/{id}`), **IndexedDB**, và **`localStorage`** kèm dấu thời gian `profileUpdatedAt` để giữ nguyên vĩnh viễn trên mọi thiết bị cho tới khi chính user tự cập nhật mới hoặc tự thay đổi.
 
-## Tính năng Thay đổi mật khẩu mới trong mục Sửa Hồ sơ (`v2.12.9` / `v14.9`)
+## Tính năng Thay đổi mật khẩu mới trong mục Sửa Hồ sơ (`v2.12.10` / `v14.10`)
 - **Mục `"Thay đổi mật khẩu mới"` trong Hồ sơ → Sửa:** Tất cả tài khoản user đều có thể tự đổi mật khẩu mới tùy ý (bỏ trống nếu giữ nguyên mật khẩu cũ), tích hợp biểu tượng **`👁`** ở góc ngoài cùng bên phải trong ô nhập để kiểm tra ký tự chính xác, kiểm tra tối thiểu 6 chữ số/ký tự và không chứa ký tự đặc biệt, sau đó lưu đồng bộ lên Firestore + IndexedDB + `localStorage`.
+
+## Nút Thông báo nổi (`🌐`) & Tiêu đề gọn trong bản v14.10 (`v2.12.10`)
+- **Nút Thông báo nổi (`🌐`, độ mờ 60%):** Đặt cách một khoảng vừa phải ngay phía trên nút **`💬`**, tổng hợp tất cả thông báo hệ thống, hiển thị badge số thông báo chưa đọc giống nút **`💬`** và mở thẳng giao diện **Thông báo** khi nhấn.
+- **Đổi tiêu đề `"Trung tâm thông báo chi tiết"` → `"Thông báo"`** đồng bộ trên 4 ngôn ngữ (VI / JP / EN / ZH).

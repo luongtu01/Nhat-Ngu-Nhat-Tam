@@ -37,6 +37,9 @@ export function NotificationsTab({
     if (n.type === 'friend_post') {
       return { label: 'Bài viết mới từ Bạn bè', icon: Users, badgeClass: 'bg-emerald-100 text-emerald-800', iconBg: 'bg-emerald-600 text-white' };
     }
+    if (n.type === 'group_invite' || n.type === 'group_request') {
+      return { label: 'Thông báo Nhóm học tập', icon: Users, badgeClass: 'bg-purple-100 text-purple-800', iconBg: 'bg-purple-600 text-white' };
+    }
     return { label: 'Bình luận bài viết của bạn', icon: FileText, badgeClass: 'bg-amber-100 text-amber-800', iconBg: 'bg-amber-500 text-white' };
   };
 

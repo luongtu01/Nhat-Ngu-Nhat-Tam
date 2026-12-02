@@ -2274,21 +2274,40 @@ export default function App() {
         </footer>
       </main>
 
-      {/* Nút Chat nổi (💬 màu xanh lá, độ mờ 50%, cách 1 khoảng nhỏ ngay phía trên mục Quản trị) */}
-      <button
-        type="button"
-        onClick={handleOpenFloatingChat}
-        aria-label="Chat"
-        title="Chat"
-        className="fixed right-2.5 sm:right-4 md:right-6 bottom-[calc(4.35rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 w-12 h-12 rounded-full bg-green-600/50 hover:bg-green-600/80 active:scale-95 border border-green-400/50 backdrop-blur-xs shadow-lg flex items-center justify-center transition"
-      >
-        <span className="text-xl leading-none select-none opacity-85" aria-hidden="true">💬</span>
-        {unreadChatCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
-            {unreadChatCount > 99 ? '99+' : unreadChatCount}
-          </span>
-        )}
-      </button>
+      {/* Cụm nút nổi góc dưới phải: Thông báo (🌐 độ mờ 60%) phía trên Chat (💬 màu xanh lá, độ mờ 50%) */}
+      <div className="fixed right-2.5 sm:right-4 md:right-6 bottom-[calc(4.35rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 flex flex-col items-center gap-2.5">
+        {/* Nút Thông báo nổi (🌐 độ mờ 60%, mở giao diện Thông báo, hiển thị số thông báo chưa đọc) */}
+        <button
+          type="button"
+          onClick={() => handleOpenFullNotifications(null)}
+          aria-label={t.notifications.fullTitle}
+          title={t.notifications.fullTitle}
+          className="relative w-12 h-12 rounded-full bg-sky-600/60 hover:bg-sky-600/85 active:scale-95 border border-sky-400/60 backdrop-blur-xs shadow-lg flex items-center justify-center transition"
+        >
+          <span className="text-xl leading-none select-none opacity-85" aria-hidden="true">🌐</span>
+          {unreadNotificationCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
+              {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+            </span>
+          )}
+        </button>
+
+        {/* Nút Chat nổi (💬 màu xanh lá, độ mờ 50%, ngay phía trên mục Quản trị) */}
+        <button
+          type="button"
+          onClick={handleOpenFloatingChat}
+          aria-label="Chat"
+          title="Chat"
+          className="relative w-12 h-12 rounded-full bg-green-600/50 hover:bg-green-600/80 active:scale-95 border border-green-400/50 backdrop-blur-xs shadow-lg flex items-center justify-center transition"
+        >
+          <span className="text-xl leading-none select-none opacity-85" aria-hidden="true">💬</span>
+          {unreadChatCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
+              {unreadChatCount > 99 ? '99+' : unreadChatCount}
+            </span>
+          )}
+        </button>
+      </div>
 
       {/* Bottom Navigation Mobile */}
       <nav className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe backdrop-blur border-t flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto transition-colors duration-300 ${activeTheme.bottomNavClass}`}>
