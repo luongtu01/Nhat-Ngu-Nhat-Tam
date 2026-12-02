@@ -35,7 +35,6 @@ import {
   saveUserToFirestore,
   updateUserInFirestore,
   sendSnowfallPresenceSignal,
-  updatePresenceInFirestore,
   subscribeUsersFromFirestore,
   saveFriendRequestToFirestore,
   deleteFriendRequestFromFirestore,
@@ -521,7 +520,7 @@ export default function App() {
       return undefined;
     }
 
-    const beatOnline = (triggerVisualSnow = true) => {
+    const emitSnowfallOnline = (triggerVisualSnow = true) => {
       const nowMs = Date.now();
       setUsers((prev) =>
         prev.map((u) =>
@@ -543,7 +542,7 @@ export default function App() {
       }
     };
 
-    const beatOffline = () => {
+    const emitSnowfallOffline = () => {
       sendSnowfallPresenceSignal(currentUserId, false);
       try {
         const latest = loadLocalState('nt_users_v8', []);
@@ -556,40 +555,40 @@ export default function App() {
       } catch {}
     };
 
-    beatOnline(true);
-    const hbInterval = setInterval(() => {
+    emitSnowfallOnline(true);
+    const snowfallInterval = setInterval(() => {
       if (document.visibilityState === 'visible' && navigator.onLine !== false) {
-        beatOnline(true);
+        emitSnowfallOnline(true);
       }
     }, PRESENCE_SNOWFALL_INTERVAL_MS);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        beatOffline();
+        emitSnowfallOffline();
       } else {
         const validUid = loadAuthSession();
         if (!validUid) {
           setCurrentUserId(null);
           applyDeferredUpdateOnSessionEnd();
         } else {
-          beatOnline();
+          emitSnowfallOnline();
         }
       }
     };
 
-    const handleOnline = () => beatOnline();
-    const handleOffline = () => beatOffline();
+    const handleOnline = () => emitSnowfallOnline();
+    const handleOffline = () => emitSnowfallOffline();
 
-    window.addEventListener('pagehide', beatOffline);
-    window.addEventListener('beforeunload', beatOffline);
+    window.addEventListener('pagehide', emitSnowfallOffline);
+    window.addEventListener('beforeunload', emitSnowfallOffline);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearInterval(hbInterval);
-      window.removeEventListener('pagehide', beatOffline);
-      window.removeEventListener('beforeunload', beatOffline);
+      clearInterval(snowfallInterval);
+      window.removeEventListener('pagehide', emitSnowfallOffline);
+      window.removeEventListener('beforeunload', emitSnowfallOffline);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       document.removeEventListener('visibilitychange', handleVisibility);
@@ -732,7 +731,7 @@ export default function App() {
             : u
         )
       );
-      updatePresenceInFirestore(uid, true);
+      sendSnowfallPresenceSignal(uid, true);
       saveAuthSession(uid, rememberMe);
       setCurrentUserId(uid);
       setShowAuthModal(false);
@@ -760,7 +759,7 @@ export default function App() {
   const handleConfirmLogout = useCallback(async () => {
     const leavingUid = currentUserId;
     if (leavingUid) {
-      updatePresenceInFirestore(leavingUid, false);
+      sendSnowfallPresenceSignal(leavingUid, false);
       setUsers((prev) =>
         prev.map((u) => (u.id === leavingUid ? { ...u, isOnline: false } : u))
       );

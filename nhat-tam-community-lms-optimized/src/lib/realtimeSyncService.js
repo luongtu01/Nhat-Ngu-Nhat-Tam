@@ -18,7 +18,6 @@ import { isIosDevice, isAndroidDevice } from './deviceNotifications';
 // nhận diện iOS / Android / Web, và tự động chuyển Offline sau 75 giây nếu vuốt tắt app đột ngột.
 export const PRESENCE_TIMEOUT_MS = 75_000;
 export const PRESENCE_SNOWFALL_INTERVAL_MS = 25_000;
-export const PRESENCE_HEARTBEAT_MS = PRESENCE_SNOWFALL_INTERVAL_MS;
 
 export function detectDeviceOs() {
   if (isIosDevice()) return 'iOS';

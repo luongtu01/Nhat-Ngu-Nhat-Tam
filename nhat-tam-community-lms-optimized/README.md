@@ -1,11 +1,11 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.1` / `v14.1`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.2` / `v14.2`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
 ## Các nâng cấp hoàn thiện trong phiên bản v14 (`v2.12.0`)
 1. **Đồng bộ tài khoản & Trạng thái Online/Offline thời gian thực cho cả iOS & Android (`src/lib/realtimeSyncService.js` + `firestore.rules`):**
    - Toàn bộ tài khoản mới tạo được lưu trực tiếp lên Firestore (`users`) để user đăng nhập bằng ID/Mật khẩu trên mọi thiết bị và nhìn thấy/tương tác thời gian thực với cộng đồng (`friendRequests`, `chats`, `groups`, `notifications`).
-   - Cơ chế Presence Heartbeat (25s/lần, timeout 75s + `visibilitychange`/`pagehide`/`online`/`offline` + hiển thị `iOS`/`Android`/`Web`) đảm bảo trạng thái Online/Offline luôn chính xác trên cả iPhone lẫn Android.
+   - Cơ chế Presence Engine dùng duy nhất tín hiệu **"tuyết rơi"** (`snowfall`, 25s/lần, timeout 75s + `visibilitychange`/`pagehide`/`online`/`offline` + nhận diện `iOS`/`Android`/`Web`) — đã gỡ bỏ hoàn toàn tín hiệu nhịp tim (Heartbeat).
 2. **Tương tác bài viết chỉ giữ icon (`👍`, `❤️` đứng đầu, tối đa 1 icon/user):**
    - Xóa chữ `"Tương tác"`, thêm `👍` (Like) & `❤️` (Trái tim) lên trước 6 icon mặt cười vàng; mỗi user chỉ giữ 1 icon duy nhất trên bài viết (chọn icon mới sẽ tự động thay thế icon cũ).
 3. **Cập nhật nội dung Chính sách & Gỡ dòng cảnh báo watermark ở Giáo án:**

@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.12.1';
+export const APP_VERSION = '2.12.2';
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const LATEST_POLICY_VERSION = '2026.3';
 
