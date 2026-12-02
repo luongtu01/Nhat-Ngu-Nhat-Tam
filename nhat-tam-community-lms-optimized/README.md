@@ -1,4 +1,4 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.4` / `v14.4`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.5` / `v14.5`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
@@ -18,3 +18,7 @@
 ## Tối ưu giao diện bổ sung trong bản v14.4 (`v2.12.4`)
 - **Nút Chat nổi trên giao diện chính (`💬`):** Màu xanh lá cây, độ mờ 50% (`bg-green-600/50`), đặt cách một khoảng nhỏ ngay phía trên mục **Quản trị** (góc dưới phải); tự động hiển thị thông báo **bằng số** khi có tin nhắn chưa đọc và đánh dấu đã đọc ngay khi mở hội thoại.
 - **Hiển thị số người online ngay dưới icon `一心`:** Hiện gọn dạng **`on: {số người}`** ngay bên dưới logo trái tim ở Header.
+
+## Tối ưu giao diện tab Quản trị trong bản v14.5 (`v2.12.5`)
+- **Quản lý User chia 5 cột chính:** `Thành viên` | `Admin` | `Phó / Super Admin` | `Tài khoản bị báo cáo` | `Tài khoản vi phạm` — có thanh tìm kiếm **`🔍`** lọc tức thì theo tên, ID, vai trò, giới tính, mục tiêu và tùy chọn xem đủ 5 cột hoặc phóng to từng cột trên điện thoại.
+- **Quản lý lớp học chia 8 mục con:** `Lớp N5`, `Lớp N4`, `Lớp N3`, `Lớp N2`, `Lớp N1`, `Lớp 介護`, `Lớp tiếng Anh`, `Lớp tiếng Trung` — có tạo/xóa lớp theo từng mục và ô tìm kiếm `🔍` thêm/xóa Giáo viên, Học viên ngay trong từng lớp.

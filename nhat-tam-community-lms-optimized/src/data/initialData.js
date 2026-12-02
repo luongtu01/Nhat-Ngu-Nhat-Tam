@@ -138,6 +138,7 @@ export const INITIAL_REPORTS = [];
 export const INITIAL_CLASSES = [
   {
     id: 'cl1',
+    category: 'N3',
     code: 'N3A - Khóa 20',
     title: 'Lớp Ôn Thi N3 Tổng Hợp (Ngữ pháp & Đọc hiểu)',
     scheduleGroup: 'mon_wed_fri',
@@ -149,6 +150,7 @@ export const INITIAL_CLASSES = [
   },
   {
     id: 'cl2',
+    category: 'N2',
     code: 'N2B - Khóa 18',
     title: 'Lớp Luyện Nghe & Kaiwa Thực Chiến N2',
     scheduleGroup: 'tue_thu_sat',

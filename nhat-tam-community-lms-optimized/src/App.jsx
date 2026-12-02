@@ -1446,6 +1446,15 @@ export default function App() {
     [currentUser, showToast]
   );
 
+  const handleDeleteClass = useCallback(
+    (classId) => {
+      if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
+      setClasses((prev) => prev.filter((c) => c.id !== classId));
+      showToast('✓ ' + t.common.delete);
+    },
+    [currentUser, showToast, t.common.delete]
+  );
+
   const handleToggleClassMember = useCallback(
     (classId, userId, roleInClass) => {
       if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
@@ -1942,6 +1951,7 @@ export default function App() {
               reports={reports}
               violationLogs={violationLogs}
               onCreateClass={handleCreateClass}
+              onDeleteClass={handleDeleteClass}
               onToggleClassMember={handleToggleClassMember}
               onUpdateSystemRole={handleUpdateSystemRole}
               onAdminEditUser={handleAdminEditUser}

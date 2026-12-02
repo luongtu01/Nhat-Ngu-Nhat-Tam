@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.12.4';
+export const APP_VERSION = '2.12.5';
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const LATEST_POLICY_VERSION = '2026.3';
 
@@ -104,4 +104,34 @@ export function isValidGroupName(name) {
   const cleaned = String(name || '').trim();
   if (cleaned.length < 2 || cleaned.length > 50) return false;
   return GROUP_NAME_VALID_REGEX.test(cleaned);
+}
+
+
+// 8 danh mục con trong Quản lý lớp học
+export const CLASS_CATEGORIES = [
+  { id: 'N5', label: 'Lớp N5', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { id: 'N4', label: 'Lớp N4', badgeClass: 'bg-teal-50 text-teal-700 border-teal-200' },
+  { id: 'N3', label: 'Lớp N3', badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  { id: 'N2', label: 'Lớp N2', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { id: 'N1', label: 'Lớp N1', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
+  { id: 'KAIGO', label: 'Lớp 介護', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { id: 'ENGLISH', label: 'Lớp tiếng Anh', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { id: 'CHINESE', label: 'Lớp tiếng Trung', badgeClass: 'bg-red-50 text-red-700 border-red-200' }
+];
+
+export function inferClassCategory(cls) {
+  if (!cls) return 'N3';
+  if (cls.category && CLASS_CATEGORIES.some((c) => c.id === cls.category)) {
+    return cls.category;
+  }
+  const text = `${cls.code || ''} ${cls.title || ''}`.toUpperCase();
+  if (text.includes('介護') || text.includes('KAIGO')) return 'KAIGO';
+  if (text.includes('TIẾNG ANH') || text.includes('ENGLISH') || text.includes('TOEIC') || text.includes('IELTS')) return 'ENGLISH';
+  if (text.includes('TIẾNG TRUNG') || text.includes('HSK') || text.includes('CHINESE') || text.includes('中文')) return 'CHINESE';
+  if (text.includes('N5')) return 'N5';
+  if (text.includes('N4')) return 'N4';
+  if (text.includes('N3')) return 'N3';
+  if (text.includes('N2')) return 'N2';
+  if (text.includes('N1')) return 'N1';
+  return 'N3';
 }

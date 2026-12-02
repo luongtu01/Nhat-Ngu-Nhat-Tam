@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Shield, Users, Flag, Plus, UserCheck, UserMinus,
-  CheckCircle2, Lock, AlertTriangle, Ban, RotateCcw, Search,
-  BookOpen, Edit3, Trash2, Bell, Send, ShieldAlert
+  CheckCircle2, Lock, AlertTriangle, Ban, RotateCcw,
+  BookOpen, Edit3, Trash2, Bell, Send, ShieldAlert,
+  ChevronDown, ChevronUp, X, GraduationCap
 } from 'lucide-react';
 import {
-  GENDER_OPTIONS, MEMBER_TYPE_LABELS, REPORT_CATEGORIES,
-  REPORT_STATUS_META, ROLE_META, SYSTEM_ROLES, isSuperOrDeputy
+  CLASS_CATEGORIES, GENDER_OPTIONS, MEMBER_TYPE_LABELS,
+  REPORT_CATEGORIES, REPORT_STATUS_META, ROLE_META,
+  SYSTEM_ROLES, inferClassCategory, isSuperOrDeputy
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 
@@ -19,6 +21,7 @@ export function AdminTab({
   reports,
   violationLogs = [],
   onCreateClass,
+  onDeleteClass,
   onToggleClassMember,
   onUpdateSystemRole,
   onAdminEditUser,
@@ -35,9 +38,14 @@ export function AdminTab({
   const isRegularAdmin = currentUser.systemRole === SYSTEM_ROLES.ADMIN;
   const canManageAccounts = isSuperOrDeputy(currentUser.systemRole);
 
-  const [section, setSection] = useState(canManageAccounts ? 'roles' : 'classes');
+  // Điều hướng 4 phân khu chính trong tab Quản trị
+  const [section, setSection] = useState(canManageAccounts ? 'users' : 'classes'); // 'users' | 'classes' | 'violations' | 'reports'
+
+  // Bộ lọc & tìm kiếm User trên 5 cột
   const [accountQuery, setAccountQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'online' | 'offline'
+  const [focusedColumn, setFocusedColumn] = useState('all'); // 'all' | 'member' | 'admin' | 'super' | 'reported' | 'violated'
+  const [expandedUserKey, setExpandedUserKey] = useState(null);
   const [editingUserId, setEditingUserId] = useState(null);
   const [editUserForm, setEditUserForm] = useState({
     name: '',
@@ -47,57 +55,176 @@ export function AdminTab({
     studyGoal: ''
   });
 
-  // Phát thông báo hệ thống (Admin / Phó Super Admin / Super Admin)
-  const [broadcastText, setBroadcastText] = useState('');
-
-  // Tạo lớp học
+  // Quản lý lớp học (8 mục con: N5, N4, N3, N2, N1, 介護, tiếng Anh, tiếng Trung)
+  const [activeClassCategory, setActiveClassCategory] = useState('N5');
   const [showNewClass, setShowNewClass] = useState(false);
+  const [classMemberSearch, setClassMemberSearch] = useState({});
+  const [confirmDeleteClassId, setConfirmDeleteClassId] = useState(null);
   const [classForm, setClassForm] = useState({
+    category: 'N5',
     code: '',
     title: '',
     scheduleGroup: 'mon_wed_fri',
     teamsUrl: 'https://teams.microsoft.com/',
     note: ''
   });
+
+  // Phát thông báo & xử lý báo cáo
+  const [broadcastText, setBroadcastText] = useState('');
   const [adminNotes, setAdminNotes] = useState({});
 
   if (!isSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin) {
     return null;
   }
 
-  const visibleReports = reports.filter((r) =>
-    canManageAccounts ? true : r.group === 'technical_content'
+  // --- PHÂN TÍCH TÀI KHOẢN BỊ BÁO CÁO & TÀI KHOẢN VI PHẠM ---
+  const reportedUserIds = useMemo(() => {
+    const ids = new Set();
+    reports.forEach((rep) => {
+      if (rep.targetType === 'user' && rep.targetId) {
+        ids.add(rep.targetId);
+      } else if (rep.targetType === 'post' && rep.targetId) {
+        const matchedPost = posts.find((p) => p.id === rep.targetId);
+        if (matchedPost?.authorId) ids.add(matchedPost.authorId);
+      }
+    });
+    return ids;
+  }, [reports, posts]);
+
+  const violatedUserIds = useMemo(() => {
+    const ids = new Set();
+    users.forEach((u) => {
+      if (u.accessStatus === 'revoked') ids.add(u.id);
+    });
+    violationLogs.forEach((log) => {
+      if (log.userId) ids.add(log.userId);
+    });
+    reports.forEach((rep) => {
+      if (rep.category === 'violation_report' && rep.status === 'resolved') {
+        if (rep.targetType === 'user' && rep.targetId) ids.add(rep.targetId);
+        if (rep.targetType === 'post' && rep.targetId) {
+          const matchedPost = posts.find((p) => p.id === rep.targetId);
+          if (matchedPost?.authorId) ids.add(matchedPost.authorId);
+        }
+      }
+    });
+    return ids;
+  }, [users, violationLogs, reports, posts]);
+
+  const visibleReports = useMemo(
+    () => reports.filter((r) => (canManageAccounts ? true : r.group === 'technical_content')),
+    [reports, canManageAccounts]
   );
 
-  // Các bài đăng đang tồn tại bị báo cáo vi phạm
-  const reportedViolationPosts = reports
-    .filter((r) => r.targetType === 'post' && r.category === 'violation_report')
-    .map((rep) => ({
-      report: rep,
-      post: posts.find((p) => p.id === rep.targetId) || null
-    }));
+  const reportedViolationPosts = useMemo(
+    () =>
+      reports
+        .filter((r) => r.targetType === 'post' && r.category === 'violation_report')
+        .map((rep) => ({
+          report: rep,
+          post: posts.find((p) => p.id === rep.targetId) || null
+        })),
+    [reports, posts]
+  );
 
   const totalViolationsCount = reportedViolationPosts.length + violationLogs.length;
-
   const totalRegisteredUsers = users.length;
   const onlineUsersCount = users.filter((u) => isUserOnlineNow(u)).length;
   const offlineUsersCount = users.filter((u) => !isUserOnlineNow(u)).length;
 
-  const filteredUsers = users
-    .filter((u) => {
-      if (statusFilter === 'online') return isUserOnlineNow(u);
-      if (statusFilter === 'offline') return !isUserOnlineNow(u);
-      return true;
-    })
-    .filter((u) => {
-      const q = accountQuery.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        u.name.toLowerCase().includes(q) ||
-        (u.username || '').toLowerCase().includes(q)
-      );
-    })
-    .sort((a, b) => Number(Boolean(b.isOnline)) - Number(Boolean(a.isOnline)));
+  // Lọc chung theo tìm kiếm 🔍 + Online/Offline
+  const matchedUsers = useMemo(() => {
+    const q = accountQuery.trim().toLowerCase();
+    return users
+      .filter((u) => {
+        if (statusFilter === 'online') return isUserOnlineNow(u);
+        if (statusFilter === 'offline') return !isUserOnlineNow(u);
+        return true;
+      })
+      .filter((u) => {
+        if (!q) return true;
+        const roleLabel = (ROLE_META[u.systemRole]?.label || '').toLowerCase();
+        const memberLabel = (MEMBER_TYPE_LABELS[u.memberType] || '').toLowerCase();
+        return (
+          (u.name || '').toLowerCase().includes(q) ||
+          (u.username || '').toLowerCase().includes(q) ||
+          (u.gender || '').toLowerCase().includes(q) ||
+          (u.studyGoal || '').toLowerCase().includes(q) ||
+          (u.bio || '').toLowerCase().includes(q) ||
+          roleLabel.includes(q) ||
+          memberLabel.includes(q)
+        );
+      })
+      .sort((a, b) => Number(isUserOnlineNow(b)) - Number(isUserOnlineNow(a)));
+  }, [users, statusFilter, accountQuery]);
+
+  // 5 CỘT CHÍNH QUẢN LÝ USER
+  const userColumns = useMemo(
+    () => [
+      {
+        id: 'member',
+        title: 'Thành viên',
+        subtitle: 'Học viên & Giáo viên thiện nguyện',
+        headerClass: 'bg-slate-100 border-slate-200 text-slate-900',
+        countBadge: 'bg-slate-800 text-white',
+        borderClass: 'border-slate-200',
+        items: matchedUsers.filter((u) => u.systemRole === SYSTEM_ROLES.NORMAL_USER)
+      },
+      {
+        id: 'admin',
+        title: 'Admin',
+        subtitle: 'Điều phối lớp học & học vụ',
+        headerClass: 'bg-indigo-50 border-indigo-200 text-indigo-950',
+        countBadge: 'bg-indigo-600 text-white',
+        borderClass: 'border-indigo-200',
+        items: matchedUsers.filter((u) => u.systemRole === SYSTEM_ROLES.ADMIN)
+      },
+      {
+        id: 'super',
+        title: 'Phó / Super Admin',
+        subtitle: 'Ban quản trị cấp cao',
+        headerClass: 'bg-purple-50 border-purple-200 text-purple-950',
+        countBadge: 'bg-purple-600 text-white',
+        borderClass: 'border-purple-200',
+        items: matchedUsers.filter((u) => isSuperOrDeputy(u.systemRole))
+      },
+      {
+        id: 'reported',
+        title: 'Tài khoản bị báo cáo',
+        subtitle: 'Đang có phản ánh từ cộng đồng',
+        headerClass: 'bg-amber-50 border-amber-200 text-amber-950',
+        countBadge: 'bg-amber-600 text-white',
+        borderClass: 'border-amber-200',
+        items: matchedUsers.filter((u) => reportedUserIds.has(u.id))
+      },
+      {
+        id: 'violated',
+        title: 'Tài khoản vi phạm',
+        subtitle: 'Vi phạm quy định hoặc bị khóa',
+        headerClass: 'bg-rose-50 border-rose-200 text-rose-950',
+        countBadge: 'bg-rose-600 text-white',
+        borderClass: 'border-rose-200',
+        items: matchedUsers.filter((u) => violatedUserIds.has(u.id))
+      }
+    ],
+    [matchedUsers, reportedUserIds, violatedUserIds]
+  );
+
+  // Lớp học theo 8 danh mục con
+  const classesByCategory = useMemo(() => {
+    const map = {};
+    CLASS_CATEGORIES.forEach((cat) => { map[cat.id] = []; });
+    classes.forEach((cls) => {
+      const catId = inferClassCategory(cls);
+      if (!map[catId]) map[catId] = [];
+      map[catId].push(cls);
+    });
+    return map;
+  }, [classes]);
+
+  const activeCategoryClasses = classesByCategory[activeClassCategory] || [];
+  const activeCategoryMeta =
+    CLASS_CATEGORIES.find((c) => c.id === activeClassCategory) || CLASS_CATEGORIES[0];
 
   const startEditUser = (u) => {
     setEditingUserId(u.id);
@@ -131,6 +258,11 @@ export function AdminTab({
     setBroadcastText('');
   };
 
+  const handleOpenCreateClassForCategory = (catId) => {
+    setClassForm((prev) => ({ ...prev, category: catId }));
+    setShowNewClass(true);
+  };
+
   const handleAddClass = (e) => {
     e.preventDefault();
     if (!classForm.code.trim() || !classForm.title.trim()) return;
@@ -140,6 +272,7 @@ export function AdminTab({
         : 'Thứ 2, Thứ 4, Thứ 6 • 21:00 ~ 22:30 (Giờ Nhật Bản)';
     onCreateClass({
       id: 'cl_' + Date.now(),
+      category: classForm.category || activeClassCategory,
       code: classForm.code.trim(),
       title: classForm.title.trim(),
       scheduleGroup: classForm.scheduleGroup,
@@ -149,60 +282,319 @@ export function AdminTab({
       teacherIds: [],
       studentIds: []
     });
-    setClassForm({ code: '', title: '', scheduleGroup: 'mon_wed_fri', teamsUrl: 'https://teams.microsoft.com/', note: '' });
+    setActiveClassCategory(classForm.category || activeClassCategory);
+    setClassForm({
+      category: classForm.category || activeClassCategory,
+      code: '',
+      title: '',
+      scheduleGroup: 'mon_wed_fri',
+      teamsUrl: 'https://teams.microsoft.com/',
+      note: ''
+    });
     setShowNewClass(false);
   };
 
+  const superAdminCount = useMemo(
+    () =>
+      users.filter(
+        (x) => x.systemRole === SYSTEM_ROLES.SUPER_ADMIN && x.accessStatus !== 'revoked'
+      ).length,
+    [users]
+  );
+
+  // Thẻ User gọn gàng cho từng cột (nhấn để mở bảng phân quyền & chỉnh sửa chi tiết)
+  const renderUserCard = (u, colId) => {
+    const cardKey = `${colId}_${u.id}`;
+    const isExpanded = expandedUserKey === cardKey;
+    const meta = ROLE_META[u.systemRole] || ROLE_META.normal_user;
+    const isTargetSuper = u.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+    const isSelf = u.id === currentUser.id;
+    const isRevoked = u.accessStatus === 'revoked';
+    const isOnlineNow = isUserOnlineNow(u);
+    const isLastActiveSuper = isTargetSuper && superAdminCount <= 1;
+
+    const lockedForViewer = (isDeputySuperAdmin && isTargetSuper) || isLastActiveSuper;
+    const canEditTarget = !(isDeputySuperAdmin && isTargetSuper);
+    const canRevokeThisUser =
+      !isSelf && !isLastActiveSuper && !(isDeputySuperAdmin && isTargetSuper);
+    const isVolunteerTeacher =
+      u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher';
+
+    return (
+      <div
+        key={cardKey}
+        className={`rounded-xl border p-3 bg-white shadow-xs transition space-y-2.5 ${
+          isRevoked ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 hover:border-slate-300'
+        }`}
+      >
+        {/* Thông tin tóm tắt gọn gàng */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0">
+            <div className="relative shrink-0 mt-0.5">
+              {u.avatarUrl ? (
+                <img
+                  src={u.avatarUrl}
+                  alt={u.name}
+                  className="w-8 h-8 rounded-lg object-cover border border-slate-200"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
+                  {(u.name || 'U').slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              <span
+                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${
+                  isOnlineNow ? 'bg-emerald-500' : 'bg-slate-300'
+                }`}
+                title={isOnlineNow ? 'Online' : 'Offline'}
+              />
+            </div>
+
+            <div className="min-w-0">
+              <button
+                type="button"
+                onClick={() => onViewProfile(u)}
+                className="font-bold text-xs text-slate-900 hover:text-rose-600 hover:underline text-left block truncate max-w-[160px]"
+              >
+                {u.name}
+              </button>
+              <p className="text-[10px] text-slate-500 truncate">
+                @{u.username} • {u.gender || 'Khác'}
+                {u.deviceOs ? ` • ${u.deviceOs}` : ''}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setExpandedUserKey(isExpanded ? null : cardKey)}
+            aria-label="Mở tùy chọn quản lý"
+            className="shrink-0 p-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600"
+          >
+            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+
+        {/* Huy hiệu trạng thái */}
+        <div className="flex flex-wrap gap-1">
+          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badgeClass}`}>
+            {meta.label}
+          </span>
+          {u.memberType && (
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+              {MEMBER_TYPE_LABELS[u.memberType]}
+            </span>
+          )}
+          {isRevoked && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">
+              Đã khóa
+            </span>
+          )}
+        </div>
+
+        {/* Khu vực thao tác mở rộng: đổi quyền, sửa thông tin, cấp Giáo án, khóa tài khoản */}
+        {isExpanded && (
+          <div className="pt-2.5 border-t border-slate-100 space-y-2 text-[11px]">
+            {canEditTarget && (
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                  Vai trò học tập
+                </label>
+                <select
+                  value={u.memberType || 'student'}
+                  onChange={(e) =>
+                    onAdminEditUser(u.id, {
+                      memberType: e.target.value,
+                      profileCompleted: true
+                    })
+                  }
+                  className="w-full font-semibold bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5 text-emerald-900"
+                >
+                  <option value="student">Học viên</option>
+                  <option value="teacher">Giáo viên thiện nguyện</option>
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                Phân quyền hệ thống
+              </label>
+              <select
+                value={u.systemRole}
+                disabled={lockedForViewer}
+                onChange={(e) => onUpdateSystemRole(u.id, e.target.value)}
+                className="w-full font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 disabled:opacity-55"
+              >
+                <option value={SYSTEM_ROLES.NORMAL_USER}>Thành viên</option>
+                <option value={SYSTEM_ROLES.ADMIN}>Admin</option>
+                <option value={SYSTEM_ROLES.DEPUTY_SUPER_ADMIN}>Phó Super Admin</option>
+                {isSuperAdmin && (
+                  <option value={SYSTEM_ROLES.SUPER_ADMIN}>Super Admin</option>
+                )}
+              </select>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {canEditTarget && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    editingUserId === u.id ? setEditingUserId(null) : startEditUser(u)
+                  }
+                  className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  <span>Sửa</span>
+                </button>
+              )}
+
+              {isVolunteerTeacher && !isRevoked && (
+                <button
+                  type="button"
+                  onClick={() => onToggleLessonAccess(u.id)}
+                  className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg font-bold transition ${
+                    u.lessonAccessApproved
+                      ? 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200'
+                      : 'bg-slate-100 text-slate-700 hover:bg-indigo-50'
+                  }`}
+                >
+                  <BookOpen className="w-3 h-3" />
+                  <span>{u.lessonAccessApproved ? 'Đã cấp Giáo án' : 'Cấp Giáo án'}</span>
+                </button>
+              )}
+
+              {canRevokeThisUser && (
+                <button
+                  type="button"
+                  onClick={() => onToggleUserAccess(u.id)}
+                  className={`w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg font-bold transition ${
+                    isRevoked
+                      ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                      : 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+                  }`}
+                >
+                  {isRevoked ? (
+                    <>
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Mở khóa tài khoản</span>
+                    </>
+                  ) : (
+                    <>
+                      <Ban className="w-3 h-3" />
+                      <span>Khóa quyền truy cập</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {/* Form sửa hồ sơ trực tiếp */}
+            {editingUserId === u.id && (
+              <form
+                onSubmit={handleSaveUserEdit}
+                className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 mt-1"
+              >
+                <input
+                  type="text"
+                  required
+                  value={editUserForm.name}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, name: e.target.value })}
+                  placeholder="Họ và tên"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                />
+                <select
+                  value={editUserForm.gender}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, gender: e.target.value })}
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                >
+                  {GENDER_OPTIONS.map((g) => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  value={editUserForm.studyGoal}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, studyGoal: e.target.value })}
+                  placeholder="Mục tiêu học tập"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                />
+                <textarea
+                  rows={2}
+                  maxLength={500}
+                  value={editUserForm.bio}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, bio: e.target.value })}
+                  placeholder="Giới thiệu bản thân"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
+                />
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditingUserId(null)}
+                    className="flex-1 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-semibold"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 py-1.5 rounded-lg bg-rose-600 text-white font-bold"
+                  >
+                    Lưu
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const columnsToRender =
+    focusedColumn === 'all'
+      ? userColumns
+      : userColumns.filter((col) => col.id === focusedColumn);
+
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      {/* Tổng quan Bảng điều khiển + Tổng số user đã đăng ký trên Hệ thống */}
-      <div className={`rounded-2xl p-4 sm:p-5 space-y-4 shadow-md ${activeTheme?.adminHeaderClass || "bg-slate-900 text-white"}`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="max-w-7xl mx-auto space-y-4">
+      {/* TẦNG 1: TỔNG QUAN BẢNG ĐIỀU KHIỂN QUẢN TRỊ */}
+      <div className={`rounded-2xl p-4 sm:p-5 space-y-4 shadow-md ${activeTheme?.adminHeaderClass || 'bg-slate-900 text-white'}`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="font-bold text-base sm:text-lg flex items-center gap-2">
-              <Shield className="w-5 h-5 text-rose-400" />
+              <Shield className="w-5 h-5 text-rose-300" />
               <span>Bảng Điều Khiển Quản Trị</span>
             </h2>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs opacity-85 mt-0.5">
               Quyền hiện tại: <strong>{ROLE_META[currentUser.systemRole]?.label}</strong>
-              {' — '}{ROLE_META[currentUser.systemRole]?.description}
             </p>
           </div>
-        </div>
-
-        {/* 4 thẻ thống kê tổng quan */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
-            <p className="text-slate-300 text-[11px]">Tổng User đã đăng ký</p>
-            <p className="text-xl font-extrabold text-white mt-0.5">{totalRegisteredUsers}</p>
-          </div>
-          <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/30">
-            <p className="text-emerald-200 text-[11px]">Đang Online</p>
-            <p className="text-xl font-extrabold text-emerald-300 mt-0.5">{onlineUsersCount}</p>
-          </div>
-          <div className="p-3 rounded-xl bg-white/10 border border-white/15">
-            <p className="text-slate-300 text-[11px]">Đang Offline</p>
-            <p className="text-xl font-extrabold text-slate-200 mt-0.5">{offlineUsersCount}</p>
-          </div>
-          <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-400/30">
-            <p className="text-rose-200 text-[11px]">Bài đăng / Ảnh vi phạm</p>
-            <p className="text-xl font-extrabold text-rose-300 mt-0.5">{totalViolationsCount}</p>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="px-2.5 py-1 rounded-lg bg-white/15 font-bold">
+              Tổng: {totalRegisteredUsers} user
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 font-bold">
+              Online: {onlineUsersCount}
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-semibold">
+              Offline: {offlineUsersCount}
+            </span>
           </div>
         </div>
 
-        {/* Khung phát thông báo hệ thống bắt buộc đến tất cả User */}
+        {/* Thanh phát thông báo hệ thống */}
         <form
           onSubmit={handleBroadcastSubmit}
-          className="p-3 rounded-xl bg-white/10 border border-white/15 flex flex-col sm:flex-row gap-2"
+          className="p-2.5 rounded-xl bg-white/10 border border-white/15 flex flex-col sm:flex-row gap-2"
         >
-          <div className="flex items-center gap-2 flex-1">
+          <div className="flex items-center gap-2 flex-1 px-1">
             <Bell className="w-4 h-4 text-amber-300 shrink-0" />
             <input
               type="text"
               value={broadcastText}
               onChange={(e) => setBroadcastText(e.target.value)}
               placeholder="Phát thông báo hệ thống đến tất cả thành viên..."
-              className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none"
+              className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-white/60 focus:outline-none"
             />
           </div>
           <button
@@ -216,351 +608,558 @@ export function AdminTab({
         </form>
       </div>
 
-      {/* Sub-navigation */}
-      <div className="bg-white/95 rounded-2xl p-2 border border-slate-200 flex flex-wrap gap-1.5">
+      {/* TẦNG 2: THANH ĐIỀU HƯỚNG 4 MỤC CHÍNH GỌN GÀNG */}
+      <div className="bg-white/95 rounded-2xl p-2 border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         <button
           type="button"
-          onClick={() => setSection('roles')}
-          className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${
-            section === 'roles' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+          onClick={() => setSection('users')}
+          className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+            section === 'users'
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Shield className="w-4 h-4" />
-          <span>Kiểm soát User & Vai trò ({totalRegisteredUsers})</span>
+          <Shield className="w-4 h-4 shrink-0" />
+          <span className="truncate">Quản lý User ({totalRegisteredUsers})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSection('classes')}
+          className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+            section === 'classes'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <GraduationCap className="w-4 h-4 shrink-0" />
+          <span className="truncate">Quản lý lớp học ({classes.length})</span>
         </button>
 
         {canManageAccounts && (
           <button
             type="button"
             onClick={() => setSection('violations')}
-            className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${
-              section === 'violations' ? 'bg-rose-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+              section === 'violations'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <ShieldAlert className="w-4 h-4" />
-            <span>Bài đăng vi phạm ({totalViolationsCount})</span>
+            <ShieldAlert className="w-4 h-4 shrink-0" />
+            <span className="truncate">Vi phạm ({totalViolationsCount})</span>
           </button>
         )}
 
         <button
           type="button"
-          onClick={() => setSection('classes')}
-          className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${
-            section === 'classes' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Quản lý lớp ({classes.length})</span>
-        </button>
-
-        <button
-          type="button"
           onClick={() => setSection('reports')}
-          className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${
-            section === 'reports' ? 'bg-amber-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+            section === 'reports'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Flag className="w-4 h-4" />
-          <span>Báo lỗi & Phản hồi ({visibleReports.filter((r) => r.status === 'pending').length} mới)</span>
+          <Flag className="w-4 h-4 shrink-0" />
+          <span className="truncate">
+            Báo cáo ({visibleReports.filter((r) => r.status === 'pending').length})
+          </span>
         </button>
       </div>
 
-      {/* PHẦN 1: TOÀN QUYỀN KIỂM SOÁT USER (XEM, CHỈNH SỬA, ĐỔI HỌC VIÊN / GIÁO VIÊN / ADMIN) */}
-      {section === 'roles' && (
-        <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+      {/* =====================================================================
+          MỤC 1: QUẢN LÝ USER CHIA 5 CỘT CHÍNH + THANH TÌM KIẾM 🔍
+         ===================================================================== */}
+      {section === 'users' && (
+        <div className="space-y-4">
           {!canManageAccounts ? (
-            <div className="p-6 text-center space-y-2">
+            <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center space-y-2">
               <Lock className="w-8 h-8 text-rose-500 mx-auto" />
               <h3 className="font-bold text-slate-900 text-sm">
                 Khu vực dành riêng cho Super Admin & Phó Super Admin
               </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                Vai trò <strong>Admin</strong> có quyền quản lý lớp học và phát thông báo, không có quyền thay đổi tài khoản hoặc xóa Super Admin / Phó Super Admin.
+                Vai trò <strong>Admin</strong> có thể sử dụng mục <strong>Quản lý lớp học</strong> và <strong>Báo cáo</strong>, không có quyền chỉnh sửa tài khoản hay đổi vai trò cấp cao.
               </p>
             </div>
           ) : (
             <>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start text-xs font-bold">
-                  {[
-                    { id: 'all', label: `Tất cả (${totalRegisteredUsers})` },
-                    { id: 'online', label: `Online (${onlineUsersCount})` },
-                    { id: 'offline', label: `Offline (${offlineUsersCount})` }
-                  ].map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setStatusFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-lg transition ${
-                        statusFilter === f.id
-                          ? 'bg-white text-slate-900 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
+              {/* Thanh tìm kiếm 🔍 nổi bật + Lọc Online/Offline + Chọn nhanh 5 cột */}
+              <div className="bg-white/95 rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs space-y-3">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  {/* Ô tìm kiếm thông tin người dùng hiển thị bằng 🔍 */}
+                  <div className="relative flex-1">
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-sm select-none"
                     >
-                      {f.label}
-                    </button>
-                  ))}
+                      🔍
+                    </span>
+                    <input
+                      type="text"
+                      value={accountQuery}
+                      onChange={(e) => setAccountQuery(e.target.value)}
+                      placeholder="Tìm kiếm thông tin người dùng (Họ tên, ID, vai trò, giới tính, mục tiêu...)"
+                      className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                    />
+                    {accountQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setAccountQuery('')}
+                        aria-label="Xóa từ khóa tìm kiếm"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Bộ lọc Online / Offline */}
+                  <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0 self-start sm:self-auto text-xs font-bold">
+                    {[
+                      { id: 'all', label: `Tất cả (${totalRegisteredUsers})` },
+                      { id: 'online', label: `Online (${onlineUsersCount})` },
+                      { id: 'offline', label: `Offline (${offlineUsersCount})` }
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setStatusFilter(f.id)}
+                        className={`px-2.5 py-1.5 rounded-lg transition whitespace-nowrap ${
+                          statusFilter === f.id
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="relative w-full sm:w-64 shrink-0">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={accountQuery}
-                    onChange={(e) => setAccountQuery(e.target.value)}
-                    placeholder="Tìm theo tên hoặc ID..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
-                  />
+                {/* Bộ chọn hiển thị cả 5 cột hoặc phóng to 1 cột cụ thể */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setFocusedColumn('all')}
+                    className={`shrink-0 px-3 py-1.5 rounded-full font-bold border transition ${
+                      focusedColumn === 'all'
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    Xem đủ 5 cột
+                  </button>
+                  {userColumns.map((col) => {
+                    const active = focusedColumn === col.id;
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        onClick={() => setFocusedColumn(active ? 'all' : col.id)}
+                        className={`shrink-0 px-3 py-1.5 rounded-full font-bold border inline-flex items-center gap-1.5 transition ${
+                          active
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span>{col.title}</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/25 text-white' : col.countBadge}`}>
+                          {col.items.length}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-100">
-                {filteredUsers.map((u) => {
-                  const meta = ROLE_META[u.systemRole] || ROLE_META.normal_user;
-                  const isTargetSuper = u.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
-                  const isSelf = u.id === currentUser.id;
-                  const isRevoked = u.accessStatus === 'revoked';
-                  const isOnlineNow = isUserOnlineNow(u);
-                  const superAdminCount = users.filter(
-                    (x) => x.systemRole === SYSTEM_ROLES.SUPER_ADMIN && x.accessStatus !== 'revoked'
-                  ).length;
-                  const isLastActiveSuper = isTargetSuper && superAdminCount <= 1;
-
-                  const lockedForViewer =
-                    (isDeputySuperAdmin && isTargetSuper) || isLastActiveSuper;
-
-                  const canEditTarget = !(isDeputySuperAdmin && isTargetSuper);
-
-                  const canRevokeThisUser =
-                    !isSelf &&
-                    !isLastActiveSuper &&
-                    !(isDeputySuperAdmin && isTargetSuper);
-
-                  const isVolunteerTeacher =
-                    u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher';
-
-                  return (
-                    <div
-                      key={u.id}
-                      className={`py-3.5 space-y-3 ${
-                        isRevoked ? 'opacity-70 bg-rose-50/40 -mx-2 px-2 rounded-xl' : ''
-                      }`}
-                    >
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span
-                              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                                isOnlineNow ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'
-                              }`}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => onViewProfile(u)}
-                              className="font-bold text-sm text-slate-900 hover:text-rose-600 hover:underline"
-                            >
-                              {u.name}
-                            </button>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badgeClass}`}>
-                              {meta.label}
-                            </span>
-                            {u.memberType && (
-                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                                {MEMBER_TYPE_LABELS[u.memberType]}
-                              </span>
-                            )}
-                            {isRevoked && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">
-                                Đã khóa truy cập
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-500 truncate">
-                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}{u.deviceOs ? ` • ${u.deviceOs}` : ''}
-                            {u.studyGoal ? ` • Mục tiêu: ${u.studyGoal}` : ''}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                          {/* Nút Chỉnh sửa thông tin user */}
-                          {canEditTarget && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                editingUserId === u.id ? setEditingUserId(null) : startEditUser(u)
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                              <span>Sửa User</span>
-                            </button>
-                          )}
-
-                          {/* Đổi nhanh Vai trò học tập: Học viên <-> Giáo viên thiện nguyện */}
-                          {canEditTarget && (
-                            <select
-                              value={u.memberType || 'student'}
-                              onChange={(e) =>
-                                onAdminEditUser(u.id, {
-                                  memberType: e.target.value,
-                                  profileCompleted: true
-                                })
-                              }
-                              aria-label={`Vai trò học tập của ${u.name}`}
-                              className="text-xs font-semibold bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1.5 text-emerald-900"
-                            >
-                              <option value="student">Học viên</option>
-                              <option value="teacher">Giáo viên thiện nguyện</option>
-                            </select>
-                          )}
-
-                          {/* Đổi Vai trò hệ thống: User / Admin / Phó Super Admin / Super Admin */}
-                          <select
-                            value={u.systemRole}
-                            disabled={lockedForViewer}
-                            onChange={(e) => onUpdateSystemRole(u.id, e.target.value)}
-                            aria-label={`Quyền hệ thống của ${u.name}`}
-                            className="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2 py-1.5 text-slate-800 disabled:opacity-55"
-                          >
-                            <option value={SYSTEM_ROLES.NORMAL_USER}>Thành viên</option>
-                            <option value={SYSTEM_ROLES.ADMIN}>Admin</option>
-                            <option value={SYSTEM_ROLES.DEPUTY_SUPER_ADMIN}>Phó Super Admin</option>
-                            {isSuperAdmin && (
-                              <option value={SYSTEM_ROLES.SUPER_ADMIN}>Super Admin</option>
-                            )}
-                          </select>
-
-                          {/* Cấp quyền Giáo án cho Giáo viên thiện nguyện */}
-                          {isVolunteerTeacher && !isRevoked && (
-                            <button
-                              type="button"
-                              onClick={() => onToggleLessonAccess(u.id)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${
-                                u.lessonAccessApproved
-                                  ? 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200'
-                                  : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
-                              }`}
-                            >
-                              <BookOpen className="w-3.5 h-3.5" />
-                              <span>{u.lessonAccessApproved ? 'Đã cấp Giáo án' : 'Cấp Giáo án'}</span>
-                            </button>
-                          )}
-
-                          {/* Xóa / Khôi phục quyền truy cập */}
-                          {canRevokeThisUser && (
-                            <button
-                              type="button"
-                              onClick={() => onToggleUserAccess(u.id)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${
-                                isRevoked
-                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                  : 'bg-rose-100 text-rose-700 hover:bg-rose-200'
-                              }`}
-                            >
-                              {isRevoked ? (
-                                <>
-                                  <RotateCcw className="w-3.5 h-3.5" />
-                                  <span>Mở khóa</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Ban className="w-3.5 h-3.5" />
-                                  <span>Xóa quyền truy cập</span>
-                                </>
-                              )}
-                            </button>
-                          )}
-                        </div>
+              {/* LƯỚI 5 CỘT CHÍNH (Desktop hiển thị 5 cột song song, Mobile vuốt ngang hoặc bấm lọc 1 cột) */}
+              <div
+                className={
+                  focusedColumn === 'all'
+                    ? 'flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto pb-2 snap-x'
+                    : 'grid grid-cols-1 max-w-2xl mx-auto gap-3'
+                }
+              >
+                {columnsToRender.map((col) => (
+                  <div
+                    key={col.id}
+                    className={`rounded-2xl border bg-slate-50/70 flex flex-col overflow-hidden shrink-0 snap-start ${
+                      focusedColumn === 'all' ? 'w-[270px] sm:w-[290px] lg:w-auto' : 'w-full'
+                    } ${col.borderClass}`}
+                  >
+                    {/* Tiêu đề cột */}
+                    <div className={`px-3.5 py-3 border-b ${col.headerClass}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-extrabold text-xs sm:text-sm truncate">{col.title}</h3>
+                        <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${col.countBadge}`}>
+                          {col.items.length}
+                        </span>
                       </div>
+                      <p className="text-[10px] opacity-75 mt-0.5 truncate">{col.subtitle}</p>
+                    </div>
 
-                      {/* Form chỉnh sửa chi tiết tài khoản User */}
-                      {editingUserId === u.id && (
-                        <form
-                          onSubmit={handleSaveUserEdit}
-                          className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"
-                        >
-                          <div>
-                            <label className="block font-bold text-slate-700 mb-1">Họ và tên</label>
-                            <input
-                              type="text"
-                              required
-                              value={editUserForm.name}
-                              onChange={(e) => setEditUserForm({ ...editUserForm, name: e.target.value })}
-                              className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                            />
-                          </div>
-                          <div>
-                            <label className="block font-bold text-slate-700 mb-1">Giới tính</label>
-                            <select
-                              value={editUserForm.gender}
-                              onChange={(e) => setEditUserForm({ ...editUserForm, gender: e.target.value })}
-                              className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                            >
-                              {GENDER_OPTIONS.map((g) => (
-                                <option key={g} value={g}>{g}</option>
-                              ))}
-                            </select>
-                          </div>
-                          <div>
-                            <label className="block font-bold text-slate-700 mb-1">Vai trò học tập</label>
-                            <select
-                              value={editUserForm.memberType}
-                              onChange={(e) => setEditUserForm({ ...editUserForm, memberType: e.target.value })}
-                              className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                            >
-                              <option value="student">Học viên</option>
-                              <option value="teacher">Giáo viên thiện nguyện</option>
-                            </select>
-                          </div>
-                          <div>
-                            <label className="block font-bold text-slate-700 mb-1">Mục tiêu học tập</label>
-                            <input
-                              type="text"
-                              value={editUserForm.studyGoal}
-                              onChange={(e) => setEditUserForm({ ...editUserForm, studyGoal: e.target.value })}
-                              className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                            />
-                          </div>
-                          <div className="sm:col-span-2">
-                            <label className="block font-bold text-slate-700 mb-1">Giới thiệu bản thân</label>
-                            <textarea
-                              rows={2}
-                              maxLength={500}
-                              value={editUserForm.bio}
-                              onChange={(e) => setEditUserForm({ ...editUserForm, bio: e.target.value })}
-                              className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                            />
-                          </div>
-                          <div className="sm:col-span-2 flex justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setEditingUserId(null)}
-                              className="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-semibold"
-                            >
-                              Hủy
-                            </button>
-                            <button
-                              type="submit"
-                              className="px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold"
-                            >
-                              Lưu thông tin User
-                            </button>
-                          </div>
-                        </form>
+                    {/* Danh sách user trong cột */}
+                    <div className="p-2.5 space-y-2.5 flex-1 max-h-[62dvh] overflow-y-auto">
+                      {col.items.length === 0 ? (
+                        <div className="py-8 text-center text-[11px] text-slate-400">
+                          {accountQuery ? 'Không có kết quả khớp 🔍' : 'Trống'}
+                        </div>
+                      ) : (
+                        col.items.map((u) => renderUserCard(u, col.id))
                       )}
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </>
           )}
         </div>
       )}
 
-      {/* PHẦN 2: BÀI ĐĂNG VI PHẠM CỦA USER (CHỈ SUPER ADMIN & PHÓ SUPER ADMIN) */}
+      {/* =====================================================================
+          MỤC 2: QUẢN LÝ LỚP HỌC (8 MỤC CON: N5, N4, N3, N2, N1, 介護, ANH, TRUNG)
+         ===================================================================== */}
+      {section === 'classes' && (
+        <div className="space-y-4">
+          {/* Thanh chọn 8 mục con Lớp học */}
+          <div className="bg-white/95 rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-indigo-600" />
+                  <span>Quản lý lớp học theo cấp độ & chuyên ngành</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Chọn 1 trong 8 nhóm lớp bên dưới để tạo lớp và thêm/xóa Giáo viên, Học viên.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleOpenCreateClassForCategory(activeClassCategory)}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Tạo {activeCategoryMeta.label}</span>
+              </button>
+            </div>
+
+            {/* Lưới 8 mục con */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {CLASS_CATEGORIES.map((cat) => {
+                const count = (classesByCategory[cat.id] || []).length;
+                const active = activeClassCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveClassCategory(cat.id);
+                      setShowNewClass(false);
+                    }}
+                    className={`p-2.5 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 ${
+                      active
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className={`font-bold text-xs sm:text-sm truncate ${active ? 'text-indigo-900' : 'text-slate-800'}`}>
+                      {cat.label}
+                    </span>
+                    <span
+                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 border ${
+                        active ? 'bg-indigo-600 text-white border-indigo-600' : cat.badgeClass
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Form Tạo lớp học mới */}
+          {showNewClass && (
+            <form
+              onSubmit={handleAddClass}
+              className="bg-white/95 rounded-2xl p-4 sm:p-5 border-2 border-indigo-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3"
+            >
+              <div className="sm:col-span-2 flex items-center justify-between">
+                <h4 className="font-bold text-indigo-950 text-sm">
+                  Tạo lớp mới trong mục {CLASS_CATEGORIES.find((c) => c.id === classForm.category)?.label}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setShowNewClass(false)}
+                  className="p-1 text-slate-400 hover:text-slate-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <select
+                value={classForm.category}
+                onChange={(e) => setClassForm({ ...classForm, category: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold"
+              >
+                {CLASS_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    Danh mục: {cat.label}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                required
+                value={classForm.code}
+                onChange={(e) => setClassForm({ ...classForm, code: e.target.value })}
+                placeholder={`Mã lớp (VD: ${classForm.category}A - Khóa 21) *`}
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
+
+              <input
+                type="text"
+                required
+                value={classForm.title}
+                onChange={(e) => setClassForm({ ...classForm, title: e.target.value })}
+                placeholder="Tên lớp học *"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
+
+              <select
+                value={classForm.scheduleGroup}
+                onChange={(e) => setClassForm({ ...classForm, scheduleGroup: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+              >
+                <option value="mon_wed_fri">Thứ 2, Thứ 4, Thứ 6 • 21:00 ~ 22:30 (Giờ Nhật)</option>
+                <option value="tue_thu_sat">Thứ 3, Thứ 5, Thứ 7 • 21:00 ~ 22:30 (Giờ Nhật)</option>
+              </select>
+
+              <input
+                type="url"
+                value={classForm.teamsUrl}
+                onChange={(e) => setClassForm({ ...classForm, teamsUrl: e.target.value })}
+                placeholder="Link phòng học"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
+
+              <input
+                type="text"
+                value={classForm.note}
+                onChange={(e) => setClassForm({ ...classForm, note: e.target.value })}
+                placeholder="Ghi chú nội quy lớp"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+              />
+
+              <button
+                type="submit"
+                className="sm:col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+              >
+                Lưu & Tạo lớp học
+              </button>
+            </form>
+          )}
+
+          {/* Danh sách lớp trong mục con đang chọn */}
+          {activeCategoryClasses.length === 0 ? (
+            <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center space-y-2.5">
+              <p className="font-bold text-sm text-slate-800">
+                Chưa có lớp nào trong mục {activeCategoryMeta.label}
+              </p>
+              <p className="text-xs text-slate-500">
+                Nhấn nút bên dưới để tạo lớp học mới và phân công Giáo viên, Học viên.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleOpenCreateClassForCategory(activeClassCategory)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Tạo {activeCategoryMeta.label} đầu tiên</span>
+              </button>
+            </div>
+          ) : (
+            activeCategoryClasses.map((cls) => {
+              const memberQ = (classMemberSearch[cls.id] || '').trim().toLowerCase();
+              const activeMemberPool = users
+                .filter((u) => u.accessStatus !== 'revoked')
+                .filter((u) => {
+                  if (!memberQ) return true;
+                  return (
+                    (u.name || '').toLowerCase().includes(memberQ) ||
+                    (u.username || '').toLowerCase().includes(memberQ)
+                  );
+                });
+
+              return (
+                <div key={cls.id} className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${activeCategoryMeta.badgeClass}`}>
+                          {activeCategoryMeta.label}
+                        </span>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                          {cls.code}
+                        </span>
+                        <span className="font-bold text-slate-900 text-sm">{cls.title}</span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {cls.schedule} • <strong>{cls.teacherIds.length} GV</strong> • <strong>{cls.studentIds.length} HV</strong>
+                      </p>
+                    </div>
+
+                    {onDeleteClass && (
+                      confirmDeleteClassId === cls.id ? (
+                        <div className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onDeleteClass(cls.id);
+                              setConfirmDeleteClassId(null);
+                            }}
+                            className="font-bold text-rose-700"
+                          >
+                            Xóa lớp
+                          </button>
+                          <span className="text-slate-300">|</span>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteClassId(null)}
+                            className="text-slate-500"
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteClassId(cls.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                          title="Xóa lớp học"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  {/* Tìm nhanh GV / HV để thêm vào lớp bằng 🔍 */}
+                  <div className="relative">
+                    <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-xs select-none">
+                      🔍
+                    </span>
+                    <input
+                      type="text"
+                      value={classMemberSearch[cls.id] || ''}
+                      onChange={(e) =>
+                        setClassMemberSearch({ ...classMemberSearch, [cls.id]: e.target.value })
+                      }
+                      placeholder="Tìm nhanh Giáo viên / Học viên theo tên hoặc ID để thêm vào lớp..."
+                      className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Cột Giáo viên */}
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">
+                        Giáo viên phụ trách ({cls.teacherIds.length})
+                      </h4>
+                      <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+                        {activeMemberPool.map((u) => {
+                          const inClass = cls.teacherIds.includes(u.id);
+                          const targetProtectedForAdmin =
+                            isRegularAdmin && isSuperOrDeputy(u.systemRole);
+                          return (
+                            <div
+                              key={u.id}
+                              className={`flex items-center justify-between gap-2 p-2 rounded-xl border text-xs ${
+                                inClass ? 'bg-indigo-50/50 border-indigo-200' : 'bg-slate-50 border-slate-100'
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => onViewProfile(u)}
+                                className="text-left min-w-0 hover:text-indigo-700"
+                              >
+                                <div className="font-semibold text-slate-900 truncate">{u.name}</div>
+                                <div className="text-[10px] text-slate-500">@{u.username}</div>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={targetProtectedForAdmin && inClass}
+                                onClick={() => onToggleClassMember(cls.id, u.id, 'teacher')}
+                                className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition disabled:opacity-40 ${
+                                  inClass
+                                    ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+                                    : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                }`}
+                              >
+                                {inClass ? <UserMinus className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
+                                <span>{inClass ? 'Xóa GV' : 'Thêm GV'}</span>
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Cột Học viên */}
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                        Học viên trong lớp ({cls.studentIds.length})
+                      </h4>
+                      <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+                        {activeMemberPool.map((u) => {
+                          const inClass = cls.studentIds.includes(u.id);
+                          return (
+                            <div
+                              key={u.id}
+                              className={`flex items-center justify-between gap-2 p-2 rounded-xl border text-xs ${
+                                inClass ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-100'
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => onViewProfile(u)}
+                                className="text-left min-w-0 hover:text-emerald-700"
+                              >
+                                <div className="font-semibold text-slate-900 truncate">{u.name}</div>
+                                <div className="text-[10px] text-slate-500">@{u.username}</div>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onToggleClassMember(cls.id, u.id, 'student')}
+                                className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                  inClass
+                                    ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+                                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                }`}
+                              >
+                                {inClass ? <UserMinus className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
+                                <span>{inClass ? 'Xóa HV' : 'Thêm HV'}</span>
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          MỤC 3: BÀI ĐĂNG & NỘI DUNG VI PHẠM
+         ===================================================================== */}
       {section === 'violations' && canManageAccounts && (
         <div className="space-y-4">
-          {/* 2A. Nhật ký hệ thống tự động chặn ảnh nhạy cảm / vi phạm */}
           <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-rose-200 shadow-xs space-y-3">
             <h3 className="font-bold text-rose-800 text-sm flex items-center gap-2">
               <ShieldAlert className="w-4 h-4" />
@@ -596,7 +1195,7 @@ export function AdminTab({
                           onClick={() => onToggleUserAccess(log.userId)}
                           className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold"
                         >
-                          Khóa quyền truy cập user
+                          Khóa quyền truy cập
                         </button>
                       )}
                     </div>
@@ -606,7 +1205,6 @@ export function AdminTab({
             )}
           </div>
 
-          {/* 2B. Các bài đăng cộng đồng bị báo cáo vi phạm */}
           <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
             <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
               <Flag className="w-4 h-4 text-rose-600" />
@@ -665,166 +1263,9 @@ export function AdminTab({
         </div>
       )}
 
-      {/* PHẦN 3: QUẢN LÝ LỚP HỌC */}
-      {section === 'classes' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-600">
-              Admin, Phó Super Admin và Super Admin có quyền tạo lớp, thêm hoặc xóa Học viên và Giáo viên trong từng lớp.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowNewClass((v) => !v)}
-              className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Tạo lớp mới</span>
-            </button>
-          </div>
-
-          {showNewClass && (
-            <form onSubmit={handleAddClass} className="bg-white/95 rounded-2xl p-4 border border-indigo-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                required
-                value={classForm.code}
-                onChange={(e) => setClassForm({ ...classForm, code: e.target.value })}
-                placeholder="Mã lớp (VD: N3B - Khóa 22) *"
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-              />
-              <input
-                type="text"
-                required
-                value={classForm.title}
-                onChange={(e) => setClassForm({ ...classForm, title: e.target.value })}
-                placeholder="Tên lớp học *"
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-              />
-              <select
-                value={classForm.scheduleGroup}
-                onChange={(e) => setClassForm({ ...classForm, scheduleGroup: e.target.value })}
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-              >
-                <option value="mon_wed_fri">Thứ 2, Thứ 4, Thứ 6 • 21:00 ~ 22:30 (Giờ Nhật)</option>
-                <option value="tue_thu_sat">Thứ 3, Thứ 5, Thứ 7 • 21:00 ~ 22:30 (Giờ Nhật)</option>
-              </select>
-              <input
-                type="url"
-                value={classForm.teamsUrl}
-                onChange={(e) => setClassForm({ ...classForm, teamsUrl: e.target.value })}
-                placeholder="Link phòng học"
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-              />
-              <input
-                type="text"
-                value={classForm.note}
-                onChange={(e) => setClassForm({ ...classForm, note: e.target.value })}
-                placeholder="Ghi chú nội quy lớp"
-                className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs"
-              />
-              <button
-                type="submit"
-                className="sm:col-span-2 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
-              >
-                Tạo lớp học mới
-              </button>
-            </form>
-          )}
-
-          {classes.map((cls) => (
-            <div key={cls.id} className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                <div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 mr-2">
-                    {cls.code}
-                  </span>
-                  <span className="font-bold text-slate-900 text-sm">{cls.title}</span>
-                </div>
-                <span className="text-xs text-slate-500">
-                  {cls.teacherIds.length} GV • {cls.studentIds.length} HV
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">
-                    Giáo viên phụ trách lớp
-                  </h4>
-                  <div className="space-y-1.5">
-                    {users.filter((u) => u.accessStatus !== 'revoked').map((u) => {
-                      const inClass = cls.teacherIds.includes(u.id);
-                      const targetProtectedForAdmin =
-                        isRegularAdmin && isSuperOrDeputy(u.systemRole);
-                      return (
-                        <div key={u.id} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => onViewProfile(u)}
-                            className="text-left min-w-0 hover:text-indigo-700"
-                          >
-                            <div className="font-semibold text-slate-900 truncate">{u.name}</div>
-                            <div className="text-[10px] text-slate-500">@{u.username}</div>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={targetProtectedForAdmin && inClass}
-                            onClick={() => onToggleClassMember(cls.id, u.id, 'teacher')}
-                            className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition disabled:opacity-40 ${
-                              inClass
-                                ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
-                                : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                            }`}
-                          >
-                            {inClass ? <UserMinus className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
-                            <span>{inClass ? 'Xóa GV' : 'Thêm GV'}</span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                    Học viên trong lớp
-                  </h4>
-                  <div className="space-y-1.5">
-                    {users.filter((u) => u.accessStatus !== 'revoked').map((u) => {
-                      const inClass = cls.studentIds.includes(u.id);
-                      return (
-                        <div key={u.id} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => onViewProfile(u)}
-                            className="text-left min-w-0 hover:text-emerald-700"
-                          >
-                            <div className="font-semibold text-slate-900 truncate">{u.name}</div>
-                            <div className="text-[10px] text-slate-500">@{u.username}</div>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onToggleClassMember(cls.id, u.id, 'student')}
-                            className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
-                              inClass
-                                ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
-                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                            }`}
-                          >
-                            {inClass ? <UserMinus className="w-3 h-3" /> : <UserCheck className="w-3 h-3" />}
-                            <span>{inClass ? 'Xóa HV' : 'Thêm HV'}</span>
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* PHẦN 4: XỬ LÝ BÁO LỖI & PHẢN HỒI */}
+      {/* =====================================================================
+          MỤC 4: XỬ LÝ BÁO LỖI & PHẢN HỒI
+         ===================================================================== */}
       {section === 'reports' && (
         <div className="space-y-3">
           {!canManageAccounts && (
