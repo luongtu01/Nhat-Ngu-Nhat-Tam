@@ -31,6 +31,7 @@ import {
   addCommentToFirestore
 } from './lib/postsService';
 import {
+  isUserOnlineNow,
   saveUserToFirestore,
   updateUserInFirestore,
   syncUserPresence,
@@ -158,6 +159,10 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState(() =>
     loadLocalState('nt_chats_v8', INITIAL_CHAT_MESSAGES)
   );
+  const [chatReadMap, setChatReadMap] = useState(() => {
+    const uid = loadAuthSession();
+    return loadLocalState(`nt_chat_read_v14_${uid || 'guest'}`, {});
+  });
   const [examScores, setExamScores] = useState(() =>
     loadLocalState('nt_exam_scores_v9', {})
   );
@@ -272,6 +277,7 @@ export default function App() {
     setVocabTopics(loadLocalState(`nt_vocab_topics_v12_${keySuffix}`, DEFAULT_VOCAB_TOPICS));
     const loadedVocab = loadLocalState(`nt_vocab_v12_${keySuffix}`, INITIAL_TOPIC_VOCAB);
     setVocabList(Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB);
+    setChatReadMap(loadLocalState(`nt_chat_read_v14_${keySuffix}`, {}));
   }, [currentUserId]);
 
   useEffect(() => {
@@ -343,6 +349,9 @@ export default function App() {
   useEffect(() => {
     saveLocalState(`nt_vocab_v12_${currentUserId || 'guest'}`, vocabList);
   }, [vocabList, currentUserId]);
+  useEffect(() => {
+    saveLocalState(`nt_chat_read_v14_${currentUserId || 'guest'}`, chatReadMap);
+  }, [chatReadMap, currentUserId]);
 
   // =========================================================================
   // ĐỒNG BỘ THỜI GIAN THỰC TOÀN BỘ USER, BẠN BÈ, CHAT, NHÓM & THÔNG BÁO (iOS + ANDROID)
@@ -583,6 +592,51 @@ export default function App() {
     !!currentUser &&
     currentUser.profileCompleted &&
     currentUser.acceptedPolicyVersion !== LATEST_POLICY_VERSION;
+
+  const onlineCount = useMemo(
+    () => users.filter((u) => isUserOnlineNow(u)).length,
+    [users]
+  );
+
+  const unreadByPeer = useMemo(() => {
+    if (!currentUser) return {};
+    const counts = {};
+    chatMessages.forEach((m) => {
+      if (m.toId !== currentUser.id) return;
+      const msgTs =
+        typeof m.ts === 'number'
+          ? m.ts
+          : new Date(m.createdAt || 0).getTime();
+      const lastRead = chatReadMap[m.fromId] || 0;
+      if (msgTs > lastRead) {
+        counts[m.fromId] = (counts[m.fromId] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [chatMessages, currentUser, chatReadMap]);
+
+  const unreadChatCount = useMemo(
+    () => Object.values(unreadByPeer).reduce((sum, n) => sum + n, 0),
+    [unreadByPeer]
+  );
+
+  const handleMarkChatRead = useCallback((peerId) => {
+    if (!peerId) return;
+    setChatReadMap((prev) => ({
+      ...prev,
+      [peerId]: Date.now()
+    }));
+  }, []);
+
+  const handleOpenFloatingChat = useCallback(() => {
+    const unreadPeers = Object.keys(unreadByPeer).filter((pid) => unreadByPeer[pid] > 0);
+    if (unreadPeers.length === 1) {
+      handleMarkChatRead(unreadPeers[0]);
+      setFriendsModalState({ open: true, chatUserId: unreadPeers[0] });
+    } else {
+      setFriendsModalState({ open: true, chatUserId: null });
+    }
+  }, [unreadByPeer, handleMarkChatRead]);
 
   const pendingFriendCount = useMemo(
     () =>
@@ -1660,15 +1714,21 @@ export default function App() {
 
       {/* Header */}
       <header className={`sticky top-0 z-30 pt-safe backdrop-blur border-b transition-colors duration-300 ${activeTheme.headerClass}`}>
-        <div className="max-w-5xl mx-auto px-2.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div className="max-w-5xl mx-auto px-2.5 sm:px-6 min-h-[64px] py-1 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleOpenAbout}
             title={t.tabs.about}
-            className="flex items-center gap-2 min-w-0 text-left group rounded-xl py-1 pr-1 hover:opacity-90 active:scale-[0.98] transition"
+            className="flex items-center gap-2 min-w-0 text-left group rounded-xl py-0.5 pr-1 hover:opacity-90 active:scale-[0.98] transition"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-0.5 border border-black/10 shadow-xs shrink-0 flex items-center justify-center group-hover:ring-2 group-hover:ring-rose-300 transition">
-              <img src="/logo.png" alt="Logo" className="w-full h-full object-contain rounded-lg" />
+            <div className="flex flex-col items-center shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white p-0.5 border border-black/10 shadow-xs flex items-center justify-center group-hover:ring-2 group-hover:ring-rose-300 transition">
+                <img src="/logo.png" alt="Logo" className="w-full h-full object-contain rounded-lg" />
+              </div>
+              <span className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] sm:text-[10px] font-bold leading-tight whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>on: {onlineCount}</span>
+              </span>
             </div>
             <div className="min-w-0">
               <h1 className="font-bold text-slate-900 leading-tight">
@@ -1919,6 +1979,22 @@ export default function App() {
         </footer>
       </main>
 
+      {/* Nút Chat nổi (💬 màu xanh lá, độ mờ 50%, cách 1 khoảng nhỏ ngay phía trên mục Quản trị) */}
+      <button
+        type="button"
+        onClick={handleOpenFloatingChat}
+        aria-label="Chat"
+        title="Chat"
+        className="fixed right-2.5 sm:right-4 md:right-6 bottom-[calc(4.35rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 w-12 h-12 rounded-full bg-green-600/50 hover:bg-green-600/80 active:scale-95 border border-green-400/50 backdrop-blur-xs shadow-lg flex items-center justify-center transition"
+      >
+        <span className="text-xl leading-none select-none opacity-85" aria-hidden="true">💬</span>
+        {unreadChatCount > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
+            {unreadChatCount > 99 ? '99+' : unreadChatCount}
+          </span>
+        )}
+      </button>
+
       {/* Bottom Navigation Mobile */}
       <nav className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe backdrop-blur border-t flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto transition-colors duration-300 ${activeTheme.bottomNavClass}`}>
         {navItems.map((item) => {
@@ -2038,7 +2114,9 @@ export default function App() {
           users={users}
           friendRequests={friendRequests}
           chatMessages={chatMessages}
+          unreadByPeer={unreadByPeer}
           initialChatUserId={friendsModalState.chatUserId}
+          onMarkChatRead={handleMarkChatRead}
           onSendFriendRequest={handleSendFriendRequest}
           onRespondFriendRequest={handleRespondFriendRequest}
           onRemoveFriend={handleRemoveFriend}

@@ -10,7 +10,9 @@ export function FriendsChatModal({
   users,
   friendRequests,
   chatMessages,
+  unreadByPeer = {},
   initialChatUserId = null,
+  onMarkChatRead,
   onSendFriendRequest,
   onRespondFriendRequest,
   onRemoveFriend,
@@ -43,8 +45,12 @@ export function FriendsChatModal({
     () =>
       activeUsers
         .filter((u) => acceptedFriendIds.has(u.id))
-        .sort((a, b) => Number(Boolean(isUserOnlineNow(b))) - Number(Boolean(isUserOnlineNow(a)))),
-    [activeUsers, acceptedFriendIds]
+        .sort((a, b) => {
+          const unreadDiff = (unreadByPeer[b.id] || 0) - (unreadByPeer[a.id] || 0);
+          if (unreadDiff !== 0) return unreadDiff;
+          return Number(Boolean(isUserOnlineNow(b))) - Number(Boolean(isUserOnlineNow(a)));
+        }),
+    [activeUsers, acceptedFriendIds, unreadByPeer]
   );
 
   const incomingRequests = useMemo(
@@ -78,7 +84,10 @@ export function FriendsChatModal({
     if (subTab === 'chat' && bottomRef.current) {
       bottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [conversation.length, subTab]);
+    if (subTab === 'chat' && chatPeerId && onMarkChatRead) {
+      onMarkChatRead(chatPeerId);
+    }
+  }, [conversation.length, subTab, chatPeerId, onMarkChatRead]);
 
   const getRelation = (otherId) => {
     if (acceptedFriendIds.has(otherId)) return 'friend';
@@ -96,6 +105,7 @@ export function FriendsChatModal({
   const openChatWith = (uid) => {
     setChatPeerId(uid);
     setSubTab('chat');
+    if (onMarkChatRead) onMarkChatRead(uid);
   };
 
   const handleSendChat = (e) => {
@@ -237,10 +247,15 @@ export function FriendsChatModal({
                     <button
                       type="button"
                       onClick={() => openChatWith(friend.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+                      className="relative inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span>Chat</span>
+                      {(unreadByPeer[friend.id] || 0) > 0 && (
+                        <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+                          {unreadByPeer[friend.id] > 99 ? '99+' : unreadByPeer[friend.id]}
+                        </span>
+                      )}
                     </button>
                     <button
                       type="button"
