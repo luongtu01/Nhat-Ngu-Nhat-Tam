@@ -72,13 +72,13 @@ export function LanguageFlagSwitcher({ lang, onChange }) {
   const current = FLAG_OPTIONS.find((item) => item.code === lang) || FLAG_OPTIONS[0];
 
   return (
-    <div ref={containerRef} className="relative w-full">
+    <div ref={containerRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={current.label}
         title={current.label}
-        className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition"
+        className="flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 transition"
       >
         <FlagIcon code={current.code} />
         <ChevronDown className="w-3 h-3 text-slate-500" />

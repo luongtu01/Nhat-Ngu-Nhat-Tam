@@ -1,35 +1,82 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   User, Edit3, Check, X, ShieldCheck, Flag, BookOpen,
-  UserPlus, MessageSquare
+  UserPlus, MessageSquare, Camera, Loader2, Trash2
 } from 'lucide-react';
 import { GENDER_OPTIONS, MEMBER_TYPE_LABELS, ROLE_META } from '../lib/constants';
+import { maskSensitiveContact, processAndModerateImage } from '../lib/imageUtils';
 
 export function UserProfileModal({
   targetUser,
   currentUser,
   classes,
-  friendRelation, // 'friend' | 'sent' | { type: 'received', requestId } | 'none'
+  friendRelation,
   onUpdateProfile,
+  onRecordViolation,
   onSendFriendRequest,
   onRespondFriendRequest,
   onOpenChatWithUser,
   onReportUser,
   onOpenPolicy,
-  onClose
+  onClose,
+  showToast
 }) {
   const isSelf = targetUser.id === currentUser.id;
+  const fileInputRef = useRef(null);
 
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(targetUser.name);
   const [gender, setGender] = useState(targetUser.gender || 'Khác');
   const [bio, setBio] = useState(targetUser.bio || '');
   const [studyGoal, setStudyGoal] = useState(targetUser.studyGoal || '');
+  const [avatarUrl, setAvatarUrl] = useState(targetUser.avatarUrl || '');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const roleMeta = ROLE_META[targetUser.systemRole] || ROLE_META.normal_user;
   const joinedClasses = classes.filter(
     (c) => c.teacherIds.includes(targetUser.id) || c.studentIds.includes(targetUser.id)
   );
+
+  const handleAvatarFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingAvatar(true);
+    try {
+      const result = await processAndModerateImage(file, {
+        maxDim: 256,
+        quality: 0.78,
+        squareCrop: true
+      });
+      if (!result.ok) {
+        if (result.blocked && onRecordViolation) {
+          onRecordViolation({
+            userId: currentUser.id,
+            userName: currentUser.name,
+            username: currentUser.username,
+            source: 'avatar_upload',
+            reason: result.reason,
+            excerpt: 'Tải ảnh đại diện (Avatar) có nội dung nhạy cảm bị hệ thống chặn'
+          });
+        }
+        if (showToast) {
+          showToast(result.reason || result.error || 'Không thể dùng ảnh này làm Avatar.');
+        }
+        return;
+      }
+
+      setAvatarUrl(result.dataUrl);
+      onUpdateProfile(targetUser.id, { avatarUrl: result.dataUrl });
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarUrl('');
+    onUpdateProfile(targetUser.id, { avatarUrl: '' });
+  };
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -38,10 +85,33 @@ export function UserProfileModal({
       name: name.trim(),
       gender,
       bio: bio.trim(),
-      studyGoal: studyGoal.trim()
+      studyGoal: studyGoal.trim(),
+      avatarUrl
     });
     setEditing(false);
   };
+
+  // Chặn tuyệt đối thao tác copy / cắt / chuột phải khi xem hồ sơ user khác
+  const blockCopyProps = !isSelf
+    ? {
+        onCopy: (e) => {
+          e.preventDefault();
+          if (showToast) showToast('Không được phép sao chép thông tin cá nhân của thành viên khác.');
+        },
+        onCut: (e) => e.preventDefault(),
+        onContextMenu: (e) => e.preventDefault()
+      }
+    : {};
+
+  const displayBio = isSelf
+    ? targetUser.bio
+    : maskSensitiveContact(targetUser.bio);
+
+  const displayGoal = isSelf
+    ? targetUser.studyGoal
+    : maskSensitiveContact(targetUser.studyGoal);
+
+  const currentAvatar = isSelf ? avatarUrl : targetUser.avatarUrl;
 
   return (
     <div
@@ -49,7 +119,12 @@ export function UserProfileModal({
       aria-modal="true"
       className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div
+        {...blockCopyProps}
+        className={`bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 ${
+          !isSelf ? 'no-select' : ''
+        }`}
+      >
         <div className="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <User className="w-4 h-4 text-rose-400" />
@@ -64,19 +139,29 @@ export function UserProfileModal({
 
         <div className="p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
+              {/* Avatar + nút Thêm ảnh đại diện cho chính chủ */}
               <div className="relative shrink-0">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-600 text-white font-bold text-lg flex items-center justify-center">
-                  {targetUser.name.slice(0, 1).toUpperCase()}
-                </div>
+                {currentAvatar ? (
+                  <img
+                    src={currentAvatar}
+                    alt={targetUser.name}
+                    className="w-16 h-16 rounded-2xl object-cover border-2 border-rose-200 shadow-xs"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-600 text-white font-bold text-xl flex items-center justify-center">
+                    {targetUser.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
                 <span
                   className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-white ${
                     targetUser.isOnline ? 'bg-emerald-500' : 'bg-slate-300'
                   }`}
                 />
               </div>
-              <div>
-                <h4 className="font-bold text-slate-900 text-base">{targetUser.name}</h4>
+
+              <div className="min-w-0">
+                <h4 className="font-bold text-slate-900 text-base truncate">{targetUser.name}</h4>
                 <p className="text-[11px] text-slate-500">
                   ID: <strong>@{targetUser.username}</strong> • Giới tính: <strong>{targetUser.gender || 'Khác'}</strong>
                 </p>
@@ -97,13 +182,49 @@ export function UserProfileModal({
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg shrink-0"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Sửa</span>
               </button>
             )}
           </div>
+
+          {/* Nút thêm / đổi ảnh Avatar cho chính chủ */}
+          {isSelf && (
+            <div className="flex items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploadingAvatar}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" />
+                )}
+                <span>{currentAvatar ? 'Đổi ảnh Avatar' : 'Thêm ảnh Avatar'}</span>
+              </button>
+              {currentAvatar && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Gỡ ảnh</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Hành động Kết bạn / Chat khi xem hồ sơ thành viên khác */}
           {!isSelf && (
@@ -226,14 +347,14 @@ export function UserProfileModal({
                   Giới thiệu bản thân
                 </p>
                 <p className="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">
-                  {targetUser.bio || 'Thành viên này chưa cập nhật phần giới thiệu bản thân.'}
+                  {displayBio || 'Thành viên này chưa cập nhật phần giới thiệu bản thân.'}
                 </p>
               </div>
 
-              {targetUser.studyGoal && (
+              {displayGoal && (
                 <div className="text-xs text-slate-700 flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span><strong>Mục tiêu:</strong> {targetUser.studyGoal}</span>
+                  <span><strong>Mục tiêu:</strong> {displayGoal}</span>
                 </div>
               )}
 
@@ -259,6 +380,12 @@ export function UserProfileModal({
                   </div>
                 )}
               </div>
+
+              {!isSelf && (
+                <p className="text-[10px] text-slate-400 italic">
+                  Thông tin Email / Số điện thoại cá nhân được bảo vệ và không cho phép sao chép.
+                </p>
+              )}
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                 {isSelf ? (

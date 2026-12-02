@@ -136,7 +136,7 @@ export function FriendsChatModal({
               <h3 className="font-bold text-sm truncate">
                 {subTab === 'chat' && chatPeer
                   ? `Chat với ${chatPeer.name}`
-                  : 'Danh Sách Bạn Bè & Trò Chuyện'}
+                  : 'Bạn bè'}
               </h3>
               {subTab === 'chat' && chatPeer && (
                 <p className="text-[11px] text-slate-300 flex items-center gap-1.5">

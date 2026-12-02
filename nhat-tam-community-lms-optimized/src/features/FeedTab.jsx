@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Send, MessageSquare, Flag, User, Trash2, Smile,
-  ShieldAlert, HeartHandshake, Users, UserPlus, Loader2, Globe, AlertCircle
+  ShieldAlert, HeartHandshake, Users, UserPlus, Loader2,
+  AlertCircle, Image as ImageIcon, X
 } from 'lucide-react';
 import { TranslatableText } from '../components/TranslatableText';
 import {
   APP_SLOGAN, SYSTEM_ROLES, YELLOW_SMILEY_ICONS, isSuperOrDeputy
 } from '../lib/constants';
+import {
+  IMAGE_LIMITS, getImageQuotaStatus, processAndModerateImage, recordUploadedImages
+} from '../lib/imageUtils';
 
 function getCommunityRoleLabel(user, fallbackBadge) {
   if (
@@ -27,7 +31,6 @@ export function FeedTab({
   posts,
   postsLoading = false,
   postsSyncError = '',
-  isCloudFeed = false,
   users,
   currentUser,
   pendingFriendCount,
@@ -36,29 +39,99 @@ export function FeedTab({
   onDeletePost,
   onToggleReaction,
   onAddComment,
+  onRecordViolation,
   onOpenFriendsModal,
   onOpenChatWithUser,
   onSendFriendRequest,
   onViewProfile,
-  onOpenReport
+  onOpenReport,
+  showToast
 }) {
   const [newPostText, setNewPostText] = useState('');
   const [newPostTag, setNewPostTag] = useState('Hỏi đáp');
+  const [pendingImages, setPendingImages] = useState([]); // Array of dataUrl strings (max 2)
+  const [checkingImages, setCheckingImages] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
   const [commentInputs, setCommentInputs] = useState({});
   const [quickText, setQuickText] = useState('');
   const [showQuickTranslator, setShowQuickTranslator] = useState(false);
   const [openPickerPostId, setOpenPickerPostId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [lightboxImage, setLightboxImage] = useState(null);
+
+  const imageInputRef = useRef(null);
+
+  const handleSelectImages = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    // Kiểm tra hạn mức ngầm (2/bài, 20/ngày, 100/tuần) — KHÔNG hiển thị thông báo hạn mức
+    const quota = getImageQuotaStatus(currentUser.id);
+    const perPostRemaining = Math.max(0, IMAGE_LIMITS.MAX_PER_POST - pendingImages.length);
+    const allowedSlots = Math.min(perPostRemaining, quota.remainingNow);
+    if (allowedSlots <= 0) {
+      return;
+    }
+
+    const filesToProcess = files.slice(0, allowedSlots);
+    setCheckingImages(true);
+    try {
+      const approved = [];
+      for (const file of filesToProcess) {
+        const result = await processAndModerateImage(file, {
+          maxDim: 900,
+          quality: 0.72,
+          squareCrop: false
+        });
+        if (!result.ok) {
+          if (result.blocked && onRecordViolation) {
+            onRecordViolation({
+              userId: currentUser.id,
+              userName: currentUser.name,
+              username: currentUser.username,
+              source: 'post_image',
+              reason: result.reason,
+              excerpt: newPostText.trim() || `Tệp ảnh: ${file.name || 'image'}`
+            });
+          }
+          if (showToast && result.blocked) {
+            showToast('Hình ảnh không đạt tiêu chuẩn cộng đồng (nhạy cảm / vi phạm) và đã bị hệ thống chặn.');
+          }
+          continue;
+        }
+        approved.push(result.dataUrl);
+      }
+
+      if (approved.length > 0) {
+        setPendingImages((prev) => [...prev, ...approved].slice(0, IMAGE_LIMITS.MAX_PER_POST));
+      }
+    } finally {
+      setCheckingImages(false);
+    }
+  };
+
+  const handleRemovePendingImage = (idx) => {
+    setPendingImages((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   const handleSubmitPost = async (e) => {
     e.preventDefault();
-    if (!newPostText.trim() || submittingPost) return;
+    if ((!newPostText.trim() && pendingImages.length === 0) || submittingPost || checkingImages) return;
+
+    // Kiểm tra lại quota ngầm trước khi gửi
+    const quota = getImageQuotaStatus(currentUser.id);
+    const finalImages = pendingImages.slice(0, Math.min(IMAGE_LIMITS.MAX_PER_POST, quota.remainingNow));
+
     setSubmittingPost(true);
     try {
-      const ok = await onAddPost(newPostText.trim(), newPostTag);
+      const ok = await onAddPost(newPostText.trim(), newPostTag, finalImages);
       if (ok !== false) {
+        if (finalImages.length > 0) {
+          recordUploadedImages(currentUser.id, finalImages.length);
+        }
         setNewPostText('');
+        setPendingImages([]);
       }
     } finally {
       setSubmittingPost(false);
@@ -92,24 +165,15 @@ export function FeedTab({
 
   const currentUserKey = currentUser.username || currentUser.id;
   const currentUserBadge = getCommunityRoleLabel(currentUser);
+  const quotaNow = getImageQuotaStatus(currentUser.id);
+  const canAttachMoreImages =
+    pendingImages.length < IMAGE_LIMITS.MAX_PER_POST && quotaNow.remainingNow > 0;
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      {/* Thanh tiêu đề Cộng đồng + Trạng thái đồng bộ Firestore + Danh sách bạn bè */}
-      <div className="bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h2 className="font-extrabold text-slate-900 text-base">Cộng đồng</h2>
-          {isCloudFeed ? (
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
-              <Globe className="w-3 h-3" />
-              <span>Bảng tin chung (Real-time)</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
-              <span>Chế độ cục bộ</span>
-            </span>
-          )}
-        </div>
+      {/* Thanh tiêu đề Cộng đồng */}
+      <div className="bg-white/95 rounded-2xl px-4 py-3 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+        <h2 className="font-extrabold text-slate-900 text-base">Cộng đồng</h2>
 
         <button
           type="button"
@@ -117,7 +181,7 @@ export function FeedTab({
           className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
         >
           <Users className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Danh sách bạn bè</span>
+          <span>Bạn bè</span>
           {pendingFriendCount > 0 && (
             <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">
               +{pendingFriendCount}
@@ -180,15 +244,23 @@ export function FeedTab({
         </div>
       </section>
 
-      {/* Khung đăng bài */}
-      <form onSubmit={handleSubmitPost} className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-2.5">
+      {/* Khung đăng bài + Chia sẻ hình ảnh */}
+      <form onSubmit={handleSubmitPost} className="bg-white/95 rounded-2xl p-4 shadow-xs border border-slate-200 space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => onViewProfile(currentUser)}
-            className="text-xs font-semibold text-slate-700 hover:text-rose-600 inline-flex items-center gap-1.5"
+            className="text-xs font-semibold text-slate-700 hover:text-rose-600 inline-flex items-center gap-2"
           >
-            <User className="w-3.5 h-3.5 text-rose-600" />
+            {currentUser.avatarUrl ? (
+              <img
+                src={currentUser.avatarUrl}
+                alt={currentUser.name}
+                className="w-6 h-6 rounded-full object-cover border border-rose-200"
+              />
+            ) : (
+              <User className="w-3.5 h-3.5 text-rose-600" />
+            )}
             <span>
               {currentUser.name} •{' '}
               <span className="text-rose-600">{currentUserBadge}</span>
@@ -226,10 +298,57 @@ export function FeedTab({
           className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
         />
 
-        <div className="flex justify-end">
+        {/* Xem trước hình ảnh đính kèm */}
+        {pendingImages.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {pendingImages.map((src, idx) => (
+              <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                <img
+                  src={src}
+                  alt={`Ảnh xem trước ${idx + 1}`}
+                  className="w-full h-36 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemovePendingImage(idx)}
+                  aria-label="Xóa ảnh"
+                  className="absolute top-1.5 right-1.5 p-1 rounded-full bg-slate-900/75 text-white hover:bg-rose-600"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <div>
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleSelectImages}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={!canAttachMoreImages || checkingImages}
+              onClick={() => imageInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-45 text-slate-700 text-xs font-semibold transition"
+            >
+              {checkingImages ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-600" />
+              ) : (
+                <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
+              )}
+              <span>{checkingImages ? 'Đang kiểm tra ảnh...' : 'Thêm hình ảnh'}</span>
+            </button>
+          </div>
+
           <button
             type="submit"
-            disabled={submittingPost || !newPostText.trim()}
+            disabled={submittingPost || checkingImages || (!newPostText.trim() && pendingImages.length === 0)}
             className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
           >
             {submittingPost ? (
@@ -244,7 +363,7 @@ export function FeedTab({
 
       {/* Công cụ dịch nhanh */}
       {showQuickTranslator && (
-        <div className="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+        <div className="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
           <p className="text-xs font-bold text-indigo-900">
             Công cụ Dịch thuật Văn bản nhanh (bản dịch sẽ hiển thị ngay bên dưới văn bản gốc)
           </p>
@@ -263,17 +382,17 @@ export function FeedTab({
         </div>
       )}
 
-      {/* Danh sách bài viết (Loading / Trống / Dữ liệu thời gian thực) */}
+      {/* Danh sách bài viết */}
       {postsLoading ? (
-        <div className="bg-white rounded-2xl p-8 border border-slate-200/90 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
+        <div className="bg-white/95 rounded-2xl p-8 border border-slate-200/90 flex flex-col items-center justify-center gap-2 text-xs text-slate-500">
           <Loader2 className="w-6 h-6 text-rose-600 animate-spin" />
-          <span>Đang tải bài đăng cộng đồng từ Firestore...</span>
+          <span>Đang tải bài đăng cộng đồng...</span>
         </div>
       ) : posts.length === 0 ? (
-        <div className="bg-white rounded-2xl p-8 border border-slate-200/90 text-center space-y-1.5">
+        <div className="bg-white/95 rounded-2xl p-8 border border-slate-200/90 text-center space-y-1.5">
           <p className="font-bold text-sm text-slate-800">Chưa có bài đăng nào trong Cộng đồng</p>
           <p className="text-xs text-slate-500">
-            Hãy là người đầu tiên chia sẻ bài viết, kinh nghiệm học tiếng Nhật hoặc câu hỏi với cộng đồng Nhất Tâm!
+            Hãy là người đầu tiên chia sẻ bài viết, hình ảnh học tập hoặc câu hỏi với cộng đồng Nhất Tâm!
           </p>
         </div>
       ) : (
@@ -284,35 +403,57 @@ export function FeedTab({
               (post.authorUsername && u.username === post.authorUsername)
           );
           const displayBadge = getCommunityRoleLabel(authorObj, post.roleBadge);
+          const avatarSrc = authorObj?.avatarUrl || post.authorAvatar || '';
           const isOwnPost = isPostOwner(post);
           const allowDelete = canDeletePost(post);
           const isFriendWithAuthor = authorObj ? acceptedFriendIds.has(authorObj.id) : false;
           const reactions = post.reactions || {};
           const comments = Array.isArray(post.comments) ? post.comments : [];
+          const images = Array.isArray(post.images) ? post.images : [];
 
           return (
-            <article key={post.id} className="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
+            <article key={post.id} className="bg-white/95 rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
-                      className="font-bold text-sm text-slate-900 hover:text-rose-600 hover:underline inline-flex items-center gap-1.5"
-                    >
-                      {authorObj?.isOnline && (
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" title="Đang online" />
-                      )}
-                      <span>{post.author}</span>
-                    </button>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
-                      {displayBadge}
-                    </span>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                      #{post.tag}
-                    </span>
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
+                    className="shrink-0 mt-0.5"
+                  >
+                    {avatarSrc ? (
+                      <img
+                        src={avatarSrc}
+                        alt={post.author}
+                        className="w-9 h-9 rounded-xl object-cover border border-rose-200"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 font-bold text-sm flex items-center justify-center">
+                        {(post.author || 'U').slice(0, 1).toUpperCase()}
+                      </div>
+                    )}
+                  </button>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
+                        className="font-bold text-sm text-slate-900 hover:text-rose-600 hover:underline inline-flex items-center gap-1.5"
+                      >
+                        {authorObj?.isOnline && (
+                          <span className="w-2 h-2 rounded-full bg-emerald-500" title="Đang online" />
+                        )}
+                        <span>{post.author}</span>
+                      </button>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
+                        {displayBadge}
+                      </span>
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                        #{post.tag}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-0.5">{post.time || 'Vừa xong'}</p>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">{post.time || 'Vừa xong'}</p>
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
@@ -392,7 +533,30 @@ export function FeedTab({
                 </div>
               </div>
 
-              <TranslatableText text={post.content} t={t} defaultTarget="vi" />
+              {post.content && <TranslatableText text={post.content} t={t} defaultTarget="vi" />}
+
+              {/* Hiển thị hình ảnh bài đăng */}
+              {images.length > 0 && (
+                <div className={`grid gap-2 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                  {images.map((src, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setLightboxImage(src)}
+                      className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 block text-left"
+                    >
+                      <img
+                        src={src}
+                        alt={`Ảnh bài đăng ${idx + 1}`}
+                        loading="lazy"
+                        className={`w-full object-cover hover:opacity-95 transition ${
+                          images.length === 1 ? 'max-h-80' : 'h-44'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Tương tác icon mặt cười màu vàng */}
               <div className="pt-2 border-t border-slate-100 space-y-2">
@@ -498,6 +662,30 @@ export function FeedTab({
             </article>
           );
         })
+      )}
+
+      {/* Lightbox xem ảnh phóng to */}
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/15 text-white hover:bg-white/25"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={lightboxImage}
+            alt="Ảnh phóng to"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain"
+          />
+        </div>
       )}
     </div>
   );

@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   Users, Video, BookOpen, Shield, Lock, GraduationCap,
   Smartphone, ExternalLink, CheckCircle2, X, Flag, ShieldCheck,
-  Loader2, ArrowLeft
+  Loader2, ArrowLeft, Bell
 } from 'lucide-react';
 
 import { TRANSLATIONS } from './lib/i18n';
@@ -10,6 +10,7 @@ import {
   APP_SLOGAN, LATEST_POLICY_VERSION, ROLE_META, SYSTEM_ROLES,
   canUserSeeLessons, isAnyAdminRole, isSuperOrDeputy, normalizeRole
 } from './lib/constants';
+import { DEFAULT_THEME_ID, getThemeById } from './lib/themes';
 import {
   clearAuthSession, loadAuthSession, loadLocalState,
   saveAuthSession, saveLocalState
@@ -18,15 +19,17 @@ import { isFirebaseConfigured } from './lib/firebase';
 import {
   createPost,
   subscribePosts,
+  updatePostInFirestore,
   deletePostFromFirestore,
   togglePostReactionInFirestore,
   addCommentToFirestore
 } from './lib/postsService';
 import {
   INITIAL_CHAT_MESSAGES, INITIAL_CLASSES, INITIAL_FRIEND_REQUESTS,
-  INITIAL_POSTS, INITIAL_REPORTS, INITIAL_USERS, INITIAL_VOCAB
+  INITIAL_POSTS, INITIAL_REPORTS, INITIAL_USERS
 } from './data/initialData';
 import { INITIAL_LESSONS } from './data/lessonsArchive';
+import { DEFAULT_VOCAB_TOPICS, INITIAL_TOPIC_VOCAB } from './data/vocabTopics';
 import { lookupLocalDictionary } from './data/dictionaryData';
 
 import { AppUpdateOverlay, useAppUpdater } from './components/AppUpdateManager';
@@ -36,10 +39,12 @@ import { HeaderMenuDropdown } from './components/HeaderMenuDropdown';
 import { InAppBrowserBanner } from './components/InAppBrowserBanner';
 import { LanguageFlagSwitcher } from './components/LanguageFlagSwitcher';
 import { LogoutConfirmModal } from './components/LogoutConfirmModal';
+import { NotificationsModal } from './components/NotificationsModal';
 import { OnboardingProfileModal } from './components/OnboardingProfileModal';
 import { PolicyConsentModal } from './components/PolicyConsentModal';
 import { PullToRefresh } from './components/PullToRefresh';
 import { ReportModal } from './components/ReportModal';
+import { SettingsModal } from './components/SettingsModal';
 import { UserProfileModal } from './components/UserProfileModal';
 
 // Code-splitting (React.lazy) tối ưu tốc độ tải ban đầu & hiệu suất
@@ -67,6 +72,7 @@ function hydrateUsers(rawUsers) {
     systemRole: normalizeRole(u.systemRole),
     accessStatus: u.accessStatus || 'active',
     gender: u.gender || 'Khác',
+    avatarUrl: u.avatarUrl || '',
     lessonAccessApproved: Boolean(u.lessonAccessApproved),
     isOnline: Boolean(u.isOnline),
     profileCompleted: typeof u.profileCompleted === 'boolean' ? u.profileCompleted : Boolean(u.memberType)
@@ -78,11 +84,19 @@ function hydrateUsers(rawUsers) {
   return normalized;
 }
 
+function getDefaultUserPrefs() {
+  return {
+    themeId: DEFAULT_THEME_ID,
+    fontSizePx: 16,
+    notificationsMuted: false
+  };
+}
+
 export default function App() {
   const [lang, setLang] = useState('vi');
   const t = TRANSLATIONS[lang];
 
-  // Dữ liệu sạch v8 (đã xóa toàn bộ tài khoản & bài đăng thử nghiệm)
+  // Dữ liệu hệ thống (tự kế thừa từ v8/v11 sang v12)
   const [users, setUsers] = useState(() =>
     hydrateUsers(loadLocalState('nt_users_v8', INITIAL_USERS))
   );
@@ -93,8 +107,11 @@ export default function App() {
   );
   const [postsLoading, setPostsLoading] = useState(() => isFirebaseConfigured);
   const [postsSyncError, setPostsSyncError] = useState('');
-  const [vocabList, setVocabList] = useState(() => loadLocalState('nt_vocab_v8', INITIAL_VOCAB));
+
   const [reports, setReports] = useState(() => loadLocalState('nt_reports_v8', INITIAL_REPORTS));
+  const [violationLogs, setViolationLogs] = useState(() =>
+    loadLocalState('nt_violations_v12', [])
+  );
   const [friendRequests, setFriendRequests] = useState(() =>
     loadLocalState('nt_friends_v8', INITIAL_FRIEND_REQUESTS)
   );
@@ -104,24 +121,63 @@ export default function App() {
   const [examScores, setExamScores] = useState(() =>
     loadLocalState('nt_exam_scores_v9', {})
   );
+  const [notifications, setNotifications] = useState(() =>
+    loadLocalState('nt_notifications_v12', [])
+  );
+
+  // Tùy chọn cá nhân theo từng user trên thiết bị (Chủ đề, Cỡ chữ, Tắt thông báo)
+  const [userPrefs, setUserPrefs] = useState(() => {
+    const uid = loadAuthSession();
+    return {
+      ...getDefaultUserPrefs(),
+      ...loadLocalState(`nt_prefs_v12_${uid || 'guest'}`, getDefaultUserPrefs())
+    };
+  });
+
+  // Kho từ vựng cá nhân & Chủ đề từ vựng riêng cho từng user
+  const [vocabTopics, setVocabTopics] = useState(() => {
+    const uid = loadAuthSession();
+    return loadLocalState(`nt_vocab_topics_v12_${uid || 'guest'}`, DEFAULT_VOCAB_TOPICS);
+  });
+  const [vocabList, setVocabList] = useState(() => {
+    const uid = loadAuthSession();
+    const saved = loadLocalState(`nt_vocab_v12_${uid || 'guest'}`, null);
+    if (Array.isArray(saved)) return saved;
+    const legacy = loadLocalState('nt_vocab_v8', INITIAL_TOPIC_VOCAB);
+    return (Array.isArray(legacy) ? legacy : INITIAL_TOPIC_VOCAB).map((v) => ({
+      ...v,
+      topicId:
+        v.topicId ||
+        (v.level === '介護'
+          ? 'topic_kaigo'
+          : v.level === '福祉'
+            ? 'topic_shakai'
+            : v.level === 'N5' || v.level === 'N4'
+              ? 'topic_jlpt_basic'
+              : 'topic_jlpt_advanced')
+    }));
+  });
 
   const [activeTab, setActiveTab] = useState('feed');
   const [previousTab, setPreviousTab] = useState('feed');
   const [welfareTrack, setWelfareTrack] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
+  const [liveAlertBanner, setLiveAlertBanner] = useState(null);
 
   // Modals
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showPolicyReadOnly, setShowPolicyReadOnly] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showNotificationsModal, setShowNotificationsModal] = useState(false);
+  const [settingsModalState, setSettingsModalState] = useState({ open: false, section: 'theme' });
   const [friendsModalState, setFriendsModalState] = useState({ open: false, chatUserId: null });
   const [teamsModalClass, setTeamsModalClass] = useState(null);
   const [profileUser, setProfileUser] = useState(null);
   const [reportContext, setReportContext] = useState(null);
 
   // Gia sư Ngọc Lâm (Từ điển Từ vựng & Ngữ pháp tiếng Nhật)
-  const [aiMode, setAiMode] = useState('vocab'); // 'vocab' | 'grammar'
+  const [aiMode, setAiMode] = useState('vocab');
   const [aiInput, setAiInput] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMessages, setAiMessages] = useState([
@@ -132,14 +188,45 @@ export default function App() {
     }
   ]);
 
+  const seenPostIdsRef = useRef(new Set());
+  const firstSnapshotRef = useRef(true);
+
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3200);
   }, []);
 
+  const triggerLiveAlert = useCallback((detail, isAdminBroadcast = false) => {
+    setLiveAlertBanner({ headline: 'Bạn có tin mới', detail, isAdminBroadcast });
+    setTimeout(() => setLiveAlertBanner(null), 4200);
+  }, []);
+
   // Quản lý cập nhật tự động (Có / Không + Tự cập nhật khi kết thúc phiên)
   const updater = useAppUpdater({ onToast: showToast });
   const { applyDeferredUpdateOnSessionEnd } = updater;
+
+  // Nạp lại sở thích cá nhân & kho từ vựng cá nhân khi đổi tài khoản đăng nhập
+  useEffect(() => {
+    const keySuffix = currentUserId || 'guest';
+    const loadedPrefs = {
+      ...getDefaultUserPrefs(),
+      ...loadLocalState(`nt_prefs_v12_${keySuffix}`, getDefaultUserPrefs())
+    };
+    setUserPrefs(loadedPrefs);
+
+    const loadedTopics = loadLocalState(`nt_vocab_topics_v12_${keySuffix}`, DEFAULT_VOCAB_TOPICS);
+    setVocabTopics(loadedTopics);
+
+    const loadedVocab = loadLocalState(`nt_vocab_v12_${keySuffix}`, INITIAL_TOPIC_VOCAB);
+    setVocabList(Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB);
+  }, [currentUserId]);
+
+  // Áp dụng kích cỡ chữ viết & văn bản lên root HTML (ảnh hưởng chuẩn xác mọi lớp rem Tailwind)
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.fontSize = `${userPrefs.fontSizePx || 16}px`;
+    }
+  }, [userPrefs.fontSizePx]);
 
   // Persist states
   useEffect(() => saveLocalState('nt_users_v8', users), [users]);
@@ -149,6 +236,87 @@ export default function App() {
       saveLocalState('nt_posts_v8', posts);
     }
   }, [posts]);
+  useEffect(() => saveLocalState('nt_reports_v8', reports), [reports]);
+  useEffect(() => saveLocalState('nt_violations_v12', violationLogs), [violationLogs]);
+  useEffect(() => saveLocalState('nt_friends_v8', friendRequests), [friendRequests]);
+  useEffect(() => saveLocalState('nt_chats_v8', chatMessages), [chatMessages]);
+  useEffect(() => saveLocalState('nt_exam_scores_v9', examScores), [examScores]);
+  useEffect(() => saveLocalState('nt_notifications_v12', notifications), [notifications]);
+
+  useEffect(() => {
+    const keySuffix = currentUserId || 'guest';
+    saveLocalState(`nt_prefs_v12_${keySuffix}`, userPrefs);
+  }, [userPrefs, currentUserId]);
+
+  useEffect(() => {
+    const keySuffix = currentUserId || 'guest';
+    saveLocalState(`nt_vocab_topics_v12_${keySuffix}`, vocabTopics);
+  }, [vocabTopics, currentUserId]);
+
+  useEffect(() => {
+    const keySuffix = currentUserId || 'guest';
+    saveLocalState(`nt_vocab_v12_${keySuffix}`, vocabList);
+  }, [vocabList, currentUserId]);
+
+  const currentUser = useMemo(() => {
+    const found = users.find((u) => u.id === currentUserId) || null;
+    if (found && found.accessStatus === 'revoked') return null;
+    return found;
+  }, [users, currentUserId]);
+
+  const acceptedFriendIds = useMemo(() => {
+    const ids = new Set();
+    if (!currentUser) return ids;
+    friendRequests.forEach((fr) => {
+      if (fr.status !== 'accepted') return;
+      if (fr.fromId === currentUser.id) ids.add(fr.toId);
+      if (fr.toId === currentUser.id) ids.add(fr.fromId);
+    });
+    return ids;
+  }, [friendRequests, currentUser]);
+
+  const acceptedFriendUsernames = useMemo(() => {
+    const set = new Set();
+    users.forEach((u) => {
+      if (acceptedFriendIds.has(u.id) && u.username) {
+        set.add(u.username);
+      }
+    });
+    return set;
+  }, [users, acceptedFriendIds]);
+
+  // Hàm tạo thông báo (Quy tắc: thông báo từ Admin/Phó Super Admin/Super Admin luôn phát cho tất cả user kể cả khi tắt thông báo)
+  const pushNotification = useCallback(
+    ({
+      targetUserId, // 'ALL' hoặc userId cụ thể
+      type,
+      detail,
+      isAdminBroadcast = false,
+      relatedPostId = null,
+      relatedUserId = null
+    }) => {
+      const entry = {
+        id: 'noti_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        targetUserId,
+        type,
+        headline: 'Bạn có tin mới',
+        detail,
+        isAdminBroadcast,
+        relatedPostId,
+        relatedUserId,
+        readBy: [],
+        createdAt: new Date().toISOString()
+      };
+      setNotifications((prev) => [entry, ...prev].slice(0, 80));
+
+      const isForCurrent =
+        currentUser && (targetUserId === 'ALL' || targetUserId === currentUser.id);
+      if (isForCurrent && (isAdminBroadcast || !userPrefs.notificationsMuted)) {
+        triggerLiveAlert(detail, isAdminBroadcast);
+      }
+    },
+    [currentUser, userPrefs.notificationsMuted, triggerLiveAlert]
+  );
 
   // Lắng nghe danh sách bài đăng cộng đồng chung theo thời gian thực từ Firestore
   useEffect(() => {
@@ -156,26 +324,59 @@ export default function App() {
     setPostsLoading(true);
     const unsubscribe = subscribePosts(
       (cloudPosts) => {
+        // Phát hiện bài đăng mới từ Admin hoặc Bạn bè để báo "Bạn có tin mới"
+        if (!firstSnapshotRef.current && currentUser) {
+          cloudPosts.forEach((p) => {
+            if (seenPostIdsRef.current.has(p.id)) return;
+            const isOwn =
+              p.authorId === currentUser.id ||
+              (p.authorUsername && p.authorUsername === currentUser.username);
+            if (isOwn) return;
+
+            const isAdminNotice = p.roleBadge === 'Admin' && p.tag === 'Thông báo';
+            const isFriendPost =
+              acceptedFriendIds.has(p.authorId) ||
+              (p.authorUsername && acceptedFriendUsernames.has(p.authorUsername));
+
+            if (isAdminNotice) {
+              pushNotification({
+                targetUserId: 'ALL',
+                type: 'admin_announcement',
+                detail: `${p.author} (Admin) vừa đăng thông báo mới trên Cộng đồng.`,
+                isAdminBroadcast: true,
+                relatedPostId: p.id
+              });
+            } else if (isFriendPost) {
+              pushNotification({
+                targetUserId: currentUser.id,
+                type: 'friend_post',
+                detail: `Bạn bè ${p.author} vừa đăng bài viết mới (#${p.tag}).`,
+                isAdminBroadcast: false,
+                relatedPostId: p.id
+              });
+            }
+          });
+        }
+        cloudPosts.forEach((p) => seenPostIdsRef.current.add(p.id));
+        firstSnapshotRef.current = false;
+
         setPosts(cloudPosts);
         setPostsLoading(false);
         setPostsSyncError('');
       },
       (err) => {
         setPostsLoading(false);
-        setPostsSyncError(err?.message || 'Không thể kết nối Firestore. Vui lòng kiểm tra cấu hình & Firestore Rules.');
+        setPostsSyncError(
+          err?.message || 'Không thể kết nối Firestore. Vui lòng kiểm tra cấu hình & Firestore Rules.'
+        );
       }
     );
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-  }, []);
-  useEffect(() => saveLocalState('nt_vocab_v8', vocabList), [vocabList]);
-  useEffect(() => saveLocalState('nt_reports_v8', reports), [reports]);
-  useEffect(() => saveLocalState('nt_friends_v8', friendRequests), [friendRequests]);
-  useEffect(() => saveLocalState('nt_chats_v8', chatMessages), [chatMessages]);
-  useEffect(() => saveLocalState('nt_exam_scores_v9', examScores), [examScores]);
+  }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, pushNotification]);
 
-  // Đồng bộ dữ liệu real-time giữa các tab trình duyệt cùng thiết bị
+  // Đồng bộ dữ liệu real-time giữa các tab cùng thiết bị
   useEffect(() => {
     const onStorageSync = (e) => {
       if (e.key === 'nt_users_v8' && e.newValue) {
@@ -186,13 +387,17 @@ export default function App() {
         try { setFriendRequests(JSON.parse(e.newValue)); } catch {}
       } else if (e.key === 'nt_chats_v8' && e.newValue) {
         try { setChatMessages(JSON.parse(e.newValue)); } catch {}
+      } else if (e.key === 'nt_notifications_v12' && e.newValue) {
+        try { setNotifications(JSON.parse(e.newValue)); } catch {}
+      } else if (e.key === 'nt_violations_v12' && e.newValue) {
+        try { setViolationLogs(JSON.parse(e.newValue)); } catch {}
       }
     };
     window.addEventListener('storage', onStorageSync);
     return () => window.removeEventListener('storage', onStorageSync);
   }, []);
 
-  // Đánh dấu người dùng hiện tại đang Online khi mở app & kiểm tra phiên khi focus lại
+  // Online presence & session check
   useEffect(() => {
     if (!currentUserId) {
       applyDeferredUpdateOnSessionEnd();
@@ -233,42 +438,11 @@ export default function App() {
     };
   }, [currentUserId, applyDeferredUpdateOnSessionEnd]);
 
-  const currentUser = useMemo(() => {
-    const found = users.find((u) => u.id === currentUserId) || null;
-    if (found && found.accessStatus === 'revoked') return null;
-    return found;
-  }, [users, currentUserId]);
-
   const needsProfileOnboarding = !!currentUser && !currentUser.profileCompleted;
   const needsPolicyConsent =
     !!currentUser &&
     currentUser.profileCompleted &&
     currentUser.acceptedPolicyVersion !== LATEST_POLICY_VERSION;
-
-  // Đếm số người đang online & bạn bè đang online
-  const onlineCount = useMemo(
-    () => users.filter((u) => u.isOnline && u.accessStatus !== 'revoked').length,
-    [users]
-  );
-
-  const acceptedFriendIds = useMemo(() => {
-    const ids = new Set();
-    if (!currentUser) return ids;
-    friendRequests.forEach((fr) => {
-      if (fr.status !== 'accepted') return;
-      if (fr.fromId === currentUser.id) ids.add(fr.toId);
-      if (fr.toId === currentUser.id) ids.add(fr.fromId);
-    });
-    return ids;
-  }, [friendRequests, currentUser]);
-
-  const onlineFriendsCount = useMemo(
-    () =>
-      users.filter(
-        (u) => acceptedFriendIds.has(u.id) && u.isOnline && u.accessStatus !== 'revoked'
-      ).length,
-    [users, acceptedFriendIds]
-  );
 
   const pendingFriendCount = useMemo(
     () =>
@@ -276,6 +450,58 @@ export default function App() {
         ? friendRequests.filter((fr) => fr.toId === currentUser.id && fr.status === 'pending').length
         : 0,
     [friendRequests, currentUser]
+  );
+
+  // Danh sách thông báo hiển thị cho user hiện tại
+  // (Nếu user bật Tắt thông báo -> chỉ ẩn thông báo thường, LUÔN giữ thông báo từ Admin / Phó Super Admin / Super Admin)
+  const myVisibleNotifications = useMemo(() => {
+    if (!currentUser) return [];
+    return notifications
+      .filter((n) => n.targetUserId === 'ALL' || n.targetUserId === currentUser.id)
+      .filter((n) => (userPrefs.notificationsMuted ? n.isAdminBroadcast : true))
+      .map((n) => ({
+        ...n,
+        read: Array.isArray(n.readBy) ? n.readBy.includes(currentUser.id) : false
+      }));
+  }, [notifications, currentUser, userPrefs.notificationsMuted]);
+
+  const unreadNotificationCount = useMemo(
+    () => myVisibleNotifications.filter((n) => !n.read).length,
+    [myVisibleNotifications]
+  );
+
+  const handleMarkAllNotificationsRead = useCallback(() => {
+    if (!currentUser) return;
+    setNotifications((prev) =>
+      prev.map((n) => {
+        const readBy = Array.isArray(n.readBy) ? n.readBy : [];
+        if (readBy.includes(currentUser.id)) return n;
+        return { ...n, readBy: [...readBy, currentUser.id] };
+      })
+    );
+  }, [currentUser]);
+
+  const handleClickNotification = useCallback(
+    (noti) => {
+      if (currentUser) {
+        setNotifications((prev) =>
+          prev.map((n) => {
+            if (n.id !== noti.id) return n;
+            const readBy = Array.isArray(n.readBy) ? n.readBy : [];
+            return readBy.includes(currentUser.id)
+              ? n
+              : { ...n, readBy: [...readBy, currentUser.id] };
+          })
+        );
+      }
+      setShowNotificationsModal(false);
+      if (noti.type === 'friend_chat' && noti.relatedUserId) {
+        setFriendsModalState({ open: true, chatUserId: noti.relatedUserId });
+      } else {
+        setActiveTab('feed');
+      }
+    },
+    [currentUser]
   );
 
   const getFriendRelationWith = useCallback(
@@ -376,6 +602,26 @@ export default function App() {
     [showToast]
   );
 
+  // --- VIOLATION LOGGING (Requirement 4 & 5) ---
+  const handleRecordViolation = useCallback((entry) => {
+    setViolationLogs((prev) => [
+      {
+        id: 'vio_' + Date.now(),
+        ...entry,
+        createdAt: new Date().toISOString()
+      },
+      ...prev
+    ]);
+  }, []);
+
+  const handleDismissViolationLog = useCallback(
+    (logId) => {
+      setViolationLogs((prev) => prev.filter((item) => item.id !== logId));
+      showToast('Đã xác nhận xử lý cảnh báo vi phạm.');
+    },
+    [showToast]
+  );
+
   // --- FRIENDS & CHAT HANDLERS ---
   const handleSendFriendRequest = useCallback(
     (toUserId) => {
@@ -449,8 +695,16 @@ export default function App() {
           createdAt: new Date().toISOString()
         }
       ]);
+      // Gửi thông báo tin nhắn mới cho người bạn nhận tin
+      pushNotification({
+        targetUserId: toUserId,
+        type: 'friend_chat',
+        detail: `${currentUser.name} đã gửi cho bạn tin nhắn mới.`,
+        isAdminBroadcast: false,
+        relatedUserId: currentUser.id
+      });
     },
-    [currentUser, acceptedFriendIds, showToast]
+    [currentUser, acceptedFriendIds, pushNotification, showToast]
   );
 
   // --- MENU NAVIGATION HANDLERS ---
@@ -464,45 +718,106 @@ export default function App() {
     setActiveTab('welfare');
   }, []);
 
-  // --- FEED HANDLERS (FIRESTORE REAL-TIME + FALLBACK LOCAL) ---
+  // --- FEED HANDLERS (FIRESTORE REAL-TIME + IMAGES + EDIT + DELETE + COMMENTS) ---
   const handleAddPost = useCallback(
-    async (content, tag) => {
+    async (content, tag, images = []) => {
       if (!currentUser) return false;
-      const roleBadge = isAnyAdminRole(currentUser.systemRole) ? 'Admin' : 'Thành viên';
+      const isAdminAuthor = isAnyAdminRole(currentUser.systemRole);
+      const roleBadge = isAdminAuthor ? 'Admin' : 'Thành viên';
+
+      let createdId = 'p_' + Date.now();
 
       if (isFirebaseConfigured) {
         try {
-          await createPost(currentUser.name, tag, content, {
+          createdId = await createPost(currentUser.name, tag, content, {
             authorId: currentUser.id,
             authorUsername: currentUser.username || '',
-            roleBadge
+            authorAvatar: currentUser.avatarUrl || '',
+            roleBadge,
+            images
           });
-          showToast('Đã đăng bài lên cộng đồng chung!');
-          return true;
+          showToast('Đã đăng bài thành công!');
         } catch (err) {
           console.error('[Firestore] Lỗi createPost:', err);
           showToast('Không thể đăng bài lên Firestore. Vui lòng kiểm tra kết nối hoặc Rules.');
           return false;
         }
+      } else {
+        const post = {
+          id: createdId,
+          authorId: currentUser.id,
+          authorUsername: currentUser.username || '',
+          authorAvatar: currentUser.avatarUrl || '',
+          author: currentUser.name,
+          roleBadge,
+          time: 'Vừa xong',
+          tag,
+          content,
+          images,
+          reactions: {},
+          comments: []
+        };
+        setPosts((prev) => [post, ...prev]);
+        showToast('Đã đăng bài lên bảng tin cộng đồng!');
       }
 
-      const post = {
-        id: 'p_' + Date.now(),
-        authorId: currentUser.id,
-        authorUsername: currentUser.username || '',
-        author: currentUser.name,
-        roleBadge,
-        time: 'Vừa xong',
-        tag,
-        content,
-        reactions: {},
-        comments: []
-      };
-      setPosts((prev) => [post, ...prev]);
-      showToast('Đã đăng bài lên bảng tin cộng đồng!');
+      // Phát thông báo hệ thống bắt buộc nếu Admin/Phó Super Admin/Super Admin đăng #Thông báo
+      if (isAdminAuthor && tag === 'Thông báo') {
+        pushNotification({
+          targetUserId: 'ALL',
+          type: 'admin_announcement',
+          detail: `${currentUser.name} (${ROLE_META[currentUser.systemRole]?.label}) vừa đăng thông báo mới.`,
+          isAdminBroadcast: true,
+          relatedPostId: createdId
+        });
+      } else {
+        // Thông báo cho tất cả bạn bè của user đang đăng bài
+        acceptedFriendIds.forEach((friendId) => {
+          pushNotification({
+            targetUserId: friendId,
+            type: 'friend_post',
+            detail: `${currentUser.name} vừa đăng bài viết mới (#${tag}).`,
+            isAdminBroadcast: false,
+            relatedPostId: createdId
+          });
+        });
+      }
+
       return true;
     },
-    [currentUser, showToast]
+    [currentUser, acceptedFriendIds, pushNotification, showToast]
+  );
+
+  const handleEditPost = useCallback(
+    async (postId, content, tag) => {
+      if (!currentUser) return;
+      const target = posts.find((p) => p.id === postId);
+      if (!target) return;
+      const isOwner =
+        target.authorId === currentUser.id ||
+        (target.authorUsername && target.authorUsername === currentUser.username);
+      if (!isOwner && !isSuperOrDeputy(currentUser.systemRole)) {
+        showToast('Bạn chỉ có thể chỉnh sửa bài đăng của chính mình!');
+        return;
+      }
+
+      if (isFirebaseConfigured) {
+        try {
+          await updatePostInFirestore(postId, { content, tag });
+          showToast('Đã cập nhật nội dung bài đăng!');
+        } catch (err) {
+          console.error('[Firestore] Lỗi sửa bài:', err);
+          showToast('Không thể cập nhật bài đăng trên Firestore.');
+        }
+        return;
+      }
+
+      setPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, content, tag } : p))
+      );
+      showToast('Đã cập nhật nội dung bài đăng!');
+    },
+    [currentUser, posts, showToast]
   );
 
   const handleDeletePost = useCallback(
@@ -545,9 +860,10 @@ export default function App() {
         const target = posts.find((p) => p.id === postId);
         const currentList = target?.reactions?.[emojiId] || [];
         const hasReacted = currentList.includes(userKey) || currentList.includes(currentUser.id);
-        const keyToToggle = currentList.includes(currentUser.id) && !currentList.includes(userKey)
-          ? currentUser.id
-          : userKey;
+        const keyToToggle =
+          currentList.includes(currentUser.id) && !currentList.includes(userKey)
+            ? currentUser.id
+            : userKey;
         try {
           await togglePostReactionInFirestore(postId, emojiId, keyToToggle, hasReacted);
         } catch (err) {
@@ -576,6 +892,7 @@ export default function App() {
   const handleAddComment = useCallback(
     async (postId, text) => {
       if (!currentUser) return;
+      const targetPost = posts.find((p) => p.id === postId);
       const newComment = {
         id: 'c_' + Date.now(),
         authorId: currentUser.id,
@@ -590,30 +907,78 @@ export default function App() {
         } catch (err) {
           console.error('[Firestore] Lỗi comment:', err);
           showToast('Không thể gửi bình luận lúc này.');
+          return;
         }
-        return;
+      } else {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? { ...p, comments: [...(p.comments || []), newComment] }
+              : p
+          )
+        );
       }
 
-      setPosts((prev) =>
-        prev.map((p) =>
-          p.id === postId
-            ? { ...p, comments: [...(p.comments || []), newComment] }
-            : p
-        )
-      );
+      // Thông báo cho chủ bài viết khi bạn bè bình luận trong bài viết của mình
+      if (targetPost && targetPost.authorId && targetPost.authorId !== currentUser.id) {
+        pushNotification({
+          targetUserId: targetPost.authorId,
+          type: 'post_comment',
+          detail: `${currentUser.name} đã bình luận trong bài viết của bạn: "${text.slice(0, 60)}"`,
+          isAdminBroadcast: false,
+          relatedPostId: postId
+        });
+      }
     },
-    [currentUser, showToast]
+    [currentUser, posts, pushNotification, showToast]
   );
 
-  // --- VOCAB HANDLERS ---
+  // --- PERSONAL VOCABULARY & CUSTOM TOPICS HANDLERS (Requirement 7) ---
+  const handleAddVocabTopic = useCallback(
+    ({ name, description, icon, colorKey }) => {
+      const id = 'topic_custom_' + Date.now();
+      setVocabTopics((prev) => [
+        ...prev,
+        { id, name, description, icon, colorKey, isSystem: false }
+      ]);
+      showToast(`Đã tạo chủ đề từ vựng "${name}"!`);
+      return id;
+    },
+    [showToast]
+  );
+
+  const handleDeleteVocabTopic = useCallback(
+    (topicId) => {
+      setVocabTopics((prev) => prev.filter((tp) => tp.id !== topicId || tp.isSystem));
+      setVocabList((prev) =>
+        prev.map((v) => (v.topicId === topicId ? { ...v, topicId: 'topic_daily' } : v))
+      );
+      showToast('Đã xóa chủ đề tùy chỉnh (từ vựng bên trong được chuyển về Giao tiếp & Đời sống).');
+    },
+    [showToast]
+  );
+
   const handleSaveVocab = useCallback(
     (item) => {
       if (vocabList.some((v) => v.word === item.word)) {
-        showToast('Từ vựng này đã có trong sổ tay của bạn!');
+        showToast('Từ vựng này đã có trong kho cá nhân của bạn!');
         return;
       }
-      setVocabList((prev) => [{ id: 'v_' + Date.now(), ...item }, ...prev]);
-      showToast(`Đã lưu "${item.word}" vào Kho từ vựng!`);
+      const inferredTopic =
+        item.topicId ||
+        (item.level === '介護'
+          ? 'topic_kaigo'
+          : item.level === '福祉'
+            ? 'topic_shakai'
+            : item.level === 'N5' || item.level === 'N4'
+              ? 'topic_jlpt_basic'
+              : 'topic_jlpt_advanced');
+
+      setVocabList((prev) => [
+        { id: 'v_' + Date.now(), ...item, topicId: inferredTopic },
+        ...prev
+      ]);
+      showToast(`Đã lưu "${item.word}" vào Kho từ vựng cá nhân!`);
     },
     [vocabList, showToast]
   );
@@ -622,7 +987,7 @@ export default function App() {
     setVocabList((prev) => prev.filter((item) => item.id !== vid));
   }, []);
 
-  // --- GIA SƯ NGỌC LÂM (TỪ ĐIỂN TỪ VỰNG & NGỮ PHÁP TIẾNG NHẬT) ---
+  // --- GIA SƯ NGỌC LÂM (TỪ ĐIỂN) ---
   const lookupWithDictionary = useCallback(
     async (queryText, forcedMode) => {
       const cleanQuery = queryText.trim();
@@ -659,6 +1024,7 @@ export default function App() {
                 reading: '',
                 meaning: 'Lưu từ mục tra cứu Gia sư Ngọc Lâm',
                 level: modeToUse === 'grammar' ? 'Ngữ pháp' : 'Từ vựng',
+                topicId: 'topic_jlpt_advanced',
                 example: ''
               }
             }
@@ -667,7 +1033,7 @@ export default function App() {
           return;
         }
       } catch {
-        // Fallback từ điển nội bộ bên dưới
+        // Fallback từ điển nội bộ
       }
 
       setTimeout(() => {
@@ -688,8 +1054,7 @@ export default function App() {
             {
               id: 'ai_' + Date.now(),
               sender: 'ai',
-              text: `Chưa tìm thấy mục "${cleanQuery}" trong bộ từ điển cục bộ.
-Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọc Lâm tra cứu toàn bộ từ vựng và cấu trúc ngữ pháp N5–N1, 介護・社会福祉士 với độ chính xác cao.`
+              text: `Chưa tìm thấy mục "${cleanQuery}" trong bộ từ điển cục bộ.\nHãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọc Lâm tra cứu toàn bộ từ vựng và cấu trúc ngữ pháp N5–N1, 介護・社会福祉士.`
             }
           ]);
         }
@@ -759,10 +1124,31 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
     [currentUser, users, classes, showToast]
   );
 
+  const handleAdminEditUser = useCallback(
+    (targetUid, patch) => {
+      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) {
+        showToast('Chỉ Super Admin hoặc Phó Super Admin mới có quyền chỉnh sửa tài khoản người dùng!');
+        return;
+      }
+      const target = users.find((u) => u.id === targetUid);
+      if (!target) return;
+      if (
+        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
+        target.systemRole === SYSTEM_ROLES.SUPER_ADMIN
+      ) {
+        showToast('Phó Super Admin không có quyền chỉnh sửa tài khoản Super Admin!');
+        return;
+      }
+      setUsers((prev) => prev.map((u) => (u.id === targetUid ? { ...u, ...patch } : u)));
+      showToast(`Đã cập nhật thông tin tài khoản ${target.name}!`);
+    },
+    [currentUser, users, showToast]
+  );
+
   const handleUpdateSystemRole = useCallback(
     (targetUid, nextRole) => {
       if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) {
-        showToast('Chỉ Super Admin hoặc Phó Super Admin mới có quyền thêm/xóa quyền Admin!');
+        showToast('Chỉ Super Admin hoặc Phó Super Admin mới có quyền thay đổi vai trò Admin!');
         return;
       }
       const target = users.find((u) => u.id === targetUid);
@@ -863,6 +1249,20 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
     [currentUser, users, showToast]
   );
 
+  const handleSendSystemBroadcast = useCallback(
+    (messageText) => {
+      if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
+      pushNotification({
+        targetUserId: 'ALL',
+        type: 'admin_announcement',
+        detail: `[${ROLE_META[currentUser.systemRole]?.label} — ${currentUser.name}]: ${messageText}`,
+        isAdminBroadcast: true
+      });
+      showToast('Đã phát thông báo hệ thống đến toàn bộ người dùng!');
+    },
+    [currentUser, pushNotification, showToast]
+  );
+
   // --- REPORT HANDLERS ---
   const handleSubmitReport = useCallback(
     (payload) => {
@@ -903,10 +1303,10 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
     });
   }, []);
 
+  const activeTheme = useMemo(() => getThemeById(userPrefs.themeId), [userPrefs.themeId]);
   const isAnyAdmin = !!currentUser && isAnyAdminRole(currentUser.systemRole);
   const userCanSeeLessons = canUserSeeLessons(currentUser);
 
-  // Thanh điều hướng chính (Đã gộp Từ vựng vào Giáo án; người không có quyền chỉ thấy "Từ vựng")
   const navItems = useMemo(
     () => [
       { id: 'feed', label: t.tabs.feed, icon: Users },
@@ -952,8 +1352,8 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-24 md:pb-12">
-      {/* Vuốt màn hình từ trên xuống để "Tải lại trang này" */}
+    <div className={`min-h-screen pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
+      {/* Vuốt màn hình từ trên xuống để tải lại trang */}
       <PullToRefresh />
 
       {/* Banner nhắc mở bằng Safari / Chrome nếu vào từ Facebook / Zalo */}
@@ -968,6 +1368,28 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
         onDecline={updater.handleDeclineUpdate}
       />
 
+      {/* Thông báo nổi "Bạn có tin mới" */}
+      {liveAlertBanner && (
+        <button
+          type="button"
+          onClick={() => {
+            setLiveAlertBanner(null);
+            setShowNotificationsModal(true);
+          }}
+          className={`fixed top-16 right-3 z-50 max-w-xs text-left px-4 py-3 rounded-2xl shadow-xl border flex items-start gap-2.5 transition ${
+            liveAlertBanner.isAdminBroadcast
+              ? 'bg-rose-700 text-white border-rose-500'
+              : 'bg-slate-900 text-white border-slate-700'
+          }`}
+        >
+          <Bell className="w-4 h-4 text-amber-300 shrink-0 mt-0.5 animate-bounce" />
+          <div className="min-w-0">
+            <p className="font-bold text-xs">{liveAlertBanner.headline}</p>
+            <p className="text-[11px] opacity-90 line-clamp-2 mt-0.5">{liveAlertBanner.detail}</p>
+          </div>
+        </button>
+      )}
+
       {/* Toast thông báo */}
       {toastMsg && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[92vw]">
@@ -976,11 +1398,11 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
         </div>
       )}
 
-      {/* Header: Lá cờ ở trên, Menu thả xuống ngay dưới lá cờ */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90">
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+      {/* Header: Xếp thành 1 hàng duy nhất ở góc phải gồm [Tải App] [Lá cờ] [Menu] */}
+      <header className={`sticky top-0 z-30 backdrop-blur border-b ${activeTheme.headerClass}`}>
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-white p-0.5 border border-rose-100 shadow-xs shrink-0 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-white p-0.5 border border-rose-100 shadow-xs shrink-0 flex items-center justify-center">
               <img
                 src="/logo.png"
                 alt="Logo Nhật Ngữ Nhất Tâm"
@@ -997,41 +1419,44 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* 1 hàng ngang duy nhất bên phải trên cùng: Tải App | Lá cờ | Menu */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setShowInstallModal(true)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition"
-              title={t.installBtn}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/60 text-xs font-semibold transition whitespace-nowrap"
+              title="Tải App"
             >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">{t.installBtn}</span>
+              <Smartphone className="w-3.5 h-3.5 shrink-0" />
+              <span>Tải App</span>
             </button>
 
-            <div className="flex flex-col items-stretch gap-1 w-[84px]">
-              <LanguageFlagSwitcher lang={lang} onChange={setLang} />
-              <HeaderMenuDropdown
-                t={t}
-                currentUser={currentUser}
-                pendingFriendCount={pendingFriendCount}
-                hasUpdateAvailable={updater.hasUpdateAvailable}
-                checkingUpdate={updater.checking}
-                onOpenProfile={setProfileUser}
-                onOpenFriends={() => setFriendsModalState({ open: true, chatUserId: null })}
-                onOpenAbout={handleOpenAbout}
-                onNavigatePractice={handleNavigatePractice}
-                onOpenReport={setReportContext}
-                onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
-                onOpenPolicy={() => setShowPolicyReadOnly(true)}
-                onOpenInstall={() => setShowInstallModal(true)}
-                onRequestLogout={() => setShowLogoutConfirm(true)}
-              />
-            </div>
+            <LanguageFlagSwitcher lang={lang} onChange={setLang} />
+
+            <HeaderMenuDropdown
+              t={t}
+              currentUser={currentUser}
+              pendingFriendCount={pendingFriendCount}
+              unreadNotificationCount={unreadNotificationCount}
+              hasUpdateAvailable={updater.hasUpdateAvailable}
+              checkingUpdate={updater.checking}
+              onOpenProfile={setProfileUser}
+              onOpenFriends={() => setFriendsModalState({ open: true, chatUserId: null })}
+              onOpenNotifications={() => setShowNotificationsModal(true)}
+              onOpenAbout={handleOpenAbout}
+              onNavigatePractice={handleNavigatePractice}
+              onOpenSettings={(sec) => setSettingsModalState({ open: true, section: sec || 'theme' })}
+              onOpenReport={setReportContext}
+              onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
+              onOpenPolicy={() => setShowPolicyReadOnly(true)}
+              onOpenInstall={() => setShowInstallModal(true)}
+              onRequestLogout={() => setShowLogoutConfirm(true)}
+            />
           </div>
         </div>
 
         {/* Desktop Tab Bar */}
-        <div className="hidden md:block border-t border-slate-100 bg-slate-50/70">
+        <div className={`hidden md:block border-t ${activeTheme.tabBarClass}`}>
           <div className="max-w-5xl mx-auto px-6 flex items-center gap-1 overflow-x-auto">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -1049,7 +1474,6 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
                 >
                   <Icon className="w-4 h-4" />
                   <span>{item.label}</span>
-
                 </button>
               );
             })}
@@ -1086,22 +1510,21 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
               posts={posts}
               postsLoading={postsLoading}
               postsSyncError={postsSyncError}
-              isCloudFeed={isFirebaseConfigured}
               users={users}
               currentUser={currentUser}
-              onlineCount={onlineCount}
-              onlineFriendsCount={onlineFriendsCount}
               pendingFriendCount={pendingFriendCount}
               acceptedFriendIds={acceptedFriendIds}
               onAddPost={handleAddPost}
               onDeletePost={handleDeletePost}
               onToggleReaction={handleToggleReaction}
               onAddComment={handleAddComment}
+              onRecordViolation={handleRecordViolation}
               onOpenFriendsModal={(uid) => setFriendsModalState({ open: true, chatUserId: uid })}
               onOpenChatWithUser={(uid) => setFriendsModalState({ open: true, chatUserId: uid })}
               onSendFriendRequest={handleSendFriendRequest}
               onViewProfile={setProfileUser}
               onOpenReport={setReportContext}
+              showToast={showToast}
             />
           )}
 
@@ -1147,8 +1570,11 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
             <LessonsTab
               t={t}
               lessons={INITIAL_LESSONS}
+              vocabTopics={vocabTopics}
               vocabList={vocabList}
               currentUser={currentUser}
+              onAddVocabTopic={handleAddVocabTopic}
+              onDeleteVocabTopic={handleDeleteVocabTopic}
               onAddVocab={handleSaveVocab}
               onDeleteVocab={handleDeleteVocab}
               onOpenReport={setReportContext}
@@ -1160,21 +1586,27 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
             <AdminTab
               currentUser={currentUser}
               users={users}
+              posts={posts}
               classes={classes}
               reports={reports}
+              violationLogs={violationLogs}
               onCreateClass={handleCreateClass}
               onToggleClassMember={handleToggleClassMember}
               onUpdateSystemRole={handleUpdateSystemRole}
+              onAdminEditUser={handleAdminEditUser}
               onToggleLessonAccess={handleToggleLessonAccess}
               onToggleUserAccess={handleToggleUserAccess}
+              onDeletePost={handleDeletePost}
+              onDismissViolationLog={handleDismissViolationLog}
+              onSendSystemBroadcast={handleSendSystemBroadcast}
               onUpdateReportStatus={handleUpdateReportStatus}
               onViewProfile={setProfileUser}
             />
           )}
         </Suspense>
 
-        {/* Footer 2 dòng theo yêu cầu: Bold trên, Màu đỏ dưới */}
-        <footer className="mt-10 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
+        {/* Footer 2 dòng: Bold trên, Màu đỏ dưới */}
+        <footer className="mt-10 pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
           <div className="space-y-0.5">
             <p className="font-bold text-slate-900 text-xs sm:text-sm">
               ©︎Thiện Nguyện Nhật Ngữ Nhất Tâm
@@ -1212,7 +1644,7 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
       </main>
 
       {/* Bottom Navigation Mobile */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -1269,7 +1701,48 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
         />
       )}
 
-      {/* Modal Danh sách bạn bè & Chat */}
+      {/* Modal Check nhanh thông báo mới */}
+      {showNotificationsModal && (
+        <NotificationsModal
+          notifications={myVisibleNotifications}
+          notificationsMuted={userPrefs.notificationsMuted}
+          onMarkAllRead={handleMarkAllNotificationsRead}
+          onClickNotification={handleClickNotification}
+          onOpenSettings={(sec) => setSettingsModalState({ open: true, section: sec || 'notifications' })}
+          onClose={() => setShowNotificationsModal(false)}
+        />
+      )}
+
+      {/* Modal Cài đặt (Chủ đề, Cỡ chữ, Thông báo, Lịch sử đăng bài, Cập nhật) */}
+      {settingsModalState.open && (
+        <SettingsModal
+          initialSection={settingsModalState.section}
+          currentUser={currentUser}
+          themeId={userPrefs.themeId}
+          onSelectTheme={(nextThemeId) => {
+            setUserPrefs((prev) => ({ ...prev, themeId: nextThemeId }));
+            showToast('Đã áp dụng chủ đề giao diện mới!');
+          }}
+          fontSizePx={userPrefs.fontSizePx}
+          onSelectFontSize={(px) => setUserPrefs((prev) => ({ ...prev, fontSizePx: px }))}
+          notificationsMuted={userPrefs.notificationsMuted}
+          onToggleNotificationsMuted={() =>
+            setUserPrefs((prev) => ({
+              ...prev,
+              notificationsMuted: !prev.notificationsMuted
+            }))
+          }
+          posts={posts}
+          onEditPost={handleEditPost}
+          onDeletePost={handleDeletePost}
+          hasUpdateAvailable={updater.hasUpdateAvailable}
+          checkingUpdate={updater.checking}
+          onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
+          onClose={() => setSettingsModalState({ open: false, section: 'theme' })}
+        />
+      )}
+
+      {/* Modal Bạn bè & Chat */}
       {friendsModalState.open && (
         <FriendsChatModal
           currentUser={currentUser}
@@ -1305,6 +1778,7 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
           classes={classes}
           friendRelation={getFriendRelationWith(profileUser.id)}
           onUpdateProfile={handleUpdateProfile}
+          onRecordViolation={handleRecordViolation}
           onSendFriendRequest={handleSendFriendRequest}
           onRespondFriendRequest={handleRespondFriendRequest}
           onOpenChatWithUser={(uid) => setFriendsModalState({ open: true, chatUserId: uid })}
@@ -1314,6 +1788,7 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
             setShowPolicyReadOnly(true);
           }}
           onClose={() => setProfileUser(null)}
+          showToast={showToast}
         />
       )}
 
@@ -1327,14 +1802,14 @@ Hãy gắn biến môi trường GEMINI_API_KEY trên Vercel để Gia sư Ngọ
         />
       )}
 
-      {/* Modal Hướng Dẫn Tải App PWA */}
+      {/* Modal Hướng Dẫn Tải App (Đã đổi thành "Tải App") */}
       {showInstallModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-rose-600" />
-                <span>Tải App Lên Điện Thoại (PWA)</span>
+                <span>Tải App</span>
               </h3>
               <button onClick={() => setShowInstallModal(false)} className="p-1 text-slate-400 hover:text-slate-700">
                 <X className="w-5 h-5" />

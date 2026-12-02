@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Menu, ChevronDown, User, Info, BookOpen, HeartHandshake,
   GraduationCap, Flag, RefreshCw, ShieldCheck, Smartphone,
-  LogOut, ChevronRight, Users
+  LogOut, ChevronRight, Users, Bell, Settings
 } from 'lucide-react';
 import { APP_VERSION, MEMBER_TYPE_LABELS, ROLE_META } from '../lib/constants';
 
@@ -10,12 +10,15 @@ export function HeaderMenuDropdown({
   t,
   currentUser,
   pendingFriendCount = 0,
+  unreadNotificationCount = 0,
   hasUpdateAvailable,
   checkingUpdate,
   onOpenProfile,
   onOpenFriends,
+  onOpenNotifications,
   onOpenAbout,
   onNavigatePractice,
+  onOpenSettings,
   onOpenReport,
   onCheckUpdate,
   onOpenPolicy,
@@ -50,6 +53,8 @@ export function HeaderMenuDropdown({
     fn();
   };
 
+  const hasBadge = hasUpdateAvailable || pendingFriendCount > 0 || unreadNotificationCount > 0;
+
   return (
     <div ref={menuRef} className="relative">
       <button
@@ -57,7 +62,7 @@ export function HeaderMenuDropdown({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`relative flex items-center justify-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition w-full ${
+        className={`relative flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold transition whitespace-nowrap ${
           open
             ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -66,7 +71,7 @@ export function HeaderMenuDropdown({
         <Menu className="w-3.5 h-3.5 shrink-0" />
         <span>{t?.tabs?.menu || 'Menu'}</span>
         <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} />
-        {(hasUpdateAvailable || pendingFriendCount > 0) && (
+        {hasBadge && (
           <span
             aria-label="Có thông báo mới"
             className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white animate-pulse"
@@ -77,15 +82,46 @@ export function HeaderMenuDropdown({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-[300px] sm:w-[320px] max-w-[calc(100vw-24px)] max-h-[80vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 divide-y divide-slate-100"
+          className="absolute right-0 mt-2 w-[305px] sm:w-[325px] max-w-[calc(100vw-20px)] max-h-[82vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 divide-y divide-slate-100"
         >
-          {/* 1. Tài khoản người dùng */}
+          {/* HÀNG ĐẦU TIÊN MẶC ĐỊNH: Giới thiệu Nhất Tâm */}
+          <div className="p-1.5 bg-rose-50/40">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={runAndClose(onOpenAbout)}
+              className="w-full px-3 py-2.5 rounded-xl hover:bg-rose-100/70 flex items-center justify-between gap-2 text-left transition"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+                  <Info className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-xs text-slate-900 truncate">
+                    {t?.tabs?.about || 'Giới thiệu Nhất Tâm'}
+                  </p>
+                  <p className="text-[10px] text-rose-700 truncate">Sứ mệnh, dấu ấn & kênh chính thức</p>
+                </div>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+            </button>
+          </div>
+
+          {/* Tài khoản người dùng (hỗ trợ Avatar) */}
           <div className="p-3.5 bg-slate-50/70">
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center shrink-0">
-                  {currentUser.name.slice(0, 1).toUpperCase()}
-                </div>
+                {currentUser.avatarUrl ? (
+                  <img
+                    src={currentUser.avatarUrl}
+                    alt={currentUser.name}
+                    className="w-10 h-10 rounded-xl object-cover border border-rose-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center shrink-0">
+                    {currentUser.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
                 <div className="min-w-0">
                   <p className="font-bold text-xs sm:text-sm text-slate-900 truncate">{currentUser.name}</p>
                   <p className="text-[11px] text-slate-500 truncate">
@@ -114,7 +150,7 @@ export function HeaderMenuDropdown({
             </div>
           </div>
 
-          {/* 2. Danh sách bạn bè & Giới thiệu Nhất Tâm */}
+          {/* Bạn bè + Check nhanh thông báo mới (ngay dưới Bạn bè) */}
           <div className="p-1.5 space-y-0.5">
             <button
               type="button"
@@ -127,8 +163,8 @@ export function HeaderMenuDropdown({
                   <Users className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-bold text-xs text-slate-900 truncate">Danh sách bạn bè & Chat</p>
-                  <p className="text-[10px] text-slate-500 truncate">Thêm bạn, xem bạn online & nhắn tin</p>
+                  <p className="font-bold text-xs text-slate-900 truncate">Bạn bè</p>
+                  <p className="text-[10px] text-slate-500 truncate">Thêm bạn, xem bạn online & chat</p>
                 </div>
               </div>
               {pendingFriendCount > 0 ? (
@@ -143,25 +179,31 @@ export function HeaderMenuDropdown({
             <button
               type="button"
               role="menuitem"
-              onClick={runAndClose(onOpenAbout)}
-              className="w-full px-3 py-2.5 rounded-xl hover:bg-rose-50/70 flex items-center justify-between gap-2 text-left transition"
+              onClick={runAndClose(onOpenNotifications)}
+              className="w-full px-3 py-2.5 rounded-xl hover:bg-amber-50/70 flex items-center justify-between gap-2 text-left transition"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                  <Info className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                  <Bell className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-bold text-xs text-slate-900 truncate">
-                    {t?.tabs?.about || 'Giới thiệu Nhất Tâm'}
+                  <p className="font-bold text-xs text-slate-900 truncate">Check nhanh thông báo mới</p>
+                  <p className="text-[10px] text-slate-500 truncate">
+                    {unreadNotificationCount > 0 ? 'Bạn có tin mới!' : 'Xem thông báo hệ thống & bạn bè'}
                   </p>
-                  <p className="text-[10px] text-slate-500 truncate">Sứ mệnh, dấu ấn & liên hệ</p>
                 </div>
               </div>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              {unreadNotificationCount > 0 ? (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0">
+                  {unreadNotificationCount}
+                </span>
+              ) : (
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              )}
             </button>
           </div>
 
-          {/* 3. Luyện đề liên kết với mục Phúc lợi */}
+          {/* Luyện đề nhanh */}
           <div className="p-1.5 space-y-0.5">
             <p className="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Luyện đề nhanh
@@ -192,8 +234,26 @@ export function HeaderMenuDropdown({
             })}
           </div>
 
-          {/* 4. Cập nhật phiên bản mới, Báo lỗi, Chính sách, Tải app */}
+          {/* Cài đặt (ngay trên Cập nhật phiên bản mới), Cập nhật, Báo lỗi, Chính sách, Tải App */}
           <div className="p-1.5 space-y-0.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={runAndClose(() => onOpenSettings('theme'))}
+              className="w-full px-3 py-2 rounded-xl hover:bg-indigo-50/70 flex items-center justify-between gap-2 text-left transition"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                  <Settings className="w-3.5 h-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-xs text-slate-900 truncate">Cài đặt</p>
+                  <p className="text-[10px] text-slate-400 truncate">Chủ đề, cỡ chữ, thông báo, lịch sử bài</p>
+                </div>
+              </div>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            </button>
+
             <button
               type="button"
               role="menuitem"
@@ -261,11 +321,11 @@ export function HeaderMenuDropdown({
               <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                 <Smartphone className="w-3.5 h-3.5" />
               </div>
-              <span className="font-semibold text-xs text-slate-800">Hướng dẫn Tải app</span>
+              <span className="font-semibold text-xs text-slate-800">Tải App</span>
             </button>
           </div>
 
-          {/* 5. Đăng xuất */}
+          {/* Đăng xuất */}
           <div className="p-1.5">
             <button
               type="button"
