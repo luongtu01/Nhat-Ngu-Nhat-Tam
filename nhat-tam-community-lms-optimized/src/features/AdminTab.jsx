@@ -376,7 +376,7 @@ export function AdminTab({
                             )}
                           </div>
                           <p className="text-xs text-slate-500 truncate">
-                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}{u.deviceOs ? ` • ${u.deviceOs}` : ''}
+                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}{u.deviceOs ? ` • ${u.deviceOs}` : ''}{isOnlineNow ? ' • ❄️ Tuyết rơi (25s)' : ''}
                             {u.studyGoal ? ` • Mục tiêu: ${u.studyGoal}` : ''}
                           </p>
                         </div>

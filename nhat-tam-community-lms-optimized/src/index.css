@@ -94,3 +94,36 @@
     display: none !important;
   }
 }
+
+/* Hiệu ứng tín hiệu "tuyết rơi" (Snowfall Presence Pulse — 25s) siêu nhẹ cho iOS & Android */
+@keyframes nt-snowfall-drift {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 14px), 102dvh, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.nt-snowflake {
+  position: fixed;
+  top: -16px;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: nt-snowfall-drift var(--snow-dur, 4s) linear var(--snow-delay, 0s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-snowflake {
+    display: none !important;
+  }
+}

@@ -14,10 +14,11 @@ import {
 import { db, isFirebaseConfigured } from './firebase';
 import { isIosDevice, isAndroidDevice } from './deviceNotifications';
 
-// Heartbeat 25s & timeout 75s: đảm bảo cả iPhone (iOS Safari/PWA) và Android đồng bộ Online/Offline chính xác
-// ngay cả khi người dùng vuốt tắt app đột ngột hoặc mất mạng.
+// Presence Engine (iOS & Android): gửi tín hiệu "tuyết rơi" (snowfall) mỗi 25 giây,
+// nhận diện iOS / Android / Web, và tự động chuyển Offline sau 75 giây nếu vuốt tắt app đột ngột.
 export const PRESENCE_TIMEOUT_MS = 75_000;
-export const PRESENCE_HEARTBEAT_MS = 25_000;
+export const PRESENCE_SNOWFALL_INTERVAL_MS = 25_000;
+export const PRESENCE_HEARTBEAT_MS = PRESENCE_SNOWFALL_INTERVAL_MS;
 
 export function detectDeviceOs() {
   if (isIosDevice()) return 'iOS';
@@ -65,7 +66,7 @@ export async function updateUserInFirestore(userId, patch) {
   }
 }
 
-export async function updatePresenceInFirestore(userId, isOnline) {
+export async function sendSnowfallPresenceSignal(userId, isOnline) {
   if (!isFirebaseConfigured || !db || !userId) return;
   try {
     const nowMs = Date.now();
@@ -73,6 +74,8 @@ export async function updatePresenceInFirestore(userId, isOnline) {
       doc(db, 'users', userId),
       {
         isOnline: Boolean(isOnline),
+        presenceSignal: isOnline ? 'snowfall' : 'offline',
+        snowfallPulseAt: nowMs,
         lastSeenAt: nowMs,
         deviceOs: detectDeviceOs(),
         ...(isOnline ? { lastLoginAt: new Date(nowMs).toISOString() } : {}),
@@ -83,6 +86,10 @@ export async function updatePresenceInFirestore(userId, isOnline) {
   } catch {
     // Bỏ qua khi thiết bị tạm mất kết nối
   }
+}
+
+export async function updatePresenceInFirestore(userId, isOnline) {
+  return sendSnowfallPresenceSignal(userId, isOnline);
 }
 
 export function subscribeUsersFromFirestore(callback) {

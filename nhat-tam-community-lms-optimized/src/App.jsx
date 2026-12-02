@@ -11,7 +11,11 @@ import {
   canUserSeeLessons, isAnyAdminRole, isSuperOrDeputy, normalizeRole
 } from './lib/constants';
 import { DEFAULT_THEME_ID, applyThemeMetaColor, getThemeById } from './lib/themes';
-import { showOsScreenNotification } from './lib/deviceNotifications';
+import {
+  getOsNotificationSupport,
+  requestOsNotificationPermission,
+  showOsScreenNotification
+} from './lib/deviceNotifications';
 import {
   clearAuthSession, loadAuthSession, loadLocalState,
   saveAuthSession, saveLocalState
@@ -27,9 +31,10 @@ import {
   addCommentToFirestore
 } from './lib/postsService';
 import {
-  PRESENCE_HEARTBEAT_MS,
+  PRESENCE_SNOWFALL_INTERVAL_MS,
   saveUserToFirestore,
   updateUserInFirestore,
+  sendSnowfallPresenceSignal,
   updatePresenceInFirestore,
   subscribeUsersFromFirestore,
   saveFriendRequestToFirestore,
@@ -66,6 +71,7 @@ import { PolicyConsentModal } from './components/PolicyConsentModal';
 import { PullToRefresh } from './components/PullToRefresh';
 import { ReportModal } from './components/ReportModal';
 import { SettingsModal } from './components/SettingsModal';
+import { SnowfallPresencePulse } from './components/SnowfallPresencePulse';
 import { UserProfileModal } from './components/UserProfileModal';
 
 // Code-splitting (React.lazy) tối ưu tốc độ tải ban đầu & hiệu suất trên iOS / Android
@@ -117,6 +123,7 @@ function getDefaultUserPrefs() {
   return {
     themeId: DEFAULT_THEME_ID,
     fontSizePx: 16,
+    osScreenNotificationsEnabled: true,
     notificationsMuted: false
   };
 }
@@ -156,6 +163,7 @@ export default function App() {
   );
   // Tick mỗi 30 giây để cập nhật chính xác trạng thái Offline khi quá timeout trên iOS/Android
   const [, setPresenceTick] = useState(0);
+  const [snowfallPulseId, setSnowfallPulseId] = useState(0);
 
   // Tùy chọn cá nhân theo từng user
   const [userPrefs, setUserPrefs] = useState(() => {
@@ -270,6 +278,34 @@ export default function App() {
       document.documentElement.style.fontSize = `${userPrefs.fontSizePx || 16}px`;
     }
   }, [userPrefs.fontSizePx]);
+
+  // Mặc định BẬT thông báo trên màn hình khi vừa tải app: tự động kích hoạt xin quyền OS ngay ở chạm đầu tiên
+  useEffect(() => {
+    if (!currentUserId || !userPrefs.osScreenNotificationsEnabled) return undefined;
+    const status = getOsNotificationSupport();
+    if (!status.supported || status.permission !== 'default') return undefined;
+    try {
+      if (sessionStorage.getItem('nt_os_noti_auto_asked_v14') === '1') return undefined;
+    } catch {
+      return undefined;
+    }
+
+    const askOnceOnGesture = () => {
+      try {
+        sessionStorage.setItem('nt_os_noti_auto_asked_v14', '1');
+      } catch {}
+      requestOsNotificationPermission().catch(() => {});
+      window.removeEventListener('pointerdown', askOnceOnGesture);
+      window.removeEventListener('keydown', askOnceOnGesture);
+    };
+
+    window.addEventListener('pointerdown', askOnceOnGesture, { once: true, passive: true });
+    window.addEventListener('keydown', askOnceOnGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', askOnceOnGesture);
+      window.removeEventListener('keydown', askOnceOnGesture);
+    };
+  }, [currentUserId, userPrefs.osScreenNotificationsEnabled]);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return undefined;
@@ -405,15 +441,17 @@ export default function App() {
         currentUser && (targetUserId === 'ALL' || targetUserId === currentUser.id);
       if (isForCurrent && (isAdminBroadcast || !userPrefs.notificationsMuted)) {
         triggerLiveAlert(detail, isAdminBroadcast);
-        showOsScreenNotification({
-          title: t.notifications.newHeadline,
-          body: detail,
-          tag: isAdminBroadcast ? 'nhat-tam-admin' : `nhat-tam-${type}`,
-          notificationId: entry.id
-        });
+        if (userPrefs.osScreenNotificationsEnabled) {
+          showOsScreenNotification({
+            title: t.notifications.newHeadline,
+            body: detail,
+            tag: isAdminBroadcast ? 'nhat-tam-admin' : `nhat-tam-${type}`,
+            notificationId: entry.id
+          });
+        }
       }
     },
-    [currentUser, userPrefs.notificationsMuted, triggerLiveAlert, t.notifications.newHeadline]
+    [currentUser, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, triggerLiveAlert, t.notifications.newHeadline]
   );
 
   // Lắng nghe bài đăng chung Firestore
@@ -437,18 +475,22 @@ export default function App() {
 
             if (isAdminNotice) {
               triggerLiveAlert(`${p.author} (Admin): ${p.content.slice(0, 60)}`, true);
-              showOsScreenNotification({
-                title: t.notifications.newHeadline,
-                body: `${p.author} (Admin): ${p.content.slice(0, 80)}`,
-                tag: 'nhat-tam-admin-post'
-              });
+              if (userPrefs.osScreenNotificationsEnabled) {
+                showOsScreenNotification({
+                  title: t.notifications.newHeadline,
+                  body: `${p.author} (Admin): ${p.content.slice(0, 80)}`,
+                  tag: 'nhat-tam-admin-post'
+                });
+              }
             } else if (isFriendPost && !userPrefs.notificationsMuted) {
               triggerLiveAlert(`${p.author}: ${p.content.slice(0, 60)}`, false);
-              showOsScreenNotification({
-                title: t.notifications.newHeadline,
-                body: `${p.author}: ${p.content.slice(0, 80)}`,
-                tag: 'nhat-tam-friend-post'
-              });
+              if (userPrefs.osScreenNotificationsEnabled) {
+                showOsScreenNotification({
+                  title: t.notifications.newHeadline,
+                  body: `${p.author}: ${p.content.slice(0, 80)}`,
+                  tag: 'nhat-tam-friend-post'
+                });
+              }
             }
           });
         }
@@ -469,44 +511,57 @@ export default function App() {
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-  }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, userPrefs.notificationsMuted, triggerLiveAlert, t.notifications.newHeadline]);
+  }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, triggerLiveAlert, t.notifications.newHeadline]);
 
-  // Cross-OS iOS & Android Presence Heartbeat (25s) + pagehide / visibilitychange / online / offline
+  // Presence Engine cho iOS & Android: gửi tín hiệu "tuyết rơi" (snowfall) mỗi 25 giây
+  // kèm nhận diện iOS / Android / Web, bắt visibilitychange / pagehide / online / offline & timeout 75 giây
   useEffect(() => {
     if (!currentUserId) {
       applyDeferredUpdateOnSessionEnd();
       return undefined;
     }
 
-    const beatOnline = () => {
+    const beatOnline = (triggerVisualSnow = true) => {
       const nowMs = Date.now();
       setUsers((prev) =>
         prev.map((u) =>
           u.id === currentUserId
-            ? { ...u, isOnline: true, lastSeenAt: nowMs, lastLoginAt: new Date(nowMs).toISOString() }
+            ? {
+                ...u,
+                isOnline: true,
+                presenceSignal: 'snowfall',
+                snowfallPulseAt: nowMs,
+                lastSeenAt: nowMs,
+                lastLoginAt: new Date(nowMs).toISOString()
+              }
             : u
         )
       );
-      updatePresenceInFirestore(currentUserId, true);
+      sendSnowfallPresenceSignal(currentUserId, true);
+      if (triggerVisualSnow && document.visibilityState === 'visible') {
+        setSnowfallPulseId(nowMs);
+      }
     };
 
     const beatOffline = () => {
-      updatePresenceInFirestore(currentUserId, false);
+      sendSnowfallPresenceSignal(currentUserId, false);
       try {
         const latest = loadLocalState('nt_users_v8', []);
         const updated = latest.map((u) =>
-          u.id === currentUserId ? { ...u, isOnline: false, lastSeenAt: Date.now() } : u
+          u.id === currentUserId
+            ? { ...u, isOnline: false, presenceSignal: 'offline', lastSeenAt: Date.now() }
+            : u
         );
         saveLocalState('nt_users_v8', updated);
       } catch {}
     };
 
-    beatOnline();
+    beatOnline(true);
     const hbInterval = setInterval(() => {
       if (document.visibilityState === 'visible' && navigator.onLine !== false) {
-        beatOnline();
+        beatOnline(true);
       }
-    }, PRESENCE_HEARTBEAT_MS);
+    }, PRESENCE_SNOWFALL_INTERVAL_MS);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -1582,6 +1637,7 @@ export default function App() {
   return (
     <div className={`min-h-dvh pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
       <PullToRefresh />
+      <SnowfallPresencePulse pulseId={snowfallPulseId} />
       <InAppBrowserBanner t={t} />
 
       <AppUpdateOverlay
@@ -1969,6 +2025,13 @@ export default function App() {
           }}
           fontSizePx={userPrefs.fontSizePx}
           onSelectFontSize={(px) => setUserPrefs((prev) => ({ ...prev, fontSizePx: px }))}
+          osScreenNotificationsEnabled={userPrefs.osScreenNotificationsEnabled !== false}
+          onToggleOsScreenNotifications={(nextEnabled) =>
+            setUserPrefs((prev) => ({
+              ...prev,
+              osScreenNotificationsEnabled: nextEnabled
+            }))
+          }
           notificationsMuted={userPrefs.notificationsMuted}
           onToggleNotificationsMuted={() =>
             setUserPrefs((prev) => ({
