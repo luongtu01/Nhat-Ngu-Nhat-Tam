@@ -1,6 +1,6 @@
-export const APP_VERSION = '2.11.0';
+export const APP_VERSION = '2.12.0';
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
-export const LATEST_POLICY_VERSION = '2026.2';
+export const LATEST_POLICY_VERSION = '2026.3';
 
 export const SYSTEM_ROLES = {
   NORMAL_USER: 'normal_user',
@@ -45,8 +45,10 @@ export const ROLE_META = {
 
 export const GENDER_OPTIONS = ['Nam', 'Nữ', 'Khác'];
 
-// Bộ icon mặt cười màu vàng dùng cho tương tác bài đăng & chat bạn bè
-export const YELLOW_SMILEY_ICONS = [
+// Bộ icon tương tác bài viết: Like (👍) & Trái tim (❤️) nằm phía trước bộ icon mặt cười màu vàng
+export const POST_REACTION_ICONS = [
+  { id: 'like', emoji: '👍', label: 'Like' },
+  { id: 'heart', emoji: '❤️', label: 'Trái tim' },
   { id: 'smile', emoji: '😊', label: 'Vui vẻ' },
   { id: 'grin', emoji: '😄', label: 'Hào hứng' },
   { id: 'joy', emoji: '😂', label: 'Cười lớn' },
@@ -55,27 +57,17 @@ export const YELLOW_SMILEY_ICONS = [
   { id: 'hug', emoji: '🤗', label: 'Ủng hộ' }
 ];
 
+export const YELLOW_SMILEY_ICONS = POST_REACTION_ICONS.slice(2);
+
 export const MEMBER_TYPE_LABELS = {
   student: 'Học viên',
   teacher: 'Giáo viên thiện nguyện'
 };
 
 export const REPORT_CATEGORIES = [
-  {
-    id: 'app_bug',
-    group: 'technical_content',
-    label: 'Báo lỗi'
-  },
-  {
-    id: 'violation_report',
-    group: 'policy_privacy',
-    label: 'Báo cáo vi phạm'
-  },
-  {
-    id: 'app_feedback',
-    group: 'technical_content',
-    label: 'Góp ý cải tiến app'
-  }
+  { id: 'app_bug', group: 'technical_content', label: 'Báo lỗi' },
+  { id: 'violation_report', group: 'policy_privacy', label: 'Báo cáo vi phạm' },
+  { id: 'app_feedback', group: 'technical_content', label: 'Góp ý cải tiến app' }
 ];
 
 export const REPORT_STATUS_META = {
@@ -99,9 +91,17 @@ export function isAnyAdminRole(role) {
   return role !== SYSTEM_ROLES.NORMAL_USER;
 }
 
-// Chỉ Giáo viên thiện nguyện được Super Admin / Phó Super Admin cấp quyền và Admin trở lên mới thấy & truy cập mục Giáo án
 export function canUserSeeLessons(user) {
   if (!user) return false;
   if (isAnyAdminRole(user.systemRole)) return true;
   return user.memberType === 'teacher' && Boolean(user.lessonAccessApproved);
+}
+
+// Kiểm tra tên nhóm: không chứa ký tự đặc biệt (chỉ chữ cái Unicode, số và khoảng trắng)
+export const GROUP_NAME_VALID_REGEX = /^[\p{L}\p{N}\s]+$/u;
+
+export function isValidGroupName(name) {
+  const cleaned = String(name || '').trim();
+  if (cleaned.length < 2 || cleaned.length > 50) return false;
+  return GROUP_NAME_VALID_REGEX.test(cleaned);
 }

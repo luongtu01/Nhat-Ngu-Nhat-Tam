@@ -32,11 +32,11 @@ export function AiTutorTab({
             <h2 className="font-bold text-sm flex items-center gap-1.5">
               <span>Gia sư Ngọc Lâm</span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-amber-200">
-                Từ điển Nhật - Việt
+                {t.ai.dictBadge}
               </span>
             </h2>
             <p className="text-[11px] text-slate-200">
-              Tra cứu chính xác nghĩa Từ vựng & Cấu trúc Ngữ pháp tiếng Nhật
+              {t.ai.subtitle}
             </p>
           </div>
         </div>
@@ -66,7 +66,7 @@ export function AiTutorTab({
 
       {/* Gợi ý tra nhanh */}
       <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto">
-        <span className="text-[11px] font-semibold text-slate-500 shrink-0">Tra nhanh:</span>
+        <span className="text-[11px] font-semibold text-slate-500 shrink-0">{t.ai.quickLookup}</span>
         {samples.map((term) => (
           <button
             key={term}
@@ -118,7 +118,7 @@ export function AiTutorTab({
                   className="shrink-0 inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5" />
-                  <span>{t.saveVocab}</span>
+                  <span>{t.ai.saveVocab}</span>
                 </button>
               </div>
             )}
@@ -127,7 +127,7 @@ export function AiTutorTab({
         {aiLoading && (
           <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 italic">
             <Sparkles className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
-            <span>Gia sư Ngọc Lâm đang tra cứu từ điển...</span>
+            <span>{t.ai.thinking}</span>
           </div>
         )}
       </div>
@@ -140,8 +140,8 @@ export function AiTutorTab({
           onChange={(e) => setAiInput(e.target.value)}
           placeholder={
             mode === 'grammar'
-              ? 'Nhập cấu trúc ngữ pháp cần tra (VD: 〜おかげで, 〜にあたって)...'
-              : t.aiPlaceholder
+              ? t.ai.grammarPlaceholder
+              : t.ai.vocabPlaceholder
           }
           className="flex-1 bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
         />

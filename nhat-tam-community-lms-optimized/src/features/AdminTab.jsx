@@ -8,6 +8,7 @@ import {
   GENDER_OPTIONS, MEMBER_TYPE_LABELS, REPORT_CATEGORIES,
   REPORT_STATUS_META, ROLE_META, SYSTEM_ROLES, isSuperOrDeputy
 } from '../lib/constants';
+import { isUserOnlineNow } from '../lib/realtimeSyncService';
 
 export function AdminTab({
   activeTheme,
@@ -79,13 +80,13 @@ export function AdminTab({
   const totalViolationsCount = reportedViolationPosts.length + violationLogs.length;
 
   const totalRegisteredUsers = users.length;
-  const onlineUsersCount = users.filter((u) => u.isOnline && u.accessStatus !== 'revoked').length;
-  const offlineUsersCount = users.filter((u) => !u.isOnline || u.accessStatus === 'revoked').length;
+  const onlineUsersCount = users.filter((u) => isUserOnlineNow(u)).length;
+  const offlineUsersCount = users.filter((u) => !isUserOnlineNow(u)).length;
 
   const filteredUsers = users
     .filter((u) => {
-      if (statusFilter === 'online') return Boolean(u.isOnline) && u.accessStatus !== 'revoked';
-      if (statusFilter === 'offline') return !u.isOnline || u.accessStatus === 'revoked';
+      if (statusFilter === 'online') return isUserOnlineNow(u);
+      if (statusFilter === 'offline') return !isUserOnlineNow(u);
       return true;
     })
     .filter((u) => {
@@ -319,7 +320,7 @@ export function AdminTab({
                   const isTargetSuper = u.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
                   const isSelf = u.id === currentUser.id;
                   const isRevoked = u.accessStatus === 'revoked';
-                  const isOnlineNow = Boolean(u.isOnline) && !isRevoked;
+                  const isOnlineNow = isUserOnlineNow(u);
                   const superAdminCount = users.filter(
                     (x) => x.systemRole === SYSTEM_ROLES.SUPER_ADMIN && x.accessStatus !== 'revoked'
                   ).length;
@@ -375,7 +376,7 @@ export function AdminTab({
                             )}
                           </div>
                           <p className="text-xs text-slate-500 truncate">
-                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}
+                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}{u.deviceOs ? ` • ${u.deviceOs}` : ''}
                             {u.studyGoal ? ` • Mục tiêu: ${u.studyGoal}` : ''}
                           </p>
                         </div>

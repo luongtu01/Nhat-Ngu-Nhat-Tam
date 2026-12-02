@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  ShieldAlert, Eye, FileText, BookOpen, Lock,
+  Eye, FileText, BookOpen, Lock,
   Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
 } from 'lucide-react';
 import { canUserSeeLessons } from '../lib/constants';
@@ -139,7 +139,7 @@ export function LessonsTab({
             }`}
           >
             <Lock className="w-4 h-4" />
-            <span>Giáo án ({lessons.length})</span>
+            <span>{t.lessons.lessonsTab} ({lessons.length})</span>
           </button>
           <button
             type="button"
@@ -151,7 +151,7 @@ export function LessonsTab({
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            <span>Từ vựng theo chủ đề ({vocabList.length})</span>
+            <span>{t.lessons.vocabTab} ({vocabList.length})</span>
           </button>
         </div>
       )}
@@ -159,10 +159,7 @@ export function LessonsTab({
       {/* MỤC 1: KHO GIÁO ÁN & BÀI GIẢNG */}
       {canSeeLessons && section === 'lessons' && (
         <div className="space-y-4">
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center gap-2.5 text-xs text-amber-900">
-            <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0" />
-            <span>{t.watermarkNotice}</span>
-          </div>
+
 
           {!selectedLesson ? (
             <>
@@ -242,7 +239,7 @@ export function LessonsTab({
                           className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>Mở bài giảng</span>
+                          <span>{t.lessons.openLesson}</span>
                         </button>
                       </div>
                     </div>
@@ -276,7 +273,7 @@ export function LessonsTab({
                     onClick={() => setSelectedLesson(null)}
                     className="text-xs font-semibold text-rose-600 hover:underline"
                   >
-                    ← Quay lại danh sách bài giảng
+                    {t.lessons.backToLessons}
                   </button>
 
                 </div>
@@ -363,7 +360,7 @@ export function LessonsTab({
                         className="inline-flex items-center gap-1 text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 px-3 py-1.5 rounded-xl shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Thêm từ mới</span>
+                        <span>{t.lessons.addWordBtn}</span>
                       </button>
                     </div>
                   </div>
@@ -512,7 +509,7 @@ export function LessonsTab({
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div>
                   <h2 className="font-extrabold text-slate-900 text-base sm:text-lg">
-                    Kho Từ Vựng Cá Nhân Theo Chủ Đề
+                    {t.lessons.personalVocabTitle}
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Của <strong>{currentUser.name}</strong> • {vocabTopics.length} chủ đề • {vocabList.length} từ đã lưu
@@ -529,7 +526,7 @@ export function LessonsTab({
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
-                    <span>Tạo chủ đề riêng</span>
+                    <span>{t.lessons.createTopicBtn}</span>
                   </button>
                   <button
                     type="button"
@@ -540,7 +537,7 @@ export function LessonsTab({
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Thêm từ mới</span>
+                    <span>{t.lessons.addWordBtn}</span>
                   </button>
                 </div>
               </div>

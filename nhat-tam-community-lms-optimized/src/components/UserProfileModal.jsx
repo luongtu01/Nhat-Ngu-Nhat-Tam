@@ -4,6 +4,7 @@ import {
   UserPlus, MessageSquare, Camera, Loader2, Trash2
 } from 'lucide-react';
 import { GENDER_OPTIONS, MEMBER_TYPE_LABELS, ROLE_META } from '../lib/constants';
+import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { maskSensitiveContact, processAndModerateImage } from '../lib/imageUtils';
 
 export function UserProfileModal({
@@ -155,7 +156,7 @@ export function UserProfileModal({
                 )}
                 <span
                   className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-white ${
-                    targetUser.isOnline ? 'bg-emerald-500' : 'bg-slate-300'
+                    isUserOnlineNow(targetUser) ? 'bg-emerald-500' : 'bg-slate-300'
                   }`}
                 />
               </div>

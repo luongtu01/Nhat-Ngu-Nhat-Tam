@@ -3,6 +3,7 @@ import {
   Users, UserPlus, Check, X, MessageSquare, Send, ArrowLeft, Smile
 } from 'lucide-react';
 import { YELLOW_SMILEY_ICONS } from '../lib/constants';
+import { isUserOnlineNow } from '../lib/realtimeSyncService';
 
 export function FriendsChatModal({
   currentUser,
@@ -42,7 +43,7 @@ export function FriendsChatModal({
     () =>
       activeUsers
         .filter((u) => acceptedFriendIds.has(u.id))
-        .sort((a, b) => Number(Boolean(b.isOnline)) - Number(Boolean(a.isOnline))),
+        .sort((a, b) => Number(Boolean(isUserOnlineNow(b))) - Number(Boolean(isUserOnlineNow(a)))),
     [activeUsers, acceptedFriendIds]
   );
 
@@ -55,7 +56,7 @@ export function FriendsChatModal({
   );
 
   const onlineOthers = useMemo(
-    () => activeUsers.filter((u) => u.isOnline),
+    () => activeUsers.filter((u) => isUserOnlineNow(u)),
     [activeUsers]
   );
 
@@ -142,10 +143,10 @@ export function FriendsChatModal({
                 <p className="text-[11px] text-slate-300 flex items-center gap-1.5">
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      chatPeer.isOnline ? 'bg-emerald-400' : 'bg-slate-500'
+                      isUserOnlineNow(chatPeer) ? 'bg-emerald-400' : 'bg-slate-500'
                     }`}
                   />
-                  <span>{chatPeer.isOnline ? 'Đang online' : 'Đang offline'}</span>
+                  <span>{isUserOnlineNow(chatPeer) ? 'Đang online' : 'Đang offline'}</span>
                 </p>
               )}
             </div>
@@ -220,14 +221,14 @@ export function FriendsChatModal({
                       </div>
                       <span
                         className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white ${
-                          friend.isOnline ? 'bg-emerald-500' : 'bg-slate-300'
+                          isUserOnlineNow(friend) ? 'bg-emerald-500' : 'bg-slate-300'
                         }`}
                       />
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-slate-900 truncate">{friend.name}</p>
                       <p className="text-[11px] text-slate-500">
-                        @{friend.username} • {friend.isOnline ? 'Đang online' : 'Offline'}
+                        @{friend.username} • {isUserOnlineNow(friend) ? 'Đang online' : 'Offline'}
                       </p>
                     </div>
                   </button>

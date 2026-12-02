@@ -1,9 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // 1. Tài khoản người dùng & Trạng thái Online/Offline (iOS & Android)
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.username is string
+                            && request.resource.data.username.size() >= 3
+                            && request.resource.data.username.size() <= 40
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() > 0
+                            && request.resource.data.name.size() <= 100;
+      allow delete: if false;
+    }
+
+    // 2. Bài đăng cộng đồng chung
     match /posts/{postId} {
       allow read: if true;
-
       allow create: if request.resource.data.author is string
                     && request.resource.data.author.size() > 0
                     && request.resource.data.author.size() <= 100
@@ -12,12 +24,38 @@ service cloud.firestore {
                     && request.resource.data.content is string
                     && request.resource.data.content.size() <= 5000
                     && (!('images' in request.resource.data) || (request.resource.data.images is list && request.resource.data.images.size() <= 2));
-
       allow update: if request.resource.data.author == resource.data.author
                     && request.resource.data.content is string
                     && request.resource.data.content.size() <= 5000;
-
       allow delete: if true;
+    }
+
+    // 3. Kết bạn & Chat 1-1
+    match /friendRequests/{reqId} {
+      allow read, create, update, delete: if true;
+    }
+
+    match /chats/{msgId} {
+      allow read: if true;
+      allow create: if request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 2000;
+      allow update, delete: if false;
+    }
+
+    // 4. Nhóm học tập (Tạo nhóm, mời bạn bè, duyệt thành viên & thảo luận nhóm)
+    match /groups/{groupId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string
+                            && request.resource.data.name.size() >= 2
+                            && request.resource.data.name.size() <= 50;
+      allow delete: if true;
+    }
+
+    // 5. Thông báo thời gian thực
+    match /notifications/{notiId} {
+      allow read, create, update: if true;
+      allow delete: if false;
     }
   }
 }

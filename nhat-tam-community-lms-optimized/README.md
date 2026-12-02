@@ -1,13 +1,17 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.11.0` / `v13`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.0` / `v14`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Các nâng cấp & sửa lỗi iOS hoàn thiện trong phiên bản v13 (`v2.11.0`)
-1. **Tối ưu & sửa lỗi toàn diện cho iPhone (iOS) + Thông báo màn hình iPhone & Android:**
-   - Sửa lỗi iOS PWA bị báo nhầm trình duyệt Facebook, thêm `viewport-fit=cover`, safe-area (`pt-safe`/`pb-safe`), `100dvh`, chống phóng to tự động khi gõ input trên iOS, giải phóng bộ nhớ canvas ảnh trên Safari, sao chép clipboard an toàn và đồng bộ trạng thái Online/Offline bằng `pagehide`/`visibilitychange`.
-   - Hỗ trợ thông báo trực tiếp trên màn hình iPhone (iOS 16.4+ PWA) và Android qua Service Worker (`src/lib/deviceNotifications.js` + `public/sw.js`).
-2. **Làm gọn mục Thông báo trong Cài đặt:** Xóa dòng *"Chức năng Thông báo ... hệ thống"*, tích hợp nút bật/thử thông báo màn hình và công tắc *Tắt thông báo*.
-3. **Giao diện Chi tiết Tất cả Thông báo (`src/features/NotificationsTab.jsx`):** Khi nhấn **"Mở xem"** trong *Check nhanh thông báo mới*, hệ thống mở giao diện mới hiển thị toàn bộ danh sách thông báo chi tiết có lọc & đánh dấu đọc.
-4. **Menu nâng cấp:** Đưa **Hồ sơ** lên phía trên **Giới thiệu Nhất Tâm**; **Báo cáo & Phản hồi vi phạm** chỉ hiển thị duy nhất trong Menu.
-5. **Đồng bộ toàn hệ thống theo Chủ đề & Giao diện Xem trước trước khi Áp dụng:** Cả 5 chủ đề đồng bộ từ thanh trạng thái điện thoại (`theme-color`), Header, Banner, thẻ nội dung, nút bấm tới Bottom Nav; bấm chọn chủ đề trong Cài đặt sẽ hiện khung **Xem trước** để xác nhận bấm **Áp dụng**.
-6. **Gọn Cộng đồng & Nhấn Logo mở Giới thiệu:** Xóa bỏ tính năng dịch trên bài đăng Cộng đồng, loại bỏ các dòng chữ cảnh giác/báo cáo lừa đảo dư thừa; nhấn trực tiếp vào **icon Nhật Ngữ Nhất Tâm** trên Header sẽ mở **Giới thiệu Nhất Tâm**.
+## Các nâng cấp hoàn thiện trong phiên bản v14 (`v2.12.0`)
+1. **Đồng bộ tài khoản & Trạng thái Online/Offline thời gian thực cho cả iOS & Android (`src/lib/realtimeSyncService.js` + `firestore.rules`):**
+   - Toàn bộ tài khoản mới tạo được lưu trực tiếp lên Firestore (`users`) để user đăng nhập bằng ID/Mật khẩu trên mọi thiết bị và nhìn thấy/tương tác thời gian thực với cộng đồng (`friendRequests`, `chats`, `groups`, `notifications`).
+   - Cơ chế Presence Heartbeat (25s/lần, timeout 75s + `visibilitychange`/`pagehide`/`online`/`offline` + hiển thị `iOS`/`Android`/`Web`) đảm bảo trạng thái Online/Offline luôn chính xác trên cả iPhone lẫn Android.
+2. **Tương tác bài viết chỉ giữ icon (`👍`, `❤️` đứng đầu, tối đa 1 icon/user):**
+   - Xóa chữ `"Tương tác"`, thêm `👍` (Like) & `❤️` (Trái tim) lên trước 6 icon mặt cười vàng; mỗi user chỉ giữ 1 icon duy nhất trên bài viết (chọn icon mới sẽ tự động thay thế icon cũ).
+3. **Cập nhật nội dung Chính sách & Gỡ dòng cảnh báo watermark ở Giáo án:**
+   - Xóa dòng *"Tài liệu gắn định danh chống sao chép & chia sẻ trái phép thuộc bản quyền Nhật Ngữ Nhất Tâm"* và cập nhật nguyên văn từng mục trong `PolicyConsentModal.jsx`.
+4. **Đổi tab `"Gia sư"` → `"Nhóm"` (`src/features/GroupsTab.jsx`) + Cổng `"Đang chờ ra mắt"` cho `"Gia sư Ngọc Lâm"`:**
+   - Tạo nhóm (tên nhóm không chứa ký tự đặc biệt), mời bạn bè vào nhóm (chờ đối phương chấp nhận), duyệt yêu cầu xin tham gia nhóm và trò chuyện nhóm thời gian thực.
+   - Mục **Gia sư Ngọc Lâm** tách giao diện riêng hiển thị **"Đang chờ ra mắt"** đối với người dùng thường & Admin; chỉ **Super Admin** và **Phó Super Admin** được quyền trải nghiệm trước.
+5. **Đa ngôn ngữ toàn diện & tự nhiên bản xứ (VI / JP / EN / ZH):**
+   - Chuyển đổi lá cờ ngôn ngữ sẽ đồng bộ toàn bộ giao diện (Header, Tab, Đăng nhập, Cộng đồng, Nhóm, Lớp học, Phúc lợi, Giáo án, Menu, Cài đặt, Thông báo, Chính sách, Footer) với văn phong tự nhiên, chuẩn ngữ pháp bản xứ.

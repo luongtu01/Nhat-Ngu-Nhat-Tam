@@ -1,7 +1,7 @@
 import React from 'react';
 import { LogOut, X } from 'lucide-react';
 
-export function LogoutConfirmModal({ userName, onConfirm, onCancel }) {
+export function LogoutConfirmModal({ t, userName, onConfirm, onCancel }) {
   return (
     <div
       role="dialog"
@@ -15,8 +15,8 @@ export function LogoutConfirmModal({ userName, onConfirm, onCancel }) {
               <LogOut className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base">Xác nhận đăng xuất</h3>
-              <p className="text-xs text-slate-500">Nhật Ngữ Nhất Tâm - Cộng đồng</p>
+              <h3 className="font-bold text-slate-900 text-base">{t.logoutModal.title}</h3>
+              <p className="text-xs text-slate-500">{t.appName} - {t.appSubName}</p>
             </div>
           </div>
           <button
@@ -29,7 +29,7 @@ export function LogoutConfirmModal({ userName, onConfirm, onCancel }) {
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Bạn có chắc chắn muốn đăng xuất khỏi tài khoản <strong className="text-slate-900">{userName}</strong> không?
+          {t.logoutModal.message} <strong className="text-slate-900">{userName}</strong>?
         </p>
 
         <div className="flex gap-2.5 pt-1">
@@ -38,7 +38,7 @@ export function LogoutConfirmModal({ userName, onConfirm, onCancel }) {
             onClick={onCancel}
             className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition"
           >
-            Hủy
+            {t.common.cancel}
           </button>
           <button
             type="button"
@@ -46,7 +46,7 @@ export function LogoutConfirmModal({ userName, onConfirm, onCancel }) {
             className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition"
           >
             <LogOut className="w-4 h-4" />
-            <span>Đăng xuất</span>
+            <span>{t.logoutModal.confirmBtn}</span>
           </button>
         </div>
       </div>

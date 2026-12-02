@@ -5,7 +5,6 @@ import {
   doc,
   updateDoc,
   arrayUnion,
-  arrayRemove,
   query,
   orderBy,
   limit,
@@ -17,8 +16,9 @@ import { db, isFirebaseConfigured } from './firebase';
 const POSTS_COLLECTION = 'posts';
 const MAX_POSTS_FETCH = 50;
 
-export function formatFirestoreTime(createdAt) {
-  if (!createdAt) return 'Vừa xong';
+export function formatFirestoreTime(createdAt, lang = 'vi') {
+  const justNow = lang === 'jp' ? 'たった今' : lang === 'en' ? 'Just now' : lang === 'zh' ? '刚刚' : 'Vừa xong';
+  if (!createdAt) return justNow;
 
   let dateObj = null;
   if (typeof createdAt.toDate === 'function') {
@@ -29,18 +29,25 @@ export function formatFirestoreTime(createdAt) {
     dateObj = new Date(createdAt);
   }
 
-  if (!dateObj || Number.isNaN(dateObj.getTime())) return 'Vừa xong';
+  if (!dateObj || Number.isNaN(dateObj.getTime())) return justNow;
 
   const diffSec = Math.floor((Date.now() - dateObj.getTime()) / 1000);
-  if (diffSec < 60) return 'Vừa xong';
+  if (diffSec < 60) return justNow;
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin} phút trước`;
+  if (diffMin < 60) {
+    return lang === 'jp' ? `${diffMin}分前` : lang === 'en' ? `${diffMin}m ago` : lang === 'zh' ? `${diffMin}分钟前` : `${diffMin} phút trước`;
+  }
   const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return `${diffHour} giờ trước`;
+  if (diffHour < 24) {
+    return lang === 'jp' ? `${diffHour}時間前` : lang === 'en' ? `${diffHour}h ago` : lang === 'zh' ? `${diffHour}小时前` : `${diffHour} giờ trước`;
+  }
   const diffDay = Math.floor(diffHour / 24);
-  if (diffDay < 7) return `${diffDay} ngày trước`;
+  if (diffDay < 7) {
+    return lang === 'jp' ? `${diffDay}日前` : lang === 'en' ? `${diffDay}d ago` : lang === 'zh' ? `${diffDay}天前` : `${diffDay} ngày trước`;
+  }
 
-  return dateObj.toLocaleDateString('vi-VN', {
+  const locale = lang === 'jp' ? 'ja-JP' : lang === 'en' ? 'en-US' : lang === 'zh' ? 'zh-CN' : 'vi-VN';
+  return dateObj.toLocaleDateString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -49,7 +56,33 @@ export function formatFirestoreTime(createdAt) {
   });
 }
 
-// 1. Đăng bài mới lên Firestore (hỗ trợ tối đa 2 ảnh đính kèm)
+// Mỗi user CHỈ giữ tối đa 1 icon tương tác trên 1 bài viết; chọn icon mới sẽ xóa icon cũ và thay bằng icon mới
+export function computeSingleUserReactionMap(existingReactions, emojiId, userKeys) {
+  const keysToMatch = Array.isArray(userKeys) ? userKeys.filter(Boolean) : [userKeys].filter(Boolean);
+  const primaryKey = keysToMatch[0];
+  const nextReactions = {};
+
+  let hadSameEmoji = false;
+
+  Object.entries(existingReactions || {}).forEach(([k, arr]) => {
+    const list = Array.isArray(arr) ? arr : [];
+    const containsUser = list.some((id) => keysToMatch.includes(id));
+    if (k === emojiId && containsUser) {
+      hadSameEmoji = true;
+    }
+    const cleaned = list.filter((id) => !keysToMatch.includes(id));
+    if (cleaned.length > 0) {
+      nextReactions[k] = cleaned;
+    }
+  });
+
+  if (!hadSameEmoji && primaryKey && emojiId) {
+    nextReactions[emojiId] = [...(nextReactions[emojiId] || []), primaryKey];
+  }
+
+  return nextReactions;
+}
+
 export async function createPost(author, tag, content, meta = {}) {
   if (!isFirebaseConfigured || !db) {
     throw new Error('Chưa cấu hình Firebase Firestore.');
@@ -79,7 +112,6 @@ export async function createPost(author, tag, content, meta = {}) {
   return docRef.id;
 }
 
-// 2. Lắng nghe danh sách bài đăng theo thời gian thực
 export function subscribePosts(callback, onError) {
   if (!isFirebaseConfigured || !db) {
     return () => {};
@@ -123,7 +155,6 @@ export function subscribePosts(callback, onError) {
   );
 }
 
-// 3. Chỉnh sửa bài đăng (dùng trong mục Lịch sử đăng bài ở Cài đặt)
 export async function updatePostInFirestore(postId, { content, tag }) {
   if (!isFirebaseConfigured || !db) return;
   const payload = {};
@@ -132,21 +163,18 @@ export async function updatePostInFirestore(postId, { content, tag }) {
   await updateDoc(doc(db, POSTS_COLLECTION, postId), payload);
 }
 
-// 4. Xóa bài đăng trên Firestore
 export async function deletePostFromFirestore(postId) {
   if (!isFirebaseConfigured || !db) return;
   await deleteDoc(doc(db, POSTS_COLLECTION, postId));
 }
 
-// 5. Tương tác icon mặt cười vàng
-export async function togglePostReactionInFirestore(postId, emojiId, userKey, hasReacted) {
+export async function setSinglePostReactionInFirestore(postId, nextReactions) {
   if (!isFirebaseConfigured || !db) return;
   await updateDoc(doc(db, POSTS_COLLECTION, postId), {
-    [`reactions.${emojiId}`]: hasReacted ? arrayRemove(userKey) : arrayUnion(userKey)
+    reactions: nextReactions
   });
 }
 
-// 6. Thêm bình luận
 export async function addCommentToFirestore(postId, comment) {
   if (!isFirebaseConfigured || !db) return;
   await updateDoc(doc(db, POSTS_COLLECTION, postId), {

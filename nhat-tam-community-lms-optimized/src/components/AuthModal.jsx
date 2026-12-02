@@ -1,53 +1,70 @@
 import React, { useState } from 'react';
 import {
   LogIn, UserPlus, X, KeyRound, User, ShieldAlert,
-  HeartHandshake, CheckCircle2, AtSign
+  HeartHandshake, CheckCircle2, AtSign, Loader2
 } from 'lucide-react';
-import { APP_SLOGAN, GENDER_OPTIONS, SYSTEM_ROLES } from '../lib/constants';
+import { GENDER_OPTIONS, SYSTEM_ROLES } from '../lib/constants';
 import { hashPassword } from '../lib/storage';
+import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9]+$/;
 
 export function AuthModal({
+  t,
+  lang,
+  onChangeLang,
   users,
   onLoginUser,
   onCreateAccount,
   onClose,
   allowClose = false
 }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
-
-  // Login state
+  const [mode, setMode] = useState('login');
   const [loginId, setLoginId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
 
-  // Register state (Họ và tên, Giới tính, ID, Mật khẩu, Xác nhận mật khẩu)
   const [fullName, setFullName] = useState('');
   const [gender, setGender] = useState('Nam');
   const [registerId, setRegisterId] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // --- ĐĂNG NHẬP BẰNG ID & MẬT KHẨU ---
+  const a = t.auth;
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
     const normalizedId = loginId.trim().toLowerCase();
-    const found = users.find(
-      (u) => (u.username || '').toLowerCase() === normalizedId
-    );
+    const found = users.find((u) => (u.username || '').toLowerCase() === normalizedId);
 
     if (!found) {
-      setError('Không tìm thấy tài khoản với ID này. Vui lòng kiểm tra lại ID.');
+      setError(
+        lang === 'jp'
+          ? 'このユーザーIDは見つかりません。IDをご確認ください。'
+          : lang === 'en'
+            ? 'No account found with this User ID. Please check again.'
+            : lang === 'zh'
+              ? '未找到该用户 ID，请检查后重试。'
+              : 'Không tìm thấy tài khoản với ID này. Vui lòng kiểm tra lại ID.'
+      );
       return;
     }
 
     if (found.accessStatus === 'revoked') {
-      setError('Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.');
+      setError(
+        lang === 'jp'
+          ? 'このアカウントはアクセス権が停止されています。管理者にお問い合わせください。'
+          : lang === 'en'
+            ? 'This account has been suspended. Please contact an administrator.'
+            : lang === 'zh'
+              ? '该账号已被停止访问权限，请联系管理员。'
+              : 'Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.'
+      );
       return;
     }
 
@@ -56,16 +73,24 @@ export function AuthModal({
     const matchFallback = found.fallbackPlainB64 && found.fallbackPlainB64 === hashed;
 
     if (!matchPrimary && !matchFallback) {
-      setError('Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.');
+      setError(
+        lang === 'jp'
+          ? 'パスワードが正しくありません。もう一度ご確認ください。'
+          : lang === 'en'
+            ? 'Incorrect password. Please try again.'
+            : lang === 'zh'
+              ? '密码不正确，请重新输入。'
+              : 'Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.'
+      );
       return;
     }
 
     onLoginUser(found.id, rememberMe);
   };
 
-  // --- TẠO TÀI KHOẢN MỚI -> QUAY LẠI MÀN HÌNH ĐĂNG NHẬP ---
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
     setSuccessMsg('');
 
@@ -73,120 +98,148 @@ export function AuthModal({
     const cleanId = registerId.trim();
 
     if (!cleanName) {
-      setError('Vui lòng nhập Họ và tên.');
+      setError(lang === 'jp' ? '氏名を入力してください。' : lang === 'en' ? 'Please enter your full name.' : lang === 'zh' ? '请输入姓名。' : 'Vui lòng nhập Họ và tên.');
       return;
     }
-    if (!GENDER_OPTIONS.includes(gender)) {
-      setError('Vui lòng chọn Giới tính.');
-      return;
-    }
-    if (!cleanId || cleanId.length < 3) {
-      setError('ID phải có tối thiểu 3 ký tự (chỉ gồm chữ cái không dấu và số, ví dụ: ngoclam01).');
-      return;
-    }
-    if (!VALID_ID_REGEX.test(cleanId)) {
-      setError('ID không được chứa khoảng trắng, dấu tiếng Việt hay ký tự đặc biệt. Ví dụ hợp lệ: ngoclam01');
+    if (!cleanId || cleanId.length < 3 || !VALID_ID_REGEX.test(cleanId)) {
+      setError(
+        lang === 'jp'
+          ? 'ユーザーIDは3文字以上の半角英数字のみで入力してください（例：ngoclam01）。'
+          : lang === 'en'
+            ? 'User ID must be at least 3 letters/numbers with no special characters (e.g. ngoclam01).'
+            : lang === 'zh'
+              ? '用户 ID 至少需要 3 位英文字母或数字，不能包含特殊符号（如：ngoclam01）。'
+              : 'ID phải có tối thiểu 3 ký tự chữ không dấu hoặc số, không chứa ký tự đặc biệt (VD: ngoclam01).'
+      );
       return;
     }
     if (users.some((u) => (u.username || '').toLowerCase() === cleanId.toLowerCase())) {
-      setError(`ID "${cleanId}" đã có người sử dụng. Vui lòng chọn ID khác.`);
+      setError(
+        lang === 'jp'
+          ? `ID「${cleanId}」はすでに使用されています。別のIDをお選びください。`
+          : lang === 'en'
+            ? `User ID "${cleanId}" is already taken. Please choose another.`
+            : lang === 'zh'
+              ? `ID “${cleanId}” 已被使用，请更换其他 ID。`
+              : `ID "${cleanId}" đã có người sử dụng. Vui lòng chọn ID khác.`
+      );
       return;
     }
     if (regPassword.length < 6) {
-      setError('Mật khẩu phải có tối thiểu 6 ký tự.');
+      setError(
+        lang === 'jp'
+          ? 'パスワードは6文字以上で設定してください。'
+          : lang === 'en'
+            ? 'Password must be at least 6 characters long.'
+            : lang === 'zh'
+              ? '密码长度不能少于 6 位。'
+              : 'Mật khẩu phải có tối thiểu 6 ký tự.'
+      );
       return;
     }
     if (regPassword !== confirmPassword) {
-      setError('Xác nhận Mật khẩu chưa khớp. Vui lòng nhập lại.');
+      setError(
+        lang === 'jp'
+          ? '確認用パスワードが一致しません。'
+          : lang === 'en'
+            ? 'Passwords do not match.'
+            : lang === 'zh'
+              ? '两次输入的密码不一致。'
+              : 'Xác nhận Mật khẩu chưa khớp. Vui lòng nhập lại.'
+      );
       return;
     }
 
-    const passwordHash = await hashPassword(regPassword);
-    const now = new Date().toISOString();
+    setSubmitting(true);
+    try {
+      const passwordHash = await hashPassword(regPassword);
+      const now = new Date().toISOString();
 
-    const newUser = {
-      id: 'u_' + Date.now(),
-      username: cleanId,
-      name: cleanName,
-      gender,
-      passwordHash,
-      systemRole: SYSTEM_ROLES.NORMAL_USER,
-      accessStatus: 'active',
-      lessonAccessApproved: false,
-      isOnline: false,
-      memberType: '',
-      bio: '',
-      studyGoal: '',
-      profileCompleted: false,
-      acceptedPolicyVersion: null,
-      acceptedPolicyAt: null,
-      createdAt: now,
-      lastLoginAt: null
-    };
+      const newUser = {
+        id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        username: cleanId,
+        name: cleanName,
+        gender,
+        avatarUrl: '',
+        passwordHash,
+        systemRole: SYSTEM_ROLES.NORMAL_USER,
+        accessStatus: 'active',
+        lessonAccessApproved: false,
+        isOnline: false,
+        lastSeenAt: 0,
+        memberType: '',
+        bio: '',
+        studyGoal: '',
+        profileCompleted: false,
+        acceptedPolicyVersion: null,
+        acceptedPolicyAt: null,
+        createdAt: now,
+        lastLoginAt: null
+      };
 
-    onCreateAccount(newUser);
+      await onCreateAccount(newUser);
 
-    // Quay lại giao diện Đăng nhập để người dùng tự nhập ID và Mật khẩu vừa đăng ký
-    setFullName('');
-    setGender('Nam');
-    setRegisterId('');
-    setRegPassword('');
-    setConfirmPassword('');
-    setLoginId('');
-    setLoginPassword('');
-    setMode('login');
-    setSuccessMsg(`Tạo tài khoản thành công (ID: ${cleanId}). Vui lòng điền ID và Mật khẩu vừa đăng ký để đăng nhập!`);
+      setFullName('');
+      setGender('Nam');
+      setRegisterId('');
+      setRegPassword('');
+      setConfirmPassword('');
+      setLoginId(cleanId);
+      setLoginPassword('');
+      setMode('login');
+      setSuccessMsg(
+        lang === 'jp'
+          ? `アカウントを作成しました（ID: ${cleanId}）。登録したIDとパスワードでログインしてください。`
+          : lang === 'en'
+            ? `Account created (ID: ${cleanId}). Please sign in with your ID and password.`
+            : lang === 'zh'
+              ? `账号创建成功（ID: ${cleanId}）。请使用刚才注册的 ID 和密码登录！`
+              : `Tạo tài khoản thành công (ID: ${cleanId}). Vui lòng nhập ID và Mật khẩu vừa đăng ký để đăng nhập!`
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const wrapperClass = allowClose
     ? 'fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3'
-    : 'min-h-screen bg-slate-50 flex items-center justify-center p-3 sm:p-6';
+    : 'min-h-dvh bg-gradient-to-b from-red-50 via-amber-50/70 to-rose-50 flex items-center justify-center p-3 sm:p-6';
 
   return (
     <div className={wrapperClass}>
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[94vh] overflow-y-auto shadow-xl border border-slate-200">
-        {/* Header Logo & Slogan */}
-        <div className="p-5 bg-gradient-to-br from-rose-600 to-rose-700 text-white relative">
-          {allowClose && onClose && (
-            <button
-              onClick={onClose}
-              className="absolute right-3 top-3 p-1 hover:bg-white/15 rounded-lg"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
+      <div className="bg-white rounded-2xl max-w-md w-full max-h-[94dvh] overflow-y-auto shadow-xl border border-slate-200">
+        <div className="p-5 bg-gradient-to-br from-red-700 via-rose-700 to-amber-600 text-white relative">
+          <div className="absolute right-3 top-3 flex items-center gap-1.5">
+            {onChangeLang && <LanguageFlagSwitcher lang={lang} onChange={onChangeLang} />}
+            {allowClose && onClose && (
+              <button onClick={onClose} className="p-1 hover:bg-white/15 rounded-lg">
+                <X className="w-5 h-5" />
+              </button>
+            )}
+          </div>
 
-          <div className="flex flex-col items-center text-center space-y-2">
+          <div className="flex flex-col items-center text-center space-y-2 pt-2">
             <div className="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-md ring-4 ring-white/20">
-              <img
-                src="/logo.png"
-                alt="Logo Nhật Ngữ Nhất Tâm"
-                className="w-full h-full object-contain rounded-xl"
-              />
+              <img src="/logo.png" alt="Logo" className="w-full h-full object-contain rounded-xl" />
             </div>
 
             <h1 className="font-extrabold text-lg sm:text-xl leading-tight">
-              <span className="block">Nhật Ngữ Nhất Tâm</span>
-              <span className="block text-sm font-semibold text-rose-100 mt-0.5">Cộng đồng</span>
+              <span className="block">{t.appName}</span>
+              <span className="block text-sm font-semibold text-rose-100 mt-0.5">{t.appSubName}</span>
             </h1>
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-amber-200">
               <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
-              <span>{APP_SLOGAN}</span>
+              <span>{t.slogan}</span>
             </div>
           </div>
         </div>
 
-        {/* Thông điệp cộng đồng miễn phí */}
         <div className="mx-4 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 flex items-start gap-2 leading-relaxed">
           <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <p>
-            Các hoạt động dạy học và học tập trên Nhất Tâm đều{' '}
-            <strong className="text-rose-700 uppercase">hoàn toàn miễn phí</strong> và phi lợi nhuận vì cộng đồng.
-          </p>
+          <p>{a.freeBanner}</p>
         </div>
 
-        {/* Tab Đăng nhập / Tạo tài khoản mới */}
         <div className="flex border-b border-slate-200 text-xs font-bold mt-3">
           <button
             type="button"
@@ -196,7 +249,7 @@ export function AuthModal({
             }`}
           >
             <LogIn className="w-4 h-4" />
-            <span>Đăng nhập</span>
+            <span>{a.loginTab}</span>
           </button>
           <button
             type="button"
@@ -206,7 +259,7 @@ export function AuthModal({
             }`}
           >
             <UserPlus className="w-4 h-4" />
-            <span>Tạo tài khoản mới</span>
+            <span>{a.registerTab}</span>
           </button>
         </div>
 
@@ -224,11 +277,10 @@ export function AuthModal({
             </div>
           )}
 
-          {/* TAB 1: ĐĂNG NHẬP (ID & Mật khẩu) */}
           {mode === 'login' && (
             <form onSubmit={handleLogin} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">ID</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{a.idLabel}</label>
                 <div className="relative">
                   <AtSign className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -237,14 +289,14 @@ export function AuthModal({
                     autoComplete="username"
                     value={loginId}
                     onChange={(e) => setLoginId(e.target.value)}
-                    placeholder="Nhập ID của bạn (VD: ngoclam01)"
+                    placeholder={a.idPlaceholder}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">{a.passwordLabel}</label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -266,35 +318,34 @@ export function AuthModal({
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="rounded border-slate-300 text-rose-600 focus:ring-rose-500"
                 />
-                <span className="text-xs font-medium text-slate-700">Ghi nhớ mật khẩu</span>
+                <span className="text-xs font-medium text-slate-700">{a.rememberMe}</span>
               </label>
 
               <button
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition shadow-sm"
               >
-                Đăng nhập
+                {a.loginBtn}
               </button>
 
               <p className="text-center text-xs text-slate-500 pt-1">
-                Chưa có tài khoản?{' '}
+                {a.noAccount}{' '}
                 <button
                   type="button"
                   onClick={() => { setMode('register'); setError(''); setSuccessMsg(''); }}
                   className="font-bold text-rose-600 hover:underline"
                 >
-                  Tạo tài khoản mới
+                  {a.registerTab}
                 </button>
               </p>
             </form>
           )}
 
-          {/* TAB 2: TẠO TÀI KHOẢN MỚI (Họ tên, Giới tính, ID, Mật khẩu, Xác nhận mật khẩu) */}
           {mode === 'register' && (
             <form onSubmit={handleRegister} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Họ và tên *
+                  {a.fullNameLabel} *
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -303,7 +354,7 @@ export function AuthModal({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nhập họ và tên của bạn"
+                    placeholder={a.fullNamePlaceholder}
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                   />
                 </div>
@@ -311,7 +362,7 @@ export function AuthModal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Giới tính *
+                  {a.genderLabel} *
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {GENDER_OPTIONS.map((opt) => (
@@ -325,7 +376,7 @@ export function AuthModal({
                           : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      {opt}
+                      {a.genders?.[opt] || opt}
                     </button>
                   ))}
                 </div>
@@ -333,7 +384,7 @@ export function AuthModal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  ID <span className="font-normal text-slate-500">(Không chứa ký tự đặc biệt, ví dụ: ngoclam01) *</span>
+                  {a.idLabel} <span className="font-normal text-slate-500">{a.idHint} *</span>
                 </label>
                 <div className="relative">
                   <AtSign className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -341,10 +392,7 @@ export function AuthModal({
                     type="text"
                     required
                     value={registerId}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
-                      setRegisterId(val);
-                    }}
+                    onChange={(e) => setRegisterId(e.target.value.replace(/[^a-zA-Z0-9]/g, ''))}
                     placeholder="ngoclam01"
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                   />
@@ -353,7 +401,7 @@ export function AuthModal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Mật khẩu <span className="font-normal text-slate-500">(tối thiểu 6 ký tự) *</span>
+                  {a.passwordLabel} <span className="font-normal text-slate-500">{a.passwordHint} *</span>
                 </label>
                 <input
                   type="password"
@@ -368,7 +416,7 @@ export function AuthModal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Xác nhận Mật khẩu *
+                  {a.confirmPasswordLabel} *
                 </label>
                 <input
                   type="password"
@@ -376,16 +424,18 @@ export function AuthModal({
                   minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Nhập lại mật khẩu"
+                  placeholder={a.confirmPasswordPlaceholder}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition shadow-sm"
+                disabled={submitting}
+                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition shadow-sm inline-flex items-center justify-center gap-1.5"
               >
-                Tạo tài khoản mới
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>{a.createBtn}</span>
               </button>
             </form>
           )}

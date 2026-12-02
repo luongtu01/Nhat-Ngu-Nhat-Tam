@@ -86,7 +86,7 @@ export function WelfareTab({
   const hubs = [
     {
       id: 'jlpt',
-      title: 'Luyện đề JLPT',
+      title: t.welfare.jlptTitle,
       badge: '100 Bộ đề (N5 – N1)',
       desc: '20 bộ đề chất lượng cho mỗi cấp độ N5, N4, N3, N2, N1 bám sát định dạng kỳ thi chính thức (文字・語彙・文法・★・読解) và kho đề Nhất Tâm.',
       progress: `${jlptDone}/100 bộ đề đã làm`,
@@ -98,7 +98,7 @@ export function WelfareTab({
     },
     {
       id: 'kaigo_fukushishi',
-      title: 'Luyện đề 介護福祉士',
+      title: t.welfare.kaigoTitle,
       badge: '10 Bộ đề (第29回〜第38回)',
       desc: '10 bộ đề chuẩn Quốc gia đối chiếu trực tiếp kaigofukushi.kakomonn.com — phủ đủ 4 lĩnh vực, 医療的ケア, 認知症 và 総合問題.',
       progress: `${kaigoDone}/10 bộ đề đã làm`,
@@ -111,7 +111,7 @@ export function WelfareTab({
     },
     {
       id: 'shakai_fukushishi',
-      title: 'Luyện đề 社会福祉士',
+      title: t.welfare.shakaiTitle,
       badge: '10 Bộ đề (第29回〜第38回)',
       desc: '10 bộ đề chuẩn Quốc gia theo 新カリキュラム 19 môn đối chiếu shakaifukushi.kakomonn.com — hỗ trợ câu 1–2 đáp án và 事例問題.',
       progress: `${shakaiDone}/10 bộ đề đã làm`,
@@ -128,10 +128,10 @@ export function WelfareTab({
     <div className="max-w-4xl mx-auto space-y-5">
       <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
         <h2 className="font-extrabold text-slate-900 text-lg sm:text-xl">
-          Trung tâm Luyện đề Phúc lợi & Nhật ngữ
+          {t.welfare.hubTitle}
         </h2>
         <p className="text-xs sm:text-sm text-slate-500">
-          Chọn một phân hệ bên dưới để mở không gian luyện đề riêng biệt, tối giản và tập trung cao độ.
+          {t.welfare.hubSubtitle}
         </p>
       </div>
 
@@ -173,7 +173,7 @@ export function WelfareTab({
                   onClick={() => onSelectTrack(hub.id)}
                   className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition ${hub.ctaClass}`}
                 >
-                  <span>Vào giao diện luyện đề</span>
+                  <span>{t.welfare.enterBtn}</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
