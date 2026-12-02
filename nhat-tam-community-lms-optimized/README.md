@@ -1,4 +1,4 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.5` / `v14.5`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.6` / `v14.6`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
@@ -22,3 +22,7 @@
 ## Tối ưu giao diện tab Quản trị trong bản v14.5 (`v2.12.5`)
 - **Quản lý User chia 5 cột chính:** `Thành viên` | `Admin` | `Phó / Super Admin` | `Tài khoản bị báo cáo` | `Tài khoản vi phạm` — có thanh tìm kiếm **`🔍`** lọc tức thì theo tên, ID, vai trò, giới tính, mục tiêu và tùy chọn xem đủ 5 cột hoặc phóng to từng cột trên điện thoại.
 - **Quản lý lớp học chia 8 mục con:** `Lớp N5`, `Lớp N4`, `Lớp N3`, `Lớp N2`, `Lớp N1`, `Lớp 介護`, `Lớp tiếng Anh`, `Lớp tiếng Trung` — có tạo/xóa lớp theo từng mục và ô tìm kiếm `🔍` thêm/xóa Giáo viên, Học viên ngay trong từng lớp.
+
+## Tối ưu giao diện Đăng nhập & Tạo tài khoản trong bản v14.6 (`v2.12.6`)
+- **Nút hiện/ẩn mật khẩu (`👁`):** Đặt ngay trong ô nhập mật khẩu ở vị trí ngoài cùng bên phải cho cả ô *Mật khẩu* (Đăng nhập) và *Mật khẩu*, *Xác nhận mật khẩu* (Tạo tài khoản mới).
+- **Hỗ trợ `"Tôi quên mật khẩu"` tự động sau khi nhập sai mật khẩu quá 5 lần (đếm ngầm):** Mở màn hình hỗ trợ kết nối trực tiếp qua biểu tượng **Facebook** rút gọn đến Admin Lương Tú (`https://www.facebook.com/luongtu1st`) và Tập thể Admin Thiện Nguyện Nhật Ngữ Nhất Tâm (`https://www.facebook.com/ThienNguyenNhatNguNhatTam`).

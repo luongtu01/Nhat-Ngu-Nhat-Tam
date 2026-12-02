@@ -68,7 +68,17 @@ export const TRANSLATIONS = {
       genderLabel: 'Giới tính',
       genders: { Nam: 'Nam', 'Nữ': 'Nữ', 'Khác': 'Khác' },
       idHint: '(Không chứa ký tự đặc biệt, ví dụ: ngoclam01)',
-      createBtn: 'Tạo tài khoản mới'
+      createBtn: 'Tạo tài khoản mới',
+      showPasswordAria: 'Hiện mật khẩu',
+      hidePasswordAria: 'Ẩn mật khẩu',
+      forgotPasswordBtn: 'Tôi quên mật khẩu',
+      forgotSupportTitle: 'Hỗ Trợ Lấy Lại Mật Khẩu',
+      forgotSupportDesc: 'Hãy kết nối trực tiếp qua Facebook với Admin để được xác minh và hỗ trợ khôi phục mật khẩu nhanh chóng.',
+      forgotAdminDirectTitle: 'Admin Thiện Nguyện Nhật Ngữ Nhất Tâm (Admin Lương Tú)',
+      forgotAdminDirectSub: 'Kết nối trực tiếp qua Facebook với Admin Lương Tú',
+      forgotTeamTitle: 'Tập thể Admin Nhật Ngữ Nhất Tâm',
+      forgotTeamSub: 'Kết nối trực tiếp qua Facebook để tập thể Admin Nhất Tâm nhìn thấy và hỗ trợ bạn ngay lập tức',
+      backToLogin: 'Quay lại Đăng nhập'
     },
     feed: {
       title: 'Cộng đồng',
@@ -352,7 +362,17 @@ export const TRANSLATIONS = {
       genderLabel: '性別',
       genders: { Nam: '男性', 'Nữ': '女性', 'Khác': 'その他' },
       idHint: '（半角英数字のみ・記号不可。例：ngoclam01）',
-      createBtn: 'アカウントを作成'
+      createBtn: 'アカウントを作成',
+      showPasswordAria: 'パスワードを表示',
+      hidePasswordAria: 'パスワードを隠す',
+      forgotPasswordBtn: 'パスワードを忘れた方',
+      forgotSupportTitle: 'パスワード再設定サポート',
+      forgotSupportDesc: 'Facebookから管理者へ直接ご連絡いただければ、確認のうえ速やかにサポートいたします。',
+      forgotAdminDirectTitle: '一心日本語ボランティア会 管理者（Admin Lương Tú）',
+      forgotAdminDirectSub: 'FacebookでAdmin Lương Túへ直接連絡する',
+      forgotTeamTitle: '一心日本語ボランティア会 運営チーム',
+      forgotTeamSub: 'Facebookで運営チームへ連絡し、すぐにサポートを受ける',
+      backToLogin: 'ログイン画面に戻る'
     },
     feed: {
       title: 'コミュニティ',
@@ -636,7 +656,17 @@ export const TRANSLATIONS = {
       genderLabel: 'Gender',
       genders: { Nam: 'Male', 'Nữ': 'Female', 'Khác': 'Other' },
       idHint: '(Letters and numbers only, no special characters, e.g. ngoclam01)',
-      createBtn: 'Create Account'
+      createBtn: 'Create Account',
+      showPasswordAria: 'Show password',
+      hidePasswordAria: 'Hide password',
+      forgotPasswordBtn: 'I forgot my password',
+      forgotSupportTitle: 'Password Recovery Support',
+      forgotSupportDesc: 'Reach out directly to our Admins via Facebook for prompt assistance with recovering your account.',
+      forgotAdminDirectTitle: 'Nhat Tam Volunteer Japanese Admin (Admin Lương Tú)',
+      forgotAdminDirectSub: 'Connect directly with Admin Lương Tú on Facebook',
+      forgotTeamTitle: 'Nhat Tam Admin Team',
+      forgotTeamSub: 'Connect on Facebook so the Nhat Tam Admin Team can see and assist you right away',
+      backToLogin: 'Back to Sign In'
     },
     feed: {
       title: 'Community',
@@ -920,7 +950,17 @@ export const TRANSLATIONS = {
       genderLabel: '性别',
       genders: { Nam: '男', 'Nữ': '女', 'Khác': '其他' },
       idHint: '（仅限英文字母和数字，不含特殊符号，如：ngoclam01）',
-      createBtn: '创建账号'
+      createBtn: '创建账号',
+      showPasswordAria: '显示密码',
+      hidePasswordAria: '隐藏密码',
+      forgotPasswordBtn: '我忘记了密码',
+      forgotSupportTitle: '找回密码支持',
+      forgotSupportDesc: '请通过 Facebook 直接联系管理员，我们将尽快为您核实并协助找回密码。',
+      forgotAdminDirectTitle: '一心日语志愿社管理员（Admin Lương Tú）',
+      forgotAdminDirectSub: '通过 Facebook 直接联系 Admin Lương Tú',
+      forgotTeamTitle: '一心日语志愿社管理员团队',
+      forgotTeamSub: '通过 Facebook 联系管理员团队，以便第一时间看到并为您提供帮助',
+      backToLogin: '返回登录'
     },
     feed: {
       title: '学习社区',
