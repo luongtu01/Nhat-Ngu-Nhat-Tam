@@ -396,53 +396,45 @@ export function SettingsModal({
                 </div>
 
                 {osScreenNotificationsEnabled && (
-                  <div className="space-y-2 pt-1 border-t border-slate-200/80">
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
-                      {osNotiStatus.needsIosInstall
-                        ? t.installModal.iosStep2
-                        : osNotiStatus.permission === 'granted'
-                          ? t.installModal.androidStep1
-                          : st.osNotiGrantHint}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {osNotiStatus.permission !== 'granted' ? (
-                        <button
-                          type="button"
-                          onClick={handleEnableOsNotifications}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${primaryBtn}`}
-                        >
-                          <Bell className="w-3.5 h-3.5" />
-                          <span>{st.enableOsNotiBtn}</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleTestOsNotification}
-                          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
-                        >
-                          <Bell className="w-3.5 h-3.5" />
-                          <span>{st.testOsNotiBtn}</span>
-                        </button>
-                      )}
-                      {isIosDevice() && osNotiStatus.needsIosInstall && (
-                        <span className="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900">
-                          iOS 16.4+ PWA
-                        </span>
-                      )}
-                    </div>
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/80">
+                    {osNotiStatus.permission !== 'granted' ? (
+                      <button
+                        type="button"
+                        onClick={handleEnableOsNotifications}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${primaryBtn}`}
+                      >
+                        <Bell className="w-3.5 h-3.5" />
+                        <span>{st.enableOsNotiBtn}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleTestOsNotification}
+                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
+                      >
+                        <Bell className="w-3.5 h-3.5" />
+                        <span>{st.testOsNotiBtn}</span>
+                      </button>
+                    )}
+                    {isIosDevice() && osNotiStatus.needsIosInstall && (
+                      <span className="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-100 text-amber-900">
+                        iOS 16.4+ PWA
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
 
+              {/* Thông báo trên ứng dụng (Mặc định BẬT) */}
               <div className="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${notificationsMuted ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-700'}`}>
-                    {notificationsMuted ? <BellOff className="w-5 h-5" /> : <Bell className="w-5 h-5" />}
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${!notificationsMuted ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}`}>
+                    {!notificationsMuted ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
                   </div>
                   <div>
-                    <p className="font-bold text-sm text-slate-900">{st.muteNotiTitle}</p>
+                    <p className="font-bold text-sm text-slate-900">{st.inAppNotiTitle}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      {notificationsMuted ? st.muteNotiOnDesc : st.muteNotiOffDesc}
+                      {!notificationsMuted ? st.inAppNotiOnDesc : st.inAppNotiOffDesc}
                     </p>
                   </div>
                 </div>
@@ -450,15 +442,15 @@ export function SettingsModal({
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={notificationsMuted}
+                  aria-checked={!notificationsMuted}
                   onClick={onToggleNotificationsMuted}
                   className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${
-                    notificationsMuted ? 'bg-rose-600' : 'bg-slate-300'
+                    !notificationsMuted ? 'bg-emerald-600' : 'bg-slate-300'
                   }`}
                 >
                   <span
                     className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                      notificationsMuted ? 'translate-x-6' : 'translate-x-1'
+                      !notificationsMuted ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />
                 </button>

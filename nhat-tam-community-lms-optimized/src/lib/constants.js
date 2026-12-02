@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.12.2';
+export const APP_VERSION = '2.12.3';
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const LATEST_POLICY_VERSION = '2026.3';
 
@@ -18,7 +18,7 @@ export const ROLE_RANK = {
 
 export const ROLE_META = {
   normal_user: {
-    label: 'Người dùng bình thường',
+    label: 'Thành viên',
     shortLabel: 'Thành viên',
     badgeClass: 'bg-slate-100 text-slate-700',
     description: 'Nhóm mặc định cho tài khoản mới (Học viên & Giáo viên thiện nguyện).'

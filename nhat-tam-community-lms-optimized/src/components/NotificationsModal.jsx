@@ -53,12 +53,12 @@ export function NotificationsModal({
             {notificationsMuted ? (
               <>
                 <BellOff className="w-3.5 h-3.5 text-rose-500" />
-                <span>{t.settings.muteNotiTitle}</span>
+                <span>{t.settings.inAppNotiOffDesc}</span>
               </>
             ) : (
               <>
                 <Bell className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{t.settings.tabNoti}</span>
+                <span>{t.settings.inAppNotiTitle}</span>
               </>
             )}
           </span>

@@ -1,33 +1,59 @@
 import React, { useEffect, useState } from 'react';
 
+const SNOWFALL_PAUSE_MS = 60_000;   // Nghỉ đúng 1 phút
+const SNOWFALL_DURATION_MS = 5_000; // Tuyết rơi đúng 5 giây
+
 const FLAKES = [
-  { left: '8%', size: 12, delay: '0s', dur: '3.6s', drift: '14px' },
-  { left: '19%', size: 10, delay: '0.25s', dur: '3.9s', drift: '-12px' },
-  { left: '31%', size: 14, delay: '0.1s', dur: '4.1s', drift: '18px' },
-  { left: '44%', size: 11, delay: '0.4s', dur: '3.7s', drift: '-16px' },
-  { left: '57%', size: 13, delay: '0.15s', dur: '4.0s', drift: '12px' },
-  { left: '69%', size: 10, delay: '0.35s', dur: '3.8s', drift: '-14px' },
-  { left: '81%', size: 14, delay: '0.05s', dur: '4.2s', drift: '16px' },
-  { left: '92%', size: 11, delay: '0.3s', dur: '3.6s', drift: '-10px' }
+  { left: '6%', size: 12, delay: '0s', dur: '4.4s', drift: '14px' },
+  { left: '16%', size: 10, delay: '0.35s', dur: '4.3s', drift: '-12px' },
+  { left: '27%', size: 14, delay: '0.15s', dur: '4.6s', drift: '18px' },
+  { left: '38%', size: 11, delay: '0.5s', dur: '4.2s', drift: '-16px' },
+  { left: '49%', size: 13, delay: '0.2s', dur: '4.5s', drift: '12px' },
+  { left: '61%', size: 10, delay: '0.45s', dur: '4.3s', drift: '-14px' },
+  { left: '72%', size: 14, delay: '0.1s', dur: '4.6s', drift: '16px' },
+  { left: '83%', size: 11, delay: '0.4s', dur: '4.2s', drift: '-10px' },
+  { left: '93%', size: 12, delay: '0.25s', dur: '4.5s', drift: '10px' }
 ];
 
-export function SnowfallPresencePulse({ pulseId }) {
-  const [visiblePulse, setVisiblePulse] = useState(0);
+export function SnowfallPresencePulse() {
+  const [burstKey, setBurstKey] = useState(0);
 
   useEffect(() => {
-    if (!pulseId) return undefined;
-    setVisiblePulse(pulseId);
-    const timer = setTimeout(() => {
-      setVisiblePulse(0);
-    }, 4500);
-    return () => clearTimeout(timer);
-  }, [pulseId]);
+    let waitTimer = null;
+    let stopTimer = null;
+    let active = true;
 
-  if (!visiblePulse) return null;
+    const scheduleNextSnowfall = () => {
+      if (!active) return;
+      waitTimer = setTimeout(() => {
+        if (!active) return;
+        if (document.visibilityState === 'visible') {
+          setBurstKey(Date.now());
+          stopTimer = setTimeout(() => {
+            if (!active) return;
+            setBurstKey(0);
+            scheduleNextSnowfall();
+          }, SNOWFALL_DURATION_MS);
+        } else {
+          scheduleNextSnowfall();
+        }
+      }, SNOWFALL_PAUSE_MS);
+    };
+
+    scheduleNextSnowfall();
+
+    return () => {
+      active = false;
+      if (waitTimer) clearTimeout(waitTimer);
+      if (stopTimer) clearTimeout(stopTimer);
+    };
+  }, []);
+
+  if (!burstKey) return null;
 
   return (
     <div
-      key={visiblePulse}
+      key={burstKey}
       aria-hidden="true"
       className="fixed inset-0 z-20 pointer-events-none overflow-hidden"
     >

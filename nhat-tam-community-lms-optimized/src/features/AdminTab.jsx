@@ -201,7 +201,7 @@ export function AdminTab({
               type="text"
               value={broadcastText}
               onChange={(e) => setBroadcastText(e.target.value)}
-              placeholder="Phát thông báo hệ thống đến tất cả user (gửi cả khi user đã tắt thông báo)..."
+              placeholder="Phát thông báo hệ thống đến tất cả thành viên..."
               className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none"
             />
           </div>
@@ -376,7 +376,7 @@ export function AdminTab({
                             )}
                           </div>
                           <p className="text-xs text-slate-500 truncate">
-                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}{u.deviceOs ? ` • ${u.deviceOs}` : ''}{isOnlineNow ? ' • ❄️ Tuyết rơi (25s)' : ''}
+                            ID: <strong>@{u.username}</strong> • {u.gender || 'Khác'}{u.deviceOs ? ` • ${u.deviceOs}` : ''}
                             {u.studyGoal ? ` • Mục tiêu: ${u.studyGoal}` : ''}
                           </p>
                         </div>
@@ -422,7 +422,7 @@ export function AdminTab({
                             aria-label={`Quyền hệ thống của ${u.name}`}
                             className="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2 py-1.5 text-slate-800 disabled:opacity-55"
                           >
-                            <option value={SYSTEM_ROLES.NORMAL_USER}>Thành viên thường</option>
+                            <option value={SYSTEM_ROLES.NORMAL_USER}>Thành viên</option>
                             <option value={SYSTEM_ROLES.ADMIN}>Admin</option>
                             <option value={SYSTEM_ROLES.DEPUTY_SUPER_ADMIN}>Phó Super Admin</option>
                             {isSuperAdmin && (

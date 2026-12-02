@@ -95,7 +95,7 @@
   }
 }
 
-/* Hiệu ứng tín hiệu "tuyết rơi" (Snowfall Presence Pulse — 25s) siêu nhẹ cho iOS & Android */
+/* Hiệu ứng tuyết rơi định kỳ (cách 1 phút rơi 5 giây) siêu nhẹ cho iOS & Android */
 @keyframes nt-snowfall-drift {
   0% {
     transform: translate3d(0, -12px, 0) rotate(0deg);

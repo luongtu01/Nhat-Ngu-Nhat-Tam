@@ -14,27 +14,20 @@ import {
 import { db, isFirebaseConfigured } from './firebase';
 import { isIosDevice, isAndroidDevice } from './deviceNotifications';
 
-// Presence Engine (iOS & Android): gửi tín hiệu "tuyết rơi" (snowfall) mỗi 25 giây,
-// nhận diện iOS / Android / Web, và tự động chuyển Offline sau 75 giây nếu vuốt tắt app đột ngột.
-export const PRESENCE_TIMEOUT_MS = 75_000;
-export const PRESENCE_SNOWFALL_INTERVAL_MS = 25_000;
-
 export function detectDeviceOs() {
   if (isIosDevice()) return 'iOS';
   if (isAndroidDevice()) return 'Android';
   return 'Web';
 }
 
-export function isUserOnlineNow(user, nowMs = Date.now()) {
+// Trạng thái Online/Offline hoàn toàn theo sự kiện tức thời (login, logout, visibilitychange, pagehide, online/offline)
+// Không còn chu kỳ gửi tín hiệu 25 giây định kỳ để tiết kiệm pin và lượt ghi Firestore.
+export function isUserOnlineNow(user) {
   if (!user || user.accessStatus === 'revoked') return false;
-  if (!user.isOnline) return false;
-  if (typeof user.lastSeenAt === 'number' && user.lastSeenAt > 0) {
-    return nowMs - user.lastSeenAt < PRESENCE_TIMEOUT_MS;
-  }
-  return true;
+  return Boolean(user.isOnline);
 }
 
-// --- 1. USERS & REAL-TIME PRESENCE ---
+// --- 1. USERS & EVENT-DRIVEN PRESENCE ---
 export async function saveUserToFirestore(user) {
   if (!isFirebaseConfigured || !db || !user?.id) return false;
   try {
@@ -65,7 +58,7 @@ export async function updateUserInFirestore(userId, patch) {
   }
 }
 
-export async function sendSnowfallPresenceSignal(userId, isOnline) {
+export async function syncUserPresence(userId, isOnline) {
   if (!isFirebaseConfigured || !db || !userId) return;
   try {
     const nowMs = Date.now();
@@ -73,8 +66,6 @@ export async function sendSnowfallPresenceSignal(userId, isOnline) {
       doc(db, 'users', userId),
       {
         isOnline: Boolean(isOnline),
-        presenceSignal: isOnline ? 'snowfall' : 'offline',
-        snowfallPulseAt: nowMs,
         lastSeenAt: nowMs,
         deviceOs: detectDeviceOs(),
         ...(isOnline ? { lastLoginAt: new Date(nowMs).toISOString() } : {}),
@@ -85,10 +76,6 @@ export async function sendSnowfallPresenceSignal(userId, isOnline) {
   } catch {
     // Bỏ qua khi thiết bị tạm mất kết nối
   }
-}
-
-export async function updatePresenceInFirestore(userId, isOnline) {
-  return sendSnowfallPresenceSignal(userId, isOnline);
 }
 
 export function subscribeUsersFromFirestore(callback) {

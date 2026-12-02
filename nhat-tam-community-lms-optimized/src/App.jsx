@@ -31,10 +31,9 @@ import {
   addCommentToFirestore
 } from './lib/postsService';
 import {
-  PRESENCE_SNOWFALL_INTERVAL_MS,
   saveUserToFirestore,
   updateUserInFirestore,
-  sendSnowfallPresenceSignal,
+  syncUserPresence,
   subscribeUsersFromFirestore,
   saveFriendRequestToFirestore,
   deleteFriendRequestFromFirestore,
@@ -111,9 +110,14 @@ function hydrateUsers(rawUsers) {
   });
 
   const normalized = Array.from(byId.values());
-  const hasSuper = normalized.some((u) => (u.username || '').toLowerCase() === 'luongtu1st');
-  if (!hasSuper) {
-    return [INITIAL_USERS[0], ...normalized];
+  const existingUsernames = new Set(
+    normalized.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
+  );
+  const missingDefaults = INITIAL_USERS.filter(
+    (defUser) => !existingUsernames.has(defUser.username.toLowerCase())
+  );
+  if (missingDefaults.length > 0) {
+    return [...missingDefaults, ...normalized];
   }
   return normalized;
 }
@@ -160,9 +164,7 @@ export default function App() {
   const [notifications, setNotifications] = useState(() =>
     loadLocalState('nt_notifications_v12', [])
   );
-  // Tick mỗi 30 giây để cập nhật chính xác trạng thái Offline khi quá timeout trên iOS/Android
-  const [, setPresenceTick] = useState(0);
-  const [snowfallPulseId, setSnowfallPulseId] = useState(0);
+
 
   // Tùy chọn cá nhân theo từng user
   const [userPrefs, setUserPrefs] = useState(() => {
@@ -348,12 +350,18 @@ export default function App() {
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined;
 
+    const seededDefaultUsernames = new Set();
     const unsubUsers = subscribeUsersFromFirestore((cloudUsers) => {
-      if (cloudUsers.length === 0) {
-        // Seed tài khoản Super Admin gốc lên Firestore nếu collection users còn trống
-        saveUserToFirestore(INITIAL_USERS[0]);
-        return;
-      }
+      const cloudNames = new Set(
+        cloudUsers.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
+      );
+      INITIAL_USERS.forEach((defUser) => {
+        const key = defUser.username.toLowerCase();
+        if (!cloudNames.has(key) && !seededDefaultUsernames.has(key)) {
+          seededDefaultUsernames.add(key);
+          saveUserToFirestore(defUser);
+        }
+      });
       setUsers(hydrateUsers(cloudUsers));
     });
 
@@ -373,9 +381,7 @@ export default function App() {
       setNotifications(cloudNotis);
     });
 
-    const presenceRefreshTimer = setInterval(() => {
-      setPresenceTick((n) => n + 1);
-    }, 30_000);
+
 
     return () => {
       unsubUsers();
@@ -383,7 +389,6 @@ export default function App() {
       unsubChats();
       unsubGroups();
       unsubNotis();
-      clearInterval(presenceRefreshTimer);
     };
   }, []);
 
@@ -512,85 +517,63 @@ export default function App() {
     };
   }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, triggerLiveAlert, t.notifications.newHeadline]);
 
-  // Presence Engine cho iOS & Android: gửi tín hiệu "tuyết rơi" (snowfall) mỗi 25 giây
-  // kèm nhận diện iOS / Android / Web, bắt visibilitychange / pagehide / online / offline & timeout 75 giây
+  // Presence theo sự kiện tức thời (iOS / Android / Web) — Đã tắt chu kỳ gửi tín hiệu 25 giây
   useEffect(() => {
     if (!currentUserId) {
       applyDeferredUpdateOnSessionEnd();
       return undefined;
     }
 
-    const emitSnowfallOnline = (triggerVisualSnow = true) => {
+    const markOnline = () => {
       const nowMs = Date.now();
       setUsers((prev) =>
         prev.map((u) =>
           u.id === currentUserId
-            ? {
-                ...u,
-                isOnline: true,
-                presenceSignal: 'snowfall',
-                snowfallPulseAt: nowMs,
-                lastSeenAt: nowMs,
-                lastLoginAt: new Date(nowMs).toISOString()
-              }
+            ? { ...u, isOnline: true, lastSeenAt: nowMs, lastLoginAt: new Date(nowMs).toISOString() }
             : u
         )
       );
-      sendSnowfallPresenceSignal(currentUserId, true);
-      if (triggerVisualSnow && document.visibilityState === 'visible') {
-        setSnowfallPulseId(nowMs);
-      }
+      syncUserPresence(currentUserId, true);
     };
 
-    const emitSnowfallOffline = () => {
-      sendSnowfallPresenceSignal(currentUserId, false);
+    const markOffline = () => {
+      syncUserPresence(currentUserId, false);
       try {
         const latest = loadLocalState('nt_users_v8', []);
         const updated = latest.map((u) =>
-          u.id === currentUserId
-            ? { ...u, isOnline: false, presenceSignal: 'offline', lastSeenAt: Date.now() }
-            : u
+          u.id === currentUserId ? { ...u, isOnline: false, lastSeenAt: Date.now() } : u
         );
         saveLocalState('nt_users_v8', updated);
       } catch {}
     };
 
-    emitSnowfallOnline(true);
-    const snowfallInterval = setInterval(() => {
-      if (document.visibilityState === 'visible' && navigator.onLine !== false) {
-        emitSnowfallOnline(true);
-      }
-    }, PRESENCE_SNOWFALL_INTERVAL_MS);
+    markOnline();
 
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        emitSnowfallOffline();
+        markOffline();
       } else {
         const validUid = loadAuthSession();
         if (!validUid) {
           setCurrentUserId(null);
           applyDeferredUpdateOnSessionEnd();
         } else {
-          emitSnowfallOnline();
+          markOnline();
         }
       }
     };
 
-    const handleOnline = () => emitSnowfallOnline();
-    const handleOffline = () => emitSnowfallOffline();
-
-    window.addEventListener('pagehide', emitSnowfallOffline);
-    window.addEventListener('beforeunload', emitSnowfallOffline);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    window.addEventListener('pagehide', markOffline);
+    window.addEventListener('beforeunload', markOffline);
+    window.addEventListener('online', markOnline);
+    window.addEventListener('offline', markOffline);
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearInterval(snowfallInterval);
-      window.removeEventListener('pagehide', emitSnowfallOffline);
-      window.removeEventListener('beforeunload', emitSnowfallOffline);
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('pagehide', markOffline);
+      window.removeEventListener('beforeunload', markOffline);
+      window.removeEventListener('online', markOnline);
+      window.removeEventListener('offline', markOffline);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [currentUserId, applyDeferredUpdateOnSessionEnd]);
@@ -731,7 +714,7 @@ export default function App() {
             : u
         )
       );
-      sendSnowfallPresenceSignal(uid, true);
+      syncUserPresence(uid, true);
       saveAuthSession(uid, rememberMe);
       setCurrentUserId(uid);
       setShowAuthModal(false);
@@ -759,7 +742,7 @@ export default function App() {
   const handleConfirmLogout = useCallback(async () => {
     const leavingUid = currentUserId;
     if (leavingUid) {
-      sendSnowfallPresenceSignal(leavingUid, false);
+      syncUserPresence(leavingUid, false);
       setUsers((prev) =>
         prev.map((u) => (u.id === leavingUid ? { ...u, isOnline: false } : u))
       );
@@ -1636,7 +1619,7 @@ export default function App() {
   return (
     <div className={`min-h-dvh pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
       <PullToRefresh />
-      <SnowfallPresencePulse pulseId={snowfallPulseId} />
+      <SnowfallPresencePulse />
       <InAppBrowserBanner t={t} />
 
       <AppUpdateOverlay
