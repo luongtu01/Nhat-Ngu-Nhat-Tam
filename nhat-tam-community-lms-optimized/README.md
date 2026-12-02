@@ -1,4 +1,4 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.6` / `v14.6`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.7` / `v14.7`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
@@ -26,3 +26,8 @@
 ## Tối ưu giao diện Đăng nhập & Tạo tài khoản trong bản v14.6 (`v2.12.6`)
 - **Nút hiện/ẩn mật khẩu (`👁`):** Đặt ngay trong ô nhập mật khẩu ở vị trí ngoài cùng bên phải cho cả ô *Mật khẩu* (Đăng nhập) và *Mật khẩu*, *Xác nhận mật khẩu* (Tạo tài khoản mới).
 - **Hỗ trợ `"Tôi quên mật khẩu"` tự động sau khi nhập sai mật khẩu quá 5 lần (đếm ngầm):** Mở màn hình hỗ trợ kết nối trực tiếp qua biểu tượng **Facebook** rút gọn đến Admin Lương Tú (`https://www.facebook.com/luongtu1st`) và Tập thể Admin Thiện Nguyện Nhật Ngữ Nhất Tâm (`https://www.facebook.com/ThienNguyenNhatNguNhatTam`).
+
+## Sửa lỗi lưu trữ ảnh Avatar vĩnh viễn trên iOS & Android trong bản v14.7 (`v2.12.7`)
+- **Lưu trữ Avatar 3 tầng (`src/lib/avatarStore.js` + `firestore.rules`):** Lưu đồng thời lên **Firebase Firestore** (cả `users/{id}` đầy đủ định danh lẫn kho riêng `avatars/{id}`), **IndexedDB** (vượt giới hạn 5MB `localStorage` trên iPhone/Android) và bộ đệm `localStorage` để ảnh Avatar của tất cả user luôn tồn tại vĩnh viễn trên mọi thiết bị cho tới khi người dùng tự đổi/gỡ ảnh.
+- **Tối ưu giải mã & nén ảnh cho iOS / Android (`src/lib/imageUtils.js`):** Hỗ trợ nhận diện cả ảnh có `file.type` rỗng / HEIC trên thư viện điện thoại, giải mã qua `createImageBitmap` / `ObjectURL` (không tràn RAM Safari) và nén thích ứng 240×240 JPEG ≤ 55KB.
+- **Hiển thị Avatar đồng bộ khắp ứng dụng:** Tự đồng bộ `UserProfileModal` với dữ liệu thời gian thực và hiển thị ảnh Avatar trên cả danh sách **Bạn bè / Đang online** (`FriendsChatModal.jsx`).

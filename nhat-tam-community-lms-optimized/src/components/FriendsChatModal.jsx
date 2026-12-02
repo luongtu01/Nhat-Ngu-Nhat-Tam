@@ -226,9 +226,17 @@ export function FriendsChatModal({
                     className="flex items-center gap-2.5 min-w-0 text-left"
                   >
                     <div className="relative shrink-0">
-                      <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 font-bold flex items-center justify-center">
-                        {friend.name.slice(0, 1).toUpperCase()}
-                      </div>
+                      {friend.avatarUrl ? (
+                        <img
+                          src={friend.avatarUrl}
+                          alt={friend.name}
+                          className="w-10 h-10 rounded-xl object-cover border border-rose-200"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 font-bold flex items-center justify-center">
+                          {friend.name.slice(0, 1).toUpperCase()}
+                        </div>
+                      )}
                       <span
                         className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white ${
                           isUserOnlineNow(friend) ? 'bg-emerald-500' : 'bg-slate-300'
@@ -293,9 +301,17 @@ export function FriendsChatModal({
                       className="flex items-center gap-2.5 min-w-0 text-left"
                     >
                       <div className="relative shrink-0">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center">
-                          {u.name.slice(0, 1).toUpperCase()}
-                        </div>
+                        {u.avatarUrl ? (
+                          <img
+                            src={u.avatarUrl}
+                            alt={u.name}
+                            className="w-10 h-10 rounded-xl object-cover border border-emerald-200"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center">
+                            {u.name.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
                         <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />
                       </div>
                       <div className="min-w-0">

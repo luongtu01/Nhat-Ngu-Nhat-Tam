@@ -9,6 +9,8 @@ export const IMAGE_LIMITS = {
 const SENSITIVE_FILENAME_REGEX =
   /(nsfw|porn|xxx|nude|naked|hentai|sex|erotic|boobs|jav|18\+|khoadan|khoathan|doitruy|sexy_nude)/i;
 
+const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 
@@ -51,7 +53,6 @@ export function recordUploadedImages(userId, count) {
   saveLocalState(getQuotaKey(userId), validLogs);
 }
 
-// Kiểm tra heuristic cục bộ tỷ lệ màu da tập trung vùng trung tâm (phòng tuyến offline)
 function analyzeSkinRatioHeuristic(canvas) {
   try {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -63,6 +64,8 @@ function analyzeSkinRatioHeuristic(canvas) {
     const tCtx = temp.getContext('2d', { willReadFrequently: true });
     tCtx.drawImage(canvas, 0, 0, sampleSize, sampleSize);
     const { data } = tCtx.getImageData(0, 0, sampleSize, sampleSize);
+    temp.width = 0;
+    temp.height = 0;
 
     let skinPixels = 0;
     let centerSkin = 0;
@@ -76,7 +79,6 @@ function analyzeSkinRatioHeuristic(canvas) {
         const g = data[idx + 1];
         const b = data[idx + 2];
 
-        // Quy tắc YCbCr nhận diện tông da chuẩn
         const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
         const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
         const isSkin =
@@ -107,26 +109,86 @@ function analyzeSkinRatioHeuristic(canvas) {
   }
 }
 
-function readFileAsImage(file) {
-  return new Promise((resolve, reject) => {
+// Đọc ảnh tối ưu cho iOS Safari & Android Chrome: ưu tiên createImageBitmap / ObjectURL tránh tràn RAM với ảnh 12MP–48MP
+async function decodeImageFile(file) {
+  // Ưu tiên 1: createImageBitmap (nhanh, tự xử lý xoay EXIF trên cả iOS 15+ và Android Chrome)
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        source: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        cleanup: () => {
+          try { bitmap.close(); } catch {}
+        }
+      };
+    } catch {
+      // Fallback sang HTMLImageElement bên dưới
+    }
+  }
+
+  // Ưu tiên 2: ObjectURL (không nhân đôi RAM sang chuỗi Base64)
+  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    try {
+      const objectUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('ObjectURL decode failed'));
+        el.src = objectUrl;
+      });
+      return {
+        source: img,
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height,
+        cleanup: () => {
+          try { URL.revokeObjectURL(objectUrl); } catch {}
+        }
+      };
+    } catch {
+      // Fallback sang FileReader
+    }
+  }
+
+  // Ưu tiên 3: FileReader (tương thích thiết bị rất cũ)
+  const img = await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Không thể đọc tệp hình ảnh.'));
-      img.src = reader.result;
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Không thể đọc tệp hình ảnh trên thiết bị này.'));
+      el.src = reader.result;
     };
     reader.onerror = () => reject(new Error('Lỗi đọc tệp từ thiết bị.'));
     reader.readAsDataURL(file);
   });
+  return {
+    source: img,
+    width: img.naturalWidth || img.width,
+    height: img.naturalHeight || img.height,
+    cleanup: () => {}
+  };
 }
 
-export async function processAndModerateImage(file, { maxDim = 900, quality = 0.72, squareCrop = false } = {}) {
-  if (!file || !file.type || !file.type.startsWith('image/')) {
+function isLikelyImageFile(file) {
+  if (!file) return false;
+  if (file.type && file.type.startsWith('image/')) return true;
+  // Một số điện thoại Android / iOS trả về file.type === '' hoặc 'application/octet-stream' khi chọn từ thư viện
+  if (!file.type || file.type === 'application/octet-stream') {
+    return !file.name || IMAGE_EXT_REGEX.test(file.name);
+  }
+  return false;
+}
+
+export async function processAndModerateImage(
+  file,
+  { maxDim = 900, quality = 0.72, squareCrop = false, maxBytes = 0 } = {}
+) {
+  if (!isLikelyImageFile(file)) {
     return { ok: false, blocked: false, error: 'Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).' };
   }
 
-  // 1. Kiểm tra tên file nhạy cảm ngay lập tức
   if (SENSITIVE_FILENAME_REGEX.test(file.name || '')) {
     return {
       ok: false,
@@ -135,41 +197,73 @@ export async function processAndModerateImage(file, { maxDim = 900, quality = 0.
     };
   }
 
-  let img;
+  let decoded;
   try {
-    img = await readFileAsImage(file);
+    decoded = await decodeImageFile(file);
   } catch (err) {
-    return { ok: false, blocked: false, error: err.message };
+    return {
+      ok: false,
+      blocked: false,
+      error: err?.message || 'Không thể đọc ảnh này. Nếu là ảnh định dạng đặc biệt, hãy thử chọn ảnh JPG/PNG.'
+    };
   }
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-
-  if (squareCrop) {
-    const side = Math.min(img.width, img.height);
-    const sx = Math.floor((img.width - side) / 2);
-    const sy = Math.floor((img.height - side) / 2);
-    canvas.width = maxDim;
-    canvas.height = maxDim;
-    ctx.drawImage(img, sx, sy, side, side, 0, 0, maxDim, maxDim);
-  } else {
-    let w = img.width;
-    let h = img.height;
-    if (w > maxDim || h > maxDim) {
-      const ratio = Math.min(maxDim / w, maxDim / h);
-      w = Math.round(w * ratio);
-      h = Math.round(h * ratio);
-    }
-    canvas.width = w;
-    canvas.height = h;
-    ctx.drawImage(img, 0, 0, w, h);
+  if (!ctx) {
+    decoded.cleanup();
+    return { ok: false, blocked: false, error: 'Trình duyệt không hỗ trợ xử lý ảnh.' };
   }
 
-  const dataUrl = canvas.toDataURL('image/jpeg', quality);
-  const skinRatio = analyzeSkinRatioHeuristic(canvas);
-  // Giải phóng bộ nhớ canvas ngay lập tức cho iOS Safari
-  canvas.width = 0;
-  canvas.height = 0;
+  let dataUrl = '';
+  let skinRatio = 0;
+
+  try {
+    if (squareCrop) {
+      const side = Math.min(decoded.width, decoded.height);
+      const sx = Math.floor((decoded.width - side) / 2);
+      const sy = Math.floor((decoded.height - side) / 2);
+      canvas.width = maxDim;
+      canvas.height = maxDim;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, maxDim, maxDim);
+      ctx.drawImage(decoded.source, sx, sy, side, side, 0, 0, maxDim, maxDim);
+    } else {
+      let w = decoded.width;
+      let h = decoded.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+      canvas.width = w;
+      canvas.height = h;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(decoded.source, 0, 0, w, h);
+    }
+
+    // Nén thích ứng đảm bảo ảnh Avatar luôn nhỏ gọn (<= 55KB) để lưu siêu nhanh và vĩnh viễn trên Firestore & iOS/Android
+    let q = quality;
+    dataUrl = canvas.toDataURL('image/jpeg', q);
+    if (maxBytes > 0) {
+      while (dataUrl.length > maxBytes && q > 0.36) {
+        q = Number((q - 0.1).toFixed(2));
+        dataUrl = canvas.toDataURL('image/jpeg', q);
+      }
+    }
+
+    skinRatio = analyzeSkinRatioHeuristic(canvas);
+  } finally {
+    decoded.cleanup();
+    // Giải phóng bộ nhớ canvas ngay lập tức cho iOS Safari
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+    return { ok: false, blocked: false, error: 'Không thể nén hình ảnh trên thiết bị này.' };
+  }
 
   // 2. Gọi AI Vision kiểm duyệt phía server (/api/moderate-image)
   try {
@@ -192,10 +286,9 @@ export async function processAndModerateImage(file, { maxDim = 900, quality = 0.
       }
     }
   } catch {
-    // Nếu chạy offline thì dùng lớp lọc cục bộ bên dưới
+    // Chạy offline -> dùng lớp lọc cục bộ
   }
 
-  // 3. Phòng tuyến dự phòng cục bộ khi không gọi được AI (chỉ chặn trường hợp cực cao > 0.78 đối với ảnh bài đăng toàn thân)
   if (!squareCrop && skinRatio > 0.78) {
     return {
       ok: false,
@@ -207,7 +300,6 @@ export async function processAndModerateImage(file, { maxDim = 900, quality = 0.
   return { ok: true, dataUrl };
 }
 
-// Ẩn Email và Số điện thoại trong văn bản khi user khác xem Profile (Requirement 6)
 export function maskSensitiveContact(text) {
   if (!text) return '';
   return String(text)

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   User, Edit3, Check, X, ShieldCheck, Flag, BookOpen,
   UserPlus, MessageSquare, Camera, Loader2, Trash2
@@ -33,6 +33,15 @@ export function UserProfileModal({
   const [avatarUrl, setAvatarUrl] = useState(targetUser.avatarUrl || '');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
+  // Đồng bộ lại Avatar và thông tin khi dữ liệu từ Firestore / IndexedDB tải về
+  useEffect(() => {
+    setAvatarUrl(targetUser.avatarUrl || '');
+    setName(targetUser.name || '');
+    setGender(targetUser.gender || 'Khác');
+    setBio(targetUser.bio || '');
+    setStudyGoal(targetUser.studyGoal || '');
+  }, [targetUser.id, targetUser.avatarUrl, targetUser.name, targetUser.gender, targetUser.bio, targetUser.studyGoal]);
+
   const roleMeta = ROLE_META[targetUser.systemRole] || ROLE_META.normal_user;
   const joinedClasses = classes.filter(
     (c) => c.teacherIds.includes(targetUser.id) || c.studentIds.includes(targetUser.id)
@@ -46,9 +55,10 @@ export function UserProfileModal({
     setUploadingAvatar(true);
     try {
       const result = await processAndModerateImage(file, {
-        maxDim: 256,
+        maxDim: 240,
         quality: 0.78,
-        squareCrop: true
+        squareCrop: true,
+        maxBytes: 55_000
       });
       if (!result.ok) {
         if (result.blocked && onRecordViolation) {
@@ -68,15 +78,26 @@ export function UserProfileModal({
       }
 
       setAvatarUrl(result.dataUrl);
-      onUpdateProfile(targetUser.id, { avatarUrl: result.dataUrl });
+      await onUpdateProfile(targetUser.id, {
+        avatarUrl: result.dataUrl,
+        avatarUpdatedAt: Date.now()
+      });
     } finally {
       setUploadingAvatar(false);
     }
   };
 
-  const handleRemoveAvatar = () => {
-    setAvatarUrl('');
-    onUpdateProfile(targetUser.id, { avatarUrl: '' });
+  const handleRemoveAvatar = async () => {
+    setUploadingAvatar(true);
+    try {
+      setAvatarUrl('');
+      await onUpdateProfile(targetUser.id, {
+        avatarUrl: '',
+        avatarUpdatedAt: Date.now()
+      });
+    } finally {
+      setUploadingAvatar(false);
+    }
   };
 
   const handleSave = (e) => {
@@ -197,7 +218,7 @@ export function UserProfileModal({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/*,.heic,.heif"
                 onChange={handleAvatarFileChange}
                 className="hidden"
               />
@@ -212,7 +233,7 @@ export function UserProfileModal({
                 ) : (
                   <Camera className="w-3.5 h-3.5" />
                 )}
-                <span>{currentAvatar ? 'Đổi ảnh Avatar' : 'Thêm ảnh Avatar'}</span>
+                <span>{uploadingAvatar ? 'Đang lưu ảnh...' : currentAvatar ? 'Đổi ảnh Avatar' : 'Thêm ảnh Avatar'}</span>
               </button>
               {currentAvatar && (
                 <button

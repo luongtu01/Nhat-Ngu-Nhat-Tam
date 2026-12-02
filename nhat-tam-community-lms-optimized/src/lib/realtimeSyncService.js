@@ -43,12 +43,21 @@ export async function saveUserToFirestore(user) {
   }
 }
 
-export async function updateUserInFirestore(userId, patch) {
+export async function updateUserInFirestore(userId, patch, fullUserSnapshot = null) {
   if (!isFirebaseConfigured || !db || !userId) return false;
   try {
+    // Luôn kèm username & name (nếu có) để Firestore Rules vượt qua cả trường hợp tạo mới (create) lẫn cập nhật (update)
+    const identityFields = fullUserSnapshot
+      ? {
+          id: fullUserSnapshot.id || userId,
+          username: fullUserSnapshot.username,
+          name: fullUserSnapshot.name,
+          systemRole: fullUserSnapshot.systemRole
+        }
+      : {};
     await setDoc(
       doc(db, 'users', userId),
-      { ...patch, updatedAt: serverTimestamp() },
+      { ...identityFields, ...patch, updatedAt: serverTimestamp() },
       { merge: true }
     );
     return true;

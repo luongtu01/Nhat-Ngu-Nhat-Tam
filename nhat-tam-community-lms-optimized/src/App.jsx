@@ -22,6 +22,15 @@ import {
 } from './lib/storage';
 import { isFirebaseConfigured } from './lib/firebase';
 import {
+  loadAllAvatarsFromIndexedDb,
+  loadAvatarMapFromLocal,
+  persistAvatarPermanently,
+  resolveBestAvatar,
+  saveAvatarToIndexedDb,
+  saveAvatarToLocalMap,
+  subscribeAvatarsFromFirestore
+} from './lib/avatarStore';
+import {
   createPost,
   subscribePosts,
   updatePostInFirestore,
@@ -92,17 +101,24 @@ function TabLoadingFallback({ label }) {
   );
 }
 
-function hydrateUsers(rawUsers) {
+function hydrateUsers(rawUsers, avatarMap = {}) {
   const list = Array.isArray(rawUsers) && rawUsers.length > 0 ? rawUsers : INITIAL_USERS;
   const byId = new Map();
   list.forEach((u) => {
     if (!u || !u.id) return;
+    const resolvedAvatar = resolveBestAvatar(u, avatarMap);
+    const cachedRec = avatarMap?.[u.id];
+    const resolvedAvatarTs = Math.max(
+      typeof u.avatarUpdatedAt === 'number' ? u.avatarUpdatedAt : 0,
+      typeof cachedRec?.avatarUpdatedAt === 'number' ? cachedRec.avatarUpdatedAt : 0
+    );
     byId.set(u.id, {
       ...u,
       systemRole: normalizeRole(u.systemRole),
       accessStatus: u.accessStatus || 'active',
       gender: u.gender || 'Khác',
-      avatarUrl: u.avatarUrl || '',
+      avatarUrl: resolvedAvatar,
+      avatarUpdatedAt: resolvedAvatarTs,
       lessonAccessApproved: Boolean(u.lessonAccessApproved),
       isOnline: Boolean(u.isOnline),
       lastSeenAt: typeof u.lastSeenAt === 'number' ? u.lastSeenAt : 0,
@@ -114,9 +130,12 @@ function hydrateUsers(rawUsers) {
   const existingUsernames = new Set(
     normalized.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
   );
-  const missingDefaults = INITIAL_USERS.filter(
-    (defUser) => !existingUsernames.has(defUser.username.toLowerCase())
-  );
+  const missingDefaults = INITIAL_USERS
+    .filter((defUser) => !existingUsernames.has(defUser.username.toLowerCase()))
+    .map((defUser) => ({
+      ...defUser,
+      avatarUrl: resolveBestAvatar(defUser, avatarMap)
+    }));
   if (missingDefaults.length > 0) {
     return [...missingDefaults, ...normalized];
   }
@@ -136,9 +155,12 @@ export default function App() {
   const [lang, setLang] = useState(() => loadLocalState('nt_lang_v14', 'vi'));
   const t = TRANSLATIONS[lang] || TRANSLATIONS.vi;
 
+  // Kho Avatar bền vững (Firestore + IndexedDB + localStorage) chống mất ảnh trên iOS & Android
+  const avatarMapRef = useRef(loadAvatarMapFromLocal());
+
   // Dữ liệu đồng bộ thời gian thực qua Firestore + bộ đệm localStorage
   const [users, setUsers] = useState(() =>
-    hydrateUsers(loadLocalState('nt_users_v8', INITIAL_USERS))
+    hydrateUsers(loadLocalState('nt_users_v8', INITIAL_USERS), avatarMapRef.current)
   );
   const [currentUserId, setCurrentUserId] = useState(() => loadAuthSession());
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
@@ -327,7 +349,36 @@ export default function App() {
   }, []);
 
   // Persist local caches
-  useEffect(() => saveLocalState('nt_users_v8', users), [users]);
+  // Nạp kho Avatar từ IndexedDB ngay khi mở app trên iOS / Android
+  useEffect(() => {
+    let active = true;
+    loadAllAvatarsFromIndexedDb().then((idbMap) => {
+      if (!active || !idbMap || Object.keys(idbMap).length === 0) return;
+      const merged = { ...avatarMapRef.current };
+      Object.entries(idbMap).forEach(([uid, rec]) => {
+        const prev = merged[uid];
+        if (!prev || (rec.avatarUpdatedAt || 0) >= (prev.avatarUpdatedAt || 0)) {
+          merged[uid] = rec;
+        }
+      });
+      avatarMapRef.current = merged;
+      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current));
+    });
+    return () => { active = false; };
+  }, []);
+
+  // Lưu danh sách user vào localStorage (loại trừ rủi ro vượt 5MB nếu có hàng trăm avatar bằng cách dự phòng bản nhẹ)
+  useEffect(() => {
+    try {
+      localStorage.setItem('nt_users_v8', JSON.stringify(users));
+    } catch {
+      // Nếu vượt quota 5MB trên iOS/Android do nhiều avatar, vẫn giữ nguyên metadata user (avatar đã có IndexedDB + Firestore)
+      try {
+        const slimUsers = users.map((u) => ({ ...u, avatarUrl: '' }));
+        localStorage.setItem('nt_users_v8', JSON.stringify(slimUsers));
+      } catch {}
+    }
+  }, [users]);
   useEffect(() => saveLocalState('nt_classes_v8', classes), [classes]);
   useEffect(() => {
     if (!isFirebaseConfigured) saveLocalState('nt_posts_v8', posts);
@@ -371,7 +422,43 @@ export default function App() {
           saveUserToFirestore(defUser);
         }
       });
-      setUsers(hydrateUsers(cloudUsers));
+
+      // Đồng bộ mọi ảnh avatar hợp lệ từ cloudUsers vào bộ đệm bền vững trên máy (IndexedDB + localStorage)
+      cloudUsers.forEach((cu) => {
+        if (!cu?.id) return;
+        const existing = avatarMapRef.current[cu.id];
+        const cuTs = typeof cu.avatarUpdatedAt === 'number' ? cu.avatarUpdatedAt : 0;
+        const exTs = typeof existing?.avatarUpdatedAt === 'number' ? existing.avatarUpdatedAt : 0;
+        if ((cu.avatarUrl && (!existing || cuTs >= exTs)) || (cuTs > exTs)) {
+          const rec = {
+            userId: cu.id,
+            username: cu.username || '',
+            avatarUrl: cu.avatarUrl || '',
+            avatarUpdatedAt: cuTs
+          };
+          avatarMapRef.current = { ...avatarMapRef.current, [cu.id]: rec };
+          saveAvatarToLocalMap(rec);
+          saveAvatarToIndexedDb(rec);
+        }
+      });
+
+      setUsers(hydrateUsers(cloudUsers, avatarMapRef.current));
+    });
+
+    const unsubAvatars = subscribeAvatarsFromFirestore((cloudAvatarMap) => {
+      const merged = { ...avatarMapRef.current };
+      Object.entries(cloudAvatarMap).forEach(([uid, rec]) => {
+        const prev = merged[uid];
+        const recTs = typeof rec.avatarUpdatedAt === 'number' ? rec.avatarUpdatedAt : 0;
+        const prevTs = typeof prev?.avatarUpdatedAt === 'number' ? prev.avatarUpdatedAt : 0;
+        if (!prev || recTs >= prevTs || (!prev.avatarUrl && rec.avatarUrl)) {
+          merged[uid] = rec;
+          saveAvatarToLocalMap(rec);
+          saveAvatarToIndexedDb(rec);
+        }
+      });
+      avatarMapRef.current = merged;
+      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current));
     });
 
     const unsubFriends = subscribeFriendRequestsFromFirestore((cloudFr) => {
@@ -394,6 +481,7 @@ export default function App() {
 
     return () => {
       unsubUsers();
+      unsubAvatars();
       unsubFriends();
       unsubChats();
       unsubGroups();
@@ -787,7 +875,7 @@ export default function App() {
       setUsers((prev) =>
         prev.map((u) => (u.id === currentUser.id ? { ...u, ...profilePatch } : u))
       );
-      updateUserInFirestore(currentUser.id, profilePatch);
+      updateUserInFirestore(currentUser.id, profilePatch, { ...currentUser, ...profilePatch });
       showToast('✓ ' + t.common.save);
     },
     [currentUser, showToast, t.common.save]
@@ -820,18 +908,59 @@ export default function App() {
     setUsers((prev) =>
       prev.map((u) => (u.id === currentUser.id ? { ...u, ...patch } : u))
     );
-    updateUserInFirestore(currentUser.id, patch);
+    updateUserInFirestore(currentUser.id, patch, { ...currentUser, ...patch });
     showToast('✓ ' + t.policy.title);
   }, [currentUser, showToast, t.policy.title]);
 
   const handleUpdateProfile = useCallback(
-    (uid, patch) => {
-      setUsers((prev) => prev.map((u) => (u.id === uid ? { ...u, ...patch } : u)));
-      setProfileUser((prev) => (prev && prev.id === uid ? { ...prev, ...patch } : prev));
-      updateUserInFirestore(uid, patch);
+    async (uid, patch) => {
+      const existingUser = users.find((u) => u.id === uid);
+      const isAvatarChange = Object.prototype.hasOwnProperty.call(patch, 'avatarUrl');
+      const nowMs = Date.now();
+      const enrichedPatch = isAvatarChange
+        ? { ...patch, avatarUpdatedAt: patch.avatarUpdatedAt || nowMs }
+        : patch;
+
+      const mergedUser = existingUser
+        ? { ...existingUser, ...enrichedPatch }
+        : { id: uid, ...enrichedPatch };
+
+      if (isAvatarChange) {
+        const rec = {
+          userId: uid,
+          username: mergedUser.username || '',
+          avatarUrl: enrichedPatch.avatarUrl || '',
+          avatarUpdatedAt: enrichedPatch.avatarUpdatedAt
+        };
+        avatarMapRef.current = { ...avatarMapRef.current, [uid]: rec };
+      }
+
+      setUsers((prev) => prev.map((u) => (u.id === uid ? { ...u, ...enrichedPatch } : u)));
+      setProfileUser((prev) => (prev && prev.id === uid ? { ...prev, ...enrichedPatch } : prev));
+
+      if (isAvatarChange) {
+        const res = await persistAvatarPermanently(mergedUser, enrichedPatch.avatarUrl || '');
+        if (res.cloudSaved) {
+          showToast(
+            enrichedPatch.avatarUrl
+              ? 'Đã lưu ảnh Avatar vĩnh viễn trên tài khoản!'
+              : 'Đã gỡ ảnh Avatar khỏi hồ sơ!'
+          );
+        } else {
+          showToast(
+            enrichedPatch.avatarUrl
+              ? 'Đã lưu ảnh Avatar trên thiết bị (đang chờ đồng bộ đám mây).'
+              : 'Đã gỡ ảnh Avatar.'
+          );
+        }
+        return res;
+      }
+
+      await updateUserInFirestore(uid, enrichedPatch, mergedUser);
       showToast('✓ ' + t.common.save);
+      return { ok: true, cloudSaved: true };
     },
-    [showToast, t.common.save]
+    [users, showToast, t.common.save]
   );
 
   // --- VIOLATION LOGGING ---
@@ -1497,7 +1626,7 @@ export default function App() {
         return;
       }
       setUsers((prev) => prev.map((u) => (u.id === targetUid ? { ...u, ...patch } : u)));
-      updateUserInFirestore(targetUid, patch);
+      updateUserInFirestore(targetUid, patch, { ...target, ...patch });
       showToast(`✓ ${target.name}`);
     },
     [currentUser, users, showToast]
@@ -1525,7 +1654,7 @@ export default function App() {
       }
 
       setUsers((prev) => prev.map((u) => (u.id === targetUid ? { ...u, systemRole: nextRole } : u)));
-      updateUserInFirestore(targetUid, { systemRole: nextRole });
+      updateUserInFirestore(targetUid, { systemRole: nextRole }, { ...target, systemRole: nextRole });
       showToast(`✓ ${target.name} → ${ROLE_META[nextRole]?.label}`);
     },
     [currentUser, users, showToast]
@@ -1540,7 +1669,7 @@ export default function App() {
       setUsers((prev) =>
         prev.map((u) => (u.id === targetUid ? { ...u, lessonAccessApproved: nextApproved } : u))
       );
-      updateUserInFirestore(targetUid, { lessonAccessApproved: nextApproved });
+      updateUserInFirestore(targetUid, { lessonAccessApproved: nextApproved }, { ...target, lessonAccessApproved: nextApproved });
       showToast('✓');
     },
     [currentUser, users, showToast]
@@ -1568,7 +1697,7 @@ export default function App() {
         isOnline: nextStatus === 'revoked' ? false : target.isOnline
       };
       setUsers((prev) => prev.map((u) => (u.id === targetUid ? { ...u, ...patch } : u)));
-      updateUserInFirestore(targetUid, patch);
+      updateUserInFirestore(targetUid, patch, { ...target, ...patch });
       showToast('✓');
     },
     [currentUser, users, showToast]
@@ -2151,7 +2280,7 @@ export default function App() {
 
       {profileUser && (
         <UserProfileModal
-          targetUser={profileUser}
+          targetUser={users.find((u) => u.id === profileUser.id) || profileUser}
           currentUser={currentUser}
           classes={classes}
           friendRelation={getFriendRelationWith(profileUser.id)}

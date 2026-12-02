@@ -1,15 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. Tài khoản người dùng & Trạng thái Online/Offline (iOS & Android)
+    // 1. Tài khoản người dùng & Hồ sơ (iOS & Android)
     match /users/{userId} {
       allow read: if true;
-      allow create, update: if request.resource.data.username is string
-                            && request.resource.data.username.size() >= 3
-                            && request.resource.data.username.size() <= 40
-                            && request.resource.data.name is string
-                            && request.resource.data.name.size() > 0
-                            && request.resource.data.name.size() <= 100;
+      allow create: if request.resource.data.username is string
+                    && request.resource.data.username.size() >= 3
+                    && request.resource.data.username.size() <= 40
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 100;
+      allow update: if (!('avatarUrl' in request.resource.data) || (request.resource.data.avatarUrl is string && request.resource.data.avatarUrl.size() <= 200000))
+                    && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100));
+      allow delete: if false;
+    }
+
+    // 1b. Kho lưu trữ ảnh Avatar vĩnh viễn cho tất cả tài khoản (iOS & Android)
+    match /avatars/{userId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.avatarUrl is string
+                            && request.resource.data.avatarUrl.size() <= 200000;
       allow delete: if false;
     }
 
