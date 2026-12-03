@@ -18,7 +18,7 @@ export const TRANSLATIONS = {
       classes: 'Lớp học',
       welfare: 'Phúc lợi',
       groups: 'Nhóm',
-      lessons: 'Tài liệu',
+      lessons: 'Giáo án',
       vocabOnly: 'Từ vựng',
       admin: 'Quản trị',
       menu: 'Menu'
@@ -184,7 +184,6 @@ export const TRANSLATIONS = {
     },
     lessons: {
       lessonsTab: 'Giáo án',
-      vaultTab: 'Kho tài liệu',
       vocabTab: 'Từ vựng theo chủ đề',
       openLesson: 'Mở bài giảng',
       backToLessons: '← Quay lại danh sách bài giảng',
@@ -313,7 +312,7 @@ export const TRANSLATIONS = {
       classes: 'クラス',
       welfare: '試験対策',
       groups: 'グループ',
-      lessons: '資料',
+      lessons: '指導案',
       vocabOnly: '単語帳',
       admin: '管理画面',
       menu: 'メニュー'
@@ -479,7 +478,6 @@ export const TRANSLATIONS = {
     },
     lessons: {
       lessonsTab: '指導案',
-      vaultTab: '資料保管庫',
       vocabTab: 'テーマ別単語帳',
       openLesson: '指導案を開く',
       backToLessons: '← 指導案一覧に戻る',
@@ -608,7 +606,7 @@ export const TRANSLATIONS = {
       classes: 'Classes',
       welfare: 'Exam Prep',
       groups: 'Groups',
-      lessons: 'Materials',
+      lessons: 'Lessons',
       vocabOnly: 'Vocabulary',
       admin: 'Admin',
       menu: 'Menu'
@@ -773,8 +771,7 @@ export const TRANSLATIONS = {
       saveVocab: 'Save Word'
     },
     lessons: {
-      lessonsTab: 'Lesson Plans',
-      vaultTab: 'Document Vault',
+      lessonsTab: 'Lessons',
       vocabTab: 'Vocabulary by Topic',
       openLesson: 'Open Lesson',
       backToLessons: '← Back to Lessons',
@@ -903,7 +900,7 @@ export const TRANSLATIONS = {
       classes: '课堂',
       welfare: '备考中心',
       groups: '小组',
-      lessons: '资料',
+      lessons: '教案',
       vocabOnly: '生词本',
       admin: '后台管理',
       menu: '菜单'
@@ -1069,7 +1066,6 @@ export const TRANSLATIONS = {
     },
     lessons: {
       lessonsTab: '教案库',
-      vaultTab: '资料库',
       vocabTab: '分类生词本',
       openLesson: '查看教案',
       backToLessons: '← 返回教案列表',

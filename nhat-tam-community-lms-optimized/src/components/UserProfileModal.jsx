@@ -3,7 +3,7 @@ import {
   User, Edit3, Check, X, ShieldCheck, BookOpen,
   UserPlus, MessageSquare, Camera, Loader2, Trash2, KeyRound
 } from 'lucide-react';
-import { GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS, ROLE_META, isAnyAdminRole } from '../lib/constants';
+import { GENDER_OPTIONS, MEMBER_TYPE_LABELS, ROLE_META } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { maskSensitiveContact, processAndModerateImage } from '../lib/imageUtils';
 import { hashPassword } from '../lib/storage';
@@ -290,14 +290,14 @@ export function UserProfileModal({
                   ID: <strong>@{targetUser.username}</strong> • Giới tính: <strong>{targetUser.gender || 'Khác'}</strong>
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                  {isAnyAdminRole(targetUser.systemRole) && (
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
-                      {roleMeta.label}
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
+                    {roleMeta.label}
+                  </span>
+                  {targetUser.memberType && (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                      {MEMBER_TYPE_LABELS[targetUser.memberType]}
                     </span>
                   )}
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${MEMBER_TYPE_BADGE_CLASS[targetUser.memberType || 'member'] || 'bg-slate-100 text-slate-700'}`}>
-                    {MEMBER_TYPE_LABELS[targetUser.memberType || 'member'] || 'Thành viên'}
-                  </span>
                 </div>
               </div>
             </div>

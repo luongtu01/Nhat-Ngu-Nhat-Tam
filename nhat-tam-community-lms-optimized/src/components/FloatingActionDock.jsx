@@ -405,16 +405,7 @@ export function FloatingActionDock({
                               : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                           }`}
                         >
-                          <span>{m.text}</span>
-                          {mine && m.readByReceiver && (
-                            <span
-                              title="Đã đọc"
-                              aria-label="Đã đọc"
-                              className="inline-block ml-1 text-[8px] opacity-90 align-sub translate-y-[2px] leading-none select-none"
-                            >
-                              ✅
-                            </span>
-                          )}
+                          {m.text}
                         </div>
                         <span className="text-[9px] text-slate-400 mt-0.5 px-1">
                           {new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}

@@ -15,7 +15,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 1b. Kho lưu trữ ảnh Avatar vĩnh viễn
+    // 1b. Kho lưu trữ ảnh Avatar vĩnh viễn cho tất cả tài khoản (iOS & Android)
     match /avatars/{userId} {
       allow read: if true;
       allow create, update: if request.resource.data.avatarUrl is string
@@ -23,7 +23,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 1c. Kho lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn
+    // 1c. Kho lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn (Tên hiển thị, Giới tính, Giới thiệu bản thân, Mục tiêu học tập)
     match /profiles/{userId} {
       allow read: if true;
       allow create, update: if request.resource.data.name is string
@@ -51,7 +51,7 @@ service cloud.firestore {
       allow delete: if true;
     }
 
-    // 3. Kết bạn & Chat 1-1 (hỗ trợ đánh dấu đã đọc ✅ mà không cho sửa nội dung tin nhắn)
+    // 3. Kết bạn & Chat 1-1
     match /friendRequests/{reqId} {
       allow read, create, update, delete: if true;
     }
@@ -61,13 +61,10 @@ service cloud.firestore {
       allow create: if request.resource.data.text is string
                     && request.resource.data.text.size() > 0
                     && request.resource.data.text.size() <= 2000;
-      allow update: if request.resource.data.text == resource.data.text
-                    && request.resource.data.fromId == resource.data.fromId
-                    && request.resource.data.toId == resource.data.toId;
-      allow delete: if false;
+      allow update, delete: if false;
     }
 
-    // 4. Nhóm học tập
+    // 4. Nhóm học tập (Tạo nhóm, mời bạn bè, duyệt thành viên & thảo luận nhóm)
     match /groups/{groupId} {
       allow read: if true;
       allow create, update: if request.resource.data.name is string
@@ -80,24 +77,6 @@ service cloud.firestore {
     match /notifications/{notiId} {
       allow read, create, update: if true;
       allow delete: if false;
-    }
-
-    // 6. Kho tài liệu (Google Drive nội bộ — thư mục & tệp tài liệu)
-    match /documentFolders/{folderId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.name is string
-                            && request.resource.data.name.size() >= 1
-                            && request.resource.data.name.size() <= 80;
-      allow delete: if true;
-    }
-
-    match /documentVault/{docId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.name is string
-                            && request.resource.data.name.size() >= 1
-                            && request.resource.data.name.size() <= 180
-                            && (!('dataUrl' in request.resource.data) || (request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() <= 960000));
-      allow delete: if true;
     }
   }
 }

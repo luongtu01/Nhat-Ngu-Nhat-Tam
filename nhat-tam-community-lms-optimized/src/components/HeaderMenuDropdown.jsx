@@ -4,7 +4,7 @@ import {
   GraduationCap, Flag, RefreshCw, ShieldCheck, Smartphone,
   LogOut, ChevronRight, Users, Bell, Settings
 } from 'lucide-react';
-import { APP_VERSION, MEMBER_TYPE_BADGE_CLASS, ROLE_META, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
+import { APP_VERSION, ROLE_META } from '../lib/constants';
 
 export function HeaderMenuDropdown({
   t,
@@ -119,18 +119,12 @@ export function HeaderMenuDropdown({
               </button>
             </div>
             <div className="flex flex-wrap gap-1 mt-2">
-              {isAnyAdminRole(currentUser.systemRole) && (
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
-                  {roleMeta.label}
-                </span>
-              )}
-              {currentUser.memberType ? (
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${MEMBER_TYPE_BADGE_CLASS[currentUser.memberType] || 'bg-slate-100 text-slate-700'}`}>
-                  {getMemberTypeLabel(currentUser.memberType, t)}
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                  {t.common.member}
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
+                {roleMeta.label}
+              </span>
+              {currentUser.memberType && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                  {currentUser.memberType === 'teacher' ? t.common.teacher : t.common.student}
                 </span>
               )}
             </div>

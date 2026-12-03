@@ -8,7 +8,6 @@
     text-size-adjust: 100%;
     overscroll-behavior-y: contain;
     scroll-behavior: smooth;
-    overflow-anchor: auto;
   }
 
   body {

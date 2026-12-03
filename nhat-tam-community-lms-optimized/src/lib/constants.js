@@ -1,4 +1,4 @@
-export const APP_VERSION = 'sw01';
+export const APP_VERSION = '2.12.12';
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const LATEST_POLICY_VERSION = '2026.3';
 
@@ -21,25 +21,25 @@ export const ROLE_META = {
     label: 'Thành viên',
     shortLabel: 'Thành viên',
     badgeClass: 'bg-slate-100 text-slate-700',
-    description: 'Nhóm mặc định cho tài khoản mới (Thành viên, Học viên & Giáo viên thiện nguyện).'
+    description: 'Nhóm mặc định cho tài khoản mới (Học viên & Giáo viên thiện nguyện).'
   },
   admin: {
     label: 'Admin',
     shortLabel: 'Admin',
     badgeClass: 'bg-indigo-100 text-indigo-800',
-    description: 'Quản lý lớp học, xem Giáo án, truy cập & cấp quyền tải lên/xuống Kho tài liệu, tự xóa bài đăng của mình.'
+    description: 'Thêm hoặc xóa Học viên, Giáo viên trong các lớp học; xem Giáo án; tự xóa bài đăng của mình; xử lý báo lỗi & góp ý.'
   },
   deputy_super_admin: {
     label: 'Phó Super Admin',
     shortLabel: 'Phó Super Admin',
     badgeClass: 'bg-purple-100 text-purple-800',
-    description: 'Quản lý toàn bộ người dùng, thay đổi loại tài khoản & vai trò Admin/Phó Super Admin, cấp quyền Giáo án & Kho tài liệu, xóa bài đăng của tất cả người dùng.'
+    description: 'Quản lý tất cả người dùng online/offline, thêm/xóa quyền Admin & Phó Super Admin, cấp quyền Giáo án, xóa bài đăng của tất cả người dùng (không thể xóa Super Admin).'
   },
   super_admin: {
     label: 'Super Admin',
     shortLabel: 'Super Admin',
     badgeClass: 'bg-rose-100 text-rose-800',
-    description: 'Toàn quyền hệ thống: quản lý người dùng, thay đổi loại tài khoản & vai trò, cấp quyền Giáo án & Kho tài liệu, xóa quyền truy cập và xóa bài đăng của tất cả người dùng.'
+    description: 'Toàn quyền hệ thống: quản lý người dùng online/offline, thêm/xóa quyền Admin & Phó Super Admin, cấp quyền Giáo án, xóa quyền truy cập và xóa bài đăng của tất cả người dùng.'
   }
 };
 
@@ -59,31 +59,10 @@ export const POST_REACTION_ICONS = [
 
 export const YELLOW_SMILEY_ICONS = POST_REACTION_ICONS.slice(2);
 
-// Đồng bộ 3 loại tài khoản trên toàn hệ thống: Thành viên, Học viên, Giáo viên thiện nguyện
-export const MEMBER_TYPES = {
-  MEMBER: 'member',
-  STUDENT: 'student',
-  TEACHER: 'teacher'
-};
-
 export const MEMBER_TYPE_LABELS = {
-  member: 'Thành viên',
   student: 'Học viên',
   teacher: 'Giáo viên thiện nguyện'
 };
-
-export const MEMBER_TYPE_BADGE_CLASS = {
-  member: 'bg-sky-50 text-sky-700 border border-sky-200',
-  student: 'bg-amber-50 text-amber-800 border border-amber-200',
-  teacher: 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-};
-
-export function getMemberTypeLabel(memberType, t = null) {
-  if (memberType === 'teacher') return t?.common?.teacher || MEMBER_TYPE_LABELS.teacher;
-  if (memberType === 'student') return t?.common?.student || MEMBER_TYPE_LABELS.student;
-  if (memberType === 'member') return t?.common?.member || MEMBER_TYPE_LABELS.member;
-  return '';
-}
 
 export const REPORT_CATEGORIES = [
   { id: 'app_bug', group: 'technical_content', label: 'Báo lỗi' },
@@ -112,35 +91,10 @@ export function isAnyAdminRole(role) {
   return role !== SYSTEM_ROLES.NORMAL_USER;
 }
 
-// Quyền xem mục Giáo án mẫu (Admin trở lên hoặc Giáo viên thiện nguyện được cấp quyền)
 export function canUserSeeLessons(user) {
   if (!user) return false;
   if (isAnyAdminRole(user.systemRole)) return true;
   return user.memberType === 'teacher' && Boolean(user.lessonAccessApproved);
-}
-
-// Quyền NHÌN THẤY & TRUY CẬP Kho tài liệu:
-// Trừ tài khoản Học viên và tài khoản Thành viên (không phải Admin) ra, tất cả các loại tài khoản khác đều được xem & truy cập
-export function canUserAccessDocumentVault(user) {
-  if (!user) return false;
-  if (isAnyAdminRole(user.systemRole)) return true;
-  if (user.memberType === 'student' || user.memberType === 'member' || !user.memberType) {
-    return false;
-  }
-  return true;
-}
-
-// Quyền hiện tab "Tài liệu" (chứa Giáo án & Kho tài liệu)
-export function canUserSeeMaterialsTab(user) {
-  return canUserSeeLessons(user) || canUserAccessDocumentVault(user);
-}
-
-// Quyền TẢI LÊN (upload) & TẢI XUỐNG (download) trong Kho tài liệu:
-// Super Admin, Phó Super Admin, Admin, hoặc tài khoản được cấp quyền (docVaultApproved) từ Super Admin / Phó Super Admin / Admin
-export function canUserTransferVaultFiles(user) {
-  if (!user) return false;
-  if (isAnyAdminRole(user.systemRole)) return true;
-  return canUserAccessDocumentVault(user) && Boolean(user.docVaultApproved);
 }
 
 // Kiểm tra tên nhóm: không chứa ký tự đặc biệt (chỉ chữ cái Unicode, số và khoảng trắng)
@@ -151,6 +105,7 @@ export function isValidGroupName(name) {
   if (cleaned.length < 2 || cleaned.length > 50) return false;
   return GROUP_NAME_VALID_REGEX.test(cleaned);
 }
+
 
 // 8 danh mục con trong Quản lý lớp học
 export const CLASS_CATEGORIES = [
