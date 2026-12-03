@@ -74,10 +74,6 @@ export function AdminTab({
   const [broadcastText, setBroadcastText] = useState('');
   const [adminNotes, setAdminNotes] = useState({});
 
-  if (!isSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin) {
-    return null;
-  }
-
   // --- PHÂN TÍCH TÀI KHOẢN BỊ BÁO CÁO & TÀI KHOẢN VI PHẠM ---
   const reportedUserIds = useMemo(() => {
     const ids = new Set();
@@ -572,6 +568,10 @@ export function AdminTab({
     focusedColumn === 'all'
       ? userColumns
       : userColumns.filter((col) => col.id === focusedColumn);
+
+  if (!isSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin) {
+    return null;
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-4">

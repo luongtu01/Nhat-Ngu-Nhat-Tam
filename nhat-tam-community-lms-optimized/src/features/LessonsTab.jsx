@@ -224,9 +224,7 @@ export function LessonsTab({
               showToast={showToast}
             />
           ) : canSeeLessons ? (
-
-
-          !selectedLesson ? (
+            !selectedLesson ? (
             <>
               <div className="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 shadow-xs space-y-3">
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -378,7 +376,7 @@ export function LessonsTab({
                 </div>
               </div>
             </div>
-          )}
+            )
           ) : null}
         </div>
       )}

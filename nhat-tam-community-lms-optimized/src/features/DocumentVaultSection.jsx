@@ -75,10 +75,6 @@ export function DocumentVaultSection({
   const [confirmDeleteFileId, setConfirmDeleteFileId] = useState(null);
   const fileInputRef = useRef(null);
 
-  if (!canAccess) {
-    return null;
-  }
-
   const allFolders = useMemo(() => {
     const byId = new Map();
     DEFAULT_VAULT_FOLDERS.forEach((f) => byId.set(f.id, f));
@@ -239,6 +235,10 @@ export function DocumentVaultSection({
 
   const countFilesInFolder = (fid) =>
     (vaultFiles || []).filter((f) => (f.folderId || 'folder_general') === fid).length;
+
+  if (!canAccess) {
+    return null;
+  }
 
   return (
     <div className="space-y-4">
