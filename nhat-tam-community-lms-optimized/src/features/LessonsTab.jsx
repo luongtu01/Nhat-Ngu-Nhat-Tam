@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Eye, FileText, BookOpen, Lock,
+  Eye, FileText, BookOpen, Lock, Folder,
   Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
 } from 'lucide-react';
-import { canUserSeeLessons } from '../lib/constants';
+import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab } from '../lib/constants';
+import { DocumentVaultSection } from './DocumentVaultSection';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
 import { TranslatableText } from '../components/TranslatableText';
@@ -14,18 +15,30 @@ const EMOJI_OPTIONS = ['📌', '🌸', '📘', '🩺', '⚖️', '🗣️', '�
 export function LessonsTab({
   t,
   lessons,
+  users,
+  vaultFolders,
+  vaultFiles,
   vocabTopics,
   vocabList,
   currentUser,
+  onCreateVaultFolder,
+  onDeleteVaultFolder,
+  onUploadVaultFile,
+  onDeleteVaultFile,
+  onToggleVaultPermission,
   onAddVocabTopic,
   onDeleteVocabTopic,
   onAddVocab,
   onDeleteVocab,
-  onOpenReport,
   showToast
 }) {
   const canSeeLessons = canUserSeeLessons(currentUser);
-  const [section, setSection] = useState(canSeeLessons ? 'lessons' : 'vocab');
+  const canAccessVault = canUserAccessDocumentVault(currentUser);
+  const canSeeMaterials = canUserSeeMaterialsTab(currentUser);
+
+  const [section, setSection] = useState(canSeeMaterials ? 'lessons' : 'vocab');
+  // Bên trong mục "Giáo án": chuyển đổi giữa "Kho tài liệu" (giống Google Drive) và "Bài giảng"
+  const [lessonsSubTab, setLessonsSubTab] = useState(canAccessVault && !canSeeLessons ? 'vault' : 'plans');
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [lessonLevel, setLessonLevel] = useState('Tất cả');
   const [lessonQuery, setLessonQuery] = useState('');
@@ -48,11 +61,14 @@ export function LessonsTab({
   const [targetTopicId, setTargetTopicId] = useState('');
 
   useEffect(() => {
-    if (!canSeeLessons && section === 'lessons') {
+    if (!canSeeMaterials && section === 'lessons') {
       setSection('vocab');
       setSelectedLesson(null);
     }
-  }, [canSeeLessons, section]);
+    if (!canSeeLessons && canAccessVault && lessonsSubTab === 'plans') {
+      setLessonsSubTab('vault');
+    }
+  }, [canSeeMaterials, canSeeLessons, canAccessVault, section, lessonsSubTab]);
 
   const activeTopic = useMemo(
     () => vocabTopics.find((tp) => tp.id === selectedTopicId) || null,
@@ -126,8 +142,8 @@ export function LessonsTab({
 
   return (
     <div className="max-w-4xl mx-auto space-y-4">
-      {/* Thanh chuyển đổi Giáo án & Từ vựng — CHỈ hiển thị mục Giáo án khi có quyền */}
-      {canSeeLessons && (
+      {/* Thanh chuyển đổi Giáo án (gồm Bài giảng & Kho tài liệu) và Từ vựng theo chủ đề */}
+      {canSeeMaterials && (
         <div className="bg-white/95 rounded-2xl p-2 border border-slate-200/90 shadow-xs grid grid-cols-2 gap-1.5">
           <button
             type="button"
@@ -139,7 +155,7 @@ export function LessonsTab({
             }`}
           >
             <Lock className="w-4 h-4" />
-            <span>{t.lessons.lessonsTab} ({lessons.length})</span>
+            <span>{t.lessons.lessonsTab}</span>
           </button>
           <button
             type="button"
@@ -156,9 +172,58 @@ export function LessonsTab({
         </div>
       )}
 
-      {/* MỤC 1: KHO GIÁO ÁN & BÀI GIẢNG */}
-      {canSeeLessons && section === 'lessons' && (
+      {/* MỤC 1: GIÁO ÁN (BÊN TRONG GỒM "BÀI GIẢNG" VÀ "KHO TÀI LIỆU") */}
+      {canSeeMaterials && section === 'lessons' && (
         <div className="space-y-4">
+          {/* Sub-tab chọn Bài giảng / Kho tài liệu ngay bên trong mục Giáo án */}
+          <div className="bg-white/95 rounded-2xl p-1.5 border border-slate-200 shadow-xs flex items-center gap-1.5">
+            {canSeeLessons && (
+              <button
+                type="button"
+                onClick={() => setLessonsSubTab('plans')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                  lessonsSubTab === 'plans'
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Giáo án bài giảng ({lessons.length})</span>
+              </button>
+            )}
+            {canAccessVault && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLessonsSubTab('vault');
+                  setSelectedLesson(null);
+                }}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                  lessonsSubTab === 'vault'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Folder className="w-3.5 h-3.5" />
+                <span>{t.lessons.vaultTab || 'Kho tài liệu'} ({(vaultFiles || []).length})</span>
+              </button>
+            )}
+          </div>
+
+          {lessonsSubTab === 'vault' && canAccessVault ? (
+            <DocumentVaultSection
+              currentUser={currentUser}
+              users={users}
+              vaultFolders={vaultFolders}
+              vaultFiles={vaultFiles}
+              onCreateVaultFolder={onCreateVaultFolder}
+              onDeleteVaultFolder={onDeleteVaultFolder}
+              onUploadVaultFile={onUploadVaultFile}
+              onDeleteVaultFile={onDeleteVaultFile}
+              onToggleVaultPermission={onToggleVaultPermission}
+              showToast={showToast}
+            />
+          ) : canSeeLessons && (
 
 
           {!selectedLesson ? (
@@ -314,11 +379,12 @@ export function LessonsTab({
               </div>
             </div>
           )}
+          )}
         </div>
       )}
 
       {/* MỤC 2: KHO TỪ VỰNG CÁ NHÂN THEO CHỦ ĐỀ (GIAO DIỆN RIÊNG CHO TỪNG CHỦ ĐỀ) */}
-      {(!canSeeLessons || section === 'vocab') && (
+      {(!canSeeMaterials || section === 'vocab') && (
         activeTopic ? (
           // === GIAO DIỆN RIÊNG CỦA TỪNG CHỦ ĐỀ ===
           <div className="space-y-4">
