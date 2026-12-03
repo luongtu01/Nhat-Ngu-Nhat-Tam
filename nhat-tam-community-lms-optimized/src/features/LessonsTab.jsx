@@ -379,7 +379,7 @@ export function LessonsTab({
               </div>
             </div>
           )}
-          ):null}
+          ) : null}
         </div>
       )}
 
