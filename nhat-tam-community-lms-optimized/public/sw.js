@@ -1,5 +1,5 @@
-const APP_SW_VERSION = 'sw01';
-const CACHE_NAME = `nhat-tam-lms-v${APP_SW_VERSION}`;
+const APP_SW_VERSION = 'Ver.sw01';
+const CACHE_NAME = `nhat-tam-lms-${APP_SW_VERSION}`;
 const ASSETS = [
   '/',
   '/index.html',
