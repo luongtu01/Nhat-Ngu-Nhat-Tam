@@ -1,7 +1,7 @@
 {
   "name": "nhat-tam-community-lms",
   "private": true,
-  "version": "2.12.12",
+  "version": "3.0.0-sw01",
   "type": "module",
   "scripts": {
     "dev": "vite",
