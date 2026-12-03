@@ -424,13 +424,22 @@ export function FriendsChatModal({
                   return (
                     <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                       <div
-                        className={`max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+                        className={`max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed break-words ${
                           mine
                             ? 'bg-rose-600 text-white rounded-br-sm'
                             : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
                         }`}
                       >
-                        {m.text}
+                        <span>{m.text}</span>
+                        {mine && m.readByReceiver && (
+                          <span
+                            title="Đã đọc"
+                            aria-label="Đã đọc"
+                            className="inline-block ml-1 text-[8px] opacity-90 align-sub translate-y-[2px] leading-none select-none"
+                          >
+                            ✅
+                          </span>
+                        )}
                       </div>
                       <span className="text-[10px] text-slate-400 mt-0.5 px-1">
                         {new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}

@@ -142,6 +142,19 @@ export async function saveChatMessageToFirestore(msg) {
   }
 }
 
+export async function markChatMessagesReadInFirestore(messageIds) {
+  if (!isFirebaseConfigured || !db || !Array.isArray(messageIds) || messageIds.length === 0) return;
+  const nowMs = Date.now();
+  await Promise.allSettled(
+    messageIds.map((msgId) =>
+      updateDoc(doc(db, 'chats', msgId), {
+        readByReceiver: true,
+        readAt: nowMs
+      })
+    )
+  );
+}
+
 export function subscribeChatMessagesFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, 'chats'), orderBy('ts', 'asc'), limit(300));

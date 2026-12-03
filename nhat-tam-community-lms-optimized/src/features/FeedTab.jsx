@@ -1,11 +1,15 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, memo } from 'react';
 import {
   Send, MessageSquare, User, Trash2, Smile,
   HeartHandshake, Users, UserPlus, Loader2,
   AlertCircle, Image as ImageIcon, X
 } from 'lucide-react';
 import {
-  POST_REACTION_ICONS, SYSTEM_ROLES, isSuperOrDeputy
+  MEMBER_TYPE_BADGE_CLASS,
+  POST_REACTION_ICONS,
+  SYSTEM_ROLES,
+  getMemberTypeLabel,
+  isSuperOrDeputy
 } from '../lib/constants';
 import {
   IMAGE_LIMITS, getImageQuotaStatus, processAndModerateImage, recordUploadedImages
@@ -20,13 +24,338 @@ function getCommunityRoleLabel(user, fallbackBadge, t) {
   ) {
     return 'Admin';
   }
-  if (fallbackBadge === 'Super Admin' || fallbackBadge === 'Phó Super Admin' || fallbackBadge === 'Admin Học vụ' || fallbackBadge === 'Admin') {
+  if (
+    fallbackBadge === 'Super Admin' ||
+    fallbackBadge === 'Phó Super Admin' ||
+    fallbackBadge === 'Admin Học vụ' ||
+    fallbackBadge === 'Admin'
+  ) {
     return 'Admin';
+  }
+  if (user?.memberType) {
+    return getMemberTypeLabel(user.memberType, t);
   }
   return t?.common?.member || fallbackBadge || 'Thành viên';
 }
 
-export function FeedTab({
+// Memoize từng bài viết để khi user khác online/offline hoặc reload trang không gây giật, rung, lag trên bài viết đang đọc
+const PostCard = memo(function PostCard({
+  post,
+  authorObj,
+  t,
+  ft,
+  activeTheme,
+  cardCls,
+  badgeCls,
+  primaryBtn,
+  currentUser,
+  currentUserKey,
+  isFriendWithAuthor,
+  openPickerPostId,
+  setOpenPickerPostId,
+  confirmDeleteId,
+  setConfirmDeleteId,
+  commentInput,
+  onChangeCommentInput,
+  onSubmitComment,
+  onDeletePost,
+  onToggleReaction,
+  onOpenChatWithUser,
+  onSendFriendRequest,
+  onOpenAuthorProfile,
+  onOpenLightbox
+}) {
+  const displayAuthorName = authorObj?.name || post.author || 'Thành viên';
+  const isAdminAuthor =
+    authorObj?.systemRole === SYSTEM_ROLES.SUPER_ADMIN ||
+    authorObj?.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+    authorObj?.systemRole === SYSTEM_ROLES.ADMIN ||
+    post.roleBadge === 'Admin';
+  const memberTypeKey = authorObj?.memberType || '';
+  const memberTypeLabel = memberTypeKey ? getMemberTypeLabel(memberTypeKey, t) : '';
+  const displayBadge = getCommunityRoleLabel(authorObj, post.roleBadge, t);
+
+  const avatarSrc = authorObj?.avatarUrl || post.authorAvatar || '';
+  const authorOnline = isUserOnlineNow(authorObj);
+  const isOwnPost =
+    post.authorId === currentUser.id ||
+    (Boolean(post.authorUsername) && post.authorUsername === currentUser.username);
+  const allowDelete = isSuperOrDeputy(currentUser.systemRole) || isOwnPost;
+  const reactions = post.reactions || {};
+  const comments = Array.isArray(post.comments) ? post.comments : [];
+  const images = Array.isArray(post.images) ? post.images : [];
+
+  const myActiveIcon = POST_REACTION_ICONS.find((ic) => {
+    const list = reactions[ic.id] || [];
+    return list.includes(currentUserKey) || list.includes(currentUser.id);
+  });
+
+  return (
+    <article className={`rounded-2xl p-4 shadow-xs border space-y-3 ${cardCls}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => onOpenAuthorProfile(post.authorId, post.authorUsername)}
+            className="shrink-0 mt-0.5 relative"
+          >
+            {avatarSrc ? (
+              <img
+                src={avatarSrc}
+                alt={displayAuthorName}
+                decoding="async"
+                className="w-9 h-9 rounded-xl object-cover border border-slate-200 bg-slate-100"
+              />
+            ) : (
+              <div className={`w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center ${activeTheme?.softBtnClass || 'bg-rose-50 text-rose-700'}`}>
+                {displayAuthorName.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            {authorOnline && (
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                title={t.common.online}
+              />
+            )}
+          </button>
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => onOpenAuthorProfile(post.authorId, post.authorUsername)}
+                className="font-bold text-sm text-slate-900 hover:underline inline-flex items-center gap-1.5"
+              >
+                <span>{displayAuthorName}</span>
+              </button>
+              {isAdminAuthor ? (
+                <>
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeCls}`}>
+                    Admin
+                  </span>
+                  {memberTypeLabel && (
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${MEMBER_TYPE_BADGE_CLASS[memberTypeKey] || 'bg-slate-100 text-slate-700'}`}>
+                      {memberTypeLabel}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${memberTypeKey ? (MEMBER_TYPE_BADGE_CLASS[memberTypeKey] || badgeCls) : badgeCls}`}>
+                  {displayBadge}
+                </span>
+              )}
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                #{post.tag}
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">{post.time}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {!isOwnPost && authorObj && (
+            isFriendWithAuthor ? (
+              <button
+                type="button"
+                onClick={() => onOpenChatWithUser(authorObj.id)}
+                title={t.notifications.goToChat}
+                className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onSendFriendRequest(authorObj.id)}
+                title={ft.friendsBtn}
+                className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+              </button>
+            )
+          )}
+
+          {allowDelete && (
+            confirmDeleteId === post.id ? (
+              <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeletePost(post.id);
+                    setConfirmDeleteId(null);
+                  }}
+                  className="text-[11px] font-bold text-rose-700 hover:underline"
+                >
+                  {t.common.delete}
+                </button>
+                <span className="text-slate-300">|</span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(null)}
+                  className="text-[11px] text-slate-500 hover:text-slate-800"
+                >
+                  {t.common.cancel}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteId(post.id)}
+                title={t.common.delete}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )
+          )}
+        </div>
+      </div>
+
+      {post.content && (
+        <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line break-words">
+          {post.content}
+        </p>
+      )}
+
+      {images.length > 0 && (
+        <div className={`grid gap-2 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+          {images.map((src, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => onOpenLightbox(src)}
+              className="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 block text-left"
+            >
+              <img
+                src={src}
+                alt={`Post photo ${idx + 1}`}
+                loading="lazy"
+                decoding="async"
+                className={`w-full object-cover hover:opacity-95 transition ${
+                  images.length === 1 ? 'max-h-80' : 'h-44'
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Tương tác: chỉ icon, 👍 ❤️ đứng đầu, tối đa 1 icon/user */}
+      <div className="pt-2 border-t border-slate-100 space-y-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Reactions"
+            onClick={() =>
+              setOpenPickerPostId((prev) => (prev === post.id ? null : post.id))
+            }
+            className={`w-9 h-8 rounded-full border flex items-center justify-center transition ${
+              myActiveIcon
+                ? 'bg-amber-100 border-amber-400 shadow-xs'
+                : 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-600'
+            }`}
+          >
+            {myActiveIcon ? (
+              <span className="text-base leading-none">{myActiveIcon.emoji}</span>
+            ) : (
+              <Smile className="w-4 h-4 text-amber-600" />
+            )}
+          </button>
+
+          {POST_REACTION_ICONS.map((ic) => {
+            const userIds = reactions[ic.id] || [];
+            if (userIds.length === 0) return null;
+            const reactedByMe =
+              userIds.includes(currentUserKey) || userIds.includes(currentUser.id);
+            return (
+              <button
+                key={ic.id}
+                type="button"
+                onClick={() =>
+                  setOpenPickerPostId((prev) => (prev === post.id ? null : post.id))
+                }
+                title={ic.label}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border transition ${
+                  reactedByMe
+                    ? 'bg-amber-100 border-amber-400 text-amber-900'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50'
+                }`}
+              >
+                <span className="text-sm leading-none">{ic.emoji}</span>
+                <span>{userIds.length}</span>
+              </button>
+            );
+          })}
+
+          <span className="ml-auto flex items-center gap-1 text-xs text-slate-500">
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>{comments.length} {ft.commentsCount}</span>
+          </span>
+        </div>
+
+        {openPickerPostId === post.id && (
+          <div className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm">
+            {POST_REACTION_ICONS.map((ic) => {
+              const list = reactions[ic.id] || [];
+              const active = list.includes(currentUserKey) || list.includes(currentUser.id);
+              return (
+                <button
+                  key={ic.id}
+                  type="button"
+                  title={ic.label}
+                  onClick={() => {
+                    onToggleReaction(post.id, ic.id);
+                    setOpenPickerPostId(null);
+                  }}
+                  className={`w-9 h-9 rounded-xl text-xl flex items-center justify-center transition hover:scale-110 ${
+                    active ? 'bg-amber-200 ring-2 ring-amber-400' : 'bg-white hover:bg-amber-100'
+                  }`}
+                >
+                  {ic.emoji}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Bình luận */}
+      <div className="space-y-2 pt-1">
+        {comments.map((c) => (
+          <div key={c.id} className="bg-slate-50 rounded-xl px-3 py-2 text-xs">
+            <button
+              type="button"
+              onClick={() => onOpenAuthorProfile(c.authorId, c.authorUsername)}
+              className="font-bold text-slate-800 hover:underline mr-1.5"
+            >
+              {c.author}:
+            </button>
+            <span className="text-slate-700 break-words">{c.text}</span>
+          </div>
+        ))}
+        <div className="flex items-center gap-2 pt-1">
+          <input
+            type="text"
+            value={commentInput}
+            onChange={(e) => onChangeCommentInput(post.id, e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && onSubmitComment(post.id)}
+            placeholder={ft.commentPlaceholder}
+            className="flex-1 bg-slate-100 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
+          />
+          <button
+            type="button"
+            onClick={() => onSubmitComment(post.id)}
+            className={`p-2 rounded-xl ${primaryBtn}`}
+          >
+            <Send className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+});
+
+export const FeedTab = memo(function FeedTab({
   t,
   activeTheme,
   posts,
@@ -138,11 +467,15 @@ export function FeedTab({
     }
   };
 
+  const handleChangeCommentInput = (postId, value) => {
+    setCommentInputs((prev) => ({ ...prev, [postId]: value }));
+  };
+
   const handleComment = (postId) => {
     const text = (commentInputs[postId] || '').trim();
     if (!text) return;
     onAddComment(postId, text);
-    setCommentInputs({ ...commentInputs, [postId]: '' });
+    setCommentInputs((prev) => ({ ...prev, [postId]: '' }));
   };
 
   const openAuthorProfile = (authorId, authorUsername) => {
@@ -152,15 +485,6 @@ export function FeedTab({
         (authorUsername && item.username === authorUsername)
     );
     if (u) onViewProfile(u);
-  };
-
-  const isPostOwner = (post) =>
-    post.authorId === currentUser.id ||
-    (Boolean(post.authorUsername) && post.authorUsername === currentUser.username);
-
-  const canDeletePost = (post) => {
-    if (isSuperOrDeputy(currentUser.systemRole)) return true;
-    return isPostOwner(post);
   };
 
   const currentUserKey = currentUser.username || currentUser.id;
@@ -322,8 +646,8 @@ export function FeedTab({
         </div>
       </form>
 
-      {/* Danh sách bài viết */}
-      {postsLoading ? (
+      {/* Danh sách bài viết (chỉ hiện loading ở lần nạp đầu tiên khi posts rỗng -> chống giật/rung hoàn toàn) */}
+      {postsLoading && posts.length === 0 ? (
         <div className={`rounded-2xl p-8 border flex flex-col items-center justify-center gap-2 text-xs text-slate-500 ${cardCls}`}>
           <Loader2 className="w-6 h-6 text-rose-600 animate-spin" />
           <span>{t.common.loading}</span>
@@ -340,271 +664,34 @@ export function FeedTab({
               (post.authorId && u.id === post.authorId) ||
               (post.authorUsername && u.username === post.authorUsername)
           );
-          const displayAuthorName = authorObj?.name || post.author || 'Thành viên';
-          const displayBadge = getCommunityRoleLabel(authorObj, post.roleBadge, t);
-          const avatarSrc = authorObj?.avatarUrl || post.authorAvatar || '';
-          const authorOnline = isUserOnlineNow(authorObj);
-          const isOwnPost = isPostOwner(post);
-          const allowDelete = canDeletePost(post);
-          const isFriendWithAuthor = authorObj ? acceptedFriendIds.has(authorObj.id) : false;
-          const reactions = post.reactions || {};
-          const comments = Array.isArray(post.comments) ? post.comments : [];
-          const images = Array.isArray(post.images) ? post.images : [];
-
-          // Xác định icon duy nhất mà user hiện tại đang chọn cho bài viết này (nếu có)
-          const myActiveIcon = POST_REACTION_ICONS.find((ic) => {
-            const list = reactions[ic.id] || [];
-            return list.includes(currentUserKey) || list.includes(currentUser.id);
-          });
-
           return (
-            <article key={post.id} className={`rounded-2xl p-4 shadow-xs border space-y-3 ${cardCls}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
-                    className="shrink-0 mt-0.5 relative"
-                  >
-                    {avatarSrc ? (
-                      <img
-                        src={avatarSrc}
-                        alt={displayAuthorName}
-                        className="w-9 h-9 rounded-xl object-cover border border-slate-200"
-                      />
-                    ) : (
-                      <div className={`w-9 h-9 rounded-xl font-bold text-sm flex items-center justify-center ${activeTheme?.softBtnClass || 'bg-rose-50 text-rose-700'}`}>
-                        {displayAuthorName.slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
-                    {authorOnline && (
-                      <span
-                        className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
-                        title={t.common.online}
-                      />
-                    )}
-                  </button>
-
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => openAuthorProfile(post.authorId, post.authorUsername)}
-                        className="font-bold text-sm text-slate-900 hover:underline inline-flex items-center gap-1.5"
-                      >
-                        <span>{displayAuthorName}</span>
-                      </button>
-                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeCls}`}>
-                        {displayBadge}
-                      </span>
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                        #{post.tag}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-400 mt-0.5">{post.time}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  {!isOwnPost && authorObj && (
-                    isFriendWithAuthor ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenChatWithUser(authorObj.id)}
-                        title={t.notifications.goToChat}
-                        className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onSendFriendRequest(authorObj.id)}
-                        title={ft.friendsBtn}
-                        className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition"
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                      </button>
-                    )
-                  )}
-
-                  {allowDelete && (
-                    confirmDeleteId === post.id ? (
-                      <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-0.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onDeletePost(post.id);
-                            setConfirmDeleteId(null);
-                          }}
-                          className="text-[11px] font-bold text-rose-700 hover:underline"
-                        >
-                          {t.common.delete}
-                        </button>
-                        <span className="text-slate-300">|</span>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="text-[11px] text-slate-500 hover:text-slate-800"
-                        >
-                          {t.common.cancel}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(post.id)}
-                        title={t.common.delete}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )
-                  )}
-                </div>
-              </div>
-
-              {post.content && (
-                <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line">
-                  {post.content}
-                </p>
-              )}
-
-              {images.length > 0 && (
-                <div className={`grid gap-2 ${images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                  {images.map((src, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setLightboxImage(src)}
-                      className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 block text-left"
-                    >
-                      <img
-                        src={src}
-                        alt={`Post photo ${idx + 1}`}
-                        loading="lazy"
-                        className={`w-full object-cover hover:opacity-95 transition ${
-                          images.length === 1 ? 'max-h-80' : 'h-44'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* PHẦN TƯƠNG TÁC: CHỈ GIỮ ICON (XÓA CHỮ "TƯƠNG TÁC"), 👍 ❤️ ĐỨNG ĐẦU, MỖI USER CHỈ HIỆN 1 ICON */}
-              <div className="pt-2 border-t border-slate-100 space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label="Reactions"
-                    onClick={() =>
-                      setOpenPickerPostId((prev) => (prev === post.id ? null : post.id))
-                    }
-                    className={`w-9 h-8 rounded-full border flex items-center justify-center transition ${
-                      myActiveIcon
-                        ? 'bg-amber-100 border-amber-400 shadow-xs'
-                        : 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-600'
-                    }`}
-                  >
-                    {myActiveIcon ? (
-                      <span className="text-base leading-none">{myActiveIcon.emoji}</span>
-                    ) : (
-                      <Smile className="w-4 h-4 text-amber-600" />
-                    )}
-                  </button>
-
-                  {POST_REACTION_ICONS.map((ic) => {
-                    const userIds = reactions[ic.id] || [];
-                    if (userIds.length === 0) return null;
-                    const reactedByMe =
-                      userIds.includes(currentUserKey) || userIds.includes(currentUser.id);
-                    return (
-                      <button
-                        key={ic.id}
-                        type="button"
-                        onClick={() =>
-                          setOpenPickerPostId((prev) => (prev === post.id ? null : post.id))
-                        }
-                        title={ic.label}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border transition ${
-                          reactedByMe
-                            ? 'bg-amber-100 border-amber-400 text-amber-900'
-                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50'
-                        }`}
-                      >
-                        <span className="text-sm leading-none">{ic.emoji}</span>
-                        <span>{userIds.length}</span>
-                      </button>
-                    );
-                  })}
-
-                  <span className="ml-auto flex items-center gap-1 text-xs text-slate-500">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>{comments.length} {ft.commentsCount}</span>
-                  </span>
-                </div>
-
-                {/* Thanh chọn toàn bộ 8 icon (👍 ❤️ 😊 😄 😂 🥰 😉 🤗) */}
-                {openPickerPostId === post.id && (
-                  <div className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-amber-50 border border-amber-200 shadow-sm">
-                    {POST_REACTION_ICONS.map((ic) => {
-                      const list = reactions[ic.id] || [];
-                      const active = list.includes(currentUserKey) || list.includes(currentUser.id);
-                      return (
-                        <button
-                          key={ic.id}
-                          type="button"
-                          title={ic.label}
-                          onClick={() => {
-                            onToggleReaction(post.id, ic.id);
-                            setOpenPickerPostId(null);
-                          }}
-                          className={`w-9 h-9 rounded-xl text-xl flex items-center justify-center transition hover:scale-110 ${
-                            active ? 'bg-amber-200 ring-2 ring-amber-400' : 'bg-white hover:bg-amber-100'
-                          }`}
-                        >
-                          {ic.emoji}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Bình luận */}
-              <div className="space-y-2 pt-1">
-                {comments.map((c) => (
-                  <div key={c.id} className="bg-slate-50 rounded-xl px-3 py-2 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => openAuthorProfile(c.authorId, c.authorUsername)}
-                      className="font-bold text-slate-800 hover:underline mr-1.5"
-                    >
-                      {c.author}:
-                    </button>
-                    <span className="text-slate-700">{c.text}</span>
-                  </div>
-                ))}
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    type="text"
-                    value={commentInputs[post.id] || ''}
-                    onChange={(e) => setCommentInputs({ ...commentInputs, [post.id]: e.target.value })}
-                    onKeyDown={(e) => e.key === 'Enter' && handleComment(post.id)}
-                    placeholder={ft.commentPlaceholder}
-                    className="flex-1 bg-slate-100 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleComment(post.id)}
-                    className={`p-2 rounded-xl ${primaryBtn}`}
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </article>
+            <PostCard
+              key={post.id}
+              post={post}
+              authorObj={authorObj}
+              t={t}
+              ft={ft}
+              activeTheme={activeTheme}
+              cardCls={cardCls}
+              badgeCls={badgeCls}
+              primaryBtn={primaryBtn}
+              currentUser={currentUser}
+              currentUserKey={currentUserKey}
+              isFriendWithAuthor={authorObj ? acceptedFriendIds.has(authorObj.id) : false}
+              openPickerPostId={openPickerPostId}
+              setOpenPickerPostId={setOpenPickerPostId}
+              confirmDeleteId={confirmDeleteId}
+              setConfirmDeleteId={setConfirmDeleteId}
+              commentInput={commentInputs[post.id] || ''}
+              onChangeCommentInput={handleChangeCommentInput}
+              onSubmitComment={handleComment}
+              onDeletePost={onDeletePost}
+              onToggleReaction={onToggleReaction}
+              onOpenChatWithUser={onOpenChatWithUser}
+              onSendFriendRequest={onSendFriendRequest}
+              onOpenAuthorProfile={openAuthorProfile}
+              onOpenLightbox={setLightboxImage}
+            />
           );
         })
       )}
@@ -633,4 +720,4 @@ export function FeedTab({
       )}
     </div>
   );
-}
+});
