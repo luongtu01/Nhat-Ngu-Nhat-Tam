@@ -1,4 +1,4 @@
-const APP_SW_VERSION = '2.12.10';
+const APP_SW_VERSION = '2.12.12';
 const CACHE_NAME = `nhat-tam-lms-v${APP_SW_VERSION}`;
 const ASSETS = [
   '/',
@@ -54,7 +54,8 @@ self.addEventListener('message', (event) => {
       renotify: true,
       data: {
         url: payload.url || '/',
-        notificationId: payload.notificationId || null
+        notificationId: payload.notificationId || null,
+        chatPeerId: payload.chatPeerId || null
       }
     };
     event.waitUntil(self.registration.showNotification(title, options));
@@ -94,10 +95,17 @@ self.addEventListener('notificationclick', (event) => {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ('focus' in client) {
-          client.postMessage({
-            type: 'OPEN_NOTIFICATIONS_VIEW',
-            notificationId: event.notification.data?.notificationId || null
-          });
+          if (event.notification.data?.chatPeerId) {
+            client.postMessage({
+              type: 'OPEN_CHAT_VIEW',
+              chatPeerId: event.notification.data.chatPeerId
+            });
+          } else {
+            client.postMessage({
+              type: 'OPEN_NOTIFICATIONS_VIEW',
+              notificationId: event.notification.data?.notificationId || null
+            });
+          }
           return client.focus();
         }
       }

@@ -1,4 +1,4 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.10` / `v14.10`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`v2.12.12` / `v14.12`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
@@ -35,9 +35,17 @@
 ## Lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn trong bản v14.8 (`v2.12.8`)
 - **Kho lưu trữ Hồ sơ 3 tầng (`src/lib/profileStore.js` + `firestore.rules`):** Tất cả tài khoản user có thể tự do chỉnh sửa **`Tên hiển thị`**, **`Giới tính`**, **`Giới thiệu bản thân`**, và **`Mục tiêu học tập`**. Dữ liệu được lưu đồng thời lên **Firebase Firestore** (cả `users/{id}` lẫn `profiles/{id}`), **IndexedDB**, và **`localStorage`** kèm dấu thời gian `profileUpdatedAt` để giữ nguyên vĩnh viễn trên mọi thiết bị cho tới khi chính user tự cập nhật mới hoặc tự thay đổi.
 
-## Tính năng Thay đổi mật khẩu mới trong mục Sửa Hồ sơ (`v2.12.10` / `v14.10`)
+## Tính năng Thay đổi mật khẩu mới trong mục Sửa Hồ sơ (`v2.12.12` / `v14.12`)
 - **Mục `"Thay đổi mật khẩu mới"` trong Hồ sơ → Sửa:** Tất cả tài khoản user đều có thể tự đổi mật khẩu mới tùy ý (bỏ trống nếu giữ nguyên mật khẩu cũ), tích hợp biểu tượng **`👁`** ở góc ngoài cùng bên phải trong ô nhập để kiểm tra ký tự chính xác, kiểm tra tối thiểu 6 chữ số/ký tự và không chứa ký tự đặc biệt, sau đó lưu đồng bộ lên Firestore + IndexedDB + `localStorage`.
 
 ## Nút Thông báo nổi (`🌐`) & Tiêu đề gọn trong bản v14.10 (`v2.12.10`)
 - **Nút Thông báo nổi (`🌐`, độ mờ 60%):** Đặt cách một khoảng vừa phải ngay phía trên nút **`💬`**, tổng hợp tất cả thông báo hệ thống, hiển thị badge số thông báo chưa đọc giống nút **`💬`** và mở thẳng giao diện **Thông báo** khi nhấn.
 - **Đổi tiêu đề `"Trung tâm thông báo chi tiết"` → `"Thông báo"`** đồng bộ trên 4 ngôn ngữ (VI / JP / EN / ZH).
+
+## Giao diện thả bay lên cho 🌐 & 💬 + Thông báo màn hình góc dưới phải trong bản v14.11 (`v2.12.11`)
+- **Cơ chế thả bay lên (`src/components/FloatingActionDock.jsx`):** Nhấn nút **`🌐`** (Thông báo) hoặc **`💬`** (Chat) sẽ bật ra khung nhỏ gọn thả bay lên ngay từ nút bấm (đóng tự động khi bấm ra ngoài hoặc nhấn `Esc`), dễ đọc và không che toàn bộ ứng dụng.
+- **Tách biệt hoàn toàn tin nhắn khỏi Thông báo:** Tin nhắn Chat không còn xuất hiện trong mục Thông báo; mọi tin nhắn chưa đọc hiển thị trực tiếp bằng số ngay trên nút **`💬`** và cạnh từng bạn bè trong khung Chat.
+- **Thông báo trực tiếp lên màn hình điện thoại & góc dưới cùng bên phải máy tính:** Cả thông báo hệ thống (Admin, bài viết bạn bè, bình luận, nhóm) và tin nhắn mới đến từ Firestore đều đẩy biểu ngữ trực tiếp lên màn hình điện thoại (iOS/Android OS Notification) và góc dưới cùng bên phải màn hình máy tính/app theo thời gian thực.
+
+## Tối ưu hiệu ứng tuyết rơi mỏng nhẹ trong bản v14.12 (`v2.12.12`)
+- **Chu kỳ tuyết rơi (`src/components/SnowfallPresencePulse.jsx` & `src/index.css`):** Cứ mỗi **30 giây**, tuyết rơi liên tục trong **10 giây** (mờ dần êm ái ở 1.4 giây cuối rồi gỡ hoàn toàn khỏi DOM trong 30 giây nghỉ) với 14 bông tuyết nhỏ (8–12px, độ mờ dịu 0.38–0.52), thuần CSS GPU, `pointer-events-none` và lớp nền `z-20` dưới toàn bộ thanh điều hướng/nút bấm/modal để không cản trở thao tác hay đọc chữ.

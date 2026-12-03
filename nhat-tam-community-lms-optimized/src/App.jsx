@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspens
 import {
   Users, Video, BookOpen, Shield, Lock, GraduationCap,
   Smartphone, ExternalLink, CheckCircle2, X, ShieldCheck,
-  Loader2, ArrowLeft, Bell, UsersRound
+  Loader2, ArrowLeft, UsersRound
 } from 'lucide-react';
 
 import { TRANSLATIONS } from './lib/i18n';
@@ -77,6 +77,7 @@ import { lookupLocalDictionary } from './data/dictionaryData';
 
 import { AppUpdateOverlay, useAppUpdater } from './components/AppUpdateManager';
 import { AuthModal } from './components/AuthModal';
+import { FloatingActionDock } from './components/FloatingActionDock';
 import { FriendsChatModal } from './components/FriendsChatModal';
 import { HeaderMenuDropdown } from './components/HeaderMenuDropdown';
 import { InAppBrowserBanner } from './components/InAppBrowserBanner';
@@ -262,7 +263,9 @@ export default function App() {
   const [highlightedNotificationId, setHighlightedNotificationId] = useState(null);
   const [welfareTrack, setWelfareTrack] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
-  const [liveAlertBanner, setLiveAlertBanner] = useState(null);
+  const [liveAlerts, setLiveAlerts] = useState([]);
+  const [dockPanel, setDockPanel] = useState(null); // null | 'notifications' | 'chat'
+  const [dockChatPeerId, setDockChatPeerId] = useState(null);
 
   // Modals
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -290,19 +293,47 @@ export default function App() {
 
   const seenPostIdsRef = useRef(new Set());
   const firstSnapshotRef = useRef(true);
+  const seenChatIdsRef = useRef(new Set());
+  const firstChatSnapshotRef = useRef(true);
+  const seenNotiIdsRef = useRef(new Set());
+  const firstNotiSnapshotRef = useRef(true);
+  const latestContextRef = useRef({
+    currentUser: null,
+    users: [],
+    userPrefs: getDefaultUserPrefs(),
+    dockPanel: null,
+    dockChatPeerId: null,
+    newHeadline: 'Bạn có tin mới'
+  });
 
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3200);
   }, []);
 
-  const triggerLiveAlert = useCallback(
-    (detail, isAdminBroadcast = false) => {
-      setLiveAlertBanner({ headline: t.notifications.newHeadline, detail, isAdminBroadcast });
-      setTimeout(() => setLiveAlertBanner(null), 4200);
+  const pushLiveScreenAlert = useCallback(
+    ({ kind = 'system', headline, detail, isAdminBroadcast = false, chatPeerId = null, notificationId = null }) => {
+      const alertId = 'alert_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const item = {
+        id: alertId,
+        kind, // 'system' | 'chat'
+        headline: headline || t.notifications.newHeadline,
+        detail: detail || '',
+        isAdminBroadcast: Boolean(isAdminBroadcast),
+        chatPeerId,
+        notificationId
+      };
+      setLiveAlerts((prev) => [item, ...prev].slice(0, 3));
+      setTimeout(() => {
+        setLiveAlerts((prev) => prev.filter((a) => a.id !== alertId));
+      }, 5200);
     },
     [t.notifications.newHeadline]
   );
+
+  const dismissLiveAlert = useCallback((alertId) => {
+    setLiveAlerts((prev) => prev.filter((a) => a.id !== alertId));
+  }, []);
 
   const updater = useAppUpdater({ onToast: showToast });
   const { applyDeferredUpdateOnSessionEnd } = updater;
@@ -370,9 +401,14 @@ export default function App() {
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return undefined;
     const onSwMessage = (event) => {
-      if (event.data?.type === 'OPEN_NOTIFICATIONS_VIEW') {
+      if (event.data?.type === 'OPEN_CHAT_VIEW') {
+        if (event.data.chatPeerId) {
+          setDockChatPeerId(event.data.chatPeerId);
+        }
+        setDockPanel('chat');
+      } else if (event.data?.type === 'OPEN_NOTIFICATIONS_VIEW') {
         setHighlightedNotificationId(event.data.notificationId || null);
-        setActiveTab('notifications');
+        setDockPanel('notifications');
       }
     };
     navigator.serviceWorker.addEventListener('message', onSwMessage);
@@ -560,6 +596,42 @@ export default function App() {
     });
 
     const unsubChats = subscribeChatMessagesFromFirestore((cloudChats) => {
+      const ctx = latestContextRef.current;
+      const me = ctx.currentUser;
+      if (!firstChatSnapshotRef.current && me) {
+        cloudChats.forEach((m) => {
+          if (!m?.id || seenChatIdsRef.current.has(m.id)) return;
+          if (m.toId !== me.id || m.fromId === me.id) return;
+          // Nếu đang mở thẳng khung chat với đúng người gửi này thì chỉ đánh dấu đã đọc, không cần popup đè
+          const viewingSamePeer = ctx.dockPanel === 'chat' && ctx.dockChatPeerId === m.fromId;
+          if (viewingSamePeer) return;
+
+          const sender = ctx.users.find((u) => u.id === m.fromId);
+          const senderName = sender?.name || 'Bạn bè';
+          const preview = String(m.text || '').slice(0, 80);
+
+          // Hiển thị thông báo tin nhắn trực tiếp trên màn hình (dưới cùng bên phải + OS screen notification)
+          pushLiveScreenAlert({
+            kind: 'chat',
+            headline: `Tin nhắn mới từ ${senderName}`,
+            detail: preview,
+            chatPeerId: m.fromId
+          });
+
+          if (ctx.userPrefs?.osScreenNotificationsEnabled !== false) {
+            showOsScreenNotification({
+              title: `💬 Tin nhắn mới từ ${senderName}`,
+              body: preview,
+              tag: `nhat-tam-chat-${m.fromId}`,
+              chatPeerId: m.fromId
+            });
+          }
+        });
+      }
+      cloudChats.forEach((m) => {
+        if (m?.id) seenChatIdsRef.current.add(m.id);
+      });
+      firstChatSnapshotRef.current = false;
       setChatMessages(cloudChats);
     });
 
@@ -568,6 +640,43 @@ export default function App() {
     });
 
     const unsubNotis = subscribeNotificationsFromFirestore((cloudNotis) => {
+      const ctx = latestContextRef.current;
+      const me = ctx.currentUser;
+      if (!firstNotiSnapshotRef.current && me) {
+        cloudNotis.forEach((n) => {
+          if (!n?.id || seenNotiIdsRef.current.has(n.id)) return;
+          // Tuyệt đối không đưa thông báo tin nhắn chat vào luồng thông báo hệ thống
+          if (n.type === 'friend_chat') return;
+          const isForMe = n.targetUserId === 'ALL' || n.targetUserId === me.id;
+          if (!isForMe) return;
+          const alreadyRead = Array.isArray(n.readBy) && n.readBy.includes(me.id);
+          if (alreadyRead) return;
+
+          const canShow = n.isAdminBroadcast || !ctx.userPrefs?.notificationsMuted;
+          if (!canShow) return;
+
+          pushLiveScreenAlert({
+            kind: 'system',
+            headline: n.headline || ctx.newHeadline,
+            detail: n.detail || '',
+            isAdminBroadcast: Boolean(n.isAdminBroadcast),
+            notificationId: n.id
+          });
+
+          if (ctx.userPrefs?.osScreenNotificationsEnabled !== false) {
+            showOsScreenNotification({
+              title: n.headline || ctx.newHeadline,
+              body: n.detail || '',
+              tag: n.isAdminBroadcast ? 'nhat-tam-admin' : `nhat-tam-${n.type || 'noti'}`,
+              notificationId: n.id
+            });
+          }
+        });
+      }
+      cloudNotis.forEach((n) => {
+        if (n?.id) seenNotiIdsRef.current.add(n.id);
+      });
+      firstNotiSnapshotRef.current = false;
       setNotifications(cloudNotis);
     });
 
@@ -589,6 +698,15 @@ export default function App() {
     if (found && found.accessStatus === 'revoked') return null;
     return found;
   }, [users, currentUserId]);
+
+  latestContextRef.current = {
+    currentUser,
+    users,
+    userPrefs,
+    dockPanel,
+    dockChatPeerId,
+    newHeadline: t.notifications.newHeadline
+  };
 
   const acceptedFriendIds = useMemo(() => {
     const ids = new Set();
@@ -630,14 +748,21 @@ export default function App() {
         readBy: [],
         createdAt: new Date().toISOString()
       };
+      seenNotiIdsRef.current.add(entry.id);
       setNotifications((prev) => [entry, ...prev].slice(0, 80));
       saveNotificationToFirestore(entry);
 
       const isForCurrent =
         currentUser && (targetUserId === 'ALL' || targetUserId === currentUser.id);
       if (isForCurrent && (isAdminBroadcast || !userPrefs.notificationsMuted)) {
-        triggerLiveAlert(detail, isAdminBroadcast);
-        if (userPrefs.osScreenNotificationsEnabled) {
+        pushLiveScreenAlert({
+          kind: 'system',
+          headline: t.notifications.newHeadline,
+          detail,
+          isAdminBroadcast,
+          notificationId: entry.id
+        });
+        if (userPrefs.osScreenNotificationsEnabled !== false) {
           showOsScreenNotification({
             title: t.notifications.newHeadline,
             body: detail,
@@ -647,7 +772,7 @@ export default function App() {
         }
       }
     },
-    [currentUser, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, triggerLiveAlert, t.notifications.newHeadline]
+    [currentUser, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, pushLiveScreenAlert, t.notifications.newHeadline]
   );
 
   // Lắng nghe bài đăng chung Firestore
@@ -670,7 +795,7 @@ export default function App() {
               (p.authorUsername && acceptedFriendUsernames.has(p.authorUsername));
 
             if (isAdminNotice) {
-              triggerLiveAlert(`${p.author} (Admin): ${p.content.slice(0, 60)}`, true);
+              pushLiveScreenAlert({ kind: 'system', headline: t.notifications.newHeadline, detail: `${p.author} (Admin): ${p.content.slice(0, 60)}`, isAdminBroadcast: true });
               if (userPrefs.osScreenNotificationsEnabled) {
                 showOsScreenNotification({
                   title: t.notifications.newHeadline,
@@ -679,7 +804,7 @@ export default function App() {
                 });
               }
             } else if (isFriendPost && !userPrefs.notificationsMuted) {
-              triggerLiveAlert(`${p.author}: ${p.content.slice(0, 60)}`, false);
+              pushLiveScreenAlert({ kind: 'system', headline: t.notifications.newHeadline, detail: `${p.author}: ${p.content.slice(0, 60)}`, isAdminBroadcast: false });
               if (userPrefs.osScreenNotificationsEnabled) {
                 showOsScreenNotification({
                   title: t.notifications.newHeadline,
@@ -707,7 +832,7 @@ export default function App() {
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-  }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, triggerLiveAlert, t.notifications.newHeadline]);
+  }, [currentUser, acceptedFriendIds, acceptedFriendUsernames, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, pushLiveScreenAlert, t.notifications.newHeadline]);
 
   // Presence theo sự kiện tức thời (iOS / Android / Web) — Đã tắt chu kỳ gửi tín hiệu 25 giây
   useEffect(() => {
@@ -811,15 +936,6 @@ export default function App() {
     }));
   }, []);
 
-  const handleOpenFloatingChat = useCallback(() => {
-    const unreadPeers = Object.keys(unreadByPeer).filter((pid) => unreadByPeer[pid] > 0);
-    if (unreadPeers.length === 1) {
-      handleMarkChatRead(unreadPeers[0]);
-      setFriendsModalState({ open: true, chatUserId: unreadPeers[0] });
-    } else {
-      setFriendsModalState({ open: true, chatUserId: null });
-    }
-  }, [unreadByPeer, handleMarkChatRead]);
 
   const pendingFriendCount = useMemo(
     () =>
@@ -837,9 +953,11 @@ export default function App() {
     [groups, currentUser]
   );
 
+  // Toàn bộ thông báo trên hệ thống (KHÔNG bao gồm thông báo tin nhắn chat — tin nhắn hiển thị riêng bằng số ở nút 💬)
   const myVisibleNotifications = useMemo(() => {
     if (!currentUser) return [];
     return notifications
+      .filter((n) => n.type !== 'friend_chat')
       .filter((n) => n.targetUserId === 'ALL' || n.targetUserId === currentUser.id)
       .filter((n) => (userPrefs.notificationsMuted ? n.isAdminBroadcast : true))
       .map((n) => ({
@@ -1186,17 +1304,11 @@ export default function App() {
         text,
         createdAt: new Date().toISOString()
       };
+      seenChatIdsRef.current.add(msg.id);
       setChatMessages((prev) => [...prev, msg]);
       saveChatMessageToFirestore(msg);
-      pushNotification({
-        targetUserId: toUserId,
-        type: 'friend_chat',
-        detail: `${currentUser.name}: ${text.slice(0, 70)}`,
-        isAdminBroadcast: false,
-        relatedUserId: currentUser.id
-      });
     },
-    [currentUser, acceptedFriendIds, pushNotification]
+    [currentUser, acceptedFriendIds]
   );
 
   // --- STUDY GROUPS HANDLERS (Requirement 4 — Synced to Firestore) ---
@@ -1978,25 +2090,64 @@ export default function App() {
         onDecline={updater.handleDeclineUpdate}
       />
 
-      {liveAlertBanner && (
-        <button
-          type="button"
-          onClick={() => {
-            setLiveAlertBanner(null);
-            handleOpenFullNotifications(null);
-          }}
-          className={`fixed top-16 right-3 pt-safe z-50 max-w-xs text-left px-4 py-3 rounded-2xl shadow-xl border flex items-start gap-2.5 transition ${
-            liveAlertBanner.isAdminBroadcast
-              ? 'bg-rose-700 text-white border-rose-500'
-              : 'bg-slate-900 text-white border-slate-700'
-          }`}
+      {/* Thông báo trực tiếp trên màn hình góc dưới cùng bên phải (Desktop & Điện thoại) cho cả Thông báo hệ thống và Tin nhắn */}
+      {liveAlerts.length > 0 && (
+        <div
+          aria-live="polite"
+          className="fixed right-16 sm:right-20 md:right-20 bottom-[calc(4.4rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-50 flex flex-col gap-2 w-[275px] sm:w-[320px] max-w-[calc(100vw-82px)] pointer-events-none"
         >
-          <Bell className="w-4 h-4 text-amber-300 shrink-0 mt-0.5 animate-bounce" />
-          <div className="min-w-0">
-            <p className="font-bold text-xs">{liveAlertBanner.headline}</p>
-            <p className="text-[11px] opacity-90 line-clamp-2 mt-0.5">{liveAlertBanner.detail}</p>
-          </div>
-        </button>
+          {liveAlerts.map((alert) => {
+            const isChat = alert.kind === 'chat';
+            return (
+              <div
+                key={alert.id}
+                className={`nt-toast-in-br pointer-events-auto rounded-2xl shadow-2xl border p-3 flex items-start gap-2.5 transition ${
+                  isChat
+                    ? 'bg-emerald-700 text-white border-emerald-500'
+                    : alert.isAdminBroadcast
+                      ? 'bg-rose-700 text-white border-rose-500'
+                      : 'bg-slate-900 text-white border-slate-700'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismissLiveAlert(alert.id);
+                    if (isChat && alert.chatPeerId) {
+                      handleMarkChatRead(alert.chatPeerId);
+                      setDockChatPeerId(alert.chatPeerId);
+                      setDockPanel('chat');
+                    } else {
+                      if (alert.notificationId) {
+                        handleMarkOneNotificationRead(alert.notificationId);
+                      }
+                      setDockPanel('notifications');
+                    }
+                  }}
+                  className="flex items-start gap-2.5 text-left min-w-0 flex-1"
+                >
+                  <span className="text-base leading-none shrink-0 mt-0.5" aria-hidden="true">
+                    {isChat ? '💬' : '🌐'}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-xs leading-snug truncate">{alert.headline}</p>
+                    <p className="text-[11px] opacity-90 line-clamp-2 mt-0.5 leading-snug break-words">
+                      {alert.detail}
+                    </p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dismissLiveAlert(alert.id)}
+                  aria-label={t.common.close}
+                  className="p-0.5 rounded-lg hover:bg-white/15 text-white/80 shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
       )}
 
       {toastMsg && (
@@ -2274,40 +2425,33 @@ export default function App() {
         </footer>
       </main>
 
-      {/* Cụm nút nổi góc dưới phải: Thông báo (🌐 độ mờ 60%) phía trên Chat (💬 màu xanh lá, độ mờ 50%) */}
-      <div className="fixed right-2.5 sm:right-4 md:right-6 bottom-[calc(4.35rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 flex flex-col items-center gap-2.5">
-        {/* Nút Thông báo nổi (🌐 độ mờ 60%, mở giao diện Thông báo, hiển thị số thông báo chưa đọc) */}
-        <button
-          type="button"
-          onClick={() => handleOpenFullNotifications(null)}
-          aria-label={t.notifications.fullTitle}
-          title={t.notifications.fullTitle}
-          className="relative w-12 h-12 rounded-full bg-sky-600/60 hover:bg-sky-600/85 active:scale-95 border border-sky-400/60 backdrop-blur-xs shadow-lg flex items-center justify-center transition"
-        >
-          <span className="text-xl leading-none select-none opacity-85" aria-hidden="true">🌐</span>
-          {unreadNotificationCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
-              {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-            </span>
-          )}
-        </button>
-
-        {/* Nút Chat nổi (💬 màu xanh lá, độ mờ 50%, ngay phía trên mục Quản trị) */}
-        <button
-          type="button"
-          onClick={handleOpenFloatingChat}
-          aria-label="Chat"
-          title="Chat"
-          className="relative w-12 h-12 rounded-full bg-green-600/50 hover:bg-green-600/80 active:scale-95 border border-green-400/50 backdrop-blur-xs shadow-lg flex items-center justify-center transition"
-        >
-          <span className="text-xl leading-none select-none opacity-85" aria-hidden="true">💬</span>
-          {unreadChatCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
-              {unreadChatCount > 99 ? '99+' : unreadChatCount}
-            </span>
-          )}
-        </button>
-      </div>
+      {/* Cụm nút nổi 🌐 Thông báo & 💬 Chat với giao diện bật thả bay lên (giống Menu thả xuống) */}
+      <FloatingActionDock
+        t={t}
+        activeTheme={activeTheme}
+        currentUser={currentUser}
+        users={users}
+        openPanel={dockPanel}
+        onChangeOpenPanel={setDockPanel}
+        notifications={myVisibleNotifications}
+        unreadNotificationCount={unreadNotificationCount}
+        onMarkOneNotificationRead={handleMarkOneNotificationRead}
+        onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+        onJumpToNotificationSource={handleJumpToNotificationSource}
+        onOpenFullNotificationsPage={handleOpenFullNotifications}
+        friendRequests={friendRequests}
+        chatMessages={chatMessages}
+        unreadByPeer={unreadByPeer}
+        unreadChatCount={unreadChatCount}
+        activeChatPeerId={dockChatPeerId}
+        onSelectChatPeer={setDockChatPeerId}
+        onMarkChatRead={handleMarkChatRead}
+        onSendFriendRequest={handleSendFriendRequest}
+        onRespondFriendRequest={handleRespondFriendRequest}
+        onRemoveFriend={handleRemoveFriend}
+        onSendChatMessage={handleSendChatMessage}
+        onViewProfile={setProfileUser}
+      />
 
       {/* Bottom Navigation Mobile */}
       <nav className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe backdrop-blur border-t flex items-center justify-around py-1.5 px-1 shadow-lg overflow-x-auto transition-colors duration-300 ${activeTheme.bottomNavClass}`}>

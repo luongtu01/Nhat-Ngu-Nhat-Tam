@@ -95,35 +95,76 @@
   }
 }
 
-/* Hiệu ứng tuyết rơi định kỳ (cách 1 phút rơi 5 giây) siêu nhẹ cho iOS & Android */
+/* Hiệu ứng tuyết rơi mỏng nhẹ định kỳ (mỗi 30 giây rơi liên tục 10 giây), không ảnh hưởng thao tác */
 @keyframes nt-snowfall-drift {
   0% {
-    transform: translate3d(0, -12px, 0) rotate(0deg);
+    transform: translate3d(0, -14px, 0) rotate(0deg);
     opacity: 0;
   }
-  15% {
-    opacity: 0.85;
+  12% {
+    opacity: var(--snow-opacity, 0.48);
   }
-  85% {
-    opacity: 0.7;
+  50% {
+    transform: translate3d(var(--snow-sway, -8px), 50dvh, 0) rotate(90deg);
+    opacity: var(--snow-opacity, 0.45);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.38);
   }
   100% {
-    transform: translate3d(var(--snow-drift, 14px), 102dvh, 0) rotate(180deg);
+    transform: translate3d(var(--snow-drift, 12px), 102dvh, 0) rotate(180deg);
     opacity: 0;
   }
 }
 
 .nt-snowflake {
   position: fixed;
-  top: -16px;
+  top: -18px;
   pointer-events: none;
   user-select: none;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.75);
   will-change: transform, opacity;
-  animation: nt-snowfall-drift var(--snow-dur, 4s) linear var(--snow-delay, 0s) forwards;
+  animation: nt-snowfall-drift var(--snow-dur, 5.4s) linear var(--snow-delay, 0s) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nt-snowflake {
     display: none !important;
   }
+}
+
+/* Hiệu ứng bật thả bay lên từ nút 🌐 Thông báo & 💬 Chat (giống Menu thả lên) */
+@keyframes nt-fly-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(8px, 18px, 0) scale(0.86);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.nt-fly-up {
+  transform-origin: bottom right;
+  animation: nt-fly-up 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes nt-toast-in-br {
+  0% {
+    opacity: 0;
+    transform: translate3d(20px, 14px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.nt-toast-in-br {
+  animation: nt-toast-in-br 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

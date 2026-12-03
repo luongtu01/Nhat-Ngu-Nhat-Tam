@@ -69,7 +69,7 @@ export async function requestOsNotificationPermission() {
   }
 }
 
-export async function showOsScreenNotification({ title = 'Bạn có tin mới', body = '', tag = 'nhat-tam-noti', notificationId = null }) {
+export async function showOsScreenNotification({ title = 'Bạn có tin mới', body = '', tag = 'nhat-tam-noti', notificationId = null, chatPeerId = null }) {
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
 
@@ -93,7 +93,7 @@ export async function showOsScreenNotification({ title = 'Bạn có tin mới', 
           badge: '/favicon.png',
           tag,
           renotify: true,
-          data: { url: '/', notificationId }
+          data: { url: '/', notificationId, chatPeerId }
         });
         return true;
       }
@@ -103,7 +103,8 @@ export async function showOsScreenNotification({ title = 'Bạn có tin mới', 
           title,
           body,
           tag,
-          notificationId
+          notificationId,
+          chatPeerId
         });
         return true;
       }
