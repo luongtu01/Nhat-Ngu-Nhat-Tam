@@ -4,7 +4,7 @@ import {
   GraduationCap, Flag, RefreshCw, ShieldCheck, Smartphone,
   LogOut, ChevronRight, Users, Bell, Settings
 } from 'lucide-react';
-import { APP_VERSION, MEMBER_TYPE_BADGE_CLASS, ROLE_META, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
+import { APP_VERSION, MEMBER_TYPE_BADGE_CLASS, ROLE_META, formatAppVersion, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
 
 export function HeaderMenuDropdown({
   t,
@@ -157,32 +157,8 @@ export function HeaderMenuDropdown({
             </button>
           </div>
 
-          {/* 3. Bạn bè + Check nhanh thông báo mới */}
+          {/* 3. Check nhanh thông báo mới */}
           <div className="p-1.5 space-y-0.5">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runAndClose(onOpenFriends)}
-              className="w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50/70 flex items-center justify-between gap-2 text-left transition"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                  <Users className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-bold text-xs text-slate-900 truncate">{m.friendsTitle}</p>
-                  <p className="text-[10px] text-slate-500 truncate">{m.friendsSub}</p>
-                </div>
-              </div>
-              {pendingFriendCount > 0 ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0">
-                  +{pendingFriendCount}
-                </span>
-              ) : (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              )}
-            </button>
-
             <button
               type="button"
               role="menuitem"
@@ -275,7 +251,7 @@ export function HeaderMenuDropdown({
                 <div className="min-w-0">
                   <p className="font-semibold text-xs text-slate-800 truncate">{m.updateTitle}</p>
                   <p className="text-[10px] text-slate-400">
-                    {hasUpdateAvailable ? m.updateReady : `${m.updateCurrent} v${APP_VERSION}`}
+                    {hasUpdateAvailable ? m.updateReady : `${m.updateCurrent} ${formatAppVersion(APP_VERSION)}`}
                   </p>
                 </div>
               </div>

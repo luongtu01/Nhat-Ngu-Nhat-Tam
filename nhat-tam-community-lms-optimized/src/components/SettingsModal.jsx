@@ -4,7 +4,7 @@ import {
   RefreshCw, Check, Edit3, Trash2, ShieldAlert, Eye, ArrowLeft,
   Smartphone, Users, Video, GraduationCap
 } from 'lucide-react';
-import { APP_VERSION } from '../lib/constants';
+import { APP_VERSION, formatAppVersion } from '../lib/constants';
 import { APP_THEMES, FONT_SIZE_OPTIONS, getThemeById } from '../lib/themes';
 import {
   getOsNotificationSupport, isIosDevice, requestOsNotificationPermission,
@@ -97,11 +97,11 @@ export function SettingsModal({
   };
 
   const navButtons = [
-    { id: 'theme', label: st.tabTheme, icon: Palette },
-    { id: 'font', label: st.tabFont, icon: Type },
-    { id: 'notifications', label: st.tabNoti, icon: Bell },
-    { id: 'history', label: `${st.tabHistory} (${myPosts.length})`, icon: History },
-    { id: 'update', label: st.tabUpdate, icon: RefreshCw }
+    { id: 'theme', label: st.tabTheme, iconText: '🎨' },
+    { id: 'font', label: st.tabFont, iconText: 'T' },
+    { id: 'notifications', label: st.tabNoti, iconText: '🛎️' },
+    { id: 'history', label: `${st.tabHistory} (${myPosts.length})`, iconText: '📝' },
+    { id: 'update', label: st.tabUpdate, iconText: '🔄' }
   ];
 
   return (
@@ -121,9 +121,8 @@ export function SettingsModal({
           </button>
         </div>
 
-        <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto">
+        <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col gap-2">
           {navButtons.map((btn) => {
-            const Icon = btn.icon;
             const active = section === btn.id;
             return (
               <button
@@ -133,14 +132,16 @@ export function SettingsModal({
                   setSection(btn.id);
                   setPreviewThemeId(null);
                 }}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition ${
+                className={`w-full px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-left transition border ${
                   active
-                    ? `${primaryBtn} shadow-xs`
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    ? `${primaryBtn} border-transparent shadow-xs`
+                    : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{btn.label}</span>
+                <span className="w-6 text-center text-base font-extrabold shrink-0" aria-hidden="true">
+                  {btn.iconText}
+                </span>
+                <span className="truncate">{btn.label}</span>
               </button>
             );
           })}
@@ -589,10 +590,10 @@ export function SettingsModal({
               <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="font-bold text-sm text-slate-900">
-                    {t.appName} — v{APP_VERSION}
+                    {t.appName} — {formatAppVersion(APP_VERSION)}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {hasUpdateAvailable ? t.menu.updateReady : `${t.menu.updateCurrent} v${APP_VERSION}`}
+                    {hasUpdateAvailable ? t.menu.updateReady : `${t.menu.updateCurrent} ${formatAppVersion(APP_VERSION)}`}
                   </p>
                 </div>
                 <button

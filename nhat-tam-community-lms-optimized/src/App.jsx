@@ -88,6 +88,7 @@ import { lookupLocalDictionary } from './data/dictionaryData';
 import { AppUpdateOverlay, useAppUpdater } from './components/AppUpdateManager';
 import { AuthModal } from './components/AuthModal';
 import { FloatingActionDock } from './components/FloatingActionDock';
+import { MobileInstallPromptModal, isMobileWebNotInstalled } from './components/MobileInstallPromptModal';
 import { FriendsChatModal } from './components/FriendsChatModal';
 import { HeaderMenuDropdown } from './components/HeaderMenuDropdown';
 import { InAppBrowserBanner } from './components/InAppBrowserBanner';
@@ -150,6 +151,7 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
       avatarUpdatedAt: resolvedAvatarTs,
       lessonAccessApproved: Boolean(u.lessonAccessApproved),
       docVaultApproved: Boolean(u.docVaultApproved),
+      vaultAccessRequest: u.vaultAccessRequest || null,
       isOnline: Boolean(u.isOnline),
       lastSeenAt: typeof u.lastSeenAt === 'number' ? u.lastSeenAt : 0,
       profileCompleted: typeof u.profileCompleted === 'boolean' ? u.profileCompleted : Boolean(u.memberType)
@@ -287,6 +289,9 @@ export default function App() {
   // Modals
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
+  const [showMobileInstallModal, setShowMobileInstallModal] = useState(false);
+  const [feedFocusTarget, setFeedFocusTarget] = useState(null);
   const [showPolicyReadOnly, setShowPolicyReadOnly] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
@@ -779,6 +784,7 @@ export default function App() {
       detail,
       isAdminBroadcast = false,
       relatedPostId = null,
+      relatedCommentId = null,
       relatedUserId = null
     }) => {
       const entry = {
@@ -789,6 +795,7 @@ export default function App() {
         detail,
         isAdminBroadcast,
         relatedPostId,
+        relatedCommentId,
         relatedUserId,
         readBy: [],
         createdAt: new Date().toISOString()
@@ -1049,9 +1056,19 @@ export default function App() {
       }));
   }, [notifications, currentUser, userPrefs.notificationsMuted]);
 
-  const unreadNotificationCount = useMemo(
-    () => myVisibleNotifications.filter((n) => !n.read).length,
+  const adminBroadcastNotifications = useMemo(
+    () => myVisibleNotifications.filter((n) => Boolean(n.isAdminBroadcast)),
     [myVisibleNotifications]
+  );
+
+  const friendOnlyNotifications = useMemo(
+    () => myVisibleNotifications.filter((n) => !n.isAdminBroadcast),
+    [myVisibleNotifications]
+  );
+
+  const unreadNotificationCount = useMemo(
+    () => friendOnlyNotifications.filter((n) => !n.read).length,
+    [friendOnlyNotifications]
   );
 
   const handleMarkOneNotificationRead = useCallback(
@@ -1101,13 +1118,23 @@ export default function App() {
 
   const handleJumpToNotificationSource = useCallback(
     (noti) => {
+      if (!noti) return;
       handleMarkOneNotificationRead(noti.id);
+      if (noti.isAdminBroadcast) return;
       if (noti.type === 'friend_chat' && noti.relatedUserId) {
-        setFriendsModalState({ open: true, chatUserId: noti.relatedUserId });
+        setDockChatPeerId(noti.relatedUserId);
+        setDockPanel('chat');
       } else if (noti.type === 'group_invite' || noti.type === 'group_request') {
         setActiveTab('groups');
       } else {
         setActiveTab('feed');
+        if (noti.relatedPostId) {
+          setFeedFocusTarget({
+            postId: noti.relatedPostId,
+            commentId: noti.relatedCommentId || null,
+            nonce: Date.now()
+          });
+        }
       }
     },
     [handleMarkOneNotificationRead]
@@ -1159,6 +1186,9 @@ export default function App() {
 
       if (!isAnyAdminRole(target.systemRole) && activeTab === 'admin') {
         setActiveTab('feed');
+      }
+      if (isMobileWebNotInstalled()) {
+        setShowMobileInstallModal(true);
       }
       showToast(`${t.auth.loginBtn}: ${target.name}`);
     },
@@ -1768,7 +1798,8 @@ export default function App() {
           type: 'post_comment',
           detail: `${currentUser.name}: "${text.slice(0, 60)}"`,
           isAdminBroadcast: false,
-          relatedPostId: postId
+          relatedPostId: postId,
+          relatedCommentId: newComment.id
         });
       }
     },
@@ -2089,6 +2120,70 @@ export default function App() {
       showToast('Đã xóa tài liệu khỏi Kho tài liệu.');
     },
     [currentUser, vaultFiles, showToast]
+  );
+
+  const handleRequestVaultAccess = useCallback(() => {
+    if (!currentUser) return;
+    const reqObj = { status: 'pending', requestedAt: Date.now() };
+    setUsers((prev) =>
+      prev.map((u) => (u.id === currentUser.id ? { ...u, vaultAccessRequest: reqObj } : u))
+    );
+    updateUserInFirestore(
+      currentUser.id,
+      { vaultAccessRequest: reqObj },
+      { ...currentUser, vaultAccessRequest: reqObj }
+    );
+    users
+      .filter((u) => isSuperOrDeputy(u.systemRole))
+      .forEach((adminUser) => {
+        pushNotification({
+          targetUserId: adminUser.id,
+          type: 'vault_request',
+          detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu quyền truy cập đầy đủ Kho tài liệu.`,
+          isAdminBroadcast: false,
+          relatedUserId: currentUser.id
+        });
+      });
+    showToast('Đã gửi yêu cầu quyền truy cập đầy đủ tới Super Admin / Phó Super Admin!');
+  }, [currentUser, users, pushNotification, showToast]);
+
+  const handleRespondVaultRequest = useCallback(
+    (targetUid, approve) => {
+      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) {
+        showToast('Chỉ Super Admin hoặc Phó Super Admin mới có quyền duyệt yêu cầu này!');
+        return;
+      }
+      const target = users.find((u) => u.id === targetUid);
+      if (!target) return;
+      const nextReq = {
+        status: approve ? 'approved' : 'rejected',
+        reviewedAt: Date.now(),
+        reviewedBy: currentUser.name
+      };
+      const nextApproved = approve ? true : Boolean(target.docVaultApproved);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === targetUid
+            ? { ...u, docVaultApproved: nextApproved, vaultAccessRequest: nextReq }
+            : u
+        )
+      );
+      updateUserInFirestore(
+        targetUid,
+        { docVaultApproved: nextApproved, vaultAccessRequest: nextReq },
+        { ...target, docVaultApproved: nextApproved, vaultAccessRequest: nextReq }
+      );
+      pushNotification({
+        targetUserId: targetUid,
+        type: 'vault_request_result',
+        detail: approve
+          ? `Yêu cầu quyền truy cập đầy đủ Kho tài liệu của bạn đã được ${currentUser.name} phê duyệt!`
+          : `Yêu cầu quyền truy cập đầy đủ Kho tài liệu của bạn chưa được phê duyệt.`,
+        isAdminBroadcast: false
+      });
+      showToast(approve ? `Đã duyệt quyền truy cập đầy đủ cho ${target.name}!` : `Đã từ chối yêu cầu của ${target.name}.`);
+    },
+    [currentUser, users, pushNotification, showToast]
   );
 
   const handleToggleLessonAccess = useCallback(
@@ -2453,6 +2548,7 @@ export default function App() {
               t={t}
               activeTheme={activeTheme}
               posts={posts}
+              feedFocusTarget={feedFocusTarget}
               postsLoading={postsLoading}
               postsSyncError={postsSyncError}
               users={users}
@@ -2539,6 +2635,8 @@ export default function App() {
               onUploadVaultFile={handleUploadVaultFile}
               onDeleteVaultFile={handleDeleteVaultFile}
               onToggleVaultPermission={handleToggleVaultPermission}
+              onRequestVaultAccess={handleRequestVaultAccess}
+              onRespondVaultRequest={handleRespondVaultRequest}
               onAddVocabTopic={handleAddVocabTopic}
               onDeleteVocabTopic={handleDeleteVocabTopic}
               onAddVocab={handleSaveVocab}
@@ -2604,8 +2702,9 @@ export default function App() {
         users={users}
         openPanel={dockPanel}
         onChangeOpenPanel={setDockPanel}
-        notifications={myVisibleNotifications}
+        notifications={friendOnlyNotifications}
         unreadNotificationCount={unreadNotificationCount}
+        adminBroadcasts={adminBroadcastNotifications}
         onMarkOneNotificationRead={handleMarkOneNotificationRead}
         onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
         onJumpToNotificationSource={handleJumpToNotificationSource}
@@ -2797,6 +2896,14 @@ export default function App() {
           onClose={() => setReportContext(null)}
         />
       )}
+
+      <MobileInstallPromptModal
+        open={showMobileInstallModal}
+        deferredPrompt={deferredInstallPrompt}
+        onClearDeferredPrompt={() => setDeferredInstallPrompt(null)}
+        onClose={() => setShowMobileInstallModal(false)}
+        t={t}
+      />
 
       {showInstallModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">

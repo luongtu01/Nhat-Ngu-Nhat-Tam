@@ -1,4 +1,4 @@
-import React, { useState, useRef, memo } from 'react';
+import React, { useState, useRef, useEffect, memo } from 'react';
 import {
   Send, MessageSquare, User, Trash2, Smile,
   HeartHandshake, Users, UserPlus, Loader2,
@@ -91,7 +91,7 @@ const PostCard = memo(function PostCard({
   });
 
   return (
-    <article className={`rounded-2xl p-4 shadow-xs border space-y-3 ${cardCls}`}>
+    <article id={`post-${post.id}`} className={`rounded-2xl p-4 shadow-xs border space-y-3 ${cardCls}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
           <button
@@ -322,7 +322,7 @@ const PostCard = memo(function PostCard({
       {/* Bình luận */}
       <div className="space-y-2 pt-1">
         {comments.map((c) => (
-          <div key={c.id} className="bg-slate-50 rounded-xl px-3 py-2 text-xs">
+          <div id={`comment-${c.id}`} key={c.id} className="bg-slate-50 rounded-xl px-3 py-2 text-xs">
             <button
               type="button"
               onClick={() => onOpenAuthorProfile(c.authorId, c.authorUsername)}
@@ -359,6 +359,7 @@ export const FeedTab = memo(function FeedTab({
   t,
   activeTheme,
   posts,
+  feedFocusTarget = null,
   postsLoading = false,
   postsSyncError = '',
   users,
@@ -388,6 +389,24 @@ export const FeedTab = memo(function FeedTab({
 
   const imageInputRef = useRef(null);
   const ft = t.feed;
+
+  // Khi user nhấn thông báo trong mục "Từ bạn bè", cuộn thẳng tới bài đăng gốc hoặc bình luận gốc và làm nổi bật
+  useEffect(() => {
+    if (!feedFocusTarget?.postId) return undefined;
+    const timer = setTimeout(() => {
+      const targetEl =
+        (feedFocusTarget.commentId && document.getElementById(`comment-${feedFocusTarget.commentId}`)) ||
+        document.getElementById(`post-${feedFocusTarget.postId}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/80', 'transition-all');
+        setTimeout(() => {
+          targetEl.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-50/80');
+        }, 2800);
+      }
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [feedFocusTarget]);
 
   const primaryBtn = activeTheme?.primaryBtnClass || 'bg-rose-600 hover:bg-rose-700 text-white';
   const cardCls = activeTheme?.cardClass || 'bg-white/95 border-slate-200';
@@ -495,24 +514,6 @@ export const FeedTab = memo(function FeedTab({
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      {/* Thanh tiêu đề Cộng đồng */}
-      <div className={`rounded-2xl px-4 py-3 border shadow-xs flex flex-wrap items-center justify-between gap-2.5 ${cardCls}`}>
-        <h2 className="font-extrabold text-slate-900 text-base">{ft.title}</h2>
-
-        <button
-          type="button"
-          onClick={() => onOpenFriendsModal(null)}
-          className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${primaryBtn}`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>{ft.friendsBtn}</span>
-          {pendingFriendCount > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white text-rose-700 text-[10px] font-extrabold">
-              +{pendingFriendCount}
-            </span>
-          )}
-        </button>
-      </div>
 
       {postsSyncError && (
         <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">

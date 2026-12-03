@@ -43,6 +43,9 @@ export const TRANSLATIONS = {
     installBtn: 'Tải App',
     installModal: {
       title: 'Tải App',
+      mobileLoginPrompt: 'Xin vui lòng tải ứng dụng về điện thoại, để có thể trải nghiệm đầy đủ tất cả các tính năng mới của Cộng đồng Nhất Tâm',
+      mobileLoginBtn: 'Tải app',
+      laterBtn: 'Để sau',
       iosTitle: '1. Trên iPhone / iPad (Safari):',
       iosStep1: 'Mở đường dẫn bằng Safari → nhấn Chia sẻ (Share) → chọn "Thêm vào MH chính".',
       iosStep2: 'Sau khi mở app từ Màn hình chính, vào Menu → Cài đặt → Thông báo để bật thông báo màn hình iPhone.',
@@ -216,11 +219,11 @@ export const TRANSLATIONS = {
       logoutBtn: 'Đăng xuất'
     },
     settings: {
-      title: 'Cài Đặt Ứng Dụng',
+      title: 'Cài đặt',
       tabTheme: 'Chủ đề',
       tabFont: 'Cỡ chữ',
       tabNoti: 'Thông báo',
-      tabHistory: 'Lịch sử bài',
+      tabHistory: 'Lịch sử bài đăng',
       tabUpdate: 'Cập nhật',
       chooseThemeTitle: 'Chọn Chủ đề giao diện (5 chủ đề)',
       chooseThemeDesc: 'Nhấn vào một chủ đề để mở giao diện Xem trước, sau đó bấm Áp dụng cho toàn bộ hệ thống.',
@@ -265,6 +268,27 @@ export const TRANSLATIONS = {
       readDone: '✓ Đã đọc',
       goToChat: 'Đi tới đoạn chat',
       goToCommunity: 'Xem trên Cộng đồng'
+    },
+    chatDock: {
+      title: 'Chat & Bạn bè',
+      fromAdmin: 'Từ Admin',
+      friends: 'Bạn bè',
+      online: 'Online',
+      requests: 'Lời mời',
+      adminReadOnlyHint: 'Thông báo phát một chiều từ Quản trị viên',
+      noAdminBroadcasts: 'Chưa có thông báo nào từ Quản trị viên.'
+    },
+    vault: {
+      shareDocBtn: 'Chia sẻ tài liệu',
+      requestFullAccessBtn: 'Gửi yêu cầu quyền truy cập đầy đủ',
+      requestPendingText: 'Đã gửi yêu cầu (chờ Phó / Super Admin duyệt)',
+      approveBtn: 'Duyệt',
+      rejectBtn: 'Từ chối'
+    },
+    adminConfirm: {
+      title: 'Xác nhận thay đổi quyền tài khoản',
+      desc: 'Vui lòng kiểm tra kỹ thông tin bên dưới trước khi xác nhận thay đổi:',
+      confirmBtn: 'Xác nhận thay đổi'
     },
     logoutModal: {
       title: 'Xác nhận đăng xuất',
@@ -338,6 +362,9 @@ export const TRANSLATIONS = {
     installBtn: 'アプリ取得',
     installModal: {
       title: 'アプリをホーム画面に追加',
+      mobileLoginPrompt: '一心コミュニティの最新機能をすべて快適にご利用いただくため、スマートフォンにアプリを追加してください。',
+      mobileLoginBtn: 'アプリを追加',
+      laterBtn: 'あとで',
       iosTitle: '1. iPhone / iPad（Safari）の場合：',
       iosStep1: 'Safariで開き、画面下の「共有」ボタンから「ホーム画面に追加」を選択してください。',
       iosStep2: 'ホーム画面のアイコンから起動後、「メニュー → 設定 → 通知」で画面通知を有効にできます。',
@@ -511,7 +538,7 @@ export const TRANSLATIONS = {
       logoutBtn: 'ログアウト'
     },
     settings: {
-      title: 'アプリ設定',
+      title: '設定',
       tabTheme: 'テーマ',
       tabFont: '文字サイズ',
       tabNoti: '通知',
@@ -560,6 +587,27 @@ export const TRANSLATIONS = {
       readDone: '✓ 既読',
       goToChat: 'チャットを開く',
       goToCommunity: 'コミュニティで確認'
+    },
+    chatDock: {
+      title: 'チャット＆フレンド',
+      fromAdmin: '運営から',
+      friends: 'フレンド',
+      online: 'オンライン',
+      requests: 'リクエスト',
+      adminReadOnlyHint: '運営からのお知らせ（閲覧専用）',
+      noAdminBroadcasts: '運営からのお知らせはまだありません。'
+    },
+    vault: {
+      shareDocBtn: '資料を共有',
+      requestFullAccessBtn: 'フルアクセス権限を申請',
+      requestPendingText: '申請済み（承認待ち）',
+      approveBtn: '承認',
+      rejectBtn: '却下'
+    },
+    adminConfirm: {
+      title: 'アカウント権限変更の確認',
+      desc: '以下の変更内容をご確認のうえ確定してください：',
+      confirmBtn: '変更を確定する'
     },
     logoutModal: {
       title: 'ログアウトの確認',
@@ -633,6 +681,9 @@ export const TRANSLATIONS = {
     installBtn: 'Get App',
     installModal: {
       title: 'Install App',
+      mobileLoginPrompt: 'Please install the app on your phone to experience all the latest features of the Nhat Tam Community.',
+      mobileLoginBtn: 'Install App',
+      laterBtn: 'Later',
       iosTitle: '1. On iPhone / iPad (Safari):',
       iosStep1: 'Open this link in Safari → tap Share → select "Add to Home Screen".',
       iosStep2: 'Launch the app from your Home Screen, then go to Menu → Settings → Notifications to turn on screen notifications.',
@@ -806,7 +857,7 @@ export const TRANSLATIONS = {
       logoutBtn: 'Sign Out'
     },
     settings: {
-      title: 'App Settings',
+      title: 'Settings',
       tabTheme: 'Themes',
       tabFont: 'Text Size',
       tabNoti: 'Notifications',
@@ -855,6 +906,27 @@ export const TRANSLATIONS = {
       readDone: '✓ Read',
       goToChat: 'Open Chat',
       goToCommunity: 'View in Community'
+    },
+    chatDock: {
+      title: 'Chat & Friends',
+      fromAdmin: 'From Admin',
+      friends: 'Friends',
+      online: 'Online',
+      requests: 'Requests',
+      adminReadOnlyHint: 'One-way announcements from Admins',
+      noAdminBroadcasts: 'No announcements from Admins yet.'
+    },
+    vault: {
+      shareDocBtn: 'Share Material',
+      requestFullAccessBtn: 'Request Full Access',
+      requestPendingText: 'Request Sent (Pending Approval)',
+      approveBtn: 'Approve',
+      rejectBtn: 'Decline'
+    },
+    adminConfirm: {
+      title: 'Confirm Account Role Change',
+      desc: 'Please review the details below before confirming this change:',
+      confirmBtn: 'Confirm Change'
     },
     logoutModal: {
       title: 'Confirm Sign Out',
@@ -928,6 +1000,9 @@ export const TRANSLATIONS = {
     installBtn: '下载应用',
     installModal: {
       title: '下载并添加到主屏幕',
+      mobileLoginPrompt: '请将应用下载添加到手机，以便完整体验一心社区的全部最新功能。',
+      mobileLoginBtn: '下载应用',
+      laterBtn: '稍后再说',
       iosTitle: '1. iPhone / iPad（Safari 浏览器）：',
       iosStep1: '请用 Safari 打开链接 → 点击底部“分享”图标 → 选择“添加到主屏幕”。',
       iosStep2: '从主屏幕图标打开后，进入“菜单 → 设置 → 通知”即可开启手机屏幕通知。',
@@ -1101,7 +1176,7 @@ export const TRANSLATIONS = {
       logoutBtn: '退出登录'
     },
     settings: {
-      title: '应用设置',
+      title: '设置',
       tabTheme: '主题',
       tabFont: '字号',
       tabNoti: '通知',
@@ -1150,6 +1225,27 @@ export const TRANSLATIONS = {
       readDone: '✓ 已读',
       goToChat: '前往聊天',
       goToCommunity: '在社区查看'
+    },
+    chatDock: {
+      title: '聊天与好友',
+      fromAdmin: '管理员通知',
+      friends: '好友',
+      online: '在线',
+      requests: '好友申请',
+      adminReadOnlyHint: '管理员单向公告（仅可查看）',
+      noAdminBroadcasts: '暂无管理员公告。'
+    },
+    vault: {
+      shareDocBtn: '分享资料',
+      requestFullAccessBtn: '申请完整访问权限',
+      requestPendingText: '已提交申请（等待审批）',
+      approveBtn: '批准',
+      rejectBtn: '拒绝'
+    },
+    adminConfirm: {
+      title: '确认更改账号权限',
+      desc: '确认更改前请仔细核对以下信息：',
+      confirmBtn: '确认修改'
     },
     logoutModal: {
       title: '确认退出登录',

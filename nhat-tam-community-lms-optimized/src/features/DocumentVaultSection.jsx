@@ -1,14 +1,15 @@
 import React, { useState, useMemo, useRef } from 'react';
 import {
-  Folder, FolderPlus, Upload, Download, FileText, Trash2,
+  Folder, FolderPlus, Upload, Download, Trash2,
   Lock, Shield, Search, Link2, ExternalLink, X, Check,
-  ChevronRight, ArrowLeft, LayoutGrid, List, Loader2
+  ChevronRight, ArrowLeft, LayoutGrid, List, Loader2, Clock
 } from 'lucide-react';
 import {
   MEMBER_TYPE_LABELS,
   canUserAccessDocumentVault,
   canUserTransferVaultFiles,
-  isAnyAdminRole
+  isAnyAdminRole,
+  isSuperOrDeputy
 } from '../lib/constants';
 import {
   DEFAULT_VAULT_FOLDERS,
@@ -38,6 +39,7 @@ const FILE_TYPE_META = {
 };
 
 export function DocumentVaultSection({
+  t,
   currentUser,
   users,
   vaultFolders,
@@ -47,18 +49,20 @@ export function DocumentVaultSection({
   onUploadVaultFile,
   onDeleteVaultFile,
   onToggleVaultPermission,
+  onRequestVaultAccess,
+  onRespondVaultRequest,
   showToast
 }) {
   const canAccess = canUserAccessDocumentVault(currentUser);
   const canTransfer = canUserTransferVaultFiles(currentUser);
-  const canGrantPermissions = isAnyAdminRole(currentUser.systemRole);
+  const canApproveRequests = isSuperOrDeputy(currentUser.systemRole);
+  const canDeleteAdmin = isAnyAdminRole(currentUser.systemRole);
 
-  const [currentFolderId, setCurrentFolderId] = useState(null); // null = root (all folders + root files)
+  const [currentFolderId, setCurrentFolderId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'grid'
+  const [viewMode, setViewMode] = useState('list');
 
-  // Forms / modals
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [newFolderColor, setNewFolderColor] = useState('indigo');
@@ -93,7 +97,6 @@ export function DocumentVaultSection({
     const q = searchQuery.trim().toLowerCase();
     return (vaultFiles || [])
       .filter((item) => {
-        // Khi có từ khóa tìm kiếm thì tìm xuyên suốt mọi thư mục giống Google Drive
         if (!q && currentFolderId) {
           return (item.folderId || 'folder_general') === currentFolderId;
         }
@@ -113,7 +116,17 @@ export function DocumentVaultSection({
       });
   }, [vaultFiles, currentFolderId, categoryFilter, searchQuery]);
 
-  // Danh sách Giáo viên thiện nguyện để Admin / Phó Super Admin / Super Admin cấp quyền tải lên & tải xuống
+  const pendingVaultRequests = useMemo(
+    () =>
+      (users || []).filter(
+        (u) =>
+          u.accessStatus !== 'revoked' &&
+          !u.docVaultApproved &&
+          u.vaultAccessRequest?.status === 'pending'
+      ),
+    [users]
+  );
+
   const eligibleUsersForGrant = useMemo(() => {
     const q = permQuery.trim().toLowerCase();
     return (users || [])
@@ -127,6 +140,14 @@ export function DocumentVaultSection({
       });
   }, [users, permQuery]);
 
+  const vt = t?.vault || {
+    shareDocBtn: 'Chia sẻ tài liệu',
+    requestFullAccessBtn: 'Gửi yêu cầu quyền truy cập đầy đủ',
+    requestPendingText: 'Đã gửi yêu cầu (chờ Phó / Super Admin duyệt)',
+    approveBtn: 'Duyệt',
+    rejectBtn: 'Từ chối'
+  };
+
   const handleFilePick = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
@@ -134,7 +155,7 @@ export function DocumentVaultSection({
 
     if (!canTransfer) {
       if (showToast) {
-        showToast('Bạn chưa được cấp quyền tải tài liệu lên Kho tài liệu. Vui lòng liên hệ Admin.');
+        showToast('Bạn chưa được cấp quyền tải tài liệu lên Kho tài liệu.');
       }
       return;
     }
@@ -145,7 +166,7 @@ export function DocumentVaultSection({
         if (file.size > MAX_VAULT_FILE_BYTES) {
           if (showToast) {
             showToast(
-              `Tệp "${file.name}" (${formatFileSize(file.size)}) vượt quá 700 KB để lưu trực tiếp. Hãy dùng nút "Gắn link Drive" cho tệp dung lượng lớn!`
+              `Tệp "${file.name}" (${formatFileSize(file.size)}) vượt quá 700 KB để lưu trực tiếp. Hãy dùng nút "${vt.shareDocBtn}" cho tệp dung lượng lớn!`
             );
           }
           continue;
@@ -223,7 +244,7 @@ export function DocumentVaultSection({
   const handleDownloadClick = (docItem) => {
     if (!canTransfer) {
       if (showToast) {
-        showToast('Chỉ tài khoản được Super Admin, Phó Super Admin hoặc Admin cấp quyền mới được tải tài liệu về.');
+        showToast('Vui lòng gửi yêu cầu quyền truy cập đầy đủ để tải tài liệu về.');
       }
       return;
     }
@@ -240,41 +261,59 @@ export function DocumentVaultSection({
     return null;
   }
 
+  const isRequestPending = currentUser.vaultAccessRequest?.status === 'pending';
+
   return (
     <div className="space-y-4">
-      {/* Thanh tiêu đề kiểu Google Drive */}
-      <div className="bg-white/95 rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div>
+      <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-extrabold text-slate-900 text-base flex items-center gap-2">
-                <Folder className="w-5 h-5 text-indigo-600" />
-                <span>Kho tài liệu</span>
+              <h3 className="font-extrabold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                <span className="text-xl leading-none" aria-hidden="true">📚</span>
+                <span>{t?.lessons?.vaultTab || 'Kho tài liệu'}</span>
               </h3>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
                 {(vaultFiles || []).length} tệp
               </span>
-              {!canTransfer && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                  <Lock className="w-3 h-3" />
-                  <span>Chỉ xem (Chờ cấp quyền tải lên / tải về)</span>
-                </span>
-              )}
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Lưu trữ, sắp xếp theo thư mục, tải lên và tải tài liệu giảng dạy chung của Nhất Tâm.
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+              Lưu trữ, sắp xếp theo thư mục, chia sẻ và tải tài liệu giảng dạy chung của Nhất Tâm.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {canGrantPermissions && (
+          <div className="flex flex-wrap items-center gap-2">
+            {!canTransfer && (
+              isRequestPending ? (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{vt.requestPendingText}</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onRequestVaultAccess && onRequestVaultAccess()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition"
+                >
+                  <Shield className="w-4 h-4" />
+                  <span>{vt.requestFullAccessBtn}</span>
+                </button>
+              )
+            )}
+
+            {canApproveRequests && (
               <button
                 type="button"
                 onClick={() => setShowPermModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
               >
                 <Shield className="w-3.5 h-3.5 text-amber-300" />
-                <span>Cấp quyền tải lên / về</span>
+                <span>Duyệt quyền truy cập</span>
+                {pendingVaultRequests.length > 0 && (
+                  <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">
+                    {pendingVaultRequests.length}
+                  </span>
+                )}
               </button>
             )}
 
@@ -291,7 +330,7 @@ export function DocumentVaultSection({
                   type="button"
                   disabled={uploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition shadow-xs"
                 >
                   {uploading ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -304,17 +343,16 @@ export function DocumentVaultSection({
                 <button
                   type="button"
                   onClick={() => setShowLinkModal((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition"
-                  title="Dùng cho tệp lớn hơn 700 KB (link Google Drive / OneDrive)"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs"
                 >
                   <Link2 className="w-3.5 h-3.5" />
-                  <span>Gắn link lớn</span>
+                  <span>{vt.shareDocBtn}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowNewFolder((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                   <span>Thư mục mới</span>
@@ -324,7 +362,47 @@ export function DocumentVaultSection({
           </div>
         </div>
 
-        {/* Form tạo thư mục mới */}
+        {canApproveRequests && pendingVaultRequests.length > 0 && (
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+            <p className="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+              <Shield className="w-4 h-4 text-amber-600" />
+              <span>Yêu cầu quyền truy cập đầy đủ Kho tài liệu đang chờ duyệt ({pendingVaultRequests.length})</span>
+            </p>
+            <div className="space-y-2">
+              {pendingVaultRequests.map((reqUser) => (
+                <div
+                  key={reqUser.id}
+                  className="p-2.5 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-xs sm:text-sm text-slate-900 truncate">{reqUser.name}</p>
+                    <p className="text-[11px] text-slate-500">
+                      @{reqUser.username} • {MEMBER_TYPE_LABELS[reqUser.memberType] || 'Giáo viên thiện nguyện'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onRespondVaultRequest && onRespondVaultRequest(reqUser.id, true)}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{vt.approveBtn}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRespondVaultRequest && onRespondVaultRequest(reqUser.id, false)}
+                      className="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold"
+                    >
+                      {vt.rejectBtn}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {canTransfer && showNewFolder && (
           <form onSubmit={handleCreateFolderSubmit} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row gap-2">
             <input
@@ -334,12 +412,12 @@ export function DocumentVaultSection({
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
               placeholder="Tên thư mục mới (VD: Đề thi N3 năm 2026)..."
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+              className="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
             />
             <select
               value={newFolderColor}
               onChange={(e) => setNewFolderColor(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
             >
               <option value="indigo">Xanh dương</option>
               <option value="emerald">Xanh lá</option>
@@ -348,7 +426,7 @@ export function DocumentVaultSection({
               <option value="sky">Xanh da trời</option>
             </select>
             <div className="flex gap-1.5">
-              <button type="submit" className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+              <button type="submit" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
                 Tạo
               </button>
               <button
@@ -362,37 +440,39 @@ export function DocumentVaultSection({
           </form>
         )}
 
-        {/* Form gắn liên kết tệp dung lượng lớn (Google Drive / PDF lớn) */}
         {canTransfer && showLinkModal && (
-          <form onSubmit={handleAddExternalLink} className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <form onSubmit={handleAddExternalLink} className="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <p className="sm:col-span-2 text-xs font-extrabold text-emerald-900">
+              {vt.shareDocBtn} (Google Drive, OneDrive, PDF dung lượng lớn)
+            </p>
             <input
               type="text"
               required
               value={linkTitle}
               onChange={(e) => setLinkTitle(e.target.value)}
               placeholder="Tên tài liệu (VD: Giáo trình Minna I Full PDF) *"
-              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
             />
             <input
               type="url"
               required
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
-              placeholder="Đường dẫn tải (https://drive.google.com/...) *"
-              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+              placeholder="Đường dẫn chia sẻ (https://drive.google.com/...) *"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
             />
             <input
               type="text"
               value={linkNote}
               onChange={(e) => setLinkNote(e.target.value)}
               placeholder="Ghi chú ngắn (tùy chọn)"
-              className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+              className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
             />
-            <div className="sm:col-span-2 flex justify-end gap-1.5">
+            <div className="sm:col-span-2 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowLinkModal(false)}
-                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold"
+                className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold"
               >
                 Hủy
               </button>
@@ -407,7 +487,6 @@ export function DocumentVaultSection({
           </form>
         )}
 
-        {/* Thanh tìm kiếm + Lọc định dạng + Chuyển chế độ Danh sách / Lưới */}
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -415,7 +494,7 @@ export function DocumentVaultSection({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm tên tài liệu, ghi chú hoặc người tải lên..."
+              placeholder="Tìm tên tài liệu, ghi chú hoặc người chia sẻ..."
               className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
             />
           </div>
@@ -456,14 +535,13 @@ export function DocumentVaultSection({
           </div>
         </div>
 
-        {/* Breadcrumb giống Google Drive */}
-        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 pt-1">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 pt-0.5">
           <button
             type="button"
             onClick={() => setCurrentFolderId(null)}
             className={`hover:text-indigo-700 ${!activeFolder ? 'text-indigo-700' : ''}`}
           >
-            Kho tài liệu của Nhất Tâm
+            📚 Kho tài liệu của Nhất Tâm
           </button>
           {activeFolder && (
             <>
@@ -474,7 +552,6 @@ export function DocumentVaultSection({
         </div>
       </div>
 
-      {/* DANH SÁCH THƯ MỤC (Khi đang ở gốc & chưa gõ tìm kiếm) */}
       {!activeFolder && !searchQuery.trim() && (
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
@@ -499,11 +576,11 @@ export function DocumentVaultSection({
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-slate-900 truncate">{folder.name}</p>
-                      <p className="text-[11px] text-slate-500">{cnt} tệp tài liệu</p>
+                      <p className="text-xs text-slate-500">{cnt} tệp tài liệu</p>
                     </div>
                   </button>
 
-                  {!folder.isDefault && canGrantPermissions && (
+                  {!folder.isDefault && canDeleteAdmin && (
                     <button
                       type="button"
                       onClick={() => onDeleteVaultFolder(folder.id)}
@@ -520,7 +597,6 @@ export function DocumentVaultSection({
         </div>
       )}
 
-      {/* Nút quay lại thư mục gốc */}
       {activeFolder && (
         <button
           type="button"
@@ -532,7 +608,6 @@ export function DocumentVaultSection({
         </button>
       )}
 
-      {/* DANH SÁCH TỆP TÀI LIỆU */}
       <div className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
           {activeFolder ? `Tệp trong "${activeFolder.name}"` : 'Tất cả tài liệu'} ({visibleFiles.length})
@@ -540,21 +615,21 @@ export function DocumentVaultSection({
 
         {visibleFiles.length === 0 ? (
           <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center space-y-2">
-            <FileText className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="font-bold text-sm text-slate-700">Chưa có tài liệu nào trong mục này</p>
+            <span className="text-3xl block" aria-hidden="true">📚</span>
+            <p className="font-bold text-sm text-slate-800">Chưa có tài liệu nào trong mục này</p>
             <p className="text-xs text-slate-500">
               {canTransfer
-                ? 'Nhấn nút "Up tài liệu" (≤ 700 KB) hoặc "Gắn link lớn" để chia sẻ tài liệu vào kho.'
-                : 'Tài liệu được đội ngũ giảng viên và quản trị viên tải lên sẽ xuất hiện tại đây.'}
+                ? `Nhấn nút "Up tài liệu" (≤ 700 KB) hoặc "${vt.shareDocBtn}" để đưa tài liệu vào kho.`
+                : 'Tài liệu được đội ngũ giảng viên và quản trị viên chia sẻ sẽ xuất hiện tại đây.'}
             </p>
           </div>
         ) : (
-          <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' : 'space-y-2'}>
+          <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' : 'space-y-2.5'}>
             {visibleFiles.map((item) => {
               const catKey = item.category || detectFileCategory(item.name, item.mimeType);
               const meta = FILE_TYPE_META[catKey] || FILE_TYPE_META.other;
               const folderObj = allFolders.find((f) => f.id === (item.folderId || 'folder_general'));
-              const canDeleteThis = canGrantPermissions || item.uploaderId === currentUser.id;
+              const canDeleteThis = canDeleteAdmin || item.uploaderId === currentUser.id;
 
               return (
                 <div
@@ -564,14 +639,14 @@ export function DocumentVaultSection({
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[10px] ${meta.badge}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[11px] ${meta.badge}`}>
                       {meta.label}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-xs sm:text-sm text-slate-900 break-words leading-snug">
+                      <p className="font-bold text-sm text-slate-900 break-words leading-snug">
                         {item.name}
                       </p>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-500">
                         <span>{formatFileSize(item.sizeBytes)}</span>
                         <span>•</span>
                         <span>Bởi {item.uploaderName}</span>
@@ -583,7 +658,7 @@ export function DocumentVaultSection({
                         )}
                       </div>
                       {item.note && (
-                        <p className="text-[11px] text-slate-600 mt-1 line-clamp-2">{item.note}</p>
+                        <p className="text-xs text-slate-600 mt-1 line-clamp-2">{item.note}</p>
                       )}
                     </div>
                   </div>
@@ -592,7 +667,7 @@ export function DocumentVaultSection({
                     <button
                       type="button"
                       onClick={() => handleDownloadClick(item)}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                         canTransfer
                           ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
                           : 'bg-slate-100 text-slate-400 cursor-not-allowed'
@@ -608,7 +683,7 @@ export function DocumentVaultSection({
 
                     {canDeleteThis && (
                       confirmDeleteFileId === item.id ? (
-                        <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 text-[11px]">
+                        <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 text-xs">
                           <button
                             type="button"
                             onClick={() => {
@@ -633,7 +708,7 @@ export function DocumentVaultSection({
                           type="button"
                           onClick={() => setConfirmDeleteFileId(item.id)}
                           title="Xóa tài liệu"
-                          className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -647,8 +722,7 @@ export function DocumentVaultSection({
         )}
       </div>
 
-      {/* MODAL CẤP QUYỀN TẢI LÊN / TẢI XUỐNG KHO TÀI LIỆU (Dành cho Super Admin, Phó Super Admin & Admin) */}
-      {showPermModal && canGrantPermissions && (
+      {showPermModal && canApproveRequests && (
         <div
           role="dialog"
           aria-modal="true"
@@ -659,9 +733,9 @@ export function DocumentVaultSection({
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-amber-300" />
                 <div>
-                  <h4 className="font-bold text-sm">Cấp Quyền Kho Tài Liệu</h4>
+                  <h4 className="font-bold text-sm">Quản Lý Quyền Truy Cập Đầy Đủ Kho Tài Liệu</h4>
                   <p className="text-[11px] text-slate-300">
-                    Cho phép Giáo viên thiện nguyện tải tài liệu lên và tải tài liệu về
+                    Duyệt yêu cầu hoặc cấp quyền tải lên & tải về cho Giáo viên thiện nguyện
                   </p>
                 </div>
               </div>
@@ -678,31 +752,37 @@ export function DocumentVaultSection({
                   value={permQuery}
                   onChange={(e) => setPermQuery(e.target.value)}
                   placeholder="Tìm Giáo viên thiện nguyện theo tên hoặc ID..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-2">
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
               {eligibleUsersForGrant.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-500">
                   Không có tài khoản Giáo viên thiện nguyện nào phù hợp.
-                  <br />
-                  <span className="text-[11px] text-slate-400">
-                    (Super Admin, Phó Super Admin và Admin mặc định đã có toàn quyền Kho tài liệu; Học viên và Thành viên không truy cập mục này.)
-                  </span>
                 </div>
               ) : (
                 eligibleUsersForGrant.map((u) => {
                   const granted = Boolean(u.docVaultApproved);
+                  const pending = !granted && u.vaultAccessRequest?.status === 'pending';
                   return (
                     <div
                       key={u.id}
-                      className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5"
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-2.5 ${
+                        pending ? 'bg-amber-50/70 border-amber-300' : 'bg-white border-slate-200'
+                      }`}
                     >
                       <div className="min-w-0">
-                        <p className="font-bold text-xs sm:text-sm text-slate-900 truncate">{u.name}</p>
-                        <p className="text-[11px] text-slate-500">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="font-bold text-sm text-slate-900 truncate">{u.name}</p>
+                          {pending && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                              Đang gửi yêu cầu
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500">
                           @{u.username} • {MEMBER_TYPE_LABELS[u.memberType] || 'Giáo viên thiện nguyện'}
                         </p>
                       </div>
@@ -716,7 +796,7 @@ export function DocumentVaultSection({
                         }`}
                       >
                         {granted ? <Check className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
-                        <span>{granted ? 'Đã cấp quyền' : 'Cấp quyền tải lên/về'}</span>
+                        <span>{granted ? 'Đã cấp quyền' : vt.approveBtn}</span>
                       </button>
                     </div>
                   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { RefreshCw, Sparkles, X } from 'lucide-react';
-import { APP_VERSION } from '../lib/constants';
+import { APP_VERSION, formatAppVersion } from '../lib/constants';
 
 const DEFERRED_UPDATE_KEY = 'nt_deferred_update_v1';
 
@@ -135,7 +135,7 @@ export function useAppUpdater({ onToast }) {
       }
 
       if (manual && onToast) {
-        onToast(`Bạn đang sử dụng phiên bản mới nhất (v${APP_VERSION}).`);
+        onToast(`Bạn đang sử dụng phiên bản mới nhất (${formatAppVersion(APP_VERSION)}).`);
       }
       return false;
     },
@@ -254,7 +254,7 @@ export function AppUpdateOverlay({
           </h2>
           <p className="text-xs text-slate-500 leading-relaxed">
             Ứng dụng sẽ tự động nâng cấp ngay trong app mà không cần tải lại
-            {availableVersion && availableVersion !== 'mới nhất' ? ` (v${availableVersion})` : ''}.
+            {availableVersion && availableVersion !== 'mới nhất' ? ` (${formatAppVersion(availableVersion)})` : ''}.
           </p>
         </div>
       </div>
@@ -280,8 +280,8 @@ export function AppUpdateOverlay({
                 Đã có phiên bản mới
               </h3>
               <p className="text-[11px] text-slate-500">
-                Hiện tại: v{APP_VERSION}
-                {availableVersion && availableVersion !== 'mới nhất' ? ` → Mới: v${availableVersion}` : ''}
+                Hiện tại: {formatAppVersion(APP_VERSION)}
+                {availableVersion && availableVersion !== 'mới nhất' ? ` → Mới: ${formatAppVersion(availableVersion)}` : ''}
               </p>
             </div>
           </div>

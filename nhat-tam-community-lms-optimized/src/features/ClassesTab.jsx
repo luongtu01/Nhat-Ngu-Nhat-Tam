@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Video, Clock, Lock, Users, Calendar } from 'lucide-react';
-import { SYSTEM_ROLES } from '../lib/constants';
+import { SYSTEM_ROLES, isSuperOrDeputy } from '../lib/constants';
 import { CLASS_SCHEDULES, getJstTimeInfo, isScheduleOpenNow } from '../lib/schedule';
 
 export function ClassesTab({
@@ -19,7 +19,16 @@ export function ClassesTab({
   }, []);
 
   const isAdmin = currentUser.systemRole !== SYSTEM_ROLES.NORMAL_USER;
+  const canSeeSampleClasses = isSuperOrDeputy(currentUser.systemRole);
   const getUserById = (id) => users.find((u) => u.id === id);
+
+  // Ẩn 2 lớp mẫu "N3A - Khóa 20" và "N2B - Khóa 18" đối với mọi tài khoản ngoại trừ Super Admin và Phó Super Admin
+  const visibleClasses = canSeeSampleClasses
+    ? classes
+    : classes.filter((c) => {
+        const label = `${c.code || ''} ${c.title || ''}`.trim().normalize('NFC').toLowerCase();
+        return !label.includes('n3a - khóa 20') && !label.includes('n2b - khóa 18');
+      });
 
   const jst = getJstTimeInfo(now);
   const mwfOpen = isScheduleOpenNow('mon_wed_fri', now);
@@ -29,12 +38,12 @@ export function ClassesTab({
     {
       meta: CLASS_SCHEDULES.mon_wed_fri,
       isOpen: mwfOpen,
-      classes: classes.filter((c) => (c.scheduleGroup || 'mon_wed_fri') === 'mon_wed_fri')
+      classes: visibleClasses.filter((c) => (c.scheduleGroup || 'mon_wed_fri') === 'mon_wed_fri')
     },
     {
       meta: CLASS_SCHEDULES.tue_thu_sat,
       isOpen: ttsOpen,
-      classes: classes.filter((c) => c.scheduleGroup === 'tue_thu_sat')
+      classes: visibleClasses.filter((c) => c.scheduleGroup === 'tue_thu_sat')
     }
   ];
 

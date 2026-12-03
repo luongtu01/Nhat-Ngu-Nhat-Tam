@@ -1,4 +1,13 @@
-export const APP_VERSION = 'sw01';
+export const APP_VERSION = 'Ver.sw01.1';
+
+// Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
+export function formatAppVersion(version) {
+  const raw = String(version || APP_VERSION).trim();
+  if (!raw || raw === 'mới nhất') return raw;
+  if (/^Ver\./i.test(raw)) return raw;
+  if (/^v?sw01/i.test(raw)) return raw.replace(/^v?sw01/i, 'Ver.sw01');
+  return raw.startsWith('v') ? raw : `Ver.${raw}`;
+}
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const LATEST_POLICY_VERSION = '2026.3';
 

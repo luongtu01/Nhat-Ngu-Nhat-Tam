@@ -74,6 +74,23 @@ export function AdminTab({
   const [broadcastText, setBroadcastText] = useState('');
   const [adminNotes, setAdminNotes] = useState({});
 
+  // Hộp thoại xác nhận trước khi Super Admin hoặc Phó Super Admin thay đổi Loại tài khoản / Phân quyền hệ thống
+  const [pendingRoleChange, setPendingRoleChange] = useState(null);
+
+  const handleConfirmPendingRoleChange = () => {
+    if (!pendingRoleChange) return;
+    const { user, field, newValue } = pendingRoleChange;
+    if (field === 'memberType') {
+      onAdminEditUser(user.id, {
+        memberType: newValue,
+        profileCompleted: true
+      });
+    } else if (field === 'systemRole') {
+      onUpdateSystemRole(user.id, newValue);
+    }
+    setPendingRoleChange(null);
+  };
+
   // --- PHÂN TÍCH TÀI KHOẢN BỊ BÁO CÁO & TÀI KHOẢN VI PHẠM ---
   const reportedUserIds = useMemo(() => {
     const ids = new Set();
@@ -399,12 +416,19 @@ export function AdminTab({
                 </label>
                 <select
                   value={u.memberType || 'member'}
-                  onChange={(e) =>
-                    onAdminEditUser(u.id, {
-                      memberType: e.target.value,
-                      profileCompleted: true
-                    })
-                  }
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    if (nextVal !== (u.memberType || 'member')) {
+                      setPendingRoleChange({
+                        user: u,
+                        field: 'memberType',
+                        fieldLabel: 'Loại tài khoản',
+                        oldLabel: MEMBER_TYPE_LABELS[u.memberType || 'member'] || 'Thành viên',
+                        newLabel: MEMBER_TYPE_LABELS[nextVal] || nextVal,
+                        newValue: nextVal
+                      });
+                    }
+                  }}
                   className="w-full font-semibold bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5 text-emerald-900"
                 >
                   <option value="member">Thành viên</option>
@@ -421,7 +445,19 @@ export function AdminTab({
               <select
                 value={u.systemRole}
                 disabled={lockedForViewer}
-                onChange={(e) => onUpdateSystemRole(u.id, e.target.value)}
+                onChange={(e) => {
+                  const nextRole = e.target.value;
+                  if (nextRole !== u.systemRole) {
+                    setPendingRoleChange({
+                      user: u,
+                      field: 'systemRole',
+                      fieldLabel: 'Phân quyền hệ thống',
+                      oldLabel: ROLE_META[u.systemRole]?.label || u.systemRole,
+                      newLabel: ROLE_META[nextRole]?.label || nextRole,
+                      newValue: nextRole
+                    });
+                  }
+                }}
                 className="w-full font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 disabled:opacity-55"
               >
                 <option value={SYSTEM_ROLES.NORMAL_USER}>Thành viên</option>
@@ -1401,6 +1437,75 @@ export function AdminTab({
               );
             })
           )}
+        </div>
+      )}
+      {/* Hộp thoại xác nhận trước khi Super Admin hoặc Phó Super Admin thay đổi Loại tài khoản / Phân quyền hệ thống */}
+      {pendingRoleChange && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[90] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận thay đổi quyền tài khoản
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng kiểm tra kỹ thông tin trước khi xác nhận
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingRoleChange(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <p className="text-slate-700">
+                Tài khoản: <strong className="text-slate-900">{pendingRoleChange.user.name}</strong>{' '}
+                <span className="text-slate-500">(@{pendingRoleChange.user.username})</span>
+              </p>
+              <p className="text-slate-700">
+                Mục thay đổi: <strong className="text-indigo-700">{pendingRoleChange.fieldLabel}</strong>
+              </p>
+              <div className="flex items-center gap-2 flex-wrap pt-1">
+                <span className="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-semibold text-xs">
+                  {pendingRoleChange.oldLabel}
+                </span>
+                <span className="font-bold text-slate-400">→</span>
+                <span className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                  {pendingRoleChange.newLabel}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingRoleChange(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPendingRoleChange}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận thay đổi
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

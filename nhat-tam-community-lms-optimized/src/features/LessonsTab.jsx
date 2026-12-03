@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Eye, FileText, BookOpen, Lock, Folder,
+  Eye, FileText, BookOpen, Lock,
   Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
 } from 'lucide-react';
 import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab } from '../lib/constants';
@@ -26,6 +26,8 @@ export function LessonsTab({
   onUploadVaultFile,
   onDeleteVaultFile,
   onToggleVaultPermission,
+  onRequestVaultAccess,
+  onRespondVaultRequest,
   onAddVocabTopic,
   onDeleteVocabTopic,
   onAddVocab,
@@ -204,7 +206,7 @@ export function LessonsTab({
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <Folder className="w-3.5 h-3.5" />
+                <span className="text-base leading-none" aria-hidden="true">📚</span>
                 <span>{t.lessons.vaultTab || 'Kho tài liệu'} ({(vaultFiles || []).length})</span>
               </button>
             )}
@@ -212,6 +214,7 @@ export function LessonsTab({
 
           {lessonsSubTab === 'vault' && canAccessVault ? (
             <DocumentVaultSection
+              t={t}
               currentUser={currentUser}
               users={users}
               vaultFolders={vaultFolders}
@@ -221,6 +224,8 @@ export function LessonsTab({
               onUploadVaultFile={onUploadVaultFile}
               onDeleteVaultFile={onDeleteVaultFile}
               onToggleVaultPermission={onToggleVaultPermission}
+              onRequestVaultAccess={onRequestVaultAccess}
+              onRespondVaultRequest={onRespondVaultRequest}
               showToast={showToast}
             />
           ) : canSeeLessons ? (

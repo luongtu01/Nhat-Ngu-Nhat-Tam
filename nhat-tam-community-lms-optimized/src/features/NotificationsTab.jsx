@@ -184,17 +184,19 @@ export function NotificationsTab({
                     <span className="text-[11px] text-slate-400">{t.notifications.readDone}</span>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onJumpToSource(n);
-                    }}
-                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeTheme?.softBtnClass || 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}
-                  >
-                    <span>{n.type === 'friend_chat' ? t.notifications.goToChat : t.notifications.goToCommunity}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </button>
+                  {!n.isAdminBroadcast && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onJumpToSource(n);
+                      }}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeTheme?.softBtnClass || 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}
+                    >
+                      <span>{n.type === 'friend_chat' ? t.notifications.goToChat : t.notifications.goToCommunity}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
               </article>
             );
