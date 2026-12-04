@@ -13,6 +13,9 @@ import {
 import { DEFAULT_THEME_ID, applyThemeMetaColor, getThemeById } from './lib/themes';
 import {
   getOsNotificationSupport,
+  hasInstalledAppOnDevice,
+  isStandalonePwa,
+  markAppInstalledOnDevice,
   requestOsNotificationPermission,
   showOsScreenNotification
 } from './lib/deviceNotifications';
