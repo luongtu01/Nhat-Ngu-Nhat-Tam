@@ -2504,8 +2504,7 @@ export default function App() {
               pendingFriendCount={pendingFriendCount}
               unreadNotificationCount={unreadNotificationCount}
               isAppInstalled={isAppInstalled}
-              isAppInstalled={isAppInstalled}
-          hasUpdateAvailable={updater.hasUpdateAvailable}
+              hasUpdateAvailable={updater.hasUpdateAvailable}
               checkingUpdate={updater.checking}
               onOpenProfile={setProfileUser}
               onOpenFriends={() => setFriendsModalState({ open: true, chatUserId: null })}
