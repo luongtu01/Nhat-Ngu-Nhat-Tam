@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.5';
+export const APP_VERSION = 'Ver.sw01.7';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -13,6 +13,7 @@ export const LATEST_POLICY_VERSION = '2026.3';
 
 export const SYSTEM_ROLES = {
   NORMAL_USER: 'normal_user',
+  DEPUTY_ADMIN: 'deputy_admin',
   ADMIN: 'admin',
   DEPUTY_SUPER_ADMIN: 'deputy_super_admin',
   SUPER_ADMIN: 'super_admin'
@@ -20,9 +21,10 @@ export const SYSTEM_ROLES = {
 
 export const ROLE_RANK = {
   normal_user: 0,
-  admin: 1,
-  deputy_super_admin: 2,
-  super_admin: 3
+  deputy_admin: 1,
+  admin: 2,
+  deputy_super_admin: 3,
+  super_admin: 4
 };
 
 export const ROLE_META = {
@@ -32,23 +34,29 @@ export const ROLE_META = {
     badgeClass: 'bg-slate-100 text-slate-700',
     description: 'Nhóm mặc định cho tài khoản mới (Thành viên, Học viên & Giáo viên thiện nguyện).'
   },
+  deputy_admin: {
+    label: 'Phó Admin',
+    shortLabel: 'Phó Admin',
+    badgeClass: 'bg-sky-100 text-sky-800',
+    description: 'Quản lý tất cả các bài đăng trên trang cộng đồng, sử dụng hashtag Thông báo, xóa tài khoản thành viên và xem Giáo án / Kho tài liệu.'
+  },
   admin: {
     label: 'Admin',
     shortLabel: 'Admin',
     badgeClass: 'bg-indigo-100 text-indigo-800',
-    description: 'Quản lý lớp học, xem Giáo án, truy cập & cấp quyền tải lên/xuống Kho tài liệu, tự xóa bài đăng của mình.'
+    description: 'Bao gồm toàn bộ quyền của Phó Admin (quản lý tất cả bài đăng cộng đồng), ghim bài đăng, quản lý lớp học, xem Giáo án & cấp quyền Kho tài liệu.'
   },
   deputy_super_admin: {
     label: 'Phó Super Admin',
     shortLabel: 'Phó Super Admin',
     badgeClass: 'bg-purple-100 text-purple-800',
-    description: 'Quản lý toàn bộ người dùng, thay đổi loại tài khoản & vai trò Admin/Phó Super Admin, cấp quyền Giáo án & Kho tài liệu, xóa bài đăng của tất cả người dùng.'
+    description: 'Quản lý toàn bộ người dùng, đặt lại mật khẩu, thay đổi tài khoản & vai trò, ghim & quản lý tất cả bài đăng, cấp quyền Giáo án & Kho tài liệu.'
   },
   super_admin: {
     label: 'Super Admin',
     shortLabel: 'Super Admin',
     badgeClass: 'bg-rose-100 text-rose-800',
-    description: 'Toàn quyền hệ thống: quản lý người dùng, thay đổi loại tài khoản & vai trò, cấp quyền Giáo án & Kho tài liệu, xóa quyền truy cập và xóa bài đăng của tất cả người dùng.'
+    description: 'Toàn quyền hệ thống: quản lý người dùng, đặt lại mật khẩu, xóa tài khoản, thay đổi tài khoản & vai trò, ghim & quản lý bài đăng, cấp quyền Giáo án & Kho tài liệu.'
   }
 };
 
@@ -117,11 +125,22 @@ export function isSuperOrDeputy(role) {
   return role === SYSTEM_ROLES.SUPER_ADMIN || role === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN;
 }
 
+// Phó Admin, Admin, Phó Super Admin, Super Admin
 export function isAnyAdminRole(role) {
   return role !== SYSTEM_ROLES.NORMAL_USER;
 }
 
-// Quyền xem mục Giáo án mẫu (Admin trở lên hoặc Giáo viên thiện nguyện được cấp quyền)
+// Quyền ghim bài đăng lên đầu trang cộng đồng: Super Admin, Phó Super Admin và Admin
+export function canUserPinPosts(user) {
+  if (!user) return false;
+  return (
+    user.systemRole === SYSTEM_ROLES.SUPER_ADMIN ||
+    user.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+    user.systemRole === SYSTEM_ROLES.ADMIN
+  );
+}
+
+// Quyền xem mục Giáo án mẫu (Phó Admin trở lên hoặc Giáo viên thiện nguyện được cấp quyền)
 export function canUserSeeLessons(user) {
   if (!user) return false;
   if (isAnyAdminRole(user.systemRole)) return true;
@@ -129,7 +148,7 @@ export function canUserSeeLessons(user) {
 }
 
 // Quyền NHÌN THẤY & TRUY CẬP Kho tài liệu:
-// Trừ tài khoản Học viên và tài khoản Thành viên (không phải Admin) ra, tất cả các loại tài khoản khác đều được xem & truy cập
+// Trừ tài khoản Học viên và tài khoản Thành viên (không phải Phó Admin/Admin) ra, tất cả các loại tài khoản khác đều được xem & truy cập
 export function canUserAccessDocumentVault(user) {
   if (!user) return false;
   if (isAnyAdminRole(user.systemRole)) return true;
@@ -145,7 +164,7 @@ export function canUserSeeMaterialsTab(user) {
 }
 
 // Quyền TẢI LÊN (upload) & TẢI XUỐNG (download) trong Kho tài liệu:
-// Super Admin, Phó Super Admin, Admin, hoặc tài khoản được cấp quyền (docVaultApproved) từ Super Admin / Phó Super Admin / Admin
+// Super Admin, Phó Super Admin, Admin, Phó Admin hoặc tài khoản được cấp quyền (docVaultApproved)
 export function canUserTransferVaultFiles(user) {
   if (!user) return false;
   if (isAnyAdminRole(user.systemRole)) return true;

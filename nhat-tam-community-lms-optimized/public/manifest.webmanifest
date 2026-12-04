@@ -2,7 +2,7 @@
   "name": "Nhật Ngữ Nhất Tâm - Cộng đồng",
   "short_name": "Nhất Tâm",
   "description": "Chia sẻ yêu thương - Nâng tầm tri thức. Cộng đồng học tiếng Nhật hoàn toàn miễn phí, Gia sư Ngọc Lâm & Luyện đề JLPT, 介護福祉士, 社会福祉士.",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#e11d48",

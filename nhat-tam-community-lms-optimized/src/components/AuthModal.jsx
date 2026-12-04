@@ -9,7 +9,7 @@ import { hashPassword } from '../lib/storage';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9]+$/;
-const FORGOT_PASSWORD_THRESHOLD = 5;
+const FORGOT_PASSWORD_THRESHOLD = 1;
 
 const ADMIN_FACEBOOK_URL = 'https://www.facebook.com/luongtu1st';
 const TEAM_FACEBOOK_URL = 'https://www.facebook.com/ThienNguyenNhatNguNhatTam';
@@ -61,7 +61,7 @@ export function AuthModal({
   const [successMsg, setSuccessMsg] = useState('');
 
   const a = t.auth;
-  const showForgotPasswordOption = wrongPasswordAttempts > FORGOT_PASSWORD_THRESHOLD;
+  const showForgotPasswordOption = wrongPasswordAttempts >= FORGOT_PASSWORD_THRESHOLD;
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -131,15 +131,16 @@ export function AuthModal({
       setError(lang === 'jp' ? '氏名を入力してください。' : lang === 'en' ? 'Please enter your full name.' : lang === 'zh' ? '请输入姓名。' : 'Vui lòng nhập Họ và tên.');
       return;
     }
-    if (!cleanId || cleanId.length < 3 || !VALID_ID_REGEX.test(cleanId)) {
+    const hasLetterAndNumber = /[a-zA-Z]/.test(cleanId) && /[0-9]/.test(cleanId);
+    if (!cleanId || cleanId.length < 6 || !VALID_ID_REGEX.test(cleanId) || !hasLetterAndNumber) {
       setError(
         lang === 'jp'
-          ? 'ユーザーIDは3文字以上の半角英数字のみで入力してください（例：ngoclam01）。'
+          ? 'ユーザーIDは6文字以上で、英字と数字の両方を含めてください（特殊文字不可・例：ngoclam01）。'
           : lang === 'en'
-            ? 'User ID must be at least 3 letters/numbers with no special characters (e.g. ngoclam01).'
+            ? 'User ID must be at least 6 characters and include both letters and numbers with no special characters (e.g. ngoclam01).'
             : lang === 'zh'
-              ? '用户 ID 至少需要 3 位英文字母或数字，不能包含特殊符号（如：ngoclam01）。'
-              : 'ID phải có tối thiểu 3 ký tự chữ không dấu hoặc số, không chứa ký tự đặc biệt (VD: ngoclam01).'
+              ? '用户 ID 至少需要 6 位字符，必须同时包含字母和数字，不能包含特殊符号（如：ngoclam01）。'
+              : 'ID phải có tối thiểu 6 ký tự, bao gồm cả chữ và số, không chứa ký tự đặc biệt (vd: ngoclam01).'
       );
       return;
     }
@@ -540,10 +541,11 @@ export function AuthModal({
                       <input
                         type="text"
                         required
+                        minLength={6}
                         value={registerId}
                         onChange={(e) => setRegisterId(e.target.value.replace(/[^a-zA-Z0-9]/g, ''))}
-                        placeholder="ngoclam01"
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                        placeholder="vd: ngoclam01"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm placeholder:text-slate-300/75 placeholder:font-normal focus:ring-2 focus:ring-rose-500 focus:outline-none"
                       />
                     </div>
                   </div>

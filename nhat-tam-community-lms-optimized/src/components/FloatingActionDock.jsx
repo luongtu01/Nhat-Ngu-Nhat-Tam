@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { YELLOW_SMILEY_ICONS } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
+import { SponsorAdsModal } from './SponsorAdsModal';
 
 export function FloatingActionDock({
   t,
@@ -41,6 +42,7 @@ export function FloatingActionDock({
   const [chatListTab, setChatListTab] = useState('friends');
   const [msgText, setMsgText] = useState('');
   const [showEmojiBar, setShowEmojiBar] = useState(false);
+  const [showAdsModal, setShowAdsModal] = useState(false);
 
   useEffect(() => {
     if (!openPanel) return undefined;
@@ -812,8 +814,21 @@ export function FloatingActionDock({
         </div>
       )}
 
-      {/* 2 NÚT NỔI: 🌐 THÔNG BÁO (60%) & 💬 CHAT (50%) */}
+      {/* 3 NÚT NỔI: ♥️ XEM QUẢNG CÁO (50%), 🌐 THÔNG BÁO (60%) & 💬 CHAT (50%) */}
       <div className="flex flex-col items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            onChangeOpenPanel(null);
+            setShowAdsModal(true);
+          }}
+          aria-label={t.sponsorAds?.buttonLabel || 'Xem quảng cáo ủng hộ Nhất Tâm'}
+          title={t.sponsorAds?.buttonLabel || 'Xem quảng cáo ủng hộ Nhất Tâm'}
+          className="relative w-12 h-12 rounded-full border backdrop-blur-xs shadow-lg flex items-center justify-center active:scale-95 transition bg-rose-600/50 hover:bg-rose-600/80 border-rose-400/50"
+        >
+          <span className="text-xl leading-none select-none" aria-hidden="true">♥️</span>
+        </button>
+
         <button
           type="button"
           onClick={handleToggleNotifications}
@@ -856,6 +871,12 @@ export function FloatingActionDock({
           )}
         </button>
       </div>
+
+      <SponsorAdsModal
+        open={showAdsModal}
+        onClose={() => setShowAdsModal(false)}
+        t={t}
+      />
     </div>
   );
 }

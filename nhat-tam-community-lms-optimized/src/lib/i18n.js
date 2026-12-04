@@ -72,11 +72,11 @@ export const TRANSLATIONS = {
       fullNamePlaceholder: 'Nhập họ và tên của bạn',
       genderLabel: 'Giới tính',
       genders: { Nam: 'Nam', 'Nữ': 'Nữ', 'Khác': 'Khác' },
-      idHint: '(Không chứa ký tự đặc biệt, ví dụ: ngoclam01)',
+      idHint: '(tối thiểu 6 ký tự, bao gồm cả chữ và số. Không chứa ký tự đặc biệt)',
       createBtn: 'Tạo tài khoản mới',
       showPasswordAria: 'Hiện mật khẩu',
       hidePasswordAria: 'Ẩn mật khẩu',
-      forgotPasswordBtn: 'Tôi quên mật khẩu',
+      forgotPasswordBtn: 'Quên mật khẩu',
       forgotSupportTitle: 'Hỗ Trợ Lấy Lại Mật Khẩu',
       forgotSupportDesc: 'Hãy kết nối trực tiếp qua Facebook với Admin để được xác minh và hỗ trợ khôi phục mật khẩu nhanh chóng.',
       forgotAdminDirectTitle: 'Admin Thiện Nguyện Nhật Ngữ Nhất Tâm (Admin Lương Tú)',
@@ -98,11 +98,14 @@ export const TRANSLATIONS = {
       commentsCount: 'Bình luận',
       commentPlaceholder: 'Viết bình luận...',
       tags: {
-        qa: 'Hỏi đáp',
+        qa: 'Hỏi & đáp',
         notice: 'Thông báo',
-        jlptTip: 'Mẹo JLPT',
-        shakai: '社会福祉士',
-        kaigo: '介護福祉士'
+        jlptTip: 'JLPT',
+        shakai: '社会',
+        kaigo: '介護',
+        createTopicOption: '+ (Tạo chủ đề mới)',
+        newTopicPlaceholder: 'Nhập tên chủ đề mới...',
+        addTopicBtn: 'Thêm'
       }
     },
     groups: {
@@ -292,6 +295,15 @@ export const TRANSLATIONS = {
       desc: 'Vui lòng kiểm tra kỹ thông tin bên dưới trước khi xác nhận thay đổi:',
       confirmBtn: 'Xác nhận thay đổi'
     },
+    sponsorAds: {
+      buttonLabel: 'Xem quảng cáo ủng hộ Nhất Tâm',
+      confirmTitle: 'Bạn có muốn xem quảng cáo không?',
+      confirmDesc: 'Với mỗi lượt xem quảng cáo của bạn, thì bên phía công ty quảng cáo sẽ trả (vài xu ~ 0.1 $) kinh phí duy trì video quảng cáo đó cho Nhất Tâm. Giúp cho Tập thể Admin Nhất Tâm có thêm động lực, để duy trì và phát triển Cộng đồng Thiện Nguyện Nhật Ngữ Nhất Tâm',
+      agreeBtn: 'Đồng ý',
+      backBtn: 'Quay trở lại',
+      playerTitle: 'Video Quảng Cáo Tài Trợ Nhất Tâm',
+      emptyNotice: 'Đang chờ cập nhật quảng cáo mới'
+    },
     logoutModal: {
       title: 'Xác nhận đăng xuất',
       message: 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản',
@@ -393,11 +405,11 @@ export const TRANSLATIONS = {
       fullNamePlaceholder: 'お名前を入力してください',
       genderLabel: '性別',
       genders: { Nam: '男性', 'Nữ': '女性', 'Khác': 'その他' },
-      idHint: '（半角英数字のみ・記号不可。例：ngoclam01）',
+      idHint: '（6文字以上、英字と数字の両方を含む・特殊文字不可）',
       createBtn: 'アカウントを作成',
       showPasswordAria: 'パスワードを表示',
       hidePasswordAria: 'パスワードを隠す',
-      forgotPasswordBtn: 'パスワードを忘れた方',
+      forgotPasswordBtn: 'パスワードをお忘れですか',
       forgotSupportTitle: 'パスワード再設定サポート',
       forgotSupportDesc: 'Facebookから管理者へ直接ご連絡いただければ、確認のうえ速やかにサポートいたします。',
       forgotAdminDirectTitle: '一心日本語ボランティア会 管理者（Admin Lương Tú）',
@@ -419,11 +431,14 @@ export const TRANSLATIONS = {
       commentsCount: '件のコメント',
       commentPlaceholder: 'コメントを入力...',
       tags: {
-        qa: '質問・相談',
+        qa: '質問＆回答',
         notice: 'お知らせ',
-        jlptTip: 'JLPT対策',
-        shakai: '社会福祉士',
-        kaigo: '介護福祉士'
+        jlptTip: 'JLPT',
+        shakai: '社会',
+        kaigo: '介護',
+        createTopicOption: '+（新しいテーマを作成）',
+        newTopicPlaceholder: '新しいテーマ名を入力...',
+        addTopicBtn: '追加'
       }
     },
     groups: {
@@ -613,6 +628,15 @@ export const TRANSLATIONS = {
       desc: '以下の変更内容をご確認のうえ確定してください：',
       confirmBtn: '変更を確定する'
     },
+    sponsorAds: {
+      buttonLabel: '広告を視聴して一心を応援',
+      confirmTitle: '広告動画を視聴しますか？',
+      confirmDesc: '広告を1回ご視聴いただくごとに、広告会社より数セント（約0.1ドル）の運営支援金が一心へ支払われ、管理チームが一心日本語ボランティアコミュニティを継続・発展させる大きな原動力になります。',
+      agreeBtn: '同意する',
+      backBtn: '戻る',
+      playerTitle: '一心スポンサー広告動画',
+      emptyNotice: '新しい広告の更新をお待ちください'
+    },
     logoutModal: {
       title: 'ログアウトの確認',
       message: '次のアカウントからログアウトしてもよろしいですか？',
@@ -714,11 +738,11 @@ export const TRANSLATIONS = {
       fullNamePlaceholder: 'Enter your full name',
       genderLabel: 'Gender',
       genders: { Nam: 'Male', 'Nữ': 'Female', 'Khác': 'Other' },
-      idHint: '(Letters and numbers only, no special characters, e.g. ngoclam01)',
+      idHint: '(at least 6 characters, including both letters and numbers; no special characters)',
       createBtn: 'Create Account',
       showPasswordAria: 'Show password',
       hidePasswordAria: 'Hide password',
-      forgotPasswordBtn: 'I forgot my password',
+      forgotPasswordBtn: 'Forgot password',
       forgotSupportTitle: 'Password Recovery Support',
       forgotSupportDesc: 'Reach out directly to our Admins via Facebook for prompt assistance with recovering your account.',
       forgotAdminDirectTitle: 'Nhat Tam Volunteer Japanese Admin (Admin Lương Tú)',
@@ -740,11 +764,14 @@ export const TRANSLATIONS = {
       commentsCount: 'Comments',
       commentPlaceholder: 'Write a comment...',
       tags: {
-        qa: 'Q&A',
-        notice: 'Announcement',
-        jlptTip: 'JLPT Tips',
-        shakai: 'Social Worker',
-        kaigo: 'Care Worker'
+        qa: 'Q & A',
+        notice: 'Notice',
+        jlptTip: 'JLPT',
+        shakai: '社会',
+        kaigo: '介護',
+        createTopicOption: '+ (Create new topic)',
+        newTopicPlaceholder: 'Enter new topic name...',
+        addTopicBtn: 'Add'
       }
     },
     groups: {
@@ -934,6 +961,15 @@ export const TRANSLATIONS = {
       desc: 'Please review the details below before confirming this change:',
       confirmBtn: 'Confirm Change'
     },
+    sponsorAds: {
+      buttonLabel: 'Watch Sponsor Ads',
+      confirmTitle: 'Would you like to watch an advertisement?',
+      confirmDesc: 'For each advertisement you watch, the advertising partner pays a small contribution (~$0.10) to support Nhat Tam, motivating the Nhat Tam Admin Team to sustain and grow the Volunteer Japanese Community.',
+      agreeBtn: 'Agree',
+      backBtn: 'Go Back',
+      playerTitle: 'Nhat Tam Sponsor Video Ads',
+      emptyNotice: 'Waiting for new advertisements to be updated'
+    },
     logoutModal: {
       title: 'Confirm Sign Out',
       message: 'Are you sure you want to sign out of',
@@ -1035,11 +1071,11 @@ export const TRANSLATIONS = {
       fullNamePlaceholder: '请输入您的姓名',
       genderLabel: '性别',
       genders: { Nam: '男', 'Nữ': '女', 'Khác': '其他' },
-      idHint: '（仅限英文字母和数字，不含特殊符号，如：ngoclam01）',
+      idHint: '（至少 6 位字符，须同时包含字母和数字，不含特殊符号）',
       createBtn: '创建账号',
       showPasswordAria: '显示密码',
       hidePasswordAria: '隐藏密码',
-      forgotPasswordBtn: '我忘记了密码',
+      forgotPasswordBtn: '忘记密码',
       forgotSupportTitle: '找回密码支持',
       forgotSupportDesc: '请通过 Facebook 直接联系管理员，我们将尽快为您核实并协助找回密码。',
       forgotAdminDirectTitle: '一心日语志愿社管理员（Admin Lương Tú）',
@@ -1063,9 +1099,12 @@ export const TRANSLATIONS = {
       tags: {
         qa: '问答',
         notice: '公告',
-        jlptTip: 'JLPT技巧',
-        shakai: '社会福祉士',
-        kaigo: '介护福祉士'
+        jlptTip: 'JLPT',
+        shakai: '社会',
+        kaigo: '介護',
+        createTopicOption: '+（创建新话题）',
+        newTopicPlaceholder: '输入新话题名称...',
+        addTopicBtn: '添加'
       }
     },
     groups: {
@@ -1254,6 +1293,15 @@ export const TRANSLATIONS = {
       title: '确认更改账号权限',
       desc: '确认更改前请仔细核对以下信息：',
       confirmBtn: '确认修改'
+    },
+    sponsorAds: {
+      buttonLabel: '观看广告支持一心',
+      confirmTitle: '您想观看广告吗？',
+      confirmDesc: '您每观看一次广告，广告合作方都会向一心支付少量维护经费（约 0.1 美元），帮助一心管理团队更有动力维持和发展一心日语志愿社区。',
+      agreeBtn: '同意',
+      backBtn: '返回',
+      playerTitle: '一心赞助广告视频',
+      emptyNotice: '正在等待更新新广告'
     },
     logoutModal: {
       title: '确认退出登录',

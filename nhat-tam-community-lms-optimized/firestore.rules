@@ -12,7 +12,7 @@ service cloud.firestore {
                     && request.resource.data.name.size() <= 100;
       allow update: if (!('avatarUrl' in request.resource.data) || (request.resource.data.avatarUrl is string && request.resource.data.avatarUrl.size() <= 200000))
                     && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100));
-      allow delete: if false;
+      allow delete: if true;
     }
 
     // 1b. Kho lưu trữ ảnh Avatar vĩnh viễn
@@ -20,7 +20,7 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if request.resource.data.avatarUrl is string
                             && request.resource.data.avatarUrl.size() <= 200000;
-      allow delete: if false;
+      allow delete: if true;
     }
 
     // 1c. Kho lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn
@@ -31,7 +31,7 @@ service cloud.firestore {
                             && request.resource.data.name.size() <= 100
                             && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 1000))
                             && (!('studyGoal' in request.resource.data) || (request.resource.data.studyGoal is string && request.resource.data.studyGoal.size() <= 300));
-      allow delete: if false;
+      allow delete: if true;
     }
 
     // 2. Bài đăng cộng đồng chung

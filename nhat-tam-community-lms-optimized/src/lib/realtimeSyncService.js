@@ -87,6 +87,21 @@ export async function syncUserPresence(userId, isOnline) {
   }
 }
 
+export async function deleteUserFromFirestore(userId) {
+  if (!isFirebaseConfigured || !db || !userId) return false;
+  try {
+    await Promise.allSettled([
+      deleteDoc(doc(db, 'users', userId)),
+      deleteDoc(doc(db, 'profiles', userId)),
+      deleteDoc(doc(db, 'avatars', userId))
+    ]);
+    return true;
+  } catch (err) {
+    console.error('[Sync] deleteUserFromFirestore:', err);
+    return false;
+  }
+}
+
 export function subscribeUsersFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, 'users'), limit(500));

@@ -1,33 +1,31 @@
-import React, { useState, useRef, useEffect, memo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, memo } from 'react';
 import {
   Send, MessageSquare, User, Trash2, Smile,
-  HeartHandshake, Users, UserPlus, Loader2,
+  HeartHandshake, UserPlus, Loader2,
   AlertCircle, Image as ImageIcon, X
 } from 'lucide-react';
 import {
   MEMBER_TYPE_BADGE_CLASS,
   POST_REACTION_ICONS,
-  SYSTEM_ROLES,
+  canUserPinPosts,
   getMemberTypeLabel,
-  isSuperOrDeputy
+  isAnyAdminRole
 } from '../lib/constants';
 import {
   IMAGE_LIMITS, getImageQuotaStatus, processAndModerateImage, recordUploadedImages
 } from '../lib/imageUtils';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
+import { loadLocalState, saveLocalState } from '../lib/storage';
 
 function getCommunityRoleLabel(user, fallbackBadge, t) {
-  if (
-    user?.systemRole === SYSTEM_ROLES.SUPER_ADMIN ||
-    user?.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
-    user?.systemRole === SYSTEM_ROLES.ADMIN
-  ) {
+  if (user && isAnyAdminRole(user.systemRole)) {
     return 'Admin';
   }
   if (
     fallbackBadge === 'Super Admin' ||
     fallbackBadge === 'Phó Super Admin' ||
     fallbackBadge === 'Admin Học vụ' ||
+    fallbackBadge === 'Phó Admin' ||
     fallbackBadge === 'Admin'
   ) {
     return 'Admin';
@@ -38,7 +36,15 @@ function getCommunityRoleLabel(user, fallbackBadge, t) {
   return t?.common?.member || fallbackBadge || 'Thành viên';
 }
 
-// Memoize từng bài viết để khi user khác online/offline hoặc reload trang không gây giật, rung, lag trên bài viết đang đọc
+function getDisplayPostTag(rawTag, ft) {
+  if (!rawTag || rawTag === 'Hỏi & đáp' || rawTag === 'Hỏi đáp') return ft.tags.qa;
+  if (rawTag === 'Thông báo') return ft.tags.notice;
+  if (rawTag === 'JLPT' || rawTag === 'Mẹo JLPT') return ft.tags.jlptTip;
+  if (rawTag === '社会' || rawTag === '社会福祉士') return ft.tags.shakai;
+  if (rawTag === '介護' || rawTag === '介護福祉士') return ft.tags.kaigo;
+  return rawTag;
+}
+
 const PostCard = memo(function PostCard({
   post,
   authorObj,
@@ -59,6 +65,7 @@ const PostCard = memo(function PostCard({
   onChangeCommentInput,
   onSubmitComment,
   onDeletePost,
+  onTogglePinPost,
   onToggleReaction,
   onOpenChatWithUser,
   onSendFriendRequest,
@@ -67,10 +74,9 @@ const PostCard = memo(function PostCard({
 }) {
   const displayAuthorName = authorObj?.name || post.author || 'Thành viên';
   const isAdminAuthor =
-    authorObj?.systemRole === SYSTEM_ROLES.SUPER_ADMIN ||
-    authorObj?.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
-    authorObj?.systemRole === SYSTEM_ROLES.ADMIN ||
-    post.roleBadge === 'Admin';
+    (authorObj && isAnyAdminRole(authorObj.systemRole)) ||
+    post.roleBadge === 'Admin' ||
+    post.roleBadge === 'Phó Admin';
   const memberTypeKey = authorObj?.memberType || '';
   const memberTypeLabel = memberTypeKey ? getMemberTypeLabel(memberTypeKey, t) : '';
   const displayBadge = getCommunityRoleLabel(authorObj, post.roleBadge, t);
@@ -80,7 +86,12 @@ const PostCard = memo(function PostCard({
   const isOwnPost =
     post.authorId === currentUser.id ||
     (Boolean(post.authorUsername) && post.authorUsername === currentUser.username);
-  const allowDelete = isSuperOrDeputy(currentUser.systemRole) || isOwnPost;
+  // Phó Admin, Admin, Phó Super Admin, Super Admin có quyền quản lý / xóa tất cả bài đăng trên Cộng đồng
+  const allowDelete = isAnyAdminRole(currentUser.systemRole) || isOwnPost;
+  // Chỉ Super Admin, Phó Super Admin và Admin mới có quyền ghim bài đăng lên đầu trang Cộng đồng
+  const allowPin = canUserPinPosts(currentUser);
+  const isPinned = Boolean(post.pinned);
+
   const reactions = post.reactions || {};
   const comments = Array.isArray(post.comments) ? post.comments : [];
   const images = Array.isArray(post.images) ? post.images : [];
@@ -91,7 +102,21 @@ const PostCard = memo(function PostCard({
   });
 
   return (
-    <article id={`post-${post.id}`} className={`rounded-2xl p-4 shadow-xs border space-y-3 ${cardCls}`}>
+    <article
+      id={`post-${post.id}`}
+      className={`rounded-2xl p-4 shadow-xs border space-y-3 ${
+        isPinned ? 'ring-2 ring-amber-400/80 border-amber-300 bg-amber-50/30' : cardCls
+      }`}
+    >
+      {isPinned && (
+        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-amber-200/80 text-[11px] font-extrabold text-amber-800">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true">📌</span>
+            <span>Bài đăng được ghim lên đầu trang</span>
+          </span>
+        </div>
+      )}
+
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5 min-w-0">
           <button
@@ -144,8 +169,8 @@ const PostCard = memo(function PostCard({
                   {displayBadge}
                 </span>
               )}
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                #{post.tag}
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                #{getDisplayPostTag(post.tag, ft)}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">{post.time}</p>
@@ -173,6 +198,22 @@ const PostCard = memo(function PostCard({
                 <UserPlus className="w-3.5 h-3.5" />
               </button>
             )
+          )}
+
+          {allowPin && onTogglePinPost && (
+            <button
+              type="button"
+              onClick={() => onTogglePinPost(post.id)}
+              title={isPinned ? 'Bỏ ghim bài đăng' : 'Ghim bài đăng lên đầu trang'}
+              aria-label={isPinned ? 'Bỏ ghim bài đăng' : 'Ghim bài đăng lên đầu trang'}
+              className={`p-1.5 rounded-lg text-xs leading-none transition ${
+                isPinned
+                  ? 'bg-amber-200/90 ring-1 ring-amber-400 shadow-2xs'
+                  : 'opacity-70 hover:opacity-100 hover:bg-amber-50'
+              }`}
+            >
+              📌
+            </button>
           )}
 
           {allowDelete && (
@@ -355,6 +396,8 @@ const PostCard = memo(function PostCard({
   );
 });
 
+const CREATE_NEW_TOPIC_VALUE = '__CREATE_NEW_TOPIC__';
+
 export const FeedTab = memo(function FeedTab({
   t,
   activeTheme,
@@ -364,21 +407,26 @@ export const FeedTab = memo(function FeedTab({
   postsSyncError = '',
   users,
   currentUser,
-  pendingFriendCount,
   acceptedFriendIds,
   onAddPost,
   onDeletePost,
+  onTogglePinPost,
   onToggleReaction,
   onAddComment,
   onRecordViolation,
-  onOpenFriendsModal,
   onOpenChatWithUser,
   onSendFriendRequest,
   onViewProfile,
   showToast
 }) {
   const [newPostText, setNewPostText] = useState('');
-  const [newPostTag, setNewPostTag] = useState('Hỏi đáp');
+  const [newPostTag, setNewPostTag] = useState('Hỏi & đáp');
+  const [customTopics, setCustomTopics] = useState(() =>
+    loadLocalState(`nt_custom_post_topics_v1_${currentUser.id}`, [])
+  );
+  const [showNewTopicInput, setShowNewTopicInput] = useState(false);
+  const [newTopicName, setNewTopicName] = useState('');
+
   const [pendingImages, setPendingImages] = useState([]);
   const [checkingImages, setCheckingImages] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
@@ -389,6 +437,11 @@ export const FeedTab = memo(function FeedTab({
 
   const imageInputRef = useRef(null);
   const ft = t.feed;
+  const canUseNoticeHashtag = isAnyAdminRole(currentUser.systemRole);
+
+  useEffect(() => {
+    setCustomTopics(loadLocalState(`nt_custom_post_topics_v1_${currentUser.id}`, []));
+  }, [currentUser.id]);
 
   // Khi user nhấn thông báo trong mục "Từ bạn bè", cuộn thẳng tới bài đăng gốc hoặc bình luận gốc và làm nổi bật
   useEffect(() => {
@@ -408,10 +461,65 @@ export const FeedTab = memo(function FeedTab({
     return () => clearTimeout(timer);
   }, [feedFocusTarget]);
 
+  // Sắp xếp bài đăng: các bài được ghim (pinned: true) luôn đứng đầu trang Cộng đồng
+  const sortedPosts = useMemo(() => {
+    const pinned = [];
+    const unpinned = [];
+    (posts || []).forEach((p) => {
+      if (p?.pinned) pinned.push(p);
+      else unpinned.push(p);
+    });
+    pinned.sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
+    return [...pinned, ...unpinned];
+  }, [posts]);
+
+  const allAvailableCustomTopics = useMemo(() => {
+    const builtInSet = new Set([
+      'Hỏi & đáp', 'Hỏi đáp', 'Thông báo', 'JLPT', 'Mẹo JLPT',
+      '社会', '社会福祉士', '介護', '介護福祉士'
+    ]);
+    const merged = new Set(Array.isArray(customTopics) ? customTopics : []);
+    (posts || []).forEach((p) => {
+      if (p?.tag && !builtInSet.has(p.tag)) {
+        merged.add(p.tag);
+      }
+    });
+    return Array.from(merged);
+  }, [customTopics, posts]);
+
   const primaryBtn = activeTheme?.primaryBtnClass || 'bg-rose-600 hover:bg-rose-700 text-white';
   const cardCls = activeTheme?.cardClass || 'bg-white/95 border-slate-200';
   const bannerCls = activeTheme?.bannerClass || 'bg-gradient-to-br from-red-700 via-rose-700 to-amber-600 text-white';
   const badgeCls = activeTheme?.accentBadgeClass || 'bg-rose-50 text-rose-700 border-rose-200';
+
+  const handleTagSelectChange = (e) => {
+    const val = e.target.value;
+    if (val === CREATE_NEW_TOPIC_VALUE) {
+      setShowNewTopicInput(true);
+      setNewTopicName('');
+      return;
+    }
+    if (val === 'Thông báo' && !canUseNoticeHashtag) {
+      return;
+    }
+    setNewPostTag(val);
+    setShowNewTopicInput(false);
+  };
+
+  const handleCreateCustomTopic = () => {
+    const cleaned = newTopicName.trim().replace(/^#+/, '').slice(0, 40);
+    if (!cleaned) return;
+    if (cleaned === 'Thông báo' && !canUseNoticeHashtag) {
+      if (showToast) showToast('Hashtag "Thông báo" chỉ dành cho Phó Admin trở lên.');
+      return;
+    }
+    const nextList = Array.from(new Set([...(customTopics || []), cleaned]));
+    setCustomTopics(nextList);
+    saveLocalState(`nt_custom_post_topics_v1_${currentUser.id}`, nextList);
+    setNewPostTag(cleaned);
+    setNewTopicName('');
+    setShowNewTopicInput(false);
+  };
 
   const handleSelectImages = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -468,12 +576,15 @@ export const FeedTab = memo(function FeedTab({
     e.preventDefault();
     if ((!newPostText.trim() && pendingImages.length === 0) || submittingPost || checkingImages) return;
 
+    const safeTag =
+      newPostTag === 'Thông báo' && !canUseNoticeHashtag ? 'Hỏi & đáp' : newPostTag;
+
     const quota = getImageQuotaStatus(currentUser.id);
     const finalImages = pendingImages.slice(0, Math.min(IMAGE_LIMITS.MAX_PER_POST, quota.remainingNow));
 
     setSubmittingPost(true);
     try {
-      const ok = await onAddPost(newPostText.trim(), newPostTag, finalImages);
+      const ok = await onAddPost(newPostText.trim(), safeTag, finalImages);
       if (ok !== false) {
         if (finalImages.length > 0) {
           recordUploadedImages(currentUser.id, finalImages.length);
@@ -544,7 +655,7 @@ export const FeedTab = memo(function FeedTab({
         </p>
       </section>
 
-      {/* Khung đăng bài + Chia sẻ hình ảnh */}
+      {/* Khung đăng bài + Chọn chủ đề + Tạo chủ đề mới + Chia sẻ hình ảnh */}
       <form onSubmit={handleSubmitPost} className={`rounded-2xl p-4 shadow-xs border space-y-2.5 ${cardCls}`}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <button
@@ -568,17 +679,64 @@ export const FeedTab = memo(function FeedTab({
           </button>
 
           <select
-            value={newPostTag}
-            onChange={(e) => setNewPostTag(e.target.value)}
-            className="text-xs bg-slate-100 rounded-lg px-2 py-1 text-slate-700"
+            value={showNewTopicInput ? CREATE_NEW_TOPIC_VALUE : newPostTag}
+            onChange={handleTagSelectChange}
+            className="text-xs font-semibold bg-slate-100 rounded-lg px-2.5 py-1.5 text-slate-800 border border-slate-200"
           >
-            <option value="Hỏi đáp">{ft.tags.qa}</option>
-            <option value="Thông báo">{ft.tags.notice}</option>
-            <option value="Mẹo JLPT">{ft.tags.jlptTip}</option>
-            <option value="社会福祉士">{ft.tags.shakai}</option>
-            <option value="介護福祉士">{ft.tags.kaigo}</option>
+            <option value="Hỏi & đáp">{ft.tags.qa}</option>
+            {canUseNoticeHashtag && (
+              <option value="Thông báo">{ft.tags.notice}</option>
+            )}
+            <option value="JLPT">{ft.tags.jlptTip}</option>
+            <option value="社会">{ft.tags.shakai}</option>
+            <option value="介護">{ft.tags.kaigo}</option>
+            {allAvailableCustomTopics.map((ct) => (
+              <option key={ct} value={ct}>
+                {ct}
+              </option>
+            ))}
+            <option value={CREATE_NEW_TOPIC_VALUE}>
+              {ft.tags.createTopicOption || '+ (Tạo chủ đề mới)'}
+            </option>
           </select>
         </div>
+
+        {/* Ô nhập tên chủ đề mới khi user chọn "+ (Tạo chủ đề mới)" */}
+        {showNewTopicInput && (
+          <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center gap-2">
+            <input
+              type="text"
+              maxLength={40}
+              value={newTopicName}
+              onChange={(e) => setNewTopicName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCreateCustomTopic();
+                }
+              }}
+              placeholder={ft.tags.newTopicPlaceholder || 'Nhập tên chủ đề mới...'}
+              className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              type="button"
+              onClick={handleCreateCustomTopic}
+              className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0"
+            >
+              {ft.tags.addTopicBtn || 'Thêm'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowNewTopicInput(false);
+                setNewTopicName('');
+              }}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold shrink-0"
+            >
+              {t.common.cancel}
+            </button>
+          </div>
+        )}
 
         <textarea
           rows={3}
@@ -647,19 +805,19 @@ export const FeedTab = memo(function FeedTab({
         </div>
       </form>
 
-      {/* Danh sách bài viết (chỉ hiện loading ở lần nạp đầu tiên khi posts rỗng -> chống giật/rung hoàn toàn) */}
-      {postsLoading && posts.length === 0 ? (
+      {/* Danh sách bài viết (bài ghim 📌 luôn hiển thị ở đầu trang Cộng đồng) */}
+      {postsLoading && sortedPosts.length === 0 ? (
         <div className={`rounded-2xl p-8 border flex flex-col items-center justify-center gap-2 text-xs text-slate-500 ${cardCls}`}>
           <Loader2 className="w-6 h-6 text-rose-600 animate-spin" />
           <span>{t.common.loading}</span>
         </div>
-      ) : posts.length === 0 ? (
+      ) : sortedPosts.length === 0 ? (
         <div className={`rounded-2xl p-8 border text-center space-y-1.5 ${cardCls}`}>
           <p className="font-bold text-sm text-slate-800">{ft.emptyTitle}</p>
           <p className="text-xs text-slate-500">{ft.emptyDesc}</p>
         </div>
       ) : (
-        posts.map((post) => {
+        sortedPosts.map((post) => {
           const authorObj = users.find(
             (u) =>
               (post.authorId && u.id === post.authorId) ||
@@ -687,6 +845,7 @@ export const FeedTab = memo(function FeedTab({
               onChangeCommentInput={handleChangeCommentInput}
               onSubmitComment={handleComment}
               onDeletePost={onDeletePost}
+              onTogglePinPost={onTogglePinPost}
               onToggleReaction={onToggleReaction}
               onOpenChatWithUser={onOpenChatWithUser}
               onSendFriendRequest={onSendFriendRequest}

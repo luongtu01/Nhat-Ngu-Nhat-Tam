@@ -4,7 +4,7 @@ import {
   RefreshCw, Check, Edit3, Trash2, ShieldAlert, Eye, ArrowLeft,
   Smartphone, Users, Video, GraduationCap
 } from 'lucide-react';
-import { APP_VERSION, formatAppVersion } from '../lib/constants';
+import { APP_VERSION, formatAppVersion, isAnyAdminRole } from '../lib/constants';
 import { APP_THEMES, FONT_SIZE_OPTIONS, getThemeById } from '../lib/themes';
 import {
   getOsNotificationSupport, isIosDevice, requestOsNotificationPermission,
@@ -551,11 +551,17 @@ export function SettingsModal({
                                 onChange={(e) => setEditTag(e.target.value)}
                                 className="text-xs bg-slate-100 rounded-lg px-2 py-1 text-slate-700"
                               >
-                                <option value="Hỏi đáp">{t.feed.tags.qa}</option>
-                                <option value="Thông báo">{t.feed.tags.notice}</option>
-                                <option value="Mẹo JLPT">{t.feed.tags.jlptTip}</option>
-                                <option value="社会福祉士">{t.feed.tags.shakai}</option>
-                                <option value="介護福祉士">{t.feed.tags.kaigo}</option>
+                                <option value="Hỏi & đáp">{t.feed.tags.qa}</option>
+                                {isAnyAdminRole(currentUser.systemRole) && (
+                                  <option value="Thông báo">{t.feed.tags.notice}</option>
+                                )}
+                                <option value="JLPT">{t.feed.tags.jlptTip}</option>
+                                <option value="社会">{t.feed.tags.shakai}</option>
+                                <option value="介護">{t.feed.tags.kaigo}</option>
+                                {editTag &&
+                                  !['Hỏi & đáp', 'Hỏi đáp', 'Thông báo', 'JLPT', 'Mẹo JLPT', '社会', '社会福祉士', '介護', '介護福祉士'].includes(editTag) && (
+                                    <option value={editTag}>{editTag}</option>
+                                  )}
                               </select>
                             </div>
                             <textarea

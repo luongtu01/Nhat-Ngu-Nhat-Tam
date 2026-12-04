@@ -8,7 +8,7 @@ import {
 import { TRANSLATIONS } from './lib/i18n';
 import {
   LATEST_POLICY_VERSION, ROLE_META, SYSTEM_ROLES,
-  canUserSeeMaterialsTab, canUserTransferVaultFiles, isAnyAdminRole, isSuperOrDeputy, normalizeRole
+  canUserPinPosts, canUserSeeMaterialsTab, canUserTransferVaultFiles, isAnyAdminRole, isSuperOrDeputy, normalizeRole
 } from './lib/constants';
 import { DEFAULT_THEME_ID, applyThemeMetaColor, getThemeById } from './lib/themes';
 import {
@@ -20,7 +20,7 @@ import {
   showOsScreenNotification
 } from './lib/deviceNotifications';
 import {
-  clearAuthSession, loadAuthSession, loadLocalState,
+  clearAuthSession, hashPassword, loadAuthSession, loadLocalState,
   saveAuthSession, saveLocalState
 } from './lib/storage';
 import { isFirebaseConfigured } from './lib/firebase';
@@ -56,14 +56,17 @@ import {
   subscribePosts,
   updatePostInFirestore,
   deletePostFromFirestore,
+  deleteAllPostsByAuthorInFirestore,
   computeSingleUserReactionMap,
   setSinglePostReactionInFirestore,
-  addCommentToFirestore
+  addCommentToFirestore,
+  togglePinPostInFirestore
 } from './lib/postsService';
 import {
   isUserOnlineNow,
   saveUserToFirestore,
   updateUserInFirestore,
+  deleteUserFromFirestore,
   syncUserPresence,
   subscribeUsersFromFirestore,
   saveFriendRequestToFirestore,
@@ -1697,7 +1700,9 @@ export default function App() {
           content,
           images,
           reactions: {},
-          comments: []
+          comments: [],
+          pinned: false,
+          pinnedAt: 0
         };
         setPosts((prev) => [post, ...prev]);
         showToast('✓ ' + t.feed.postBtn);
@@ -1762,7 +1767,7 @@ export default function App() {
       const isOwner =
         target.authorId === currentUser.id ||
         (target.authorUsername && target.authorUsername === currentUser.username);
-      if (!isSuperOrDeputy(currentUser.systemRole) && !isOwner) return;
+      if (!isAnyAdminRole(currentUser.systemRole) && !isOwner) return;
 
       if (isFirebaseConfigured) {
         try {
@@ -1778,6 +1783,33 @@ export default function App() {
       showToast('✓ ' + t.common.delete);
     },
     [currentUser, posts, showToast, t.common.delete]
+  );
+
+  // Ghim / bỏ ghim bài đăng lên đầu trang Cộng đồng (chỉ Super Admin, Phó Super Admin và Admin)
+  const handleTogglePinPost = useCallback(
+    async (postId) => {
+      if (!currentUser || !canUserPinPosts(currentUser)) return;
+      const target = posts.find((p) => p.id === postId);
+      if (!target) return;
+      const nextPinned = !target.pinned;
+      const nextPinnedAt = nextPinned ? Date.now() : 0;
+
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId ? { ...p, pinned: nextPinned, pinnedAt: nextPinnedAt } : p
+        )
+      );
+
+      if (isFirebaseConfigured) {
+        try {
+          await togglePinPostInFirestore(postId, nextPinned);
+        } catch (err) {
+          console.error('[Firestore] togglePinPost:', err);
+        }
+      }
+      showToast(nextPinned ? '📌 Đã ghim bài đăng lên đầu trang Cộng đồng!' : 'Đã bỏ ghim bài đăng.');
+    },
+    [currentUser, posts, showToast]
   );
 
   // Mỗi user CHỈ giữ 1 icon tương tác trên bài viết; chọn icon khác tự xóa icon cũ & thay bằng icon mới
@@ -2272,6 +2304,79 @@ export default function App() {
     [currentUser, users, showToast]
   );
 
+  // Đặt lại mật khẩu cho user (♻️) — Chỉ Super Admin & Phó Super Admin
+  const handleAdminResetPassword = useCallback(
+    async (targetUid, newPlainPassword) => {
+      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) return;
+      const target = users.find((u) => u.id === targetUid);
+      if (!target || target.id === currentUser.id) return;
+      if (
+        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
+        target.systemRole === SYSTEM_ROLES.SUPER_ADMIN
+      ) {
+        return;
+      }
+
+      const cleanedPwd = String(newPlainPassword || '123456').trim();
+      if (cleanedPwd.length < 6) return;
+
+      const passwordHash = await hashPassword(cleanedPwd);
+      const nowMs = Date.now();
+      const patch = {
+        passwordHash,
+        fallbackPlainB64: '',
+        passwordUpdatedAt: nowMs,
+        profileUpdatedAt: nowMs
+      };
+      const updatedUser = { ...target, ...patch };
+      setUsers((prev) => prev.map((u) => (u.id === targetUid ? updatedUser : u)));
+      await persistProfilePermanently(updatedUser, patch);
+      showToast(`♻️ Đã đặt lại mật khẩu cho ${target.name} (@${target.username})!`);
+    },
+    [currentUser, users, showToast]
+  );
+
+  // Xóa tài khoản user khỏi hệ thống (🗑️) — Chỉ Super Admin & Phó Admin
+  const handleAdminDeleteUser = useCallback(
+    async (targetUid) => {
+      if (!currentUser) return;
+      const isSuper = currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+      const isDeputyAdminRole = currentUser.systemRole === SYSTEM_ROLES.DEPUTY_ADMIN;
+      if (!isSuper && !isDeputyAdminRole) return;
+
+      const target = users.find((u) => u.id === targetUid);
+      if (!target || target.id === currentUser.id) return;
+      if (target.systemRole === SYSTEM_ROLES.SUPER_ADMIN) return;
+      if (isDeputyAdminRole && target.systemRole !== SYSTEM_ROLES.NORMAL_USER) return;
+
+      const targetUsername = (target.username || '').toLowerCase();
+      setUsers((prev) => prev.filter((u) => u.id !== targetUid));
+      setPosts((prev) =>
+        prev.filter(
+          (p) =>
+            p.authorId !== targetUid &&
+            (!targetUsername || (p.authorUsername || '').toLowerCase() !== targetUsername)
+        )
+      );
+      if (profileMapRef.current && profileMapRef.current[targetUid]) {
+        const nextProfiles = { ...profileMapRef.current };
+        delete nextProfiles[targetUid];
+        profileMapRef.current = nextProfiles;
+      }
+      if (avatarMapRef.current && avatarMapRef.current[targetUid]) {
+        const nextAvatars = { ...avatarMapRef.current };
+        delete nextAvatars[targetUid];
+        avatarMapRef.current = nextAvatars;
+      }
+      await Promise.allSettled([
+        deleteUserFromFirestore(targetUid),
+        deleteAllPostsByAuthorInFirestore(targetUid, target.username || '')
+      ]);
+      showToast(`🗑️ Đã xóa tài khoản ${target.name} (@${target.username}) và toàn bộ bài đăng liên quan khỏi hệ thống.`);
+    },
+    [currentUser, users, showToast]
+  );
+
   const handleSendSystemBroadcast = useCallback(
     (messageText) => {
       if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
@@ -2603,6 +2708,7 @@ export default function App() {
               acceptedFriendIds={acceptedFriendIds}
               onAddPost={handleAddPost}
               onDeletePost={handleDeletePost}
+              onTogglePinPost={handleTogglePinPost}
               onToggleReaction={handleToggleReaction}
               onAddComment={handleAddComment}
               onRecordViolation={handleRecordViolation}
@@ -2705,6 +2811,8 @@ export default function App() {
               onToggleClassMember={handleToggleClassMember}
               onUpdateSystemRole={handleUpdateSystemRole}
               onAdminEditUser={handleAdminEditUser}
+              onAdminResetPassword={handleAdminResetPassword}
+              onAdminDeleteUser={handleAdminDeleteUser}
               onToggleLessonAccess={handleToggleLessonAccess}
               onToggleVaultPermission={handleToggleVaultPermission}
               onToggleUserAccess={handleToggleUserAccess}

@@ -11,15 +11,36 @@ export function isAndroidDevice() {
   return /Android/i.test(navigator.userAgent || '');
 }
 
-const PWA_INSTALLED_STORAGE_KEY = 'nt_pwa_installed_v1';
+const PWA_SESSION_KEY = 'nt_running_as_pwa_session_v1';
 
+// Kiểm tra chính xác phiên hiện tại đang chạy trong App đã cài lên màn hình chính (iOS PWA / Android WebAPK)
+// hay đang mở bằng trình duyệt web thông thường (Chrome, Safari, Cốc Cốc, Samsung Internet...)
 export function isStandalonePwa() {
   if (typeof window === 'undefined') return false;
   try {
-    if (window.navigator?.standalone === true) return true;
-    if (window.matchMedia?.('(display-mode: standalone)')?.matches === true) return true;
-    if (window.matchMedia?.('(display-mode: fullscreen)')?.matches === true) return true;
-    if (typeof document !== 'undefined' && document.referrer?.startsWith('android-app://')) return true;
+    if (window.navigator?.standalone === true) {
+      sessionStorage.setItem(PWA_SESSION_KEY, '1');
+      return true;
+    }
+    if (
+      window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches === true ||
+      window.matchMedia?.('(display-mode: minimal-ui)')?.matches === true
+    ) {
+      sessionStorage.setItem(PWA_SESSION_KEY, '1');
+      return true;
+    }
+    if (typeof document !== 'undefined' && document.referrer?.startsWith('android-app://')) {
+      sessionStorage.setItem(PWA_SESSION_KEY, '1');
+      return true;
+    }
+    if (window.location?.search?.includes('source=pwa')) {
+      sessionStorage.setItem(PWA_SESSION_KEY, '1');
+      return true;
+    }
+    if (sessionStorage.getItem(PWA_SESSION_KEY) === '1') {
+      return true;
+    }
   } catch {
     // Bỏ qua
   }
@@ -28,22 +49,14 @@ export function isStandalonePwa() {
 
 export function markAppInstalledOnDevice() {
   try {
-    localStorage.setItem(PWA_INSTALLED_STORAGE_KEY, '1');
+    sessionStorage.setItem(PWA_SESSION_KEY, '1');
   } catch {
-    // Bỏ qua nếu trình duyệt chặn storage
+    // Bỏ qua
   }
 }
 
 export function hasInstalledAppOnDevice() {
-  if (isStandalonePwa()) {
-    markAppInstalledOnDevice();
-    return true;
-  }
-  try {
-    return localStorage.getItem(PWA_INSTALLED_STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return isStandalonePwa();
 }
 
 export function getOsNotificationSupport() {

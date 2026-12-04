@@ -2,6 +2,7 @@ import {
   collection,
   addDoc,
   deleteDoc,
+  getDocs,
   doc,
   updateDoc,
   arrayUnion,
@@ -106,6 +107,8 @@ export async function createPost(author, tag, content, meta = {}) {
     images,
     reactions: {},
     comments: [],
+    pinned: false,
+    pinnedAt: 0,
     createdAt: serverTimestamp()
   });
 
@@ -140,6 +143,8 @@ export function subscribePosts(callback, onError) {
           images: Array.isArray(data.images) ? data.images.slice(0, 2) : [],
           reactions: data.reactions && typeof data.reactions === 'object' ? data.reactions : {},
           comments: Array.isArray(data.comments) ? data.comments : [],
+          pinned: Boolean(data.pinned),
+          pinnedAt: typeof data.pinnedAt === 'number' ? data.pinnedAt : 0,
           createdAt: data.createdAt || null,
           time: formatFirestoreTime(data.createdAt)
         };
@@ -180,4 +185,37 @@ export async function addCommentToFirestore(postId, comment) {
   await updateDoc(doc(db, POSTS_COLLECTION, postId), {
     comments: arrayUnion(comment)
   });
+}
+
+export async function togglePinPostInFirestore(postId, nextPinned) {
+  if (!isFirebaseConfigured || !db || !postId) return;
+  await updateDoc(doc(db, POSTS_COLLECTION, postId), {
+    pinned: Boolean(nextPinned),
+    pinnedAt: nextPinned ? Date.now() : 0
+  });
+}
+
+export async function deleteAllPostsByAuthorInFirestore(authorId, authorUsername = '') {
+  if (!isFirebaseConfigured || !db) return;
+  if (!authorId && !authorUsername) return;
+  try {
+    const snap = await getDocs(collection(db, POSTS_COLLECTION));
+    const deletions = [];
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() || {};
+      const matchById = Boolean(authorId) && data.authorId === authorId;
+      const matchByUsername =
+        Boolean(authorUsername) &&
+        Boolean(data.authorUsername) &&
+        data.authorUsername.toLowerCase() === authorUsername.toLowerCase();
+      if (matchById || matchByUsername) {
+        deletions.push(deleteDoc(doc(db, POSTS_COLLECTION, docSnap.id)));
+      }
+    });
+    if (deletions.length > 0) {
+      await Promise.allSettled(deletions);
+    }
+  } catch (err) {
+    console.error('[Firestore] Lỗi deleteAllPostsByAuthorInFirestore:', err);
+  }
 }

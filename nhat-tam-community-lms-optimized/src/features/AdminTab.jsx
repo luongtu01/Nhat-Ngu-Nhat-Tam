@@ -25,6 +25,8 @@ export function AdminTab({
   onToggleClassMember,
   onUpdateSystemRole,
   onAdminEditUser,
+  onAdminResetPassword,
+  onAdminDeleteUser,
   onToggleLessonAccess,
   onToggleVaultPermission,
   onToggleUserAccess,
@@ -37,6 +39,7 @@ export function AdminTab({
   const isSuperAdmin = currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
   const isDeputySuperAdmin = currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN;
   const isRegularAdmin = currentUser.systemRole === SYSTEM_ROLES.ADMIN;
+  const isDeputyAdmin = currentUser.systemRole === SYSTEM_ROLES.DEPUTY_ADMIN;
   const canManageAccounts = isSuperOrDeputy(currentUser.systemRole);
 
   // Điều hướng 4 phân khu chính trong tab Quản trị
@@ -74,8 +77,71 @@ export function AdminTab({
   const [broadcastText, setBroadcastText] = useState('');
   const [adminNotes, setAdminNotes] = useState({});
 
-  // Hộp thoại xác nhận trước khi Super Admin hoặc Phó Super Admin thay đổi Loại tài khoản / Phân quyền hệ thống
+  // Hộp thoại xác nhận trước khi thay đổi Tài khoản / Vai trò, Đặt lại mật khẩu (♻️) hoặc Xóa tài khoản (🗑️)
   const [pendingRoleChange, setPendingRoleChange] = useState(null);
+  const [pendingPasswordReset, setPendingPasswordReset] = useState(null);
+  const [resetNewPassword, setResetNewPassword] = useState('123456');
+  const [pendingDeleteUser, setPendingDeleteUser] = useState(null);
+  // Hộp thoại xác nhận trước khi bấm "Cấp Giáo án", "Cấp quyền Kho tài liệu", "Khóa quyền truy cập"
+  const [pendingUserAction, setPendingUserAction] = useState(null);
+
+  const openUserActionConfirm = (targetUser, actionType) => {
+    if (!targetUser) return;
+    if (actionType === 'lesson') {
+      const currentlyApproved = Boolean(targetUser.lessonAccessApproved);
+      setPendingUserAction({
+        user: targetUser,
+        actionType: 'lesson',
+        title: currentlyApproved ? 'Xác nhận thu hồi quyền Giáo án' : 'Xác nhận cấp quyền Giáo án',
+        desc: currentlyApproved
+          ? 'Bạn có chắc chắn muốn thu hồi quyền xem Giáo án của tài khoản này không?'
+          : 'Bạn có chắc chắn muốn cấp quyền xem Giáo án cho tài khoản này không?',
+        confirmLabel: currentlyApproved ? 'Xác nhận thu hồi' : 'Xác nhận cấp quyền',
+        btnClass: 'bg-indigo-600 hover:bg-indigo-700 text-white'
+      });
+    } else if (actionType === 'vault') {
+      const currentlyApproved = Boolean(targetUser.docVaultApproved);
+      setPendingUserAction({
+        user: targetUser,
+        actionType: 'vault',
+        title: currentlyApproved
+          ? 'Xác nhận thu hồi quyền Kho tài liệu'
+          : 'Xác nhận cấp quyền Kho tài liệu',
+        desc: currentlyApproved
+          ? 'Bạn có chắc chắn muốn thu hồi quyền tải lên / tải về Kho tài liệu của tài khoản này không?'
+          : 'Bạn có chắc chắn muốn cấp quyền tải lên / tải về Kho tài liệu cho tài khoản này không?',
+        confirmLabel: currentlyApproved ? 'Xác nhận thu hồi' : 'Xác nhận cấp quyền',
+        btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white'
+      });
+    } else if (actionType === 'access') {
+      const isRevoked = targetUser.accessStatus === 'revoked';
+      setPendingUserAction({
+        user: targetUser,
+        actionType: 'access',
+        title: isRevoked ? 'Xác nhận mở khóa tài khoản' : 'Xác nhận khóa quyền truy cập',
+        desc: isRevoked
+          ? 'Bạn có chắc chắn muốn mở khóa quyền truy cập hệ thống cho tài khoản này không?'
+          : 'Bạn có chắc chắn muốn khóa quyền truy cập hệ thống của tài khoản này không?',
+        confirmLabel: isRevoked ? 'Xác nhận mở khóa' : 'Xác nhận khóa',
+        btnClass: isRevoked
+          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+          : 'bg-rose-600 hover:bg-rose-700 text-white'
+      });
+    }
+  };
+
+  const handleConfirmPendingUserAction = () => {
+    if (!pendingUserAction) return;
+    const { user, actionType } = pendingUserAction;
+    if (actionType === 'lesson' && onToggleLessonAccess) {
+      onToggleLessonAccess(user.id);
+    } else if (actionType === 'vault' && onToggleVaultPermission) {
+      onToggleVaultPermission(user.id);
+    } else if (actionType === 'access' && onToggleUserAccess) {
+      onToggleUserAccess(user.id);
+    }
+    setPendingUserAction(null);
+  };
 
   const handleConfirmPendingRoleChange = () => {
     if (!pendingRoleChange) return;
@@ -89,6 +155,22 @@ export function AdminTab({
       onUpdateSystemRole(user.id, newValue);
     }
     setPendingRoleChange(null);
+  };
+
+  const handleConfirmPasswordReset = async (e) => {
+    e.preventDefault();
+    if (!pendingPasswordReset || !onAdminResetPassword) return;
+    const cleanedPwd = resetNewPassword.trim() || '123456';
+    if (cleanedPwd.length < 6) return;
+    await onAdminResetPassword(pendingPasswordReset.id, cleanedPwd);
+    setPendingPasswordReset(null);
+    setResetNewPassword('123456');
+  };
+
+  const handleConfirmDeleteUser = async () => {
+    if (!pendingDeleteUser || !onAdminDeleteUser) return;
+    await onAdminDeleteUser(pendingDeleteUser.id);
+    setPendingDeleteUser(null);
   };
 
   // --- PHÂN TÍCH TÀI KHOẢN BỊ BÁO CÁO & TÀI KHOẢN VI PHẠM ---
@@ -186,12 +268,14 @@ export function AdminTab({
       },
       {
         id: 'admin',
-        title: 'Admin',
-        subtitle: 'Điều phối lớp học & học vụ',
+        title: 'Phó / Admin',
+        subtitle: 'Quản lý cộng đồng & lớp học',
         headerClass: 'bg-indigo-50 border-indigo-200 text-indigo-950',
         countBadge: 'bg-indigo-600 text-white',
         borderClass: 'border-indigo-200',
-        items: matchedUsers.filter((u) => u.systemRole === SYSTEM_ROLES.ADMIN)
+        items: matchedUsers.filter(
+          (u) => u.systemRole === SYSTEM_ROLES.ADMIN || u.systemRole === SYSTEM_ROLES.DEPUTY_ADMIN
+        )
       },
       {
         id: 'super',
@@ -331,6 +415,14 @@ export function AdminTab({
     const canEditTarget = !(isDeputySuperAdmin && isTargetSuper);
     const canRevokeThisUser =
       !isSelf && !isLastActiveSuper && !(isDeputySuperAdmin && isTargetSuper);
+    const canResetPassword =
+      (isSuperAdmin || isDeputySuperAdmin) && !isSelf && !(isDeputySuperAdmin && isTargetSuper);
+    const canDeleteAccount =
+      (isSuperAdmin || isDeputyAdmin) &&
+      !isSelf &&
+      !isTargetSuper &&
+      !isLastActiveSuper &&
+      !(isDeputyAdmin && u.systemRole !== SYSTEM_ROLES.NORMAL_USER);
     const isVolunteerTeacher =
       u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher';
 
@@ -406,13 +498,13 @@ export function AdminTab({
           )}
         </div>
 
-        {/* Khu vực thao tác mở rộng: đổi quyền, sửa thông tin, cấp Giáo án, khóa tài khoản */}
+        {/* Khu vực thao tác mở rộng: đổi Tài khoản, Vai trò, Sửa, Đặt lại mật khẩu ♻️, Xóa tài khoản 🗑️ */}
         {isExpanded && (
           <div className="pt-2.5 border-t border-slate-100 space-y-2 text-[11px]">
             {canEditTarget && (
               <div>
                 <label className="block text-[10px] font-bold text-slate-500 mb-1">
-                  Loại tài khoản
+                  Tài khoản
                 </label>
                 <select
                   value={u.memberType || 'member'}
@@ -422,7 +514,7 @@ export function AdminTab({
                       setPendingRoleChange({
                         user: u,
                         field: 'memberType',
-                        fieldLabel: 'Loại tài khoản',
+                        fieldLabel: 'Tài khoản',
                         oldLabel: MEMBER_TYPE_LABELS[u.memberType || 'member'] || 'Thành viên',
                         newLabel: MEMBER_TYPE_LABELS[nextVal] || nextVal,
                         newValue: nextVal
@@ -440,7 +532,7 @@ export function AdminTab({
 
             <div>
               <label className="block text-[10px] font-bold text-slate-500 mb-1">
-                Phân quyền hệ thống
+                Vai trò
               </label>
               <select
                 value={u.systemRole}
@@ -451,7 +543,7 @@ export function AdminTab({
                     setPendingRoleChange({
                       user: u,
                       field: 'systemRole',
-                      fieldLabel: 'Phân quyền hệ thống',
+                      fieldLabel: 'Vai trò',
                       oldLabel: ROLE_META[u.systemRole]?.label || u.systemRole,
                       newLabel: ROLE_META[nextRole]?.label || nextRole,
                       newValue: nextRole
@@ -461,6 +553,7 @@ export function AdminTab({
                 className="w-full font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 disabled:opacity-55"
               >
                 <option value={SYSTEM_ROLES.NORMAL_USER}>Thành viên</option>
+                <option value={SYSTEM_ROLES.DEPUTY_ADMIN}>Phó Admin</option>
                 <option value={SYSTEM_ROLES.ADMIN}>Admin</option>
                 <option value={SYSTEM_ROLES.DEPUTY_SUPER_ADMIN}>Phó Super Admin</option>
                 {isSuperAdmin && (
@@ -483,11 +576,38 @@ export function AdminTab({
                 </button>
               )}
 
+              {canResetPassword && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetNewPassword('123456');
+                    setPendingPasswordReset(u);
+                  }}
+                  title="Đặt lại mật khẩu cho người dùng"
+                  className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold transition"
+                >
+                  <span aria-hidden="true">♻️</span>
+                  <span>Đặt lại MK</span>
+                </button>
+              )}
+
+              {canDeleteAccount && (
+                <button
+                  type="button"
+                  onClick={() => setPendingDeleteUser(u)}
+                  title="Xóa tài khoản user khỏi hệ thống"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white font-extrabold transition shadow-2xs"
+                >
+                  <span aria-hidden="true">🗑️</span>
+                  <span>Xóa tài khoản</span>
+                </button>
+              )}
+
               {isVolunteerTeacher && !isRevoked && (
                 <>
                   <button
                     type="button"
-                    onClick={() => onToggleLessonAccess(u.id)}
+                    onClick={() => openUserActionConfirm(u, 'lesson')}
                     className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg font-bold transition ${
                       u.lessonAccessApproved
                         ? 'bg-indigo-100 text-indigo-800 hover:bg-indigo-200'
@@ -500,7 +620,7 @@ export function AdminTab({
                   {onToggleVaultPermission && (
                     <button
                       type="button"
-                      onClick={() => onToggleVaultPermission(u.id)}
+                      onClick={() => openUserActionConfirm(u, 'vault')}
                       className={`w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg font-bold transition ${
                         u.docVaultApproved
                           ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
@@ -517,7 +637,7 @@ export function AdminTab({
               {canRevokeThisUser && (
                 <button
                   type="button"
-                  onClick={() => onToggleUserAccess(u.id)}
+                  onClick={() => openUserActionConfirm(u, 'access')}
                   className={`w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg font-bold transition ${
                     isRevoked
                       ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
@@ -605,7 +725,7 @@ export function AdminTab({
       ? userColumns
       : userColumns.filter((col) => col.id === focusedColumn);
 
-  if (!isSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin) {
+  if (!isSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin && !isDeputyAdmin) {
     return null;
   }
 
@@ -728,43 +848,123 @@ export function AdminTab({
         <div className="space-y-4">
           {!canManageAccounts ? (
             <div className="space-y-4">
+              {/* Khu vực dành riêng cho Phó Admin: Xóa tài khoản user bằng nút 🗑️ màu đỏ đậm */}
+              {isDeputyAdmin && (
+                <div className="bg-white/95 rounded-2xl p-5 border border-slate-200 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg" aria-hidden="true">🗑️</span>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-sm">
+                        Quản lý & Xóa tài khoản Thành viên (Phó Admin)
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Phó Admin có quyền xóa tài khoản Thành viên vi phạm khỏi hệ thống (hiển thị hộp thoại xác nhận trước khi xóa).
+                      </p>
+                    </div>
+                  </div>
+                  <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                    {users
+                      .filter((u) => u.id !== currentUser.id && u.systemRole === SYSTEM_ROLES.NORMAL_USER)
+                      .map((u) => (
+                        <div key={u.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 truncate">{u.name}</p>
+                            <p className="text-[11px] text-slate-500">
+                              @{u.username} • {MEMBER_TYPE_LABELS[u.memberType || 'member'] || 'Thành viên'}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteUser(u)}
+                            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-extrabold transition"
+                          >
+                            <span aria-hidden="true">🗑️</span>
+                            <span>Xóa tài khoản</span>
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Khu vực dành cho Admin: Cấp quyền Kho tài liệu */}
+              {isRegularAdmin && (
+                <div className="bg-white/95 rounded-2xl p-5 border border-slate-200 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Folder className="w-5 h-5 text-indigo-600" />
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-sm">
+                        Cấp quyền tải lên / tải xuống Kho tài liệu (Admin)
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Admin có thể cấp hoặc thu hồi quyền tải lên và tải về trong Kho tài liệu đối với Giáo viên thiện nguyện.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {users
+                      .filter((u) => u.accessStatus !== 'revoked' && u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher')
+                      .map((u) => (
+                        <div key={u.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 truncate">{u.name}</p>
+                            <p className="text-[11px] text-slate-500">@{u.username} • Giáo viên thiện nguyện</p>
+                          </div>
+                          {onToggleVaultPermission && (
+                            <button
+                              type="button"
+                              onClick={() => openUserActionConfirm(u, 'vault')}
+                              className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold transition ${
+                                u.docVaultApproved
+                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                  : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                              }`}
+                            >
+                              <Folder className="w-3.5 h-3.5" />
+                              <span>{u.docVaultApproved ? 'Đã cấp quyền' : 'Cấp quyền Kho tài liệu'}</span>
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Khu vực quản lý tất cả bài đăng trên trang Cộng đồng (Dành cho Phó Admin & Admin) */}
               <div className="bg-white/95 rounded-2xl p-5 border border-slate-200 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Folder className="w-5 h-5 text-indigo-600" />
+                <div className="flex items-center justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm">
-                      Cấp quyền tải lên / tải xuống Kho tài liệu (Dành cho Admin)
+                      Quản lý bài đăng trên trang Cộng đồng ({posts.length})
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Admin có thể cấp hoặc thu hồi quyền tải lên và tải về trong Kho tài liệu đối với Giáo viên thiện nguyện. (Chỉ Super Admin & Phó Super Admin được thay đổi loại tài khoản / vai trò.)
+                      Phó Admin và Admin có toàn quyền kiểm tra và xóa bất kỳ bài đăng nào trên trang Cộng đồng.
                     </p>
                   </div>
                 </div>
-                <div className="divide-y divide-slate-100">
-                  {users
-                    .filter((u) => u.accessStatus !== 'revoked' && u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher')
-                    .map((u) => (
-                      <div key={u.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate">{u.name}</p>
-                          <p className="text-[11px] text-slate-500">@{u.username} • Giáo viên thiện nguyện</p>
+                <div className="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+                  {posts.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-slate-400">Chưa có bài đăng nào.</p>
+                  ) : (
+                    posts.map((p) => (
+                      <div key={p.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-slate-900">
+                            {p.author} <span className="text-slate-400 font-normal">• #{p.tag} • {p.time}</span>
+                          </p>
+                          <p className="text-slate-700 line-clamp-2 mt-0.5 break-words">{p.content}</p>
                         </div>
-                        {onToggleVaultPermission && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleVaultPermission(u.id)}
-                            className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold transition ${
-                              u.docVaultApproved
-                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                            }`}
-                          >
-                            <Folder className="w-3.5 h-3.5" />
-                            <span>{u.docVaultApproved ? 'Đã cấp quyền' : 'Cấp quyền Kho tài liệu'}</span>
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => onDeletePost(p.id)}
+                          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa bài</span>
+                        </button>
                       </div>
-                    ))}
+                    ))
+                  )}
                 </div>
               </div>
             </div>
@@ -1503,6 +1703,197 @@ export function AdminTab({
                 className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
               >
                 Xác nhận thay đổi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Hộp thoại xác nhận Đặt lại mật khẩu (♻️) — Chỉ Super Admin & Phó Super Admin */}
+      {pendingPasswordReset && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleConfirmPasswordReset}
+            className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">
+                  ♻️
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận đặt lại mật khẩu
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Đặt lại mật khẩu đăng nhập mới cho thành viên
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingPasswordReset(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs sm:text-sm">
+              <p className="text-slate-700">
+                Tài khoản: <strong className="text-slate-900">{pendingPasswordReset.name}</strong>{' '}
+                <span className="text-slate-500">(@{pendingPasswordReset.username})</span>
+              </p>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Mật khẩu mới (tối thiểu 6 ký tự):
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={6}
+                  value={resetNewPassword}
+                  onChange={(e) => setResetNewPassword(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingPasswordReset(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận đặt lại
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận Xóa tài khoản user (🗑️) — Chỉ Super Admin & Phó Admin */}
+      {pendingDeleteUser && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-red-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-red-100 text-red-800 flex items-center justify-center text-xl shrink-0">
+                  🗑️
+                </div>
+                <div>
+                  <h4 className="font-bold text-red-900 text-sm sm:text-base">
+                    Xác nhận xóa tài khoản khỏi hệ thống
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Hành động này sẽ xóa vĩnh viễn tài khoản người dùng
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteUser(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-red-50/70 border border-red-200 space-y-1.5 text-xs sm:text-sm text-red-950">
+              <p>
+                Bạn có chắc chắn muốn xóa tài khoản{' '}
+                <strong>{pendingDeleteUser.name}</strong> (@{pendingDeleteUser.username}) ra khỏi hệ thống không?
+              </p>
+              <p className="text-xs text-red-700">
+                Sau khi xóa, người dùng này sẽ không thể đăng nhập lại bằng tài khoản cũ.
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteUser(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteUser}
+                className="flex-1 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Hộp thoại xác nhận trước khi Cấp Giáo án / Cấp quyền Kho tài liệu / Khóa quyền truy cập */}
+      {pendingUserAction && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    {pendingUserAction.title}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng xác nhận trước khi thực hiện thao tác này
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingUserAction(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+              <p className="text-slate-700">
+                Tài khoản: <strong className="text-slate-900">{pendingUserAction.user.name}</strong>{' '}
+                <span className="text-slate-500">(@{pendingUserAction.user.username})</span>
+              </p>
+              <p className="text-slate-700 leading-relaxed">{pendingUserAction.desc}</p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingUserAction(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPendingUserAction}
+                className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${pendingUserAction.btnClass}`}
+              >
+                {pendingUserAction.confirmLabel}
               </button>
             </div>
           </div>
