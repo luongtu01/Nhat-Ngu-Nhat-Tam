@@ -144,7 +144,7 @@ export function NotificationsTab({
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-extrabold text-sm text-slate-900">
-                          {n.headline || 'Bạn có tin mới'}
+                          {!n.headline || n.headline === 'Bạn có tin mới' ? t.notifications.newHeadline : n.headline}
                         </span>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badgeClass}`}>
                           {meta.label}
@@ -184,7 +184,7 @@ export function NotificationsTab({
                     <span className="text-[11px] text-slate-400">{t.notifications.readDone}</span>
                   )}
 
-                  {!n.isAdminBroadcast && (
+                  {(!n.isAdminBroadcast || Boolean(n.relatedPostId)) && (
                     <button
                       type="button"
                       onClick={(e) => {

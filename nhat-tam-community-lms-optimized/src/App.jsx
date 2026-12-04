@@ -288,6 +288,7 @@ export default function App() {
 
   // Modals
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [isAppInstalled, setIsAppInstalled] = useState(() => hasInstalledAppOnDevice());
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
   const [showMobileInstallModal, setShowMobileInstallModal] = useState(false);
@@ -327,7 +328,7 @@ export default function App() {
     userPrefs: getDefaultUserPrefs(),
     dockPanel: null,
     dockChatPeerId: null,
-    newHeadline: 'Bạn có tin mới',
+    newHeadline: 'Bạn có thông báo mới',
     pushLiveScreenAlert: null
   });
 
@@ -479,6 +480,43 @@ export default function App() {
       }
     );
     return () => { active = false; };
+  }, []);
+
+  // Lắng nghe sự kiện cài đặt PWA & chế độ chạy độc lập để ẩn hoàn toàn nút Tải app khi user đã cài đặt
+  useEffect(() => {
+    if (hasInstalledAppOnDevice()) {
+      setIsAppInstalled(true);
+    }
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    const handleAppInstalled = () => {
+      markAppInstalledOnDevice();
+      setIsAppInstalled(true);
+      setDeferredInstallPrompt(null);
+      setShowInstallModal(false);
+      setShowMobileInstallModal(false);
+    };
+    const mql = window.matchMedia?.('(display-mode: standalone)');
+    const handleDisplayModeChange = (e) => {
+      if (e.matches || isStandalonePwa()) {
+        handleAppInstalled();
+      }
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    if (mql && typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', handleDisplayModeChange);
+    }
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      if (mql && typeof mql.removeEventListener === 'function') {
+        mql.removeEventListener('change', handleDisplayModeChange);
+      }
+    };
   }, []);
 
   // Lưu danh sách user dạng gọn (không lặp lại chuỗi base64 avatar vì avatarStore đã lưu riêng ở IndexedDB + localStorage)
@@ -1120,7 +1158,7 @@ export default function App() {
     (noti) => {
       if (!noti) return;
       handleMarkOneNotificationRead(noti.id);
-      if (noti.isAdminBroadcast) return;
+      if (noti.isAdminBroadcast && !noti.relatedPostId) return;
       if (noti.type === 'friend_chat' && noti.relatedUserId) {
         setDockChatPeerId(noti.relatedUserId);
         setDockPanel('chat');
@@ -1187,12 +1225,12 @@ export default function App() {
       if (!isAnyAdminRole(target.systemRole) && activeTab === 'admin') {
         setActiveTab('feed');
       }
-      if (isMobileWebNotInstalled()) {
+      if (!isAppInstalled && isMobileWebNotInstalled()) {
         setShowMobileInstallModal(true);
       }
       showToast(`${t.auth.loginBtn}: ${target.name}`);
     },
-    [users, activeTab, showToast, t.auth.loginBtn]
+    [users, activeTab, isAppInstalled, showToast, t.auth.loginBtn]
   );
 
   const handleCompleteOnboarding = useCallback(
@@ -2445,15 +2483,17 @@ export default function App() {
 
           {/* 1 hàng ngang duy nhất góc phải trên cùng: Tải App | Lá cờ | Menu */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowInstallModal(true)}
-              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${activeTheme.softBtnClass}`}
-              title={t.installBtn}
-            >
-              <Smartphone className="w-3.5 h-3.5 shrink-0" />
-              <span>{t.installBtn}</span>
-            </button>
+            {!isAppInstalled && (
+              <button
+                type="button"
+                onClick={() => setShowInstallModal(true)}
+                className={`flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition whitespace-nowrap ${activeTheme.softBtnClass}`}
+                title={t.installBtn}
+              >
+                <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.installBtn}</span>
+              </button>
+            )}
 
             <LanguageFlagSwitcher lang={lang} onChange={setLang} />
 
@@ -2463,7 +2503,9 @@ export default function App() {
               currentUser={currentUser}
               pendingFriendCount={pendingFriendCount}
               unreadNotificationCount={unreadNotificationCount}
-              hasUpdateAvailable={updater.hasUpdateAvailable}
+              isAppInstalled={isAppInstalled}
+              isAppInstalled={isAppInstalled}
+          hasUpdateAvailable={updater.hasUpdateAvailable}
               checkingUpdate={updater.checking}
               onOpenProfile={setProfileUser}
               onOpenFriends={() => setFriendsModalState({ open: true, chatUserId: null })}
@@ -2828,6 +2870,7 @@ export default function App() {
           posts={posts}
           onEditPost={handleEditPost}
           onDeletePost={handleDeletePost}
+          isAppInstalled={isAppInstalled}
           hasUpdateAvailable={updater.hasUpdateAvailable}
           checkingUpdate={updater.checking}
           onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
@@ -2898,14 +2941,15 @@ export default function App() {
       )}
 
       <MobileInstallPromptModal
-        open={showMobileInstallModal}
+        open={!isAppInstalled && showMobileInstallModal}
         deferredPrompt={deferredInstallPrompt}
         onClearDeferredPrompt={() => setDeferredInstallPrompt(null)}
+        onAppInstalled={() => setIsAppInstalled(true)}
         onClose={() => setShowMobileInstallModal(false)}
         t={t}
       />
 
-      {showInstallModal && (
+      {!isAppInstalled && showInstallModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 pb-safe space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
@@ -2921,7 +2965,6 @@ export default function App() {
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <p className="font-bold text-slate-900">{t.installModal.iosTitle}</p>
                 <p>• {t.installModal.iosStep1}</p>
-                <p>• {t.installModal.iosStep2}</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <p className="font-bold text-slate-900">{t.installModal.androidTitle}</p>

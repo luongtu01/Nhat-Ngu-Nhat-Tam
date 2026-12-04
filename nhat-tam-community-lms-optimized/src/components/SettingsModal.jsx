@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Settings, X, Palette, Type, Bell, BellOff, History,
   RefreshCw, Check, Edit3, Trash2, ShieldAlert, Eye, ArrowLeft,
@@ -27,6 +27,7 @@ export function SettingsModal({
   posts,
   onEditPost,
   onDeletePost,
+  isAppInstalled = false,
   hasUpdateAvailable,
   checkingUpdate,
   onCheckUpdate,
@@ -34,6 +35,7 @@ export function SettingsModal({
   showToast
 }) {
   const [section, setSection] = useState(initialSection);
+  const detailPanelRef = useRef(null);
   const [previewThemeId, setPreviewThemeId] = useState(null);
   const [osNotiStatus, setOsNotiStatus] = useState(() => getOsNotificationSupport());
 
@@ -96,58 +98,116 @@ export function SettingsModal({
     }
   };
 
+  const currentThemeObj = useMemo(() => getThemeById(themeId), [themeId]);
+
   const navButtons = [
-    { id: 'theme', label: st.tabTheme, iconText: '🎨' },
-    { id: 'font', label: st.tabFont, iconText: 'T' },
-    { id: 'notifications', label: st.tabNoti, iconText: '🛎️' },
-    { id: 'history', label: `${st.tabHistory} (${myPosts.length})`, iconText: '📝' },
-    { id: 'update', label: st.tabUpdate, iconText: '🔄' }
+    {
+      id: 'theme',
+      label: st.tabTheme,
+      sub: currentThemeObj?.name || '',
+      iconText: '🎨'
+    },
+    {
+      id: 'font',
+      label: st.tabFont,
+      sub: `${fontSizePx}px`,
+      iconText: 'T'
+    },
+    {
+      id: 'notifications',
+      label: st.tabNoti,
+      sub: osScreenNotificationsEnabled && !notificationsMuted ? 'Bật' : 'Tùy chỉnh',
+      iconText: '🛎️'
+    },
+    {
+      id: 'history',
+      label: st.tabHistory,
+      sub: `${myPosts.length}`,
+      iconText: '📝'
+    },
+    {
+      id: 'update',
+      label: st.tabUpdate,
+      sub: formatAppVersion(APP_VERSION),
+      iconText: '🔄'
+    }
   ];
+
+  const handleSelectSection = (secId) => {
+    setSection(secId);
+    setPreviewThemeId(null);
+    if (typeof window !== 'undefined' && window.innerWidth < 768 && detailPanelRef.current) {
+      setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-        <div className={`px-4 py-3.5 flex items-center justify-between gap-2 ${activeTheme?.adminHeaderClass || 'bg-slate-900 text-white'}`}>
-          <div className="flex items-center gap-2">
-            <Settings className="w-4 h-4 text-amber-300" />
-            <h3 className="font-bold text-sm sm:text-base">{st.title}</h3>
+      <div className="bg-white rounded-t-3xl sm:rounded-2xl max-w-3xl w-full h-[94dvh] sm:h-[85dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div className={`px-5 py-4 flex items-center justify-between gap-2 shrink-0 ${activeTheme?.adminHeaderClass || 'bg-slate-900 text-white'}`}>
+          <div className="flex items-center gap-2.5">
+            <Settings className="w-5 h-5 text-amber-300" />
+            <h3 className="font-extrabold text-base sm:text-lg">{st.title}</h3>
           </div>
-          <button onClick={onClose} className="p-1 opacity-80 hover:opacity-100 rounded-lg">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.common.close}
+            className="p-1.5 opacity-85 hover:opacity-100 hover:bg-white/15 rounded-xl transition"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-col gap-2">
-          {navButtons.map((btn) => {
-            const active = section === btn.id;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => {
-                  setSection(btn.id);
-                  setPreviewThemeId(null);
-                }}
-                className={`w-full px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 text-left transition border ${
-                  active
-                    ? `${primaryBtn} border-transparent shadow-xs`
-                    : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <span className="w-6 text-center text-base font-extrabold shrink-0" aria-hidden="true">
-                  {btn.iconText}
-                </span>
-                <span className="truncate">{btn.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Giao diện hoàn chỉnh & đầy đủ: 1 hàng dọc bên trái trên PC, và cuộn liền mạch không bị bóp hẹp trên điện thoại */}
+        <div className="flex-1 overflow-y-auto md:overflow-hidden flex flex-col md:flex-row">
+          <nav
+            aria-label={st.title}
+            className="p-4 bg-slate-50/90 border-b md:border-b-0 md:border-r border-slate-200 md:w-64 md:shrink-0 md:overflow-y-auto flex flex-col gap-2"
+          >
+            {navButtons.map((btn) => {
+              const active = section === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  onClick={() => handleSelectSection(btn.id)}
+                  className={`w-full px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-between gap-2.5 text-left transition border ${
+                    active
+                      ? `${primaryBtn} border-transparent shadow-sm`
+                      : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-6 text-center text-base font-extrabold shrink-0" aria-hidden="true">
+                      {btn.iconText}
+                    </span>
+                    <span className="truncate">{btn.label}</span>
+                  </div>
+                  {btn.sub && (
+                    <span
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                        active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {btn.sub}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-safe space-y-4">
+          <div
+            ref={detailPanelRef}
+            className="flex-1 md:overflow-y-auto p-4 sm:p-6 pb-safe space-y-4 bg-white"
+          >
           {section === 'theme' && (
             previewTheme ? (
               <div className="space-y-4">
@@ -184,9 +244,11 @@ export function SettingsModal({
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className={`text-[10px] font-bold px-2 py-1 rounded-md border ${previewTheme.softBtnClass}`}>
-                        {t.installBtn}
-                      </span>
+                      {!isAppInstalled && (
+                        <span className={`text-[10px] font-bold px-2 py-1 rounded-md border ${previewTheme.softBtnClass}`}>
+                          {t.installBtn}
+                        </span>
+                      )}
                       <span className={`text-[10px] font-bold px-2 py-1 rounded-md ${previewTheme.primaryBtnClass}`}>
                         {t.tabs.menu}
                       </span>
@@ -608,6 +670,8 @@ export function SettingsModal({
               </div>
             </div>
           )}
+        </div>
+      </div>
         </div>
       </div>
     </div>

@@ -40,16 +40,16 @@ export const TRANSLATIONS = {
       teacher: 'Giáo viên thiện nguyện',
       search: 'Tìm kiếm...'
     },
-    installBtn: 'Tải App',
+    installBtn: 'Xem hướng dẫn Tải app',
     installModal: {
-      title: 'Tải App',
+      title: 'Xem hướng dẫn Tải app',
       mobileLoginPrompt: 'Xin vui lòng tải ứng dụng về điện thoại, để có thể trải nghiệm đầy đủ tất cả các tính năng mới của Cộng đồng Nhất Tâm',
-      mobileLoginBtn: 'Tải app',
+      mobileLoginBrand: 'Cộng đồng Nhất Tâm',
+      mobileLoginBtn: 'Xem hướng dẫn Tải app',
       laterBtn: 'Để sau',
-      iosTitle: '1. Trên iPhone / iPad (Safari):',
+      iosTitle: 'Trên iPhone / iPad (Safari)',
       iosStep1: 'Mở đường dẫn bằng Safari → nhấn Chia sẻ (Share) → chọn "Thêm vào MH chính".',
-      iosStep2: 'Sau khi mở app từ Màn hình chính, vào Menu → Cài đặt → Thông báo để bật thông báo màn hình iPhone.',
-      androidTitle: '2. Trên điện thoại Android (Chrome):',
+      androidTitle: 'Trên hệ điều hành Android (Chrome)',
       androidStep1: 'Mở đường dẫn bằng Chrome → nhấn dấu 3 chấm dọc (⋮) → chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".'
     },
     fbBanner: 'Bạn đang mở từ trình duyệt trong Facebook hoặc ứng dụng khác. Hãy nhấn dấu 3 chấm (⋯) ở góc phải và chọn "Mở bằng trình duyệt" (Safari / Chrome) để sử dụng ổn định và tải app ra màn hình chính!',
@@ -206,7 +206,7 @@ export const TRANSLATIONS = {
       friendsSub: 'Thêm bạn, xem bạn online & chat',
       quickNotiTitle: 'Check nhanh thông báo mới',
       quickNotiSub: 'Xem nhanh các thông báo mới',
-      quickNotiNew: 'Bạn có tin mới!',
+      quickNotiNew: 'Bạn có thông báo mới!',
       quickPracticeHeading: 'Luyện đề nhanh',
       settingsTitle: 'Cài đặt',
       settingsSub: 'Chủ đề, cỡ chữ, thông báo, lịch sử bài',
@@ -215,7 +215,7 @@ export const TRANSLATIONS = {
       updateCurrent: 'Hiện tại:',
       reportTitle: 'Báo cáo & Phản hồi vi phạm',
       policyTitle: 'Chính sách & Quyền riêng tư',
-      installTitle: 'Tải App',
+      installTitle: 'Xem hướng dẫn Tải app',
       logoutBtn: 'Đăng xuất'
     },
     settings: {
@@ -254,7 +254,7 @@ export const TRANSLATIONS = {
     },
     notifications: {
       quickTitle: 'Check Nhanh Thông Báo Mới',
-      newHeadline: 'Bạn có tin mới',
+      newHeadline: 'Bạn có thông báo mới',
       noUnread: 'Không có thông báo chưa đọc',
       markAllRead: 'Đọc hết',
       openView: 'Mở xem',
@@ -275,7 +275,7 @@ export const TRANSLATIONS = {
       friends: 'Bạn bè',
       online: 'Online',
       requests: 'Lời mời',
-      adminReadOnlyHint: 'Thông báo phát một chiều từ Quản trị viên',
+      viewOriginalPost: 'Xem bài viết gốc',
       noAdminBroadcasts: 'Chưa có thông báo nào từ Quản trị viên.'
     },
     vault: {
@@ -359,16 +359,16 @@ export const TRANSLATIONS = {
       teacher: 'ボランティア講師',
       search: '検索...'
     },
-    installBtn: 'アプリ取得',
+    installBtn: 'アプリ追加ガイドを見る',
     installModal: {
-      title: 'アプリをホーム画面に追加',
+      title: 'アプリ追加ガイドを見る',
       mobileLoginPrompt: '一心コミュニティの最新機能をすべて快適にご利用いただくため、スマートフォンにアプリを追加してください。',
-      mobileLoginBtn: 'アプリを追加',
+      mobileLoginBrand: '一心コミュニティ',
+      mobileLoginBtn: 'アプリ追加ガイドを見る',
       laterBtn: 'あとで',
-      iosTitle: '1. iPhone / iPad（Safari）の場合：',
+      iosTitle: 'iPhone / iPad（Safari）の場合',
       iosStep1: 'Safariで開き、画面下の「共有」ボタンから「ホーム画面に追加」を選択してください。',
-      iosStep2: 'ホーム画面のアイコンから起動後、「メニュー → 設定 → 通知」で画面通知を有効にできます。',
-      androidTitle: '2. Android（Chrome）の場合：',
+      androidTitle: 'Android OS（Chrome）の場合',
       androidStep1: 'Chromeで開き、右上のメニュー（⋮）から「アプリをインストール」または「ホーム画面に追加」を選択してください。'
     },
     fbBanner: 'Facebookなどのアプリ内ブラウザで開いています。右上のメニュー（⋯）から「外部ブラウザで開く（Safari / Chrome）」を選ぶと、より快適にご利用いただけます。',
@@ -534,7 +534,7 @@ export const TRANSLATIONS = {
       updateCurrent: '現在：',
       reportTitle: '不具合・規約違反を報告',
       policyTitle: '利用規約・プライバシーポリシー',
-      installTitle: 'アプリ取得',
+      installTitle: 'アプリ追加ガイドを見る',
       logoutBtn: 'ログアウト'
     },
     settings: {
@@ -573,7 +573,7 @@ export const TRANSLATIONS = {
     },
     notifications: {
       quickTitle: '新着通知チェック',
-      newHeadline: '新着のお知らせがあります',
+      newHeadline: '新しいお知らせがあります',
       noUnread: '未読の通知はありません',
       markAllRead: 'すべて既読',
       openView: '詳細を見る',
@@ -594,7 +594,7 @@ export const TRANSLATIONS = {
       friends: 'フレンド',
       online: 'オンライン',
       requests: 'リクエスト',
-      adminReadOnlyHint: '運営からのお知らせ（閲覧専用）',
+      viewOriginalPost: '元の投稿を見る',
       noAdminBroadcasts: '運営からのお知らせはまだありません。'
     },
     vault: {
@@ -678,16 +678,16 @@ export const TRANSLATIONS = {
       teacher: 'Volunteer Teacher',
       search: 'Search...'
     },
-    installBtn: 'Get App',
+    installBtn: 'View Install Guide',
     installModal: {
-      title: 'Install App',
+      title: 'View Install Guide',
       mobileLoginPrompt: 'Please install the app on your phone to experience all the latest features of the Nhat Tam Community.',
-      mobileLoginBtn: 'Install App',
+      mobileLoginBrand: 'Nhat Tam Community',
+      mobileLoginBtn: 'View Install Guide',
       laterBtn: 'Later',
-      iosTitle: '1. On iPhone / iPad (Safari):',
+      iosTitle: 'On iPhone / iPad (Safari)',
       iosStep1: 'Open this link in Safari → tap Share → select "Add to Home Screen".',
-      iosStep2: 'Launch the app from your Home Screen, then go to Menu → Settings → Notifications to turn on screen notifications.',
-      androidTitle: '2. On Android (Chrome):',
+      androidTitle: 'On Android OS (Chrome)',
       androidStep1: 'Open this link in Chrome → tap the menu icon (⋮) → select "Install app" or "Add to Home screen".'
     },
     fbBanner: 'You opened this page inside Facebook or an in-app browser. Tap (⋯) in the corner and choose "Open in Browser" (Safari / Chrome) for the best experience and to install the app.',
@@ -853,7 +853,7 @@ export const TRANSLATIONS = {
       updateCurrent: 'Current:',
       reportTitle: 'Report & Violation Feedback',
       policyTitle: 'Terms & Privacy Policy',
-      installTitle: 'Get App',
+      installTitle: 'View Install Guide',
       logoutBtn: 'Sign Out'
     },
     settings: {
@@ -892,7 +892,7 @@ export const TRANSLATIONS = {
     },
     notifications: {
       quickTitle: 'Quick Notifications',
-      newHeadline: 'You have a new update',
+      newHeadline: 'You have a new notification',
       noUnread: 'No unread notifications',
       markAllRead: 'Mark all read',
       openView: 'View Details',
@@ -913,7 +913,7 @@ export const TRANSLATIONS = {
       friends: 'Friends',
       online: 'Online',
       requests: 'Requests',
-      adminReadOnlyHint: 'One-way announcements from Admins',
+      viewOriginalPost: 'View original post',
       noAdminBroadcasts: 'No announcements from Admins yet.'
     },
     vault: {
@@ -997,16 +997,16 @@ export const TRANSLATIONS = {
       teacher: '志愿教师',
       search: '搜索...'
     },
-    installBtn: '下载应用',
+    installBtn: '查看安装指南',
     installModal: {
-      title: '下载并添加到主屏幕',
+      title: '查看安装指南',
       mobileLoginPrompt: '请将应用下载添加到手机，以便完整体验一心社区的全部最新功能。',
-      mobileLoginBtn: '下载应用',
+      mobileLoginBrand: '一心社区',
+      mobileLoginBtn: '查看安装指南',
       laterBtn: '稍后再说',
-      iosTitle: '1. iPhone / iPad（Safari 浏览器）：',
+      iosTitle: 'iPhone / iPad（Safari 浏览器）',
       iosStep1: '请用 Safari 打开链接 → 点击底部“分享”图标 → 选择“添加到主屏幕”。',
-      iosStep2: '从主屏幕图标打开后，进入“菜单 → 设置 → 通知”即可开启手机屏幕通知。',
-      androidTitle: '2. Android 手机（Chrome 浏览器）：',
+      androidTitle: 'Android 操作系统（Chrome 浏览器）',
       androidStep1: '请用 Chrome 打开链接 → 点击右上角（⋮）→ 选择“安装应用”或“添加到主屏幕”。'
     },
     fbBanner: '您当前在 Facebook 或应用内置浏览器中打开。请点击右上角（⋯）选择“在浏览器中打开”（Safari / Chrome），以获得流畅体验并安装到主屏幕。',
@@ -1172,7 +1172,7 @@ export const TRANSLATIONS = {
       updateCurrent: '当前版本：',
       reportTitle: '问题反馈与违规举报',
       policyTitle: '使用条款与隐私政策',
-      installTitle: '下载应用',
+      installTitle: '查看安装指南',
       logoutBtn: '退出登录'
     },
     settings: {
@@ -1211,7 +1211,7 @@ export const TRANSLATIONS = {
     },
     notifications: {
       quickTitle: '快速查看新通知',
-      newHeadline: '您有新消息',
+      newHeadline: '您有新通知',
       noUnread: '暂无未读通知',
       markAllRead: '全部已读',
       openView: '查看详情',
@@ -1232,7 +1232,7 @@ export const TRANSLATIONS = {
       friends: '好友',
       online: '在线',
       requests: '好友申请',
-      adminReadOnlyHint: '管理员单向公告（仅可查看）',
+      viewOriginalPost: '查看原帖',
       noAdminBroadcasts: '暂无管理员公告。'
     },
     vault: {

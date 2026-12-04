@@ -1,48 +1,68 @@
 import React, { useState } from 'react';
+import { hasInstalledAppOnDevice, isIosDevice, markAppInstalledOnDevice } from '../lib/deviceNotifications';
 
 export function isMobileWebNotInstalled() {
   if (typeof window === 'undefined') return false;
+  if (hasInstalledAppOnDevice()) return false;
   const ua = navigator.userAgent || '';
-  const isMobileOs = /Android|iPhone|iPad|iPod/i.test(ua);
-  const isStandalone =
-    window.matchMedia?.('(display-mode: standalone)')?.matches ||
-    window.navigator?.standalone === true;
-  return isMobileOs && !isStandalone;
+  const isMobileOs = /Android|iPhone|iPad|iPod/i.test(ua) || isIosDevice();
+  return isMobileOs;
 }
 
 export function isIosMobileDevice() {
-  if (typeof window === 'undefined') return false;
-  return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  return isIosDevice();
+}
+
+function renderHighlightedBrandPrompt(fullText, brandPhrase) {
+  const text = String(fullText || '');
+  const brand = String(brandPhrase || 'Cộng đồng Nhất Tâm');
+  const idx = text.indexOf(brand);
+  if (idx === -1) return text;
+  const before = text.slice(0, idx);
+  const after = text.slice(idx + brand.length);
+  return (
+    <>
+      {before}
+      <span className="text-rose-600 font-extrabold">{brand}</span>
+      {after}
+    </>
+  );
 }
 
 export function MobileInstallPromptModal({
   open,
   deferredPrompt,
   onClearDeferredPrompt,
+  onAppInstalled,
   onClose,
   t
 }) {
   const [showGuide, setShowGuide] = useState(false);
 
-  if (!open) return null;
+  if (!open || hasInstalledAppOnDevice()) return null;
 
   const isIos = isIosMobileDevice();
   const im = t.installModal;
 
-  const handleInstallClick = async () => {
-    if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
-      try {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        if (onClearDeferredPrompt) onClearDeferredPrompt();
+  const handleOpenGuideClick = () => {
+    setShowGuide(true);
+  };
+
+  const handleDirectAndroidInstall = async () => {
+    if (!deferredPrompt || typeof deferredPrompt.prompt !== 'function') return;
+    try {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (onClearDeferredPrompt) onClearDeferredPrompt();
+      if (choice?.outcome === 'accepted') {
+        markAppInstalledOnDevice();
+        if (onAppInstalled) onAppInstalled();
         setShowGuide(false);
         onClose();
-        return;
-      } catch {
-        // Fallback sang hướng dẫn trực quan nếu trình duyệt không bật prompt tự động
       }
+    } catch {
+      // Giữ nguyên hướng dẫn nếu trình duyệt chặn hộp thoại tự động
     }
-    setShowGuide(true);
   };
 
   return (
@@ -57,29 +77,37 @@ export function MobileInstallPromptModal({
         </div>
 
         <p className="text-[15px] leading-relaxed font-semibold text-slate-900">
-          {im.mobileLoginPrompt}
+          {renderHighlightedBrandPrompt(im.mobileLoginPrompt, im.mobileLoginBrand)}
         </p>
 
         <button
           type="button"
-          onClick={handleInstallClick}
+          onClick={handleOpenGuideClick}
           className="w-full py-3.5 px-5 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold text-base shadow-md transition"
         >
           {im.mobileLoginBtn}
         </button>
 
         {showGuide && (
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs leading-relaxed text-slate-700 space-y-1.5">
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs leading-relaxed text-slate-700 space-y-2">
             {isIos ? (
               <>
-                <p className="font-bold text-slate-900">{im.iosTitle}</p>
+                <p className="font-bold text-slate-900 text-[13px]">{im.iosTitle}</p>
                 <p>• {im.iosStep1}</p>
-                <p>• {im.iosStep2}</p>
               </>
             ) : (
               <>
-                <p className="font-bold text-slate-900">{im.androidTitle}</p>
+                <p className="font-bold text-slate-900 text-[13px]">{im.androidTitle}</p>
                 <p>• {im.androidStep1}</p>
+                {deferredPrompt && (
+                  <button
+                    type="button"
+                    onClick={handleDirectAndroidInstall}
+                    className="mt-1.5 w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition"
+                  >
+                    Cài đặt nhanh ngay
+                  </button>
+                )}
               </>
             )}
           </div>

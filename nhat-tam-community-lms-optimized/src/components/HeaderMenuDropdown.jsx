@@ -12,6 +12,7 @@ export function HeaderMenuDropdown({
   currentUser,
   pendingFriendCount = 0,
   unreadNotificationCount = 0,
+  isAppInstalled = false,
   hasUpdateAvailable,
   checkingUpdate,
   onOpenProfile,
@@ -293,17 +294,19 @@ export function HeaderMenuDropdown({
               <span className="font-semibold text-xs text-slate-800">{m.policyTitle}</span>
             </button>
 
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runAndClose(onOpenInstall)}
-              className="w-full px-3 py-2 rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-left transition"
-            >
-              <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                <Smartphone className="w-3.5 h-3.5" />
-              </div>
-              <span className="font-semibold text-xs text-slate-800">{m.installTitle}</span>
-            </button>
+            {!isAppInstalled && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={runAndClose(onOpenInstall)}
+                className="w-full px-3 py-2 rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-left transition"
+              >
+                <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <Smartphone className="w-3.5 h-3.5" />
+                </div>
+                <span className="font-semibold text-xs text-slate-800">{m.installTitle}</span>
+              </button>
+            )}
           </div>
 
           {/* 6. Đăng xuất */}

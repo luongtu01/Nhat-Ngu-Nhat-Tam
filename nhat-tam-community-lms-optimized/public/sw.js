@@ -1,4 +1,4 @@
-const APP_SW_VERSION = 'Ver.sw01.1';
+const APP_SW_VERSION = 'Ver.sw01.2';
 const CACHE_NAME = `nhat-tam-lms-${APP_SW_VERSION}`;
 const ASSETS = [
   '/',
@@ -45,7 +45,7 @@ self.addEventListener('message', (event) => {
 
   // Hiển thị thông báo native trên màn hình iPhone (iOS 16.4+ PWA) và Android
   if (payload.type === 'SHOW_OS_NOTIFICATION') {
-    const title = payload.title || 'Bạn có tin mới';
+    const title = payload.title || 'Bạn có thông báo mới';
     const options = {
       body: payload.body || 'Mở Nhật Ngữ Nhất Tâm để xem chi tiết.',
       icon: '/icon-192.png',
@@ -64,7 +64,7 @@ self.addEventListener('message', (event) => {
 
 // Sẵn sàng nhận Web Push từ server (iOS 16.4+ & Android)
 self.addEventListener('push', (event) => {
-  let data = { title: 'Bạn có tin mới', body: 'Nhật Ngữ Nhất Tâm có thông báo mới.' };
+  let data = { title: 'Bạn có thông báo mới', body: 'Nhật Ngữ Nhất Tâm có thông báo mới.' };
   try {
     if (event.data) {
       const parsed = event.data.json();

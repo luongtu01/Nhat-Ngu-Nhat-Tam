@@ -11,12 +11,39 @@ export function isAndroidDevice() {
   return /Android/i.test(navigator.userAgent || '');
 }
 
+const PWA_INSTALLED_STORAGE_KEY = 'nt_pwa_installed_v1';
+
 export function isStandalonePwa() {
   if (typeof window === 'undefined') return false;
-  return (
-    window.navigator?.standalone === true ||
-    window.matchMedia?.('(display-mode: standalone)')?.matches === true
-  );
+  try {
+    if (window.navigator?.standalone === true) return true;
+    if (window.matchMedia?.('(display-mode: standalone)')?.matches === true) return true;
+    if (window.matchMedia?.('(display-mode: fullscreen)')?.matches === true) return true;
+    if (typeof document !== 'undefined' && document.referrer?.startsWith('android-app://')) return true;
+  } catch {
+    // Bỏ qua
+  }
+  return false;
+}
+
+export function markAppInstalledOnDevice() {
+  try {
+    localStorage.setItem(PWA_INSTALLED_STORAGE_KEY, '1');
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn storage
+  }
+}
+
+export function hasInstalledAppOnDevice() {
+  if (isStandalonePwa()) {
+    markAppInstalledOnDevice();
+    return true;
+  }
+  try {
+    return localStorage.getItem(PWA_INSTALLED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 export function getOsNotificationSupport() {
@@ -69,7 +96,7 @@ export async function requestOsNotificationPermission() {
   }
 }
 
-export async function showOsScreenNotification({ title = 'Bạn có tin mới', body = '', tag = 'nhat-tam-noti', notificationId = null, chatPeerId = null }) {
+export async function showOsScreenNotification({ title = 'Bạn có thông báo mới', body = '', tag = 'nhat-tam-noti', notificationId = null, chatPeerId = null }) {
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
 
