@@ -92,6 +92,7 @@ import { AppUpdateOverlay, useAppUpdater } from './components/AppUpdateManager';
 import { AuthModal } from './components/AuthModal';
 import { FloatingActionDock } from './components/FloatingActionDock';
 import { MobileInstallPromptModal, isMobileWebNotInstalled } from './components/MobileInstallPromptModal';
+import { InstallGuideVideoModal } from './components/InstallGuideVideoModal';
 import { FriendsChatModal } from './components/FriendsChatModal';
 import { HeaderMenuDropdown } from './components/HeaderMenuDropdown';
 import { InAppBrowserBanner } from './components/InAppBrowserBanner';
@@ -293,6 +294,7 @@ export default function App() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isAppInstalled, setIsAppInstalled] = useState(() => hasInstalledAppOnDevice());
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [showInstallVideoModal, setShowInstallVideoModal] = useState(false);
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
   const [showMobileInstallModal, setShowMobileInstallModal] = useState(false);
   const [feedFocusTarget, setFeedFocusTarget] = useState(null);
@@ -2951,6 +2953,12 @@ export default function App() {
         t={t}
       />
 
+      <InstallGuideVideoModal
+        open={showInstallVideoModal}
+        onClose={() => setShowInstallVideoModal(false)}
+        t={t}
+      />
+
       {!isAppInstalled && showInstallModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 pb-safe space-y-4 shadow-xl">
@@ -2973,6 +2981,16 @@ export default function App() {
                 <p>• {t.installModal.androidStep1}</p>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInstallVideoModal(true)}
+              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-[15px] shadow-md flex items-center justify-center gap-2 transition"
+            >
+              <span className="text-lg leading-none" aria-hidden="true">🎬</span>
+              <span>{t.installModal.watchVideoBtn}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setShowInstallModal(false)}
