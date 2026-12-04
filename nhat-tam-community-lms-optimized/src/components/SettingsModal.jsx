@@ -674,6 +674,5 @@ export function SettingsModal({
       </div>
         </div>
       </div>
-    </div>
   );
 }
