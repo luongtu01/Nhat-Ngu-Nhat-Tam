@@ -1,0 +1,251 @@
+import {
+  collection,
+  doc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  limit,
+  onSnapshot,
+  arrayUnion,
+  serverTimestamp
+} from 'firebase/firestore';
+import { db, isFirebaseConfigured } from './firebase';
+import { isIosDevice, isAndroidDevice } from './deviceNotifications';
+
+export function detectDeviceOs() {
+  if (isIosDevice()) return 'iOS';
+  if (isAndroidDevice()) return 'Android';
+  return 'Web';
+}
+
+// Trạng thái Online/Offline hoàn toàn theo sự kiện tức thời (login, logout, visibilitychange, pagehide, online/offline)
+// Không còn chu kỳ gửi tín hiệu 25 giây định kỳ để tiết kiệm pin và lượt ghi Firestore.
+export function isUserOnlineNow(user) {
+  if (!user || user.accessStatus === 'revoked') return false;
+  return Boolean(user.isOnline);
+}
+
+// --- 1. USERS & EVENT-DRIVEN PRESENCE ---
+export async function saveUserToFirestore(user) {
+  if (!isFirebaseConfigured || !db || !user?.id) return false;
+  try {
+    await setDoc(
+      doc(db, 'users', user.id),
+      { ...user, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] saveUserToFirestore:', err);
+    return false;
+  }
+}
+
+export async function updateUserInFirestore(userId, patch, fullUserSnapshot = null) {
+  if (!isFirebaseConfigured || !db || !userId) return false;
+  try {
+    // Luôn kèm username & name (nếu có) để Firestore Rules vượt qua cả trường hợp tạo mới (create) lẫn cập nhật (update)
+    const identityFields = fullUserSnapshot
+      ? {
+          id: fullUserSnapshot.id || userId,
+          username: fullUserSnapshot.username,
+          name: fullUserSnapshot.name,
+          systemRole: fullUserSnapshot.systemRole
+        }
+      : {};
+    await setDoc(
+      doc(db, 'users', userId),
+      { ...identityFields, ...patch, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] updateUserInFirestore:', err);
+    return false;
+  }
+}
+
+export async function syncUserPresence(userId, isOnline) {
+  if (!isFirebaseConfigured || !db || !userId) return;
+  try {
+    const nowMs = Date.now();
+    await setDoc(
+      doc(db, 'users', userId),
+      {
+        isOnline: Boolean(isOnline),
+        lastSeenAt: nowMs,
+        deviceOs: detectDeviceOs(),
+        ...(isOnline ? { lastLoginAt: new Date(nowMs).toISOString() } : {}),
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+  } catch {
+    // Bỏ qua khi thiết bị tạm mất kết nối
+  }
+}
+
+export function subscribeUsersFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'users'), limit(500));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeUsers:', err)
+  );
+}
+
+// --- 2. FRIEND REQUESTS ---
+export async function saveFriendRequestToFirestore(fr) {
+  if (!isFirebaseConfigured || !db || !fr?.id) return;
+  try {
+    await setDoc(doc(db, 'friendRequests', fr.id), fr, { merge: true });
+  } catch (err) {
+    console.error('[Sync] saveFriendRequest:', err);
+  }
+}
+
+export async function deleteFriendRequestFromFirestore(frId) {
+  if (!isFirebaseConfigured || !db || !frId) return;
+  try {
+    await deleteDoc(doc(db, 'friendRequests', frId));
+  } catch (err) {
+    console.error('[Sync] deleteFriendRequest:', err);
+  }
+}
+
+export function subscribeFriendRequestsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'friendRequests'), limit(500));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeFriendRequests:', err)
+  );
+}
+
+// --- 3. DIRECT CHAT MESSAGES ---
+export async function saveChatMessageToFirestore(msg) {
+  if (!isFirebaseConfigured || !db || !msg?.id) return;
+  try {
+    await setDoc(doc(db, 'chats', msg.id), { ...msg, ts: Date.now() });
+  } catch (err) {
+    console.error('[Sync] saveChatMessage:', err);
+  }
+}
+
+export async function markChatMessagesReadInFirestore(messageIds) {
+  if (!isFirebaseConfigured || !db || !Array.isArray(messageIds) || messageIds.length === 0) return;
+  const nowMs = Date.now();
+  await Promise.allSettled(
+    messageIds.map((msgId) =>
+      updateDoc(doc(db, 'chats', msgId), {
+        readByReceiver: true,
+        readAt: nowMs
+      })
+    )
+  );
+}
+
+export function subscribeChatMessagesFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'chats'), orderBy('ts', 'asc'), limit(300));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeChatMessages:', err)
+  );
+}
+
+// --- 4. STUDY GROUPS & GROUP CHAT ---
+export async function saveGroupToFirestore(group) {
+  if (!isFirebaseConfigured || !db || !group?.id) return;
+  try {
+    await setDoc(
+      doc(db, 'groups', group.id),
+      { ...group, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+  } catch (err) {
+    console.error('[Sync] saveGroup:', err);
+  }
+}
+
+export async function deleteGroupFromFirestore(groupId) {
+  if (!isFirebaseConfigured || !db || !groupId) return;
+  try {
+    await deleteDoc(doc(db, 'groups', groupId));
+  } catch (err) {
+    console.error('[Sync] deleteGroup:', err);
+  }
+}
+
+export async function addGroupMessageToFirestore(groupId, message) {
+  if (!isFirebaseConfigured || !db || !groupId || !message) return;
+  try {
+    await updateDoc(doc(db, 'groups', groupId), {
+      messages: arrayUnion(message),
+      updatedAt: serverTimestamp()
+    });
+  } catch (err) {
+    console.error('[Sync] addGroupMessage:', err);
+  }
+}
+
+export function subscribeGroupsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'groups'), limit(100));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeGroups:', err)
+  );
+}
+
+// --- 5. NOTIFICATIONS ---
+export async function saveNotificationToFirestore(noti) {
+  if (!isFirebaseConfigured || !db || !noti?.id) return;
+  try {
+    await setDoc(doc(db, 'notifications', noti.id), { ...noti, ts: Date.now() });
+  } catch (err) {
+    console.error('[Sync] saveNotification:', err);
+  }
+}
+
+export async function markNotificationReadInFirestore(notiId, userId) {
+  if (!isFirebaseConfigured || !db || !notiId || !userId) return;
+  try {
+    await updateDoc(doc(db, 'notifications', notiId), {
+      readBy: arrayUnion(userId)
+    });
+  } catch {
+    // Bỏ qua nếu notification chỉ tồn tại cục bộ
+  }
+}
+
+export function subscribeNotificationsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'notifications'), orderBy('ts', 'desc'), limit(80));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeNotifications:', err)
+  );
+}
