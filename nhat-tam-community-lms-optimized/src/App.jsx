@@ -86,6 +86,7 @@ import {
   subscribeQuizProgressFromFirestore,
   saveSupportRequestToFirestore,
   updateSupportRequestInFirestore,
+  deleteSupportRequestFromFirestore,
   subscribeSupportRequestsFromFirestore
 } from './lib/realtimeSyncService';
 import {
@@ -2619,6 +2620,23 @@ export default function App() {
     [currentUser, showToast]
   );
 
+  // Xoá nội dung đã hỗ trợ khỏi hệ thống để reset mục "Liên hệ Admin" (Admin, Phó Super Admin, Super Admin)
+  const handleDeleteSupportRequest = useCallback(
+    async (reqId) => {
+      if (!currentUser) return;
+      const canDeleteSupport =
+        currentUser.systemRole === SYSTEM_ROLES.ADMIN ||
+        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+        currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+      if (!canDeleteSupport) return;
+
+      setSupportRequests((prev) => prev.filter((item) => item.id !== reqId));
+      await deleteSupportRequestFromFirestore(reqId);
+      showToast(t.supportDock?.deletedToast || '🗑️ Đã xoá nội dung đã hỗ trợ khỏi hệ thống.');
+    },
+    [currentUser, showToast, t.supportDock]
+  );
+
   const handleSaveExamScore = useCallback((setId, score, total) => {
     setExamScores((prev) => {
       const existing = prev[setId];
@@ -3068,6 +3086,7 @@ export default function App() {
         supportRequests={supportRequests}
         onSendSupportRequest={handleSendSupportRequest}
         onResolveSupportRequest={handleResolveSupportRequest}
+        onDeleteSupportRequest={handleDeleteSupportRequest}
         onViewProfile={setProfileUser}
       />
 

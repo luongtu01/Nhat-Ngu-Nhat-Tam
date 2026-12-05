@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { X, Send, CheckCircle2, Clock, User } from 'lucide-react';
-import { isAnyAdminRole } from '../lib/constants';
+import { X, Send, CheckCircle2, Clock, User, Trash2 } from 'lucide-react';
+import { SYSTEM_ROLES, isAnyAdminRole } from '../lib/constants';
 import { SponsorAdsModal } from './SponsorAdsModal';
 
 export function ContactAdminDock({
@@ -13,6 +13,7 @@ export function ContactAdminDock({
   supportRequests = [],
   onSendSupportRequest,
   onResolveSupportRequest,
+  onDeleteSupportRequest,
   onViewProfile
 }) {
   const textareaRef = useRef(null);
@@ -20,20 +21,33 @@ export function ContactAdminDock({
   const [sending, setSending] = useState(false);
   const [replyDrafts, setReplyDrafts] = useState({});
   const [showAdsModal, setShowAdsModal] = useState(false);
+  const [pendingDeleteSupport, setPendingDeleteSupport] = useState(null);
+  const [deletingSupport, setDeletingSupport] = useState(false);
 
   const isAdmin = isAnyAdminRole(currentUser?.systemRole);
+  // Vai trò từ Admin trở lên (Admin, Phó Super Admin, Super Admin) có quyền xoá nội dung đã hỗ trợ xong
+  const canDeleteResolvedSupport =
+    currentUser?.systemRole === SYSTEM_ROLES.ADMIN ||
+    currentUser?.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+    currentUser?.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
 
   // Chỉ đóng bằng phím Escape, nút X hoặc bấm lại nút ☎️ — không tự đóng khi chạm vào ô nhập trên điện thoại
   useEffect(() => {
     if (!open) return undefined;
     const handleEsc = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (pendingDeleteSupport) {
+          setPendingDeleteSupport(null);
+        } else {
+          onClose();
+        }
+      }
     };
     document.addEventListener('keydown', handleEsc);
     return () => {
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [open, onClose]);
+  }, [open, onClose, pendingDeleteSupport]);
 
   const unresolvedCount = useMemo(
     () => (supportRequests || []).filter((r) => r && r.status !== 'resolved').length,
@@ -74,7 +88,12 @@ export function ContactAdminDock({
     statusPending: 'Cần hỗ trợ',
     statusResolved: 'Đã hỗ trợ',
     markResolvedBtn: 'Đã hỗ trợ',
-    replyPlaceholder: 'Ghi chú phản hồi cho user (tùy chọn)...'
+    replyPlaceholder: 'Ghi chú phản hồi cho user (tùy chọn)...',
+    deleteBtn: 'Xoá nội dung đã hỗ trợ',
+    deleteConfirmTitle: 'Xác nhận xoá nội dung đã hỗ trợ',
+    deleteConfirmDesc:
+      'Bạn có chắc chắn muốn xoá nội dung đã hỗ trợ này khỏi hệ thống để làm mới mục Liên hệ Admin không?',
+    deleteConfirmBtn: 'Xác nhận xoá'
   };
 
   const handleSubmit = async (e) => {
@@ -89,6 +108,17 @@ export function ContactAdminDock({
       setContent('');
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleConfirmDeleteSupport = async () => {
+    if (!pendingDeleteSupport || !onDeleteSupportRequest || deletingSupport) return;
+    setDeletingSupport(true);
+    try {
+      await onDeleteSupportRequest(pendingDeleteSupport.id);
+      setPendingDeleteSupport(null);
+    } finally {
+      setDeletingSupport(false);
     }
   };
 
@@ -251,6 +281,7 @@ export function ContactAdminDock({
                         </div>
                       )}
 
+                      {/* Nút "Đã hỗ trợ" khi yêu cầu đang chờ hỗ trợ */}
                       {isAdmin && !isResolved && (
                         <div className="pt-1 space-y-1.5">
                           <input
@@ -279,6 +310,20 @@ export function ContactAdminDock({
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>{sd.markResolvedBtn}</span>
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Nút xoá nội dung đã hỗ trợ (chỉ hiển thị cho Admin, Phó Super Admin, Super Admin sau khi đã hỗ trợ xong) */}
+                      {canDeleteResolvedSupport && isResolved && (
+                        <div className="pt-1 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteSupport(item)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>{sd.deleteBtn}</span>
                           </button>
                         </div>
                       )}
@@ -327,6 +372,75 @@ export function ContactAdminDock({
           </button>
         </div>
       </div>
+
+      {/* GIAO DIỆN XÁC NHẬN TRƯỚC KHI XOÁ NỘI DUNG ĐÃ HỖ TRỢ KHỎI HỆ THỐNG */}
+      {pendingDeleteSupport && canDeleteResolvedSupport && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={sd.deleteConfirmTitle}
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-red-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-red-900 text-sm sm:text-base">
+                    {sd.deleteConfirmTitle}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingDeleteSupport.userName} (ID: @{pendingDeleteSupport.username})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingSupport}
+                onClick={() => setPendingDeleteSupport(null)}
+                aria-label={t.common.close}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-red-50/75 border border-red-200 space-y-2 text-xs sm:text-sm">
+              <p className="text-red-950 font-medium leading-relaxed">
+                {sd.deleteConfirmDesc}
+              </p>
+              <p className="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200 line-clamp-3 break-words">
+                “{pendingDeleteSupport.content}”
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={deletingSupport}
+                onClick={() => setPendingDeleteSupport(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={deletingSupport}
+                onClick={handleConfirmDeleteSupport}
+                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>{sd.deleteConfirmBtn}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <SponsorAdsModal
         open={showAdsModal}

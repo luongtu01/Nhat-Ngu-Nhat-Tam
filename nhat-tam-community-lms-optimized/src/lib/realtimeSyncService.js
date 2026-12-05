@@ -327,6 +327,17 @@ export async function updateSupportRequestInFirestore(reqId, patch) {
   }
 }
 
+export async function deleteSupportRequestFromFirestore(reqId) {
+  if (!isFirebaseConfigured || !db || !reqId) return false;
+  try {
+    await deleteDoc(doc(db, 'supportRequests', reqId));
+    return true;
+  } catch (err) {
+    console.error('[Sync] deleteSupportRequest:', err);
+    return false;
+  }
+}
+
 export function subscribeSupportRequestsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, 'supportRequests'), orderBy('ts', 'desc'), limit(120));

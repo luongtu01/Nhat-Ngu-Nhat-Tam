@@ -310,7 +310,12 @@ export const TRANSLATIONS = {
       statusResolved: 'Đã hỗ trợ',
       markResolvedBtn: 'Đã hỗ trợ',
       replyPlaceholder: 'Ghi chú phản hồi cho user (tùy chọn)...',
-      sentToast: 'Đã gửi nội dung cần hỗ trợ tới Admin!'
+      sentToast: 'Đã gửi nội dung cần hỗ trợ tới Admin!',
+      deleteBtn: 'Xoá nội dung đã hỗ trợ',
+      deleteConfirmTitle: 'Xác nhận xoá nội dung đã hỗ trợ',
+      deleteConfirmDesc: 'Bạn có chắc chắn muốn xoá nội dung đã hỗ trợ này khỏi hệ thống để làm mới mục Liên hệ Admin không?',
+      deleteConfirmBtn: 'Xác nhận xoá',
+      deletedToast: '🗑️ Đã xoá nội dung đã hỗ trợ khỏi hệ thống.'
     },
     vault: {
       shareDocBtn: 'Chia sẻ tài liệu',
@@ -677,7 +682,12 @@ export const TRANSLATIONS = {
       statusResolved: '対応済み',
       markResolvedBtn: '対応済みにする',
       replyPlaceholder: 'ユーザーへの返信メモ（任意）...',
-      sentToast: '管理者にサポート内容を送信しました！'
+      sentToast: '管理者にサポート内容を送信しました！',
+      deleteBtn: '対応済みの内容を削除',
+      deleteConfirmTitle: '対応済みサポート内容の削除確認',
+      deleteConfirmDesc: 'この対応済みサポート内容をシステムから削除し、「管理者に連絡」欄を整理してもよろしいですか？',
+      deleteConfirmBtn: '削除を確定する',
+      deletedToast: '🗑️ 対応済みのサポート内容を削除しました。'
     },
     vault: {
       shareDocBtn: '資料を共有',
@@ -1044,7 +1054,12 @@ export const TRANSLATIONS = {
       statusResolved: 'Supported',
       markResolvedBtn: 'Mark Supported',
       replyPlaceholder: 'Optional reply note for user...',
-      sentToast: 'Your support request has been sent to Admins!'
+      sentToast: 'Your support request has been sent to Admins!',
+      deleteBtn: 'Delete Resolved Request',
+      deleteConfirmTitle: 'Confirm Delete Resolved Support',
+      deleteConfirmDesc: 'Are you sure you want to permanently delete this resolved support entry from the system to reset Contact Admin?',
+      deleteConfirmBtn: 'Confirm Delete',
+      deletedToast: '🗑️ Resolved support entry deleted from the system.'
     },
     vault: {
       shareDocBtn: 'Share Material',
@@ -1411,7 +1426,12 @@ export const TRANSLATIONS = {
       statusResolved: '已协助',
       markResolvedBtn: '标记已协助',
       replyPlaceholder: '给用户的回复备注（可选）...',
-      sentToast: '已将需要协助的内容发送给管理员！'
+      sentToast: '已将需要协助的内容发送给管理员！',
+      deleteBtn: '删除已协助内容',
+      deleteConfirmTitle: '确认删除已协助内容',
+      deleteConfirmDesc: '确定要从系统中删除此条已协助完成的内容，以便重置“联系管理员”列表吗？',
+      deleteConfirmBtn: '确认删除',
+      deletedToast: '🗑️ 已从系统中删除该已协助内容。'
     },
     vault: {
       shareDocBtn: '分享资料',

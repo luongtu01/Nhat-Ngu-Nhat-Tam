@@ -1,9 +1,8 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.12`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.13`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.12`
-1. **Sửa lỗi tự đóng giao diện khi chạm vào ô `"Nội dung cần hỗ trợ"` trong mục `☎️`:**
-   - Gỡ bỏ cơ chế tự đóng khung theo sự kiện `touchstart` toàn cục vốn xung đột khi bàn phím ảo trên điện thoại bật lên; giao diện **`☎️ Liên hệ Admin`** giữ nguyên ổn định để người dùng nhập và gửi nội dung thuận tiện (chỉ đóng khi bấm nút **`X`**, bấm lại **`☎️`**, nhấn `Esc` hoặc mở mục khác).
-2. **Di chuyển nút `♥️` sang góc dưới bên trái, ngay phía trên nút `☎️`:**
-   - Đặt nút **`♥️`** (độ mờ `50%`) ngay phía trên nút **`☎️`** ở góc dưới bên trái (ngay phía trên tab **Cộng đồng**).
+## Cập nhật trong phiên bản `Ver.sw01.13`
+- **Xoá nội dung đã hỗ trợ trong mục `☎️ Liên hệ Admin` (dành cho Admin, Phó Super Admin, Super Admin):**
+  - Sau khi hoàn thành việc hỗ trợ thành viên (trạng thái **`✓ Đã hỗ trợ`**), các tài khoản có vai trò từ **`Admin`** trở lên (**Admin**, **Phó Super Admin**, **Super Admin**) có nút **`Xoá nội dung đã hỗ trợ`** để làm mới danh sách và kịp thời hỗ trợ các thành viên khác.
+  - Trước khi xoá khỏi hệ thống và Firestore, giao diện hiển thị hộp thoại xác nhận lại thông tin thành viên (`Tên user`, `ID: @username`) và nội dung yêu cầu hỗ trợ.
