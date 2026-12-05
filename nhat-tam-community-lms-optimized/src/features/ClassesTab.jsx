@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Video, Clock, Lock, Users, Calendar } from 'lucide-react';
-import { SYSTEM_ROLES, isSuperOrDeputy } from '../lib/constants';
+import { isAnyAdminRole, isSuperOrDeputy } from '../lib/constants';
 import { CLASS_SCHEDULES, getJstTimeInfo, isScheduleOpenNow } from '../lib/schedule';
 
 export function ClassesTab({
@@ -18,17 +18,30 @@ export function ClassesTab({
     return () => clearInterval(timer);
   }, []);
 
-  const isAdmin = currentUser.systemRole !== SYSTEM_ROLES.NORMAL_USER;
+  // Tất cả tài khoản từ Phó Admin trở lên (Phó Admin, Admin, Phó Super Admin, Super Admin) có quyền xem toàn bộ lớp học
+  const isAdminOrDeputyUp = isAnyAdminRole(currentUser.systemRole);
   const canSeeSampleClasses = isSuperOrDeputy(currentUser.systemRole);
+  const isApprovedTeacher =
+    currentUser.memberType === 'teacher' && Boolean(currentUser.lessonAccessApproved);
+
   const getUserById = (id) => users.find((u) => u.id === id);
 
-  // Ẩn 2 lớp mẫu "N3A - Khóa 20" và "N2B - Khóa 18" đối với mọi tài khoản ngoại trừ Super Admin và Phó Super Admin
-  const visibleClasses = canSeeSampleClasses
-    ? classes
-    : classes.filter((c) => {
-        const label = `${c.code || ''} ${c.title || ''}`.trim().normalize('NFC').toLowerCase();
-        return !label.includes('n3a - khóa 20') && !label.includes('n2b - khóa 18');
-      });
+  // Lọc danh sách lớp hiển thị:
+  // 1. Ẩn 2 lớp mẫu "N3A - Khóa 20" và "N2B - Khóa 18" đối với user thường (trừ Super & Phó Super Admin)
+  // 2. Tài khoản Giáo viên thiện nguyện (chỉ khi đã được "Cấp quyền xem giáo án") được thêm vào lớp nào sẽ xem được lớp đó
+  const visibleClasses = classes.filter((c) => {
+    if (!canSeeSampleClasses) {
+      const label = `${c.code || ''} ${c.title || ''}`.trim().normalize('NFC').toLowerCase();
+      if (label.includes('n3a - khóa 20') || label.includes('n2b - khóa 18')) {
+        return false;
+      }
+    }
+    if (isAdminOrDeputyUp) return true;
+    if (currentUser.memberType === 'teacher') {
+      return isApprovedTeacher && Array.isArray(c.teacherIds) && c.teacherIds.includes(currentUser.id);
+    }
+    return true;
+  });
 
   const jst = getJstTimeInfo(now);
   const mwfOpen = isScheduleOpenNow('mon_wed_fri', now);
@@ -66,7 +79,7 @@ export function ClassesTab({
             <span>{t.classes.jstNow}: {jst.dayLabelVi}, {jst.formattedTime}</span>
           </span>
           <span className="text-[11px] text-indigo-200">
-            {isAdmin ? t.classes.adminView : t.classes.memberView}
+            {isAdminOrDeputyUp ? t.classes.adminView : t.classes.memberView}
           </span>
         </div>
       </div>
@@ -130,10 +143,12 @@ export function ClassesTab({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {groupClasses.map((cls) => {
-                const isEnrolledTeacher = cls.teacherIds.includes(currentUser.id);
-                const isEnrolledStudent = cls.studentIds.includes(currentUser.id);
-                const canJoin = isAdmin || isEnrolledTeacher || isEnrolledStudent;
-                const teacherList = cls.teacherIds.map(getUserById).filter(Boolean);
+                const isEnrolledTeacher =
+                  isApprovedTeacher && Array.isArray(cls.teacherIds) && cls.teacherIds.includes(currentUser.id);
+                const isEnrolledStudent =
+                  Array.isArray(cls.studentIds) && cls.studentIds.includes(currentUser.id);
+                const canJoin = isAdminOrDeputyUp || isEnrolledTeacher || isEnrolledStudent;
+                const teacherList = (cls.teacherIds || []).map(getUserById).filter(Boolean);
                 const classLiveNow = isScheduleOpenNow(cls.scheduleGroup || 'mon_wed_fri', now);
 
                 return (
@@ -144,23 +159,41 @@ export function ClassesTab({
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">
-                          {cls.code}
-                        </span>
-                        {classLiveNow ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
-                            {t.classes.openNow}
-                          </span>
+                      <div className="flex items-start gap-3 mb-2.5">
+                        {cls.avatarUrl ? (
+                          <img
+                            src={cls.avatarUrl}
+                            alt={cls.title}
+                            className="w-12 h-12 rounded-xl object-cover border border-indigo-200 shrink-0 shadow-2xs"
+                          />
                         ) : (
-                          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                            {jst.isSunday ? t.classes.sundayOff : t.classes.notOpenYet}
-                          </span>
+                          <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+                            {(cls.code || 'NT').slice(0, 4)}
+                          </div>
                         )}
-                      </div>
 
-                      <h4 className="font-bold text-slate-900 text-sm sm:text-base">{cls.title}</h4>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700">
+                              {cls.code}
+                            </span>
+                            {classLiveNow ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
+                                {t.classes.openNow}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                {jst.isSunday ? t.classes.sundayOff : t.classes.notOpenYet}
+                              </span>
+                            )}
+                          </div>
+
+                          <h4 className="font-bold text-slate-900 text-sm sm:text-base mt-1 leading-snug">
+                            {cls.title}
+                          </h4>
+                        </div>
+                      </div>
 
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
                         <span className="text-slate-400">{t.classes.teachersLabel}</span>
@@ -187,7 +220,7 @@ export function ClassesTab({
 
                       <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
                         <Users className="w-3.5 h-3.5" />
-                        <span>{cls.studentIds.length} {t.classes.studentsEnrolled}</span>
+                        <span>{(cls.studentIds || []).length} {t.classes.studentsEnrolled}</span>
                       </div>
 
                       {cls.note && (

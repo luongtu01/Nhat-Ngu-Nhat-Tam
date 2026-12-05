@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import {
-  Folder, FolderPlus, Upload, Download, Trash2,
+  Folder, FolderPlus, Upload, Download, Trash2, Share2,
   Lock, Shield, Search, Link2, ExternalLink, X, Check,
   ChevronRight, ArrowLeft, LayoutGrid, List, Loader2, Clock
 } from 'lucide-react';
@@ -51,12 +51,18 @@ export function DocumentVaultSection({
   onToggleVaultPermission,
   onRequestVaultAccess,
   onRespondVaultRequest,
+  onShareVaultFileToWelfare,
   showToast
 }) {
   const canAccess = canUserAccessDocumentVault(currentUser);
   const canTransfer = canUserTransferVaultFiles(currentUser);
   const canApproveRequests = isSuperOrDeputy(currentUser.systemRole);
   const canDeleteAdmin = isAnyAdminRole(currentUser.systemRole);
+  // Chỉ tài khoản có vai trò từ Admin trở lên (Admin, Phó Super Admin, Super Admin) mới có quyền bấm nút "Chia sẻ" sang tab Phúc lợi
+  const canShareToWelfare =
+    currentUser.systemRole === 'admin' ||
+    currentUser.systemRole === 'deputy_super_admin' ||
+    currentUser.systemRole === 'super_admin';
 
   const [currentFolderId, setCurrentFolderId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,6 +83,7 @@ export function DocumentVaultSection({
 
   const [uploading, setUploading] = useState(false);
   const [confirmDeleteFileId, setConfirmDeleteFileId] = useState(null);
+  const [pendingShareDoc, setPendingShareDoc] = useState(null);
   const fileInputRef = useRef(null);
 
   const allFolders = useMemo(() => {
@@ -663,7 +670,22 @@ export function DocumentVaultSection({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center shrink-0">
+                    {canShareToWelfare && (
+                      <button
+                        type="button"
+                        onClick={() => setPendingShareDoc(item)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
+                          item.sharedToWelfare
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
+                            : 'bg-amber-500 hover:bg-amber-600 text-white shadow-2xs'
+                        }`}
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>{item.sharedToWelfare ? 'Đã chia sẻ (Phúc lợi)' : 'Chia sẻ'}</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => handleDownloadClick(item)}
@@ -802,6 +824,69 @@ export function DocumentVaultSection({
                   );
                 })
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Hộp thoại xác nhận trước khi Admin chia sẻ tài liệu sang thư mục 📒 của tab Phúc lợi */}
+      {pendingShareDoc && canShareToWelfare && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-emerald-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <Share2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận chia sẻ tài liệu vào Phúc lợi
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Tài liệu sẽ hiển thị trong thư mục 📒 Tài liệu học tập để tất cả thành viên cùng xem
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingShareDoc(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm">
+              <p className="font-bold text-slate-900 break-words">{pendingShareDoc.name}</p>
+              {pendingShareDoc.note && (
+                <p className="text-xs text-slate-600">{pendingShareDoc.note}</p>
+              )}
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingShareDoc(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const targetDoc = pendingShareDoc;
+                  setPendingShareDoc(null);
+                  if (onShareVaultFileToWelfare) {
+                    await onShareVaultFileToWelfare(targetDoc.id);
+                  }
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận chia sẻ
+              </button>
             </div>
           </div>
         </div>

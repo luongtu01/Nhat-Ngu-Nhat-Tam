@@ -8,7 +8,7 @@ import {
 import {
   CLASS_CATEGORIES, GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS,
   REPORT_CATEGORIES, REPORT_STATUS_META, ROLE_META,
-  SYSTEM_ROLES, inferClassCategory, isSuperOrDeputy
+  SYSTEM_ROLES, inferClassCategory, isAnyAdminRole, isSuperOrDeputy
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 
@@ -68,10 +68,12 @@ export function AdminTab({
     category: 'N5',
     code: '',
     title: '',
+    avatarUrl: '',
     scheduleGroup: 'mon_wed_fri',
     teamsUrl: 'https://teams.microsoft.com/',
     note: ''
   });
+  const [pendingCreateClass, setPendingCreateClass] = useState(null);
 
   // Phát thông báo & xử lý báo cáo
   const [broadcastText, setBroadcastText] = useState('');
@@ -92,10 +94,10 @@ export function AdminTab({
       setPendingUserAction({
         user: targetUser,
         actionType: 'lesson',
-        title: currentlyApproved ? 'Xác nhận thu hồi quyền Giáo án' : 'Xác nhận cấp quyền Giáo án',
+        title: currentlyApproved ? 'Xác nhận thu hồi quyền xem giáo án' : 'Xác nhận cấp quyền xem giáo án',
         desc: currentlyApproved
-          ? 'Bạn có chắc chắn muốn thu hồi quyền xem Giáo án của tài khoản này không?'
-          : 'Bạn có chắc chắn muốn cấp quyền xem Giáo án cho tài khoản này không?',
+          ? 'Bạn có chắc chắn muốn thu hồi quyền xem giáo án của tài khoản này không?'
+          : 'Bạn có chắc chắn muốn cấp quyền xem giáo án cho tài khoản này không?',
         confirmLabel: currentlyApproved ? 'Xác nhận thu hồi' : 'Xác nhận cấp quyền',
         btnClass: 'bg-indigo-600 hover:bg-indigo-700 text-white'
       });
@@ -108,8 +110,8 @@ export function AdminTab({
           ? 'Xác nhận thu hồi quyền Kho tài liệu'
           : 'Xác nhận cấp quyền Kho tài liệu',
         desc: currentlyApproved
-          ? 'Bạn có chắc chắn muốn thu hồi quyền tải lên / tải về Kho tài liệu của tài khoản này không?'
-          : 'Bạn có chắc chắn muốn cấp quyền tải lên / tải về Kho tài liệu cho tài khoản này không?',
+          ? 'Bạn có chắc chắn muốn thu hồi quyền truy cập Kho tài liệu của tài khoản này không?'
+          : 'Bạn có chắc chắn muốn cấp quyền truy cập Kho tài liệu cho tài khoản này không?',
         confirmLabel: currentlyApproved ? 'Xác nhận thu hồi' : 'Xác nhận cấp quyền',
         btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white'
       });
@@ -361,6 +363,31 @@ export function AdminTab({
     setShowNewClass(true);
   };
 
+  const handleClassAvatarPick = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 180;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const compactDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        setClassForm((prev) => ({ ...prev, avatarUrl: compactDataUrl }));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAddClass = (e) => {
     e.preventDefault();
     if (!classForm.code.trim() || !classForm.title.trim()) return;
@@ -368,11 +395,12 @@ export function AdminTab({
       classForm.scheduleGroup === 'tue_thu_sat'
         ? 'Thứ 3, Thứ 5, Thứ 7 • 21:00 ~ 22:30 (Giờ Nhật Bản)'
         : 'Thứ 2, Thứ 4, Thứ 6 • 21:00 ~ 22:30 (Giờ Nhật Bản)';
-    onCreateClass({
+    setPendingCreateClass({
       id: 'cl_' + Date.now(),
       category: classForm.category || activeClassCategory,
       code: classForm.code.trim(),
       title: classForm.title.trim(),
+      avatarUrl: classForm.avatarUrl || '',
       scheduleGroup: classForm.scheduleGroup,
       schedule: scheduleLabel,
       teamsUrl: classForm.teamsUrl.trim() || 'https://teams.microsoft.com/',
@@ -380,15 +408,23 @@ export function AdminTab({
       teacherIds: [],
       studentIds: []
     });
-    setActiveClassCategory(classForm.category || activeClassCategory);
+  };
+
+  const handleConfirmCreateClass = () => {
+    if (!pendingCreateClass) return;
+    onCreateClass(pendingCreateClass);
+    const chosenCat = pendingCreateClass.category || activeClassCategory;
+    setActiveClassCategory(chosenCat);
     setClassForm({
-      category: classForm.category || activeClassCategory,
+      category: chosenCat,
       code: '',
       title: '',
+      avatarUrl: '',
       scheduleGroup: 'mon_wed_fri',
       teamsUrl: 'https://teams.microsoft.com/',
       note: ''
     });
+    setPendingCreateClass(null);
     setShowNewClass(false);
   };
 
@@ -615,7 +651,7 @@ export function AdminTab({
                     }`}
                   >
                     <BookOpen className="w-3 h-3" />
-                    <span>{u.lessonAccessApproved ? 'Đã cấp Giáo án' : 'Cấp Giáo án'}</span>
+                    <span>{u.lessonAccessApproved ? 'Đã cấp quyền xem giáo án' : 'Cấp quyền xem giáo án'}</span>
                   </button>
                   {onToggleVaultPermission && (
                     <button
@@ -1239,6 +1275,49 @@ export function AdminTab({
                 className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
               />
 
+              <div className="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {classForm.avatarUrl ? (
+                    <img
+                      src={classForm.avatarUrl}
+                      alt="Ảnh đại diện lớp"
+                      className="w-11 h-11 rounded-xl object-cover border border-indigo-200 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                      Ảnh lớp
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-bold text-xs text-slate-800">Ảnh đại diện của lớp</p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      Kích cỡ nhỏ gọn giúp học viên dễ nhận diện và tìm thấy lớp
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold transition">
+                    <span>📷 Tải ảnh</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleClassAvatarPick}
+                      className="hidden"
+                    />
+                  </label>
+                  {classForm.avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setClassForm((prev) => ({ ...prev, avatarUrl: '' }))}
+                      className="px-2 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold"
+                    >
+                      Xóa
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="submit"
                 className="sm:col-span-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
@@ -1282,19 +1361,32 @@ export function AdminTab({
               return (
                 <div key={cls.id} className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
-                    <div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${activeCategoryMeta.badgeClass}`}>
-                          {activeCategoryMeta.label}
-                        </span>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
-                          {cls.code}
-                        </span>
-                        <span className="font-bold text-slate-900 text-sm">{cls.title}</span>
+                    <div className="flex items-start gap-3 min-w-0">
+                      {cls.avatarUrl ? (
+                        <img
+                          src={cls.avatarUrl}
+                          alt={cls.title}
+                          className="w-11 h-11 rounded-xl object-cover border border-indigo-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+                          {(cls.code || 'NT').slice(0, 4)}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${activeCategoryMeta.badgeClass}`}>
+                            {activeCategoryMeta.label}
+                          </span>
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                            {cls.code}
+                          </span>
+                          <span className="font-bold text-slate-900 text-sm">{cls.title}</span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1">
+                          {cls.schedule} • <strong>{cls.teacherIds.length} GV</strong> • <strong>{cls.studentIds.length} HV</strong>
+                        </p>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        {cls.schedule} • <strong>{cls.teacherIds.length} GV</strong> • <strong>{cls.studentIds.length} HV</strong>
-                      </p>
                     </div>
 
                     {onDeleteClass && (
@@ -1355,7 +1447,9 @@ export function AdminTab({
                         Giáo viên phụ trách ({cls.teacherIds.length})
                       </h4>
                       <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-                        {activeMemberPool.map((u) => {
+                        {activeMemberPool
+                          .filter((u) => u.memberType === 'teacher' || isAnyAdminRole(u.systemRole))
+                          .map((u) => {
                           const inClass = cls.teacherIds.includes(u.id);
                           const targetProtectedForAdmin =
                             isRegularAdmin && isSuperOrDeputy(u.systemRole);
@@ -1399,7 +1493,9 @@ export function AdminTab({
                         Học viên trong lớp ({cls.studentIds.length})
                       </h4>
                       <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-                        {activeMemberPool.map((u) => {
+                        {activeMemberPool
+                          .filter((u) => u.memberType === 'student')
+                          .map((u) => {
                           const inClass = cls.studentIds.includes(u.id);
                           return (
                             <div
@@ -1894,6 +1990,84 @@ export function AdminTab({
                 className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${pendingUserAction.btnClass}`}
               >
                 {pendingUserAction.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Hộp thoại xác nhận trước khi tạo lớp học mới */}
+      {pendingCreateClass && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-indigo-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận tạo lớp học mới
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng kiểm tra thông tin lớp học trước khi xác nhận
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingCreateClass(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <div className="flex items-center gap-3">
+                {pendingCreateClass.avatarUrl ? (
+                  <img
+                    src={pendingCreateClass.avatarUrl}
+                    alt={pendingCreateClass.title}
+                    className="w-12 h-12 rounded-xl object-cover border border-indigo-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                    {pendingCreateClass.code.slice(0, 4)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="font-extrabold text-slate-900 truncate">{pendingCreateClass.title}</p>
+                  <p className="text-xs text-indigo-700 font-bold">
+                    {pendingCreateClass.code} • Danh mục {pendingCreateClass.category}
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs text-slate-600">
+                Lịch học: <strong>{pendingCreateClass.schedule}</strong>
+              </p>
+              {pendingCreateClass.note && (
+                <p className="text-xs text-slate-600">Ghi chú: {pendingCreateClass.note}</p>
+              )}
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingCreateClass(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCreateClass}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận tạo lớp
               </button>
             </div>
           </div>

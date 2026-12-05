@@ -26,8 +26,10 @@ export function LessonsTab({
   onUploadVaultFile,
   onDeleteVaultFile,
   onToggleVaultPermission,
+  forcedSubTab = null,
   onRequestVaultAccess,
   onRespondVaultRequest,
+  onShareVaultFileToWelfare,
   onAddVocabTopic,
   onDeleteVocabTopic,
   onAddVocab,
@@ -61,6 +63,14 @@ export function LessonsTab({
   const [level, setLevel] = useState('N3');
   const [example, setExample] = useState('');
   const [targetTopicId, setTargetTopicId] = useState('');
+
+  useEffect(() => {
+    if (forcedSubTab === 'vault' && canAccessVault) {
+      setSection('lessons');
+      setLessonsSubTab('vault');
+      setSelectedLesson(null);
+    }
+  }, [forcedSubTab, canAccessVault]);
 
   useEffect(() => {
     if (!canSeeMaterials && section === 'lessons') {
@@ -226,6 +236,7 @@ export function LessonsTab({
               onToggleVaultPermission={onToggleVaultPermission}
               onRequestVaultAccess={onRequestVaultAccess}
               onRespondVaultRequest={onRespondVaultRequest}
+              onShareVaultFileToWelfare={onShareVaultFileToWelfare}
               showToast={showToast}
             />
           ) : canSeeLessons ? (

@@ -264,3 +264,34 @@ export function subscribeNotificationsFromFirestore(callback) {
     (err) => console.error('[Sync] subscribeNotifications:', err)
   );
 }
+
+// --- 6. QUIZ PROGRESS & LEADERBOARD ---
+export async function saveUserQuizProgressToFirestore(userId, progressByCollection) {
+  if (!isFirebaseConfigured || !db || !userId) return;
+  try {
+    await setDoc(
+      doc(db, 'quizProgress', userId),
+      { collections: progressByCollection || {}, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+  } catch (err) {
+    console.error('[Sync] saveUserQuizProgress:', err);
+  }
+}
+
+export function subscribeQuizProgressFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'quizProgress'), limit(500));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const map = {};
+      snap.docs.forEach((d) => {
+        const data = d.data() || {};
+        map[d.id] = data.collections && typeof data.collections === 'object' ? data.collections : {};
+      });
+      callback(map);
+    },
+    (err) => console.error('[Sync] subscribeQuizProgress:', err)
+  );
+}

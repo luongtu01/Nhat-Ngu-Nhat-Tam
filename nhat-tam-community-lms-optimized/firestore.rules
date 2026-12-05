@@ -91,6 +91,12 @@ service cloud.firestore {
       allow delete: if true;
     }
 
+    // 5b. Điểm tích lũy Quiz & Bảng xếp hạng theo chủ đề
+    match /quizProgress/{userId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+
     match /documentVault/{docId} {
       allow read: if true;
       allow create, update: if request.resource.data.name is string

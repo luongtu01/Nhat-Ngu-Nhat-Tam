@@ -81,7 +81,9 @@ import {
   subscribeGroupsFromFirestore,
   saveNotificationToFirestore,
   markNotificationReadInFirestore,
-  subscribeNotificationsFromFirestore
+  subscribeNotificationsFromFirestore,
+  saveUserQuizProgressToFirestore,
+  subscribeQuizProgressFromFirestore
 } from './lib/realtimeSyncService';
 import {
   INITIAL_CHAT_MESSAGES, INITIAL_CLASSES, INITIAL_FRIEND_REQUESTS,
@@ -246,6 +248,10 @@ export default function App() {
   const [examScores, setExamScores] = useState(() =>
     loadLocalState('nt_exam_scores_v9', {})
   );
+  const [quizProgressByUser, setQuizProgressByUser] = useState(() =>
+    loadLocalState('nt_quiz_progress_sw018', {})
+  );
+  const [lessonsForcedSubTab, setLessonsForcedSubTab] = useState(null);
   const [notifications, setNotifications] = useState(() =>
     loadLocalState('nt_notifications_v12', [])
   );
@@ -554,6 +560,7 @@ export default function App() {
   useEffect(() => saveLocalState('nt_friends_v8', friendRequests), [friendRequests]);
   useEffect(() => saveLocalState('nt_chats_v8', chatMessages), [chatMessages]);
   useEffect(() => saveLocalState('nt_exam_scores_v9', examScores), [examScores]);
+  useEffect(() => saveLocalState('nt_quiz_progress_sw018', quizProgressByUser), [quizProgressByUser]);
   useEffect(() => saveLocalState('nt_notifications_v12', notifications), [notifications]);
 
   useEffect(() => {
@@ -728,6 +735,10 @@ export default function App() {
       setVaultFiles(cloudFiles);
     });
 
+    const unsubQuizProgress = subscribeQuizProgressFromFirestore((cloudProgress) => {
+      setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
+    });
+
     const unsubNotis = subscribeNotificationsFromFirestore((cloudNotis) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
@@ -780,6 +791,7 @@ export default function App() {
       unsubGroups();
       unsubVaultFolders();
       unsubVaultFiles();
+      unsubQuizProgress();
       unsubNotis();
     };
   }, []);
@@ -1170,6 +1182,13 @@ export default function App() {
       if (noti.type === 'friend_chat' && noti.relatedUserId) {
         setDockChatPeerId(noti.relatedUserId);
         setDockPanel('chat');
+      } else if (
+        noti.type === 'vault_request' ||
+        noti.type === 'vault_request_result' ||
+        /quyền truy cập đầy đủ|kho tài liệu/i.test(String(noti.detail || ''))
+      ) {
+        setLessonsForcedSubTab('vault');
+        setActiveTab('lessons');
       } else if (noti.type === 'group_invite' || noti.type === 'group_request') {
         setActiveTab('groups');
       } else {
@@ -2197,6 +2216,50 @@ export default function App() {
     [currentUser, vaultFiles, showToast]
   );
 
+  // Chia sẻ tài liệu từ Kho tài liệu sang thư mục 📒 Tài liệu học tập của tab Phúc lợi (chỉ Admin trở lên)
+  const handleShareVaultFileToWelfare = useCallback(
+    async (fileId) => {
+      if (!currentUser) return;
+      const canShare =
+        currentUser.systemRole === SYSTEM_ROLES.ADMIN ||
+        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+        currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+      if (!canShare) {
+        showToast('Chỉ tài khoản từ Admin trở lên mới có quyền chia sẻ tài liệu vào Phúc lợi.');
+        return;
+      }
+      const target = vaultFiles.find((f) => f.id === fileId);
+      if (!target) return;
+      const updatedDoc = {
+        ...target,
+        sharedToWelfare: true,
+        sharedToWelfareAt: Date.now(),
+        sharedToWelfareBy: currentUser.name
+      };
+      setVaultFiles((prev) => prev.map((f) => (f.id === fileId ? updatedDoc : f)));
+      await saveVaultFileToFirestore(updatedDoc);
+      showToast(`📒 Đã chia sẻ "${target.name}" vào mục Tài liệu học tập của tab Phúc lợi!`);
+    },
+    [currentUser, vaultFiles, showToast]
+  );
+
+  // Cập nhật điểm tích lũy Quiz theo chủ đề & đồng bộ Bảng xếp hạng 👑
+  const handleCommitQuizResult = useCallback(
+    async (collectionId, nextCollectionRecord) => {
+      if (!currentUser || !collectionId || !nextCollectionRecord) return;
+      const nextUserMap = {
+        ...(quizProgressByUser[currentUser.id] || {}),
+        [collectionId]: nextCollectionRecord
+      };
+      setQuizProgressByUser((prev) => ({
+        ...prev,
+        [currentUser.id]: nextUserMap
+      }));
+      await saveUserQuizProgressToFirestore(currentUser.id, nextUserMap);
+    },
+    [currentUser, quizProgressByUser]
+  );
+
   const handleRequestVaultAccess = useCallback(() => {
     if (!currentUser) return;
     const reqObj = { status: 'pending', requestedAt: Date.now() };
@@ -2740,6 +2803,13 @@ export default function App() {
               onSaveScore={handleSaveExamScore}
               onAskAiExplain={handleAskAiExplain}
               onOpenReport={setReportContext}
+              vaultFiles={vaultFiles}
+              users={users}
+              currentUser={currentUser}
+              quizProgressByUser={quizProgressByUser}
+              onCommitQuizResult={handleCommitQuizResult}
+              onViewProfile={setProfileUser}
+              showToast={showToast}
             />
           )}
 
@@ -2787,8 +2857,10 @@ export default function App() {
               onUploadVaultFile={handleUploadVaultFile}
               onDeleteVaultFile={handleDeleteVaultFile}
               onToggleVaultPermission={handleToggleVaultPermission}
+              forcedSubTab={lessonsForcedSubTab}
               onRequestVaultAccess={handleRequestVaultAccess}
               onRespondVaultRequest={handleRespondVaultRequest}
+              onShareVaultFileToWelfare={handleShareVaultFileToWelfare}
               onAddVocabTopic={handleAddVocabTopic}
               onDeleteVocabTopic={handleDeleteVocabTopic}
               onAddVocab={handleSaveVocab}
