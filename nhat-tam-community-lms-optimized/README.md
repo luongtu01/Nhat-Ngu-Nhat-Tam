@@ -1,9 +1,9 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.11`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.12`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.11`
-- **Thêm nút `☎️` Liên hệ Admin ở góc dưới bên trái (ngay phía trên tab `Cộng đồng`):**
-  - Kích cỡ nhỏ gọn (`w-10 h-10`), độ mờ `70%` (`opacity-70 hover:opacity-100`).
-  - Khi nhấn vào nút **`☎️`**, giao diện thả nổi bật lên gồm ô nhập **`Nội dung cần hỗ trợ`** và nút gửi; sau khi gửi sẽ hiển thị rõ **Tên user**, **`ID: @username`** cùng nội dung cần hỗ trợ để các tài khoản có vai trò từ **Admin** trở lên dễ dàng kiểm tra và hỗ trợ ngay.
-  - Khi có thành viên gửi yêu cầu cần hỗ trợ, tất cả nút **`☎️`** của các tài khoản có vai trò từ **Admin** trở lên sẽ hiển thị số lượng yêu cầu đang chờ và **lắc nhẹ nhàng ngay tại chỗ** (`nt-gentle-shake`).
+## Cập nhật trong phiên bản `Ver.sw01.12`
+1. **Sửa lỗi tự đóng giao diện khi chạm vào ô `"Nội dung cần hỗ trợ"` trong mục `☎️`:**
+   - Gỡ bỏ cơ chế tự đóng khung theo sự kiện `touchstart` toàn cục vốn xung đột khi bàn phím ảo trên điện thoại bật lên; giao diện **`☎️ Liên hệ Admin`** giữ nguyên ổn định để người dùng nhập và gửi nội dung thuận tiện (chỉ đóng khi bấm nút **`X`**, bấm lại **`☎️`**, nhấn `Esc` hoặc mở mục khác).
+2. **Di chuyển nút `♥️` sang góc dưới bên trái, ngay phía trên nút `☎️`:**
+   - Đặt nút **`♥️`** (độ mờ `50%`) ngay phía trên nút **`☎️`** ở góc dưới bên trái (ngay phía trên tab **Cộng đồng**).

@@ -188,7 +188,7 @@
 
 .nt-fly-up-left {
   transform-origin: bottom left;
-  animation: nt-fly-up-left 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: nt-fly-up-left 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Hiệu ứng lắc nhẹ nhàng ngay tại chỗ cho nút ☎️ của Admin khi có user cần hỗ trợ */
