@@ -83,7 +83,10 @@ import {
   markNotificationReadInFirestore,
   subscribeNotificationsFromFirestore,
   saveUserQuizProgressToFirestore,
-  subscribeQuizProgressFromFirestore
+  subscribeQuizProgressFromFirestore,
+  saveSupportRequestToFirestore,
+  updateSupportRequestInFirestore,
+  subscribeSupportRequestsFromFirestore
 } from './lib/realtimeSyncService';
 import {
   INITIAL_CHAT_MESSAGES, INITIAL_CLASSES, INITIAL_FRIEND_REQUESTS,
@@ -96,6 +99,7 @@ import { lookupLocalDictionary } from './data/dictionaryData';
 import { AppUpdateOverlay, useAppUpdater } from './components/AppUpdateManager';
 import { AuthModal } from './components/AuthModal';
 import { FloatingActionDock } from './components/FloatingActionDock';
+import { ContactAdminDock } from './components/ContactAdminDock';
 import { MobileInstallPromptModal, isMobileWebNotInstalled } from './components/MobileInstallPromptModal';
 import { InstallGuideVideoModal } from './components/InstallGuideVideoModal';
 import { FriendsChatModal } from './components/FriendsChatModal';
@@ -103,6 +107,7 @@ import { HeaderMenuDropdown } from './components/HeaderMenuDropdown';
 import { InAppBrowserBanner } from './components/InAppBrowserBanner';
 import { LanguageFlagSwitcher } from './components/LanguageFlagSwitcher';
 import { LogoutConfirmModal } from './components/LogoutConfirmModal';
+import { DeleteAccountConfirmModal } from './components/DeleteAccountConfirmModal';
 import { NotificationsModal } from './components/NotificationsModal';
 import { OnboardingProfileModal } from './components/OnboardingProfileModal';
 import { PolicyConsentModal } from './components/PolicyConsentModal';
@@ -171,8 +176,15 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
   const existingUsernames = new Set(
     normalized.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
   );
+  const deletedUsernames = new Set(
+    (loadLocalState('nt_deleted_users_v1', []) || []).map((u) => String(u || '').toLowerCase())
+  );
   const missingDefaults = INITIAL_USERS
-    .filter((defUser) => !existingUsernames.has(defUser.username.toLowerCase()))
+    .filter(
+      (defUser) =>
+        !existingUsernames.has(defUser.username.toLowerCase()) &&
+        !deletedUsernames.has(defUser.username.toLowerCase())
+    )
     .map((defUser) => {
       const resolvedProf = resolveBestProfile(defUser, profileMap);
       return {
@@ -255,6 +267,9 @@ export default function App() {
   const [notifications, setNotifications] = useState(() =>
     loadLocalState('nt_notifications_v12', [])
   );
+  const [supportRequests, setSupportRequests] = useState(() =>
+    loadLocalState('nt_support_requests_v1', [])
+  );
 
 
   // Tùy chọn cá nhân theo từng user
@@ -309,6 +324,7 @@ export default function App() {
   const [feedFocusTarget, setFeedFocusTarget] = useState(null);
   const [showPolicyReadOnly, setShowPolicyReadOnly] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [settingsModalState, setSettingsModalState] = useState({ open: false, section: 'theme' });
   const [friendsModalState, setFriendsModalState] = useState({ open: false, chatUserId: null });
@@ -562,6 +578,7 @@ export default function App() {
   useEffect(() => saveLocalState('nt_exam_scores_v9', examScores), [examScores]);
   useEffect(() => saveLocalState('nt_quiz_progress_sw018', quizProgressByUser), [quizProgressByUser]);
   useEffect(() => saveLocalState('nt_notifications_v12', notifications), [notifications]);
+  useEffect(() => saveLocalState('nt_support_requests_v1', supportRequests), [supportRequests]);
 
   useEffect(() => {
     saveLocalState(`nt_prefs_v12_${currentUserId || 'guest'}`, userPrefs);
@@ -739,6 +756,10 @@ export default function App() {
       setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
     });
 
+    const unsubSupportRequests = subscribeSupportRequestsFromFirestore((cloudSupport) => {
+      setSupportRequests(cloudSupport);
+    });
+
     const unsubNotis = subscribeNotificationsFromFirestore((cloudNotis) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
@@ -792,6 +813,7 @@ export default function App() {
       unsubVaultFolders();
       unsubVaultFiles();
       unsubQuizProgress();
+      unsubSupportRequests();
       unsubNotis();
     };
   }, []);
@@ -1307,6 +1329,59 @@ export default function App() {
     const triggered = await applyDeferredUpdateOnSessionEnd();
     if (!triggered) showToast(t.menu.logoutBtn + ' ✓');
   }, [currentUserId, applyDeferredUpdateOnSessionEnd, showToast, t.menu.logoutBtn]);
+
+  const handleConfirmDeleteOwnAccount = useCallback(async () => {
+    if (!currentUser) return;
+    const leavingUid = currentUser.id;
+    const leavingUsername = (currentUser.username || '').toLowerCase();
+    const leavingName = currentUser.name;
+
+    if (leavingUsername) {
+      const prevDeleted = loadLocalState('nt_deleted_users_v1', []);
+      const nextDeleted = Array.from(new Set([...(Array.isArray(prevDeleted) ? prevDeleted : []), leavingUsername]));
+      saveLocalState('nt_deleted_users_v1', nextDeleted);
+    }
+
+    const remainingUsers = users.filter((u) => u.id !== leavingUid);
+    setUsers(remainingUsers);
+    try {
+      const slimUsers = remainingUsers.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u));
+      localStorage.setItem('nt_users_v8', JSON.stringify(slimUsers));
+    } catch {}
+
+    setPosts((prev) =>
+      prev.filter(
+        (p) =>
+          p.authorId !== leavingUid &&
+          (!leavingUsername || (p.authorUsername || '').toLowerCase() !== leavingUsername)
+      )
+    );
+
+    if (profileMapRef.current && profileMapRef.current[leavingUid]) {
+      const nextProfiles = { ...profileMapRef.current };
+      delete nextProfiles[leavingUid];
+      profileMapRef.current = nextProfiles;
+    }
+    if (avatarMapRef.current && avatarMapRef.current[leavingUid]) {
+      const nextAvatars = { ...avatarMapRef.current };
+      delete nextAvatars[leavingUid];
+      avatarMapRef.current = nextAvatars;
+    }
+
+    await Promise.allSettled([
+      deleteUserFromFirestore(leavingUid),
+      deleteAllPostsByAuthorInFirestore(leavingUid, currentUser.username || '')
+    ]);
+
+    clearAuthSession();
+    setCurrentUserId(null);
+    setShowDeleteAccountConfirm(false);
+    setShowLogoutConfirm(false);
+    setShowAuthModal(false);
+    setProfileUser(null);
+    setActiveTab('feed');
+    showToast(`🗑️ Đã xoá tài khoản ${leavingName} khỏi hệ thống.`);
+  }, [currentUser, users, showToast]);
 
   const handleAcceptPolicy = useCallback(() => {
     if (!currentUser) return;
@@ -2272,7 +2347,12 @@ export default function App() {
       { ...currentUser, vaultAccessRequest: reqObj }
     );
     users
-      .filter((u) => isSuperOrDeputy(u.systemRole))
+      .filter(
+        (u) =>
+          u.systemRole === SYSTEM_ROLES.ADMIN ||
+          u.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+          u.systemRole === SYSTEM_ROLES.SUPER_ADMIN
+      )
       .forEach((adminUser) => {
         pushNotification({
           targetUserId: adminUser.id,
@@ -2282,13 +2362,18 @@ export default function App() {
           relatedUserId: currentUser.id
         });
       });
-    showToast('Đã gửi yêu cầu quyền truy cập đầy đủ tới Super Admin / Phó Super Admin!');
+    showToast('Đã gửi yêu cầu quyền truy cập đầy đủ tới Admin / Phó Super Admin / Super Admin!');
   }, [currentUser, users, pushNotification, showToast]);
 
   const handleRespondVaultRequest = useCallback(
     (targetUid, approve) => {
-      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) {
-        showToast('Chỉ Super Admin hoặc Phó Super Admin mới có quyền duyệt yêu cầu này!');
+      const canApproveVault =
+        currentUser &&
+        (currentUser.systemRole === SYSTEM_ROLES.ADMIN ||
+          currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+          currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN);
+      if (!canApproveVault) {
+        showToast('Chỉ tài khoản từ Admin trở lên mới có quyền duyệt yêu cầu này!');
         return;
       }
       const target = users.find((u) => u.id === targetUid);
@@ -2413,6 +2498,11 @@ export default function App() {
       if (isDeputyAdminRole && target.systemRole !== SYSTEM_ROLES.NORMAL_USER) return;
 
       const targetUsername = (target.username || '').toLowerCase();
+      if (targetUsername) {
+        const prevDeleted = loadLocalState('nt_deleted_users_v1', []);
+        const nextDeleted = Array.from(new Set([...(Array.isArray(prevDeleted) ? prevDeleted : []), targetUsername]));
+        saveLocalState('nt_deleted_users_v1', nextDeleted);
+      }
       setUsers((prev) => prev.filter((u) => u.id !== targetUid));
       setPosts((prev) =>
         prev.filter(
@@ -2481,6 +2571,52 @@ export default function App() {
       showToast('✓');
     },
     [showToast]
+  );
+
+  // --- CONTACT ADMIN SUPPORT HANDLERS (NÚT ☎️ GÓC DƯỚI BÊN TRÁI) ---
+  const handleSendSupportRequest = useCallback(
+    async (rawContent) => {
+      if (!currentUser) return;
+      const trimmed = String(rawContent || '').trim();
+      if (!trimmed) return;
+      const nowMs = Date.now();
+      const newReq = {
+        id: 'sup_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
+        userId: currentUser.id,
+        username: currentUser.username || '',
+        userName: currentUser.name || 'Thành viên',
+        content: trimmed,
+        status: 'pending',
+        adminReply: '',
+        resolvedBy: '',
+        resolvedAt: 0,
+        createdAt: new Date(nowMs).toISOString(),
+        ts: nowMs
+      };
+      setSupportRequests((prev) => [newReq, ...prev]);
+      await saveSupportRequestToFirestore(newReq);
+      showToast(t.supportDock?.sentToast || 'Đã gửi nội dung cần hỗ trợ tới Admin!');
+    },
+    [currentUser, showToast, t.supportDock]
+  );
+
+  const handleResolveSupportRequest = useCallback(
+    async (reqId, adminReply = '') => {
+      if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
+      const nowMs = Date.now();
+      const patch = {
+        status: 'resolved',
+        adminReply: String(adminReply || '').trim(),
+        resolvedBy: currentUser.name || 'Admin',
+        resolvedAt: nowMs
+      };
+      setSupportRequests((prev) =>
+        prev.map((item) => (item.id === reqId ? { ...item, ...patch } : item))
+      );
+      await updateSupportRequestInFirestore(reqId, patch);
+      showToast('✓ Đã đánh dấu hoàn thành hỗ trợ.');
+    },
+    [currentUser, showToast]
   );
 
   const handleSaveExamScore = useCallback((setId, score, total) => {
@@ -2689,6 +2825,7 @@ export default function App() {
               onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
               onOpenPolicy={() => setShowPolicyReadOnly(true)}
               onOpenInstall={() => setShowInstallModal(true)}
+              onRequestDeleteAccount={() => setShowDeleteAccountConfirm(true)}
               onRequestLogout={() => setShowLogoutConfirm(true)}
             />
           </div>
@@ -2920,7 +3057,21 @@ export default function App() {
         </footer>
       </main>
 
-      {/* Cụm nút nổi 🌐 Thông báo & 💬 Chat với giao diện bật thả bay lên (giống Menu thả xuống) */}
+      {/* Nút nổi ☎️ Liên hệ Admin ở góc dưới bên trái (ngay phía trên tab Cộng đồng) */}
+      <ContactAdminDock
+        t={t}
+        currentUser={currentUser}
+        users={users}
+        open={dockPanel === 'support'}
+        onToggleOpen={() => setDockPanel((prev) => (prev === 'support' ? null : 'support'))}
+        onClose={() => setDockPanel((prev) => (prev === 'support' ? null : prev))}
+        supportRequests={supportRequests}
+        onSendSupportRequest={handleSendSupportRequest}
+        onResolveSupportRequest={handleResolveSupportRequest}
+        onViewProfile={setProfileUser}
+      />
+
+      {/* Cụm nút nổi ♥️ Quảng cáo, 🌐 Thông báo & 💬 Chat góc dưới bên phải */}
       <FloatingActionDock
         t={t}
         activeTheme={activeTheme}
@@ -2999,6 +3150,16 @@ export default function App() {
           mandatory={false}
           userName={currentUser.name}
           onClose={() => setShowPolicyReadOnly(false)}
+        />
+      )}
+
+      {showDeleteAccountConfirm && (
+        <DeleteAccountConfirmModal
+          t={t}
+          userName={currentUser.name}
+          username={currentUser.username}
+          onConfirm={handleConfirmDeleteOwnAccount}
+          onCancel={() => setShowDeleteAccountConfirm(false)}
         />
       )}
 

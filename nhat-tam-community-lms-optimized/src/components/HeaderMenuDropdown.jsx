@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Menu, ChevronDown, User, Info, BookOpen, HeartHandshake,
   GraduationCap, Flag, RefreshCw, ShieldCheck, Smartphone,
-  LogOut, ChevronRight, Users, Bell, Settings
+  LogOut, ChevronRight, Bell, Settings, Trash2
 } from 'lucide-react';
 import { APP_VERSION, MEMBER_TYPE_BADGE_CLASS, ROLE_META, formatAppVersion, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
 
@@ -25,6 +25,7 @@ export function HeaderMenuDropdown({
   onCheckUpdate,
   onOpenPolicy,
   onOpenInstall,
+  onRequestDeleteAccount,
   onRequestLogout
 }) {
   const [open, setOpen] = useState(false);
@@ -309,8 +310,20 @@ export function HeaderMenuDropdown({
             )}
           </div>
 
-          {/* 6. Đăng xuất */}
-          <div className="p-1.5">
+          {/* 6. Xoá tài khoản (nằm phía trên Đăng xuất) & Đăng xuất */}
+          <div className="p-1.5 space-y-1">
+            {onRequestDeleteAccount && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={runAndClose(onRequestDeleteAccount)}
+                className="w-full px-3 py-2.5 rounded-xl bg-red-50/80 hover:bg-red-100 text-red-800 border border-red-200/80 font-extrabold text-xs flex items-center justify-center gap-2 transition"
+              >
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>{m.deleteAccountBtn || 'Xoá tài khoản'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               role="menuitem"

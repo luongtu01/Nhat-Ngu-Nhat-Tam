@@ -6,10 +6,10 @@ import {
 } from 'lucide-react';
 import {
   MEMBER_TYPE_LABELS,
+  SYSTEM_ROLES,
   canUserAccessDocumentVault,
   canUserTransferVaultFiles,
-  isAnyAdminRole,
-  isSuperOrDeputy
+  isAnyAdminRole
 } from '../lib/constants';
 import {
   DEFAULT_VAULT_FOLDERS,
@@ -56,13 +56,13 @@ export function DocumentVaultSection({
 }) {
   const canAccess = canUserAccessDocumentVault(currentUser);
   const canTransfer = canUserTransferVaultFiles(currentUser);
-  const canApproveRequests = isSuperOrDeputy(currentUser.systemRole);
+  // Từ Admin trở lên (Admin, Phó Super Admin, Super Admin) mới có quyền duyệt / hủy cấp quyền Kho tài liệu & chia sẻ sang Phúc lợi
+  const canApproveRequests =
+    currentUser.systemRole === SYSTEM_ROLES.ADMIN ||
+    currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+    currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
   const canDeleteAdmin = isAnyAdminRole(currentUser.systemRole);
-  // Chỉ tài khoản có vai trò từ Admin trở lên (Admin, Phó Super Admin, Super Admin) mới có quyền bấm nút "Chia sẻ" sang tab Phúc lợi
-  const canShareToWelfare =
-    currentUser.systemRole === 'admin' ||
-    currentUser.systemRole === 'deputy_super_admin' ||
-    currentUser.systemRole === 'super_admin';
+  const canShareToWelfare = canApproveRequests;
 
   const [currentFolderId, setCurrentFolderId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -84,6 +84,7 @@ export function DocumentVaultSection({
   const [uploading, setUploading] = useState(false);
   const [confirmDeleteFileId, setConfirmDeleteFileId] = useState(null);
   const [pendingShareDoc, setPendingShareDoc] = useState(null);
+  const [pendingVaultPermConfirm, setPendingVaultPermConfirm] = useState(null);
   const fileInputRef = useRef(null);
 
   const allFolders = useMemo(() => {
@@ -390,11 +391,16 @@ export function DocumentVaultSection({
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => onRespondVaultRequest && onRespondVaultRequest(reqUser.id, true)}
+                      onClick={() =>
+                        setPendingVaultPermConfirm({
+                          user: reqUser,
+                          action: 'approve_request'
+                        })
+                      }
                       className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      <span>{vt.approveBtn}</span>
+                      <span>Duyệt quyền</span>
                     </button>
                     <button
                       type="button"
@@ -810,15 +816,26 @@ export function DocumentVaultSection({
                       </div>
                       <button
                         type="button"
-                        onClick={() => onToggleVaultPermission(u.id)}
-                        className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                        onClick={() =>
+                          setPendingVaultPermConfirm({
+                            user: u,
+                            action: granted ? 'revoke' : 'grant'
+                          })
+                        }
+                        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                           granted
-                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 border border-rose-200'
                             : 'bg-indigo-600 text-white hover:bg-indigo-700'
                         }`}
                       >
-                        {granted ? <Check className="w-3.5 h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
-                        <span>{granted ? 'Đã cấp quyền' : vt.approveBtn}</span>
+                        {granted ? (
+                          <span>⛔️ Huỷ cấp quyền</span>
+                        ) : (
+                          <>
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Duyệt quyền</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   );
@@ -886,6 +903,100 @@ export function DocumentVaultSection({
                 className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition"
               >
                 Xác nhận chia sẻ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Hộp thoại xác nhận khi Admin nhấn "Duyệt quyền" hoặc "⛔️ Huỷ cấp quyền" trong mục Duyệt quyền truy cập */}
+      {pendingVaultPermConfirm && canApproveRequests && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[95] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                    pendingVaultPermConfirm.action === 'revoke'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-indigo-100 text-indigo-700'
+                  }`}
+                >
+                  <Shield className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    {pendingVaultPermConfirm.action === 'revoke'
+                      ? 'Xác nhận huỷ cấp quyền Kho tài liệu'
+                      : 'Xác nhận duyệt quyền truy cập Kho tài liệu'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng xác nhận trước khi áp dụng thay đổi quyền hạn
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingVaultPermConfirm(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+              <p className="text-slate-700">
+                Tài khoản: <strong className="text-slate-900">{pendingVaultPermConfirm.user.name}</strong>{' '}
+                <span className="text-slate-500">(@{pendingVaultPermConfirm.user.username})</span>
+              </p>
+              <p className="text-slate-700 leading-relaxed">
+                {pendingVaultPermConfirm.action === 'revoke'
+                  ? 'Bạn có chắc chắn muốn huỷ cấp quyền truy cập đầy đủ Kho tài liệu của tài khoản này không?'
+                  : 'Bạn có chắc chắn muốn duyệt quyền truy cập đầy đủ Kho tài liệu cho tài khoản này không?'}
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingVaultPermConfirm(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const { user: targetUser, action } = pendingVaultPermConfirm;
+                  setPendingVaultPermConfirm(null);
+                  if (action === 'approve_request') {
+                    if (onRespondVaultRequest) {
+                      await onRespondVaultRequest(targetUser.id, true);
+                    }
+                  } else if (action === 'grant') {
+                    if (targetUser.vaultAccessRequest?.status === 'pending' && onRespondVaultRequest) {
+                      await onRespondVaultRequest(targetUser.id, true);
+                    } else if (onToggleVaultPermission && !targetUser.docVaultApproved) {
+                      onToggleVaultPermission(targetUser.id);
+                    }
+                  } else if (action === 'revoke') {
+                    if (onToggleVaultPermission && targetUser.docVaultApproved) {
+                      onToggleVaultPermission(targetUser.id);
+                    }
+                  }
+                }}
+                className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                  pendingVaultPermConfirm.action === 'revoke'
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                }`}
+              >
+                {pendingVaultPermConfirm.action === 'revoke'
+                  ? 'Xác nhận huỷ cấp quyền'
+                  : 'Xác nhận duyệt quyền'}
               </button>
             </div>
           </div>

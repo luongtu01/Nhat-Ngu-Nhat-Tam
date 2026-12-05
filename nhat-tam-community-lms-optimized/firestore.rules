@@ -97,6 +97,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 5c. Liên hệ Admin / Yêu cầu hỗ trợ trực tiếp từ nút ☎️
+    match /supportRequests/{reqId} {
+      allow read, create, update, delete: if true;
+    }
+
     match /documentVault/{docId} {
       allow read: if true;
       allow create, update: if request.resource.data.name is string

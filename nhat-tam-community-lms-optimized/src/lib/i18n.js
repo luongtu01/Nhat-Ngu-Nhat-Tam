@@ -229,6 +229,7 @@ export const TRANSLATIONS = {
       reportTitle: 'Báo cáo & Phản hồi vi phạm',
       policyTitle: 'Chính sách & Quyền riêng tư',
       installTitle: 'Xem hướng dẫn Tải app',
+      deleteAccountBtn: 'Xoá tài khoản',
       logoutBtn: 'Đăng xuất'
     },
     settings: {
@@ -291,6 +292,26 @@ export const TRANSLATIONS = {
       viewOriginalPost: 'Xem bài viết gốc',
       noAdminBroadcasts: 'Chưa có thông báo nào từ Quản trị viên.'
     },
+    supportDock: {
+      buttonTitle: 'Liên hệ Admin',
+      title: 'Liên hệ Admin',
+      adminSubtitlePending: 'yêu cầu đang chờ hỗ trợ',
+      adminSubtitleClear: 'Tất cả yêu cầu đã được hỗ trợ',
+      userSubtitle: 'Gửi nội dung cần Admin hỗ trợ trực tiếp',
+      inputLabel: 'Nội dung cần hỗ trợ',
+      inputPlaceholder: 'Nhập nội dung cần hỗ trợ...',
+      sendBtn: 'Gửi yêu cầu hỗ trợ',
+      sendingBtn: 'Đang gửi...',
+      listHeadingAdmin: 'Danh sách yêu cầu hỗ trợ từ thành viên',
+      listHeadingUser: 'Yêu cầu hỗ trợ của bạn',
+      emptyAdmin: 'Hiện chưa có yêu cầu hỗ trợ nào.',
+      emptyUser: 'Bạn chưa gửi yêu cầu hỗ trợ nào.',
+      statusPending: 'Cần hỗ trợ',
+      statusResolved: 'Đã hỗ trợ',
+      markResolvedBtn: 'Đã hỗ trợ',
+      replyPlaceholder: 'Ghi chú phản hồi cho user (tùy chọn)...',
+      sentToast: 'Đã gửi nội dung cần hỗ trợ tới Admin!'
+    },
     vault: {
       shareDocBtn: 'Chia sẻ tài liệu',
       requestFullAccessBtn: 'Gửi yêu cầu quyền truy cập đầy đủ',
@@ -316,6 +337,11 @@ export const TRANSLATIONS = {
       title: 'Xác nhận đăng xuất',
       message: 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản',
       confirmBtn: 'Đăng xuất'
+    },
+    deleteAccountModal: {
+      title: 'Xác nhận xoá tài khoản',
+      warningDesc: 'Nếu bạn xoá tài khoản, tất cả thông tin về hồ sơ của bạn trên Cộng đồng Nhất Tâm sẽ bị xoá và không thể phục hồi được',
+      confirmBtn: 'Xác nhận xoá tài khoản'
     },
     policy: {
       title: 'Chính Sách Sử Dụng & Quyền Riêng Tư',
@@ -570,6 +596,7 @@ export const TRANSLATIONS = {
       reportTitle: '不具合・規約違反を報告',
       policyTitle: '利用規約・プライバシーポリシー',
       installTitle: 'アプリ追加ガイドを見る',
+      deleteAccountBtn: 'アカウントを削除',
       logoutBtn: 'ログアウト'
     },
     settings: {
@@ -632,6 +659,26 @@ export const TRANSLATIONS = {
       viewOriginalPost: '元の投稿を見る',
       noAdminBroadcasts: '運営からのお知らせはまだありません。'
     },
+    supportDock: {
+      buttonTitle: '管理者に連絡',
+      title: '管理者に連絡',
+      adminSubtitlePending: '件のサポート待ちがあります',
+      adminSubtitleClear: 'すべてのサポート依頼に対応済みです',
+      userSubtitle: '管理者にサポート内容を直接送信できます',
+      inputLabel: 'サポートしてほしい内容',
+      inputPlaceholder: 'サポートしてほしい内容を入力してください...',
+      sendBtn: 'サポートを送信',
+      sendingBtn: '送信中...',
+      listHeadingAdmin: 'メンバーからのサポート依頼一覧',
+      listHeadingUser: 'あなたのサポート依頼',
+      emptyAdmin: '現在サポート依頼はありません。',
+      emptyUser: 'まだサポート依頼を送信していません。',
+      statusPending: '対応待ち',
+      statusResolved: '対応済み',
+      markResolvedBtn: '対応済みにする',
+      replyPlaceholder: 'ユーザーへの返信メモ（任意）...',
+      sentToast: '管理者にサポート内容を送信しました！'
+    },
     vault: {
       shareDocBtn: '資料を共有',
       requestFullAccessBtn: 'フルアクセス権限を申請',
@@ -657,6 +704,11 @@ export const TRANSLATIONS = {
       title: 'ログアウトの確認',
       message: '次のアカウントからログアウトしてもよろしいですか？',
       confirmBtn: 'ログアウト'
+    },
+    deleteAccountModal: {
+      title: 'アカウント削除の確認',
+      warningDesc: 'アカウントを削除すると、一心コミュニティ上のあなたのプロフィール情報およびすべてのデータが完全に削除され、復元することはできません。',
+      confirmBtn: 'アカウントを削除する'
     },
     policy: {
       title: '利用規約・プライバシーポリシー',
@@ -911,6 +963,7 @@ export const TRANSLATIONS = {
       reportTitle: 'Report & Violation Feedback',
       policyTitle: 'Terms & Privacy Policy',
       installTitle: 'View Install Guide',
+      deleteAccountBtn: 'Delete Account',
       logoutBtn: 'Sign Out'
     },
     settings: {
@@ -973,6 +1026,26 @@ export const TRANSLATIONS = {
       viewOriginalPost: 'View original post',
       noAdminBroadcasts: 'No announcements from Admins yet.'
     },
+    supportDock: {
+      buttonTitle: 'Contact Admin',
+      title: 'Contact Admin',
+      adminSubtitlePending: 'requests awaiting support',
+      adminSubtitleClear: 'All support requests resolved',
+      userSubtitle: 'Send your support request directly to Admins',
+      inputLabel: 'Support details',
+      inputPlaceholder: 'Enter the details you need help with...',
+      sendBtn: 'Send Request',
+      sendingBtn: 'Sending...',
+      listHeadingAdmin: 'Member Support Requests',
+      listHeadingUser: 'Your Support Requests',
+      emptyAdmin: 'No support requests at the moment.',
+      emptyUser: 'You have not sent any support requests yet.',
+      statusPending: 'Needs Support',
+      statusResolved: 'Supported',
+      markResolvedBtn: 'Mark Supported',
+      replyPlaceholder: 'Optional reply note for user...',
+      sentToast: 'Your support request has been sent to Admins!'
+    },
     vault: {
       shareDocBtn: 'Share Material',
       requestFullAccessBtn: 'Request Full Access',
@@ -998,6 +1071,11 @@ export const TRANSLATIONS = {
       title: 'Confirm Sign Out',
       message: 'Are you sure you want to sign out of',
       confirmBtn: 'Sign Out'
+    },
+    deleteAccountModal: {
+      title: 'Confirm Account Deletion',
+      warningDesc: 'If you delete your account, all of your profile information on the Nhat Tam Community will be permanently deleted and cannot be recovered.',
+      confirmBtn: 'Confirm Delete Account'
     },
     policy: {
       title: 'Terms of Use & Privacy Policy',
@@ -1252,6 +1330,7 @@ export const TRANSLATIONS = {
       reportTitle: '问题反馈与违规举报',
       policyTitle: '使用条款与隐私政策',
       installTitle: '查看安装指南',
+      deleteAccountBtn: '删除账号',
       logoutBtn: '退出登录'
     },
     settings: {
@@ -1314,6 +1393,26 @@ export const TRANSLATIONS = {
       viewOriginalPost: '查看原帖',
       noAdminBroadcasts: '暂无管理员公告。'
     },
+    supportDock: {
+      buttonTitle: '联系管理员',
+      title: '联系管理员',
+      adminSubtitlePending: '条待处理求助',
+      adminSubtitleClear: '所有求助均已处理完毕',
+      userSubtitle: '直接向管理员发送需要协助的内容',
+      inputLabel: '需要协助的内容',
+      inputPlaceholder: '请输入需要协助的内容...',
+      sendBtn: '发送求助',
+      sendingBtn: '发送中...',
+      listHeadingAdmin: '成员求助列表',
+      listHeadingUser: '我的求助记录',
+      emptyAdmin: '暂无成员求助信息。',
+      emptyUser: '您尚未发送任何求助内容。',
+      statusPending: '待协助',
+      statusResolved: '已协助',
+      markResolvedBtn: '标记已协助',
+      replyPlaceholder: '给用户的回复备注（可选）...',
+      sentToast: '已将需要协助的内容发送给管理员！'
+    },
     vault: {
       shareDocBtn: '分享资料',
       requestFullAccessBtn: '申请完整访问权限',
@@ -1339,6 +1438,11 @@ export const TRANSLATIONS = {
       title: '确认退出登录',
       message: '确定要退出当前账号吗：',
       confirmBtn: '退出登录'
+    },
+    deleteAccountModal: {
+      title: '确认删除账号',
+      warningDesc: '如果您删除账号，您在一心社区上的所有个人资料信息将被永久删除且无法恢复。',
+      confirmBtn: '确认删除账号'
     },
     policy: {
       title: '使用条款与隐私政策',

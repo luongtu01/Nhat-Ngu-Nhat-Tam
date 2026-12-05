@@ -169,3 +169,54 @@
 .nt-toast-in-br {
   animation: nt-toast-in-br 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* Hiệu ứng bật thả bay lên từ nút ☎️ Liên hệ Admin ở góc dưới bên trái */
+@keyframes nt-fly-up-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 18px, 0) scale(0.86);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.nt-fly-up-left {
+  transform-origin: bottom left;
+  animation: nt-fly-up-left 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hiệu ứng lắc nhẹ nhàng ngay tại chỗ cho nút ☎️ của Admin khi có user cần hỗ trợ */
+@keyframes nt-gentle-shake {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  14% {
+    transform: rotate(-10deg) scale(1.04);
+  }
+  28% {
+    transform: rotate(10deg) scale(1.04);
+  }
+  42% {
+    transform: rotate(-7deg) scale(1.02);
+  }
+  56% {
+    transform: rotate(7deg) scale(1.02);
+  }
+  70% {
+    transform: rotate(-3deg) scale(1);
+  }
+  84% {
+    transform: rotate(3deg) scale(1);
+  }
+}
+
+.nt-gentle-shake {
+  transform-origin: center center;
+  animation: nt-gentle-shake 1.8s ease-in-out infinite;
+}

@@ -43,6 +43,7 @@ export function UserProfileModal({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+  const [showPasswordChangeConfirm, setShowPasswordChangeConfirm] = useState(false);
 
   // Đồng bộ lại Avatar từ Firestore / IndexedDB
   useEffect(() => {
@@ -69,6 +70,7 @@ export function UserProfileModal({
     setShowNewPassword(false);
     setShowConfirmNewPassword(false);
     setPasswordError('');
+    setShowPasswordChangeConfirm(false);
   };
 
   const handleOpenEdit = () => {
@@ -169,27 +171,12 @@ export function UserProfileModal({
     }
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
+  const executeSaveProfile = async () => {
     if (!name.trim() || savingProfile) return;
-
     const trimmedNewPw = newPassword.trim();
     let passwordPatch = {};
 
     if (trimmedNewPw.length > 0) {
-      if (!VALID_NEW_PASSWORD_REGEX.test(trimmedNewPw)) {
-        setPasswordError('Mật khẩu mới không được chứa ký tự đặc biệt (chỉ dùng chữ không dấu và số).');
-        return;
-      }
-      if (trimmedNewPw.length < 6) {
-        setPasswordError('Mật khẩu mới phải có tối thiểu 6 chữ số / ký tự.');
-        return;
-      }
-      if (trimmedNewPw !== confirmNewPassword.trim()) {
-        setPasswordError('Xác nhận mật khẩu mới chưa khớp. Vui lòng kiểm tra lại.');
-        return;
-      }
-
       const hashedNewPw = await hashPassword(trimmedNewPw);
       passwordPatch = {
         passwordHash: hashedNewPw,
@@ -213,6 +200,34 @@ export function UserProfileModal({
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!name.trim() || savingProfile) return;
+
+    const trimmedNewPw = newPassword.trim();
+
+    if (trimmedNewPw.length > 0) {
+      if (!VALID_NEW_PASSWORD_REGEX.test(trimmedNewPw)) {
+        setPasswordError('Mật khẩu mới không được chứa ký tự đặc biệt (chỉ dùng chữ không dấu và số).');
+        return;
+      }
+      if (trimmedNewPw.length < 6) {
+        setPasswordError('Mật khẩu mới phải có tối thiểu 6 chữ số / ký tự.');
+        return;
+      }
+      if (trimmedNewPw !== confirmNewPassword.trim()) {
+        setPasswordError('Xác nhận mật khẩu mới chưa khớp. Vui lòng kiểm tra lại.');
+        return;
+      }
+
+      // Hiển thị giao diện xác nhận lại trước khi tiến hành thay đổi mật khẩu mới
+      setShowPasswordChangeConfirm(true);
+      return;
+    }
+
+    await executeSaveProfile();
   };
 
   // Chặn tuyệt đối thao tác copy / cắt / chuột phải khi xem hồ sơ user khác
@@ -610,6 +625,70 @@ export function UserProfileModal({
           )}
         </div>
       </div>
+      {/* Giao diện xác nhận lại trước khi user thay đổi mật khẩu mới trong mục Hồ sơ */}
+      {showPasswordChangeConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận thay đổi mật khẩu mới"
+          className="fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận thay đổi mật khẩu mới
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    @{targetUser.username}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={() => setShowPasswordChangeConfirm(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              Bạn có chắc chắn muốn thay đổi mật khẩu mới cho tài khoản{' '}
+              <strong className="text-slate-900">{targetUser.name}</strong> không?
+            </p>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={() => setShowPasswordChangeConfirm(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={savingProfile}
+                onClick={executeSaveProfile}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                {savingProfile ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Check className="w-4 h-4" />
+                )}
+                <span>Xác nhận thay đổi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

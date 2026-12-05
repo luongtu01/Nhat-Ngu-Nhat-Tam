@@ -295,3 +295,47 @@ export function subscribeQuizProgressFromFirestore(callback) {
     (err) => console.error('[Sync] subscribeQuizProgress:', err)
   );
 }
+
+// --- 7. CONTACT ADMIN SUPPORT REQUESTS (NÚT ☎️) ---
+export async function saveSupportRequestToFirestore(reqItem) {
+  if (!isFirebaseConfigured || !db || !reqItem?.id) return false;
+  try {
+    await setDoc(
+      doc(db, 'supportRequests', reqItem.id),
+      { ...reqItem, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] saveSupportRequest:', err);
+    return false;
+  }
+}
+
+export async function updateSupportRequestInFirestore(reqId, patch) {
+  if (!isFirebaseConfigured || !db || !reqId) return false;
+  try {
+    await setDoc(
+      doc(db, 'supportRequests', reqId),
+      { ...patch, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] updateSupportRequest:', err);
+    return false;
+  }
+}
+
+export function subscribeSupportRequestsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'supportRequests'), orderBy('ts', 'desc'), limit(120));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeSupportRequests:', err)
+  );
+}

@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.8';
+export const APP_VERSION = 'Ver.sw01.11';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
