@@ -67,6 +67,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 3b. Lớp học trực tuyến (đồng bộ thời gian thực trên iOS, Android & Web)
+    match /classes/{classId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // 3c. Báo cáo & Phản hồi hệ thống
+    match /reports/{reportId} {
+      allow read, create, update, delete: if true;
+    }
+
     // 4. Nhóm học tập
     match /groups/{groupId} {
       allow read: if true;

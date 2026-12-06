@@ -1,8 +1,6 @@
-const APP_SW_VERSION = 'Ver.sw01.18';
+const APP_SW_VERSION = 'Ver.sw01.19';
 const CACHE_NAME = `nhat-tam-lms-${APP_SW_VERSION}`;
 const ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.webmanifest',
   '/favicon.png',
   '/logo.png',
@@ -12,6 +10,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
@@ -125,6 +124,22 @@ self.addEventListener('fetch', (event) => {
     req.url.includes('/api/') ||
     req.url.includes('/version.json')
   ) {
+    return;
+  }
+
+  // Luôn ưu tiên tải bản mới nhất từ mạng cho trang HTML (iOS PWA & Android PWA)
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
     return;
   }
 

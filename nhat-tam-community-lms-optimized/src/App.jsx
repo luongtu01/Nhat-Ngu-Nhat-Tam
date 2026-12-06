@@ -87,7 +87,12 @@ import {
   saveSupportRequestToFirestore,
   updateSupportRequestInFirestore,
   deleteSupportRequestFromFirestore,
-  subscribeSupportRequestsFromFirestore
+  subscribeSupportRequestsFromFirestore,
+  saveClassToFirestore,
+  deleteClassFromFirestore,
+  subscribeClassesFromFirestore,
+  saveReportToFirestore,
+  subscribeReportsFromFirestore
 } from './lib/realtimeSyncService';
 import {
   INITIAL_CHAT_MESSAGES, INITIAL_CLASSES, INITIAL_FRIEND_REQUESTS,
@@ -770,6 +775,43 @@ export default function App() {
       setSupportRequests(cloudSupport);
     });
 
+    const seededClasses = new Set();
+    const unsubClasses = subscribeClassesFromFirestore((cloudClasses) => {
+      const cloudIds = new Set(cloudClasses.map((c) => c.id));
+      // Đồng bộ tự động các lớp mẫu mặc định & bất kỳ lớp nào Admin đã tạo cục bộ trên máy này lên Firestore
+      const localClasses = loadLocalState('nt_classes_v8', INITIAL_CLASSES);
+      const candidates = Array.isArray(localClasses) && localClasses.length > 0 ? localClasses : INITIAL_CLASSES;
+      candidates.forEach((item) => {
+        if (item?.id && !cloudIds.has(item.id) && !seededClasses.has(item.id)) {
+          seededClasses.add(item.id);
+          saveClassToFirestore(item);
+        }
+      });
+
+      const byId = new Map();
+      cloudClasses.forEach((c) => {
+        if (c?.id) {
+          byId.set(c.id, {
+            ...c,
+            teacherIds: Array.isArray(c.teacherIds) ? c.teacherIds : [],
+            studentIds: Array.isArray(c.studentIds) ? c.studentIds : []
+          });
+        }
+      });
+      const mergedList = Array.from(byId.values()).sort((a, b) =>
+        String(b.id || '').localeCompare(String(a.id || ''))
+      );
+      if (mergedList.length > 0) {
+        setClasses(mergedList);
+      }
+    });
+
+    const unsubReports = subscribeReportsFromFirestore((cloudReports) => {
+      if (Array.isArray(cloudReports) && cloudReports.length > 0) {
+        setReports(cloudReports);
+      }
+    });
+
     const unsubNotis = subscribeNotificationsFromFirestore((cloudNotis) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
@@ -824,6 +866,8 @@ export default function App() {
       unsubVaultFiles();
       unsubQuizProgress();
       unsubSupportRequests();
+      unsubClasses();
+      unsubReports();
       unsubNotis();
     };
   }, []);
@@ -2130,22 +2174,24 @@ export default function App() {
 
   // --- ADMIN & 4-TIER RBAC HANDLERS (SYNCED TO FIRESTORE) ---
   const handleCreateClass = useCallback(
-    (newClass) => {
+    async (newClass) => {
       if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
       setClasses((prev) => [newClass, ...prev]);
+      await saveClassToFirestore(newClass);
       showToast(`✓ ${newClass.code}`);
     },
     [currentUser, showToast]
   );
 
   const handleUpdateClass = useCallback(
-    (updatedClass) => {
+    async (updatedClass) => {
       if (!currentUser || !updatedClass?.id) return;
       const effectiveRole = getEffectiveSystemRole(currentUser);
       if (!isSuperOrDeputy(effectiveRole)) return;
       setClasses((prev) =>
         prev.map((c) => (c.id === updatedClass.id ? { ...c, ...updatedClass } : c))
       );
+      await saveClassToFirestore(updatedClass);
       showToast(`✓ Đã cập nhật lớp ${updatedClass.code}`);
     },
     [currentUser, showToast]
@@ -2153,11 +2199,12 @@ export default function App() {
 
   // Admin không có quyền xoá các lớp học (chỉ Phó Super Admin và Super Admin mới có quyền xoá lớp)
   const handleDeleteClass = useCallback(
-    (classId) => {
+    async (classId) => {
       if (!currentUser) return;
       const effectiveRole = getEffectiveSystemRole(currentUser);
       if (!isSuperOrDeputy(effectiveRole)) return;
       setClasses((prev) => prev.filter((c) => c.id !== classId));
+      await deleteClassFromFirestore(classId);
       showToast('✓ ' + t.common.delete);
     },
     [currentUser, showToast, t.common.delete]
@@ -2244,17 +2291,18 @@ export default function App() {
         if (targetClass && targetClass[field].includes(userId)) return;
       }
 
-      setClasses((prev) =>
-        prev.map((cls) => {
-          if (cls.id !== classId) return cls;
-          const field = roleInClass === 'teacher' ? 'teacherIds' : 'studentIds';
-          const exists = cls[field].includes(userId);
-          return {
-            ...cls,
-            [field]: exists ? cls[field].filter((id) => id !== userId) : [...cls[field], userId]
-          };
-        })
-      );
+      const targetClassObj = classes.find((c) => c.id === classId);
+      if (targetClassObj) {
+        const field = roleInClass === 'teacher' ? 'teacherIds' : 'studentIds';
+        const prevList = Array.isArray(targetClassObj[field]) ? targetClassObj[field] : [];
+        const exists = prevList.includes(userId);
+        const updatedClassObj = {
+          ...targetClassObj,
+          [field]: exists ? prevList.filter((id) => id !== userId) : [...prevList, userId]
+        };
+        setClasses((prev) => prev.map((cls) => (cls.id === classId ? updatedClassObj : cls)));
+        saveClassToFirestore(updatedClassObj);
+      }
       showToast('✓');
     },
     [currentUser, users, classes, showToast]
@@ -2672,6 +2720,7 @@ export default function App() {
         createdAt: new Date().toISOString()
       };
       setReports((prev) => [newReport, ...prev]);
+      saveReportToFirestore(newReport);
       showToast('✓');
     },
     [currentUser, showToast]
@@ -2679,12 +2728,16 @@ export default function App() {
 
   const handleUpdateReportStatus = useCallback(
     (reportId, status, adminNote) => {
+      const existingRep = reports.find((r) => r.id === reportId);
       setReports((prev) =>
         prev.map((r) => (r.id === reportId ? { ...r, status, adminNote } : r))
       );
+      if (existingRep) {
+        saveReportToFirestore({ ...existingRep, status, adminNote });
+      }
       showToast('✓');
     },
-    [showToast]
+    [reports, showToast]
   );
 
   // --- CONTACT ADMIN SUPPORT HANDLERS (NÚT ☎️ GÓC DƯỚI BÊN TRÁI) ---

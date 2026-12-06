@@ -184,7 +184,14 @@ export function useAppUpdater({ onToast }) {
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
 
+    const handleSwMessage = (event) => {
+      if (event.data?.type === 'SW_ACTIVATED' && event.data?.version && event.data.version !== APP_VERSION) {
+        applyUpdateNow(event.data.version);
+      }
+    };
+
     if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', handleSwMessage);
       navigator.serviceWorker.getRegistration().then((reg) => {
         if (!reg) return;
         reg.addEventListener('updatefound', () => {
@@ -192,7 +199,7 @@ export function useAppUpdater({ onToast }) {
           if (!installing) return;
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-              checkForUpdate({ manual: false });
+              checkForUpdate({ manual: false, autoApplyIfFound: true });
             }
           });
         });
@@ -203,8 +210,11 @@ export function useAppUpdater({ onToast }) {
       clearInterval(intervalId);
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+      }
     };
-  }, [checkForUpdate]);
+  }, [checkForUpdate, applyUpdateNow]);
 
   return useMemo(
     () => ({

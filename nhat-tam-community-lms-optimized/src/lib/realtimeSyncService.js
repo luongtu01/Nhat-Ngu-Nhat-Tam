@@ -350,3 +350,71 @@ export function subscribeSupportRequestsFromFirestore(callback) {
     (err) => console.error('[Sync] subscribeSupportRequests:', err)
   );
 }
+
+// --- 8. LIVE CLASSES & REPORTS SYNC (ĐỒNG BỘ LỚP HỌC TRÊN iOS, ANDROID & WEB) ---
+export async function saveClassToFirestore(clsItem) {
+  if (!isFirebaseConfigured || !db || !clsItem?.id) return false;
+  try {
+    await setDoc(
+      doc(db, 'classes', clsItem.id),
+      { ...clsItem, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] saveClassToFirestore:', err);
+    return false;
+  }
+}
+
+export async function deleteClassFromFirestore(classId) {
+  if (!isFirebaseConfigured || !db || !classId) return false;
+  try {
+    await deleteDoc(doc(db, 'classes', classId));
+    return true;
+  } catch (err) {
+    console.error('[Sync] deleteClassFromFirestore:', err);
+    return false;
+  }
+}
+
+export function subscribeClassesFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'classes'), limit(200));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeClasses:', err)
+  );
+}
+
+export async function saveReportToFirestore(repItem) {
+  if (!isFirebaseConfigured || !db || !repItem?.id) return false;
+  try {
+    await setDoc(
+      doc(db, 'reports', repItem.id),
+      { ...repItem, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] saveReportToFirestore:', err);
+    return false;
+  }
+}
+
+export function subscribeReportsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(collection(db, 'reports'), limit(200));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.error('[Sync] subscribeReports:', err)
+  );
+}
