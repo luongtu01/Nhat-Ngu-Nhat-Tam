@@ -165,7 +165,18 @@ export const TRANSLATIONS = {
       notEnrolled: 'Chưa ghi danh — Liên hệ Admin để thêm vào lớp',
       teamsRuleTitle: 'Xác nhận nội quy lớp học trước khi vào phòng',
       teamsRuleDesc: 'Vui lòng tắt micro ngay khi vào lớp, đổi tên hiển thị đúng cú pháp [Mã lớp - Họ tên] và tuyệt đối không chia sẻ đường dẫn phòng học ra ngoài nhóm.',
-      confirmJoin: 'Tôi đã hiểu & Vào phòng học'
+      confirmJoin: 'Tôi đã hiểu & Vào phòng học',
+      requestClassroomAccessBtn: 'Xin cấp quyền vào phòng học',
+      classroomAccessPending: 'Đã gửi yêu cầu (Chờ Phó / Super Admin duyệt)',
+      confirmRequestClassroomTitle: 'Xác nhận xin cấp quyền vào phòng học',
+      confirmRequestClassroomDesc: 'Bạn có chắc chắn muốn gửi yêu cầu xin cấp quyền vào phòng học tới Phó Super Admin và Super Admin không?',
+      confirmRequestClassroomBtn: 'Gửi yêu cầu',
+      editClassBtn: 'Chỉnh sửa',
+      editClassModalTitle: 'Chỉnh sửa thông tin lớp học',
+      saveClassChangesBtn: 'Lưu thay đổi',
+      confirmEditClassTitle: 'Xác nhận chỉnh sửa lớp học',
+      confirmEditClassDesc: 'Bạn có chắc chắn muốn lưu các thay đổi cho lớp học này không?',
+      confirmEditClassBtn: 'Xác nhận thay đổi'
     },
     welfare: {
       hubTitle: 'Trung tâm Luyện đề Phúc lợi & Nhật ngữ',
@@ -547,7 +558,18 @@ export const TRANSLATIONS = {
       notEnrolled: '未登録 — 管理者へお問い合わせください',
       teamsRuleTitle: '入室前のクラスルール確認',
       teamsRuleDesc: '入室後はマイクをミュートにし、表示名を「クラス名 - 氏名」に設定してください。会議リンクの外部共有は禁止です。',
-      confirmJoin: '同意して教室に入る'
+      confirmJoin: '同意して教室に入る',
+      requestClassroomAccessBtn: '教室入室権限を申請する',
+      classroomAccessPending: '申請済み（副Super Admin / Super Admin承認待ち）',
+      confirmRequestClassroomTitle: '教室入室権限の申請確認',
+      confirmRequestClassroomDesc: '副Super AdminおよびSuper Adminに教室入室権限の申請を送信してもよろしいですか？',
+      confirmRequestClassroomBtn: '申請を送信',
+      editClassBtn: '編集',
+      editClassModalTitle: 'クラス情報の編集',
+      saveClassChangesBtn: '変更を保存',
+      confirmEditClassTitle: 'クラス変更の確認',
+      confirmEditClassDesc: 'このクラスの編集内容を保存してもよろしいですか？',
+      confirmEditClassBtn: '変更を確定する'
     },
     welfare: {
       hubTitle: '試験対策センター（JLPT・福祉）',
@@ -929,7 +951,18 @@ export const TRANSLATIONS = {
       notEnrolled: 'Not enrolled — Please contact an Admin to join',
       teamsRuleTitle: 'Confirm Classroom Guidelines',
       teamsRuleDesc: 'Please mute your microphone upon entry, set your display name to [Class Code - Full Name], and do not share classroom links outside the group.',
-      confirmJoin: 'I Agree & Enter Classroom'
+      confirmJoin: 'I Agree & Enter Classroom',
+      requestClassroomAccessBtn: 'Request Classroom Access',
+      classroomAccessPending: 'Request Sent (Awaiting Phó / Super Admin Approval)',
+      confirmRequestClassroomTitle: 'Confirm Classroom Access Request',
+      confirmRequestClassroomDesc: 'Are you sure you want to request classroom access from Phó Super Admin and Super Admin?',
+      confirmRequestClassroomBtn: 'Send Request',
+      editClassBtn: 'Edit',
+      editClassModalTitle: 'Edit Class Details',
+      saveClassChangesBtn: 'Save Changes',
+      confirmEditClassTitle: 'Confirm Class Update',
+      confirmEditClassDesc: 'Are you sure you want to apply these changes to this class?',
+      confirmEditClassBtn: 'Confirm Update'
     },
     welfare: {
       hubTitle: 'Exam Prep Center (JLPT & Welfare)',
@@ -1311,7 +1344,18 @@ export const TRANSLATIONS = {
       notEnrolled: '尚未分配班级 — 请联系管理员',
       teamsRuleTitle: '进入教室前请确认课堂守则',
       teamsRuleDesc: '进入教室后请先关闭麦克风，并将显示名称修改为【班级-姓名】，严禁向外转发课堂链接。',
-      confirmJoin: '我已了解并进入教室'
+      confirmJoin: '我已了解并进入教室',
+      requestClassroomAccessBtn: '申请进入教室权限',
+      classroomAccessPending: '已发送申请（等待副超级管理员/超级管理员审批）',
+      confirmRequestClassroomTitle: '确认申请进入教室权限',
+      confirmRequestClassroomDesc: '确定要向副超级管理员和超级管理员发送进入教室权限申请吗？',
+      confirmRequestClassroomBtn: '发送申请',
+      editClassBtn: '编辑',
+      editClassModalTitle: '编辑班级信息',
+      saveClassChangesBtn: '保存修改',
+      confirmEditClassTitle: '确认修改班级信息',
+      confirmEditClassDesc: '确定要保存对该班级的修改内容吗？',
+      confirmEditClassBtn: '确认修改'
     },
     welfare: {
       hubTitle: '考试备考中心（JLPT & 福祉）',

@@ -1,14 +1,18 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.16`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.18`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.16`
-1. **Biểu tượng `🍀` cho mục `Giới thiệu Nhất Tâm` trong `Menu`:**
-   - Thay thế ô vuông màu trước dòng **`Giới thiệu Nhất Tâm`** bằng biểu tượng **`🍀`** trực quan.
-2. **Thêm mục `Giới thiệu với bạn bè` ngay phía dưới `Cập nhật phiên bản mới` trong `Menu`:**
-   - Mở hộp thoại chứa đường dẫn ứng dụng (**`https://nhattam.congdong.org`**) cùng nút **`Copy link`** giúp thành viên dễ dàng chia sẻ Cộng đồng Nhất Tâm đến bạn bè chưa tạo tài khoản.
-3. **Tối ưu khoảng cách nút `Đã hiểu` & bố cục `Xoá tài khoản` trong `Menu`:**
-   - Nâng nút **`Đã hiểu`** trong hộp thoại **`Xem hướng dẫn Tải app`** lên cao hơn so với cạnh đáy khung để dễ nhìn thấy và dễ bấm trên điện thoại.
-   - Bỏ đóng khung ở nút **`Xoá tài khoản`**, đổi chữ sang màu đen (`text-slate-900`), căn thẳng hàng dọc với các mục phía trên và tăng khoảng cách phía trên nút **`Đăng xuất`**.
-4. **Đổi `"Chủ đề"` thành `"Giao diện hệ thống"` & xác nhận trước khi áp dụng:**
-   - Đổi tên mục **`Chủ đề`** trong **Cài đặt** thành **`Giao diện hệ thống`**, xóa 2 dòng mô tả thừa phía trên danh sách thẻ giao diện và hiển thị hộp thoại xác nhận khi nhấn **`Áp dụng chủ đề`**.
+## Cập nhật trong phiên bản `Ver.sw01.18`
+1. **Phân quyền xem & vào phòng học trong tab `Lớp học`:**
+   - Tất cả tài khoản User đều xem thấy danh sách các lớp học trong tab **`Lớp học`**.
+   - Vai trò từ **`Phó Admin`** trở lên được trực tiếp nhấn **`Vào phòng học`** (kèm hộp thoại xác nhận trước khi vào).
+   - Tài khoản **`Giáo viên thiện nguyện`** có nút **`Xin cấp quyền vào phòng học`** (có hộp thoại xác nhận) để gửi yêu cầu tới **Phó Super Admin** và **Super Admin** phê duyệt (**`Cấp quyền vào phòng học`** có xác nhận).
+2. **Giữ nguyên quyền vào phòng học cho Học viên & Giáo viên đã xếp lớp:**
+   - Học viên và Giáo viên đã được thêm vào lớp học có thể nhấn trực tiếp **`Vào phòng học`** của lớp đó (có hộp thoại xác nhận trước khi vào).
+3. **Chỉnh sửa lớp học trực tiếp trong tab `Lớp học` (Phó Super Admin & Super Admin):**
+   - Bổ sung nút **`Chỉnh sửa`** trên từng lớp học cho **Phó Super Admin** và **Super Admin** (cập nhật danh mục, mã lớp, tên lớp, ảnh đại diện lớp, lịch học, link phòng học, ghi chú), kèm hộp thoại xác nhận lại trước khi áp dụng thay đổi.
+4. **Cập nhật giới hạn quyền `Admin` & ẩn Tab `Quản trị` từ `Admin` trở xuống:**
+   - **`Admin`** không có quyền xoá lớp học.
+   - Giao diện của các vai trò từ **`Admin`** trở xuống (**Thành viên**, **Phó Admin**, **Admin**) không hiển thị tab **`Quản trị`**.
+5. **Thư mục mới `"Danh sách tài khoản"` trong mục `"Quản lý lớp học"` (tab `Quản trị`):**
+   - Tích hợp thư mục **`📁 Danh sách tài khoản`** chứa tệp Excel chuẩn **`.xlsx`** (`Danh_sach_tai_khoan_Nhat_Tam_Ver.sw01.18.xlsx`) gồm 4 trang tính tổng hợp toàn bộ tài khoản trên hệ thống, phân loại rõ ràng **`Đã xếp lớp`**, **`Chưa xếp lớp`** cùng dữ liệu liên kết với các chức năng hiện có.

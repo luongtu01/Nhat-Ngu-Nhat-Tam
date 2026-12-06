@@ -168,6 +168,8 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
       accessStatus: isPrimaryDefaultSuper ? 'active' : (u.accessStatus || 'active'),
       avatarUrl: resolvedAvatar,
       avatarUpdatedAt: resolvedAvatarTs,
+      classroomAccessApproved: Boolean(u.classroomAccessApproved),
+      classroomAccessRequest: u.classroomAccessRequest || null,
       lessonAccessApproved: Boolean(u.lessonAccessApproved),
       docVaultApproved: Boolean(u.docVaultApproved),
       vaultAccessRequest: u.vaultAccessRequest || null,
@@ -2136,13 +2138,96 @@ export default function App() {
     [currentUser, showToast]
   );
 
+  const handleUpdateClass = useCallback(
+    (updatedClass) => {
+      if (!currentUser || !updatedClass?.id) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
+      setClasses((prev) =>
+        prev.map((c) => (c.id === updatedClass.id ? { ...c, ...updatedClass } : c))
+      );
+      showToast(`✓ Đã cập nhật lớp ${updatedClass.code}`);
+    },
+    [currentUser, showToast]
+  );
+
+  // Admin không có quyền xoá các lớp học (chỉ Phó Super Admin và Super Admin mới có quyền xoá lớp)
   const handleDeleteClass = useCallback(
     (classId) => {
-      if (!currentUser || !isAnyAdminRole(currentUser.systemRole)) return;
+      if (!currentUser) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
       setClasses((prev) => prev.filter((c) => c.id !== classId));
       showToast('✓ ' + t.common.delete);
     },
     [currentUser, showToast, t.common.delete]
+  );
+
+  // Giáo viên thiện nguyện xin "Cấp quyền vào phòng học" từ Phó Super Admin và Super Admin
+  const handleRequestClassroomAccess = useCallback(() => {
+    if (!currentUser || currentUser.memberType !== 'teacher') return;
+    const reqObj = { status: 'pending', requestedAt: Date.now() };
+    setUsers((prev) =>
+      prev.map((u) => (u.id === currentUser.id ? { ...u, classroomAccessRequest: reqObj } : u))
+    );
+    updateUserInFirestore(
+      currentUser.id,
+      { classroomAccessRequest: reqObj },
+      { ...currentUser, classroomAccessRequest: reqObj }
+    );
+    users
+      .filter((u) => isSuperOrDeputy(u.systemRole))
+      .forEach((adminUser) => {
+        pushNotification({
+          targetUserId: adminUser.id,
+          type: 'classroom_access_request',
+          detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu xin cấp quyền vào phòng học.`,
+          isAdminBroadcast: false,
+          relatedUserId: currentUser.id
+        });
+      });
+    showToast('✓ Đã gửi yêu cầu xin cấp quyền vào phòng học tới Phó Super Admin / Super Admin!');
+  }, [currentUser, users, pushNotification, showToast]);
+
+  // Chỉ Phó Super Admin và Super Admin có quyền "Cấp quyền vào phòng học" cho Giáo viên thiện nguyện
+  const handleToggleClassroomAccess = useCallback(
+    (targetUid) => {
+      if (!currentUser) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
+      const target = users.find((u) => u.id === targetUid);
+      if (!target) return;
+      const nextApproved = !target.classroomAccessApproved;
+      const nextReq = nextApproved
+        ? { status: 'approved', reviewedAt: Date.now(), reviewedBy: currentUser.name }
+        : null;
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === targetUid
+            ? { ...u, classroomAccessApproved: nextApproved, classroomAccessRequest: nextReq }
+            : u
+        )
+      );
+      updateUserInFirestore(
+        targetUid,
+        { classroomAccessApproved: nextApproved, classroomAccessRequest: nextReq },
+        { ...target, classroomAccessApproved: nextApproved, classroomAccessRequest: nextReq }
+      );
+      if (nextApproved) {
+        pushNotification({
+          targetUserId: targetUid,
+          type: 'classroom_access_result',
+          detail: `Yêu cầu quyền vào phòng học của bạn đã được ${currentUser.name} phê duyệt!`,
+          isAdminBroadcast: false
+        });
+      }
+      showToast(
+        nextApproved
+          ? `✓ Đã cấp quyền vào phòng học cho ${target.name}!`
+          : `Đã thu hồi quyền vào phòng học của ${target.name}.`
+      );
+    },
+    [currentUser, users, pushNotification, showToast]
   );
 
   const handleToggleClassMember = useCallback(
@@ -2677,7 +2762,15 @@ export default function App() {
   }, []);
 
   const isAnyAdmin = !!currentUser && isAnyAdminRole(currentUser.systemRole);
+  // Vai trò từ Admin trở xuống (Thành viên, Phó Admin, Admin) sẽ KHÔNG có Tab "Quản trị"
+  const canSeeAdminTab = !!currentUser && isSuperOrDeputy(getEffectiveSystemRole(currentUser));
   const userCanSeeMaterials = canUserSeeMaterialsTab(currentUser);
+
+  useEffect(() => {
+    if (currentUser && !canSeeAdminTab && activeTab === 'admin') {
+      setActiveTab('feed');
+    }
+  }, [currentUser, canSeeAdminTab, activeTab]);
 
   // Tab điều hướng chính: đổi "Gia sư" -> "Nhóm" (groups)
   const navItems = useMemo(
@@ -2691,9 +2784,9 @@ export default function App() {
         label: userCanSeeMaterials ? t.tabs.lessons : t.tabs.vocabOnly,
         icon: userCanSeeMaterials ? Lock : BookOpen
       },
-      ...(isAnyAdmin ? [{ id: 'admin', label: t.tabs.admin, icon: Shield }] : [])
+      ...(canSeeAdminTab ? [{ id: 'admin', label: t.tabs.admin, icon: Shield }] : [])
     ],
-    [t, isAnyAdmin, userCanSeeMaterials, pendingGroupInviteCount]
+    [t, canSeeAdminTab, userCanSeeMaterials, pendingGroupInviteCount]
   );
 
   const myReports = useMemo(
@@ -2974,6 +3067,8 @@ export default function App() {
               users={users}
               currentUser={currentUser}
               onSelectTeamsClass={setTeamsModalClass}
+              onUpdateClass={handleUpdateClass}
+              onRequestClassroomAccess={handleRequestClassroomAccess}
               onViewProfile={setProfileUser}
             />
           )}
@@ -3053,7 +3148,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'admin' && isAnyAdmin && (
+          {activeTab === 'admin' && canSeeAdminTab && (
             <AdminTab
               activeTheme={activeTheme}
               currentUser={currentUser}
@@ -3062,6 +3157,8 @@ export default function App() {
               classes={classes}
               reports={reports}
               violationLogs={violationLogs}
+              examScores={examScores}
+              quizProgressByUser={quizProgressByUser}
               onCreateClass={handleCreateClass}
               onDeleteClass={handleDeleteClass}
               onToggleClassMember={handleToggleClassMember}
@@ -3069,6 +3166,7 @@ export default function App() {
               onAdminEditUser={handleAdminEditUser}
               onAdminResetPassword={handleAdminResetPassword}
               onAdminDeleteUser={handleAdminDeleteUser}
+              onToggleClassroomAccess={handleToggleClassroomAccess}
               onToggleLessonAccess={handleToggleLessonAccess}
               onToggleVaultPermission={handleToggleVaultPermission}
               onToggleUserAccess={handleToggleUserAccess}

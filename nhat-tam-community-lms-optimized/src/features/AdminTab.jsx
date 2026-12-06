@@ -3,7 +3,7 @@ import {
   Shield, Users, Flag, Plus, UserCheck, UserMinus,
   CheckCircle2, Lock, AlertTriangle, Ban, RotateCcw,
   BookOpen, Edit3, Trash2, Bell, Send, ShieldAlert,
-  ChevronDown, ChevronUp, X, GraduationCap, Folder
+  ChevronDown, ChevronUp, X, GraduationCap, Folder, Video, Download, FileSpreadsheet, ArrowLeft
 } from 'lucide-react';
 import {
   CLASS_CATEGORIES, GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS,
@@ -11,6 +11,7 @@ import {
   SYSTEM_ROLES, getEffectiveSystemRole, inferClassCategory, isAnyAdminRole, isPrimarySuperAdmin, isSuperOrDeputy
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
+import { buildAccountMasterRecords, downloadAccountsExcelWorkbook } from '../lib/excelExport';
 
 function formatAccountCreatedAt(createdAt) {
   if (!createdAt) return '';
@@ -45,6 +46,8 @@ export function AdminTab({
   classes,
   reports,
   violationLogs = [],
+  examScores = {},
+  quizProgressByUser = {},
   onCreateClass,
   onDeleteClass,
   onToggleClassMember,
@@ -52,6 +55,7 @@ export function AdminTab({
   onAdminEditUser,
   onAdminResetPassword,
   onAdminDeleteUser,
+  onToggleClassroomAccess,
   onToggleLessonAccess,
   onToggleVaultPermission,
   onToggleUserAccess,
@@ -101,6 +105,11 @@ export function AdminTab({
     note: ''
   });
   const [pendingCreateClass, setPendingCreateClass] = useState(null);
+  // Thư mục mới "Danh sách tài khoản" bên trong mục "Quản lý lớp học"
+  const [showAccountListFolder, setShowAccountListFolder] = useState(false);
+  const [accountFolderFilter, setAccountFolderFilter] = useState('all'); // 'all' | 'assigned' | 'unassigned' | 'unassigned_students' | 'teachers'
+  const [accountFolderQuery, setAccountFolderQuery] = useState('');
+  const [quickAssignClassByUser, setQuickAssignClassByUser] = useState({});
 
   // Phát thông báo & xử lý báo cáo
   const [broadcastText, setBroadcastText] = useState('');
@@ -116,7 +125,21 @@ export function AdminTab({
 
   const openUserActionConfirm = (targetUser, actionType) => {
     if (!targetUser) return;
-    if (actionType === 'lesson') {
+    if (actionType === 'classroom') {
+      const currentlyApproved = Boolean(targetUser.classroomAccessApproved);
+      setPendingUserAction({
+        user: targetUser,
+        actionType: 'classroom',
+        title: currentlyApproved
+          ? 'Xác nhận thu hồi quyền vào phòng học'
+          : 'Xác nhận cấp quyền vào phòng học',
+        desc: currentlyApproved
+          ? 'Bạn có chắc chắn muốn thu hồi quyền vào phòng học của Giáo viên thiện nguyện này không?'
+          : 'Bạn có chắc chắn muốn cấp quyền vào phòng học cho Giáo viên thiện nguyện này không?',
+        confirmLabel: currentlyApproved ? 'Xác nhận thu hồi' : 'Xác nhận cấp quyền',
+        btnClass: 'bg-rose-600 hover:bg-rose-700 text-white'
+      });
+    } else if (actionType === 'lesson') {
       const currentlyApproved = Boolean(targetUser.lessonAccessApproved);
       setPendingUserAction({
         user: targetUser,
@@ -162,7 +185,9 @@ export function AdminTab({
   const handleConfirmPendingUserAction = () => {
     if (!pendingUserAction) return;
     const { user, actionType } = pendingUserAction;
-    if (actionType === 'lesson' && onToggleLessonAccess) {
+    if (actionType === 'classroom' && onToggleClassroomAccess) {
+      onToggleClassroomAccess(user.id);
+    } else if (actionType === 'lesson' && onToggleLessonAccess) {
       onToggleLessonAccess(user.id);
     } else if (actionType === 'vault' && onToggleVaultPermission) {
       onToggleVaultPermission(user.id);
@@ -372,6 +397,57 @@ export function AdminTab({
     ],
     [matchedUsers, reportedUserIds, violatedUserIds]
   );
+
+  // Tổng hợp dữ liệu toàn bộ tài khoản liên kết với lớp học, quyền hạn, bài đăng và điểm Quiz cho thư mục "Danh sách tài khoản"
+  const masterAccountRecords = useMemo(
+    () =>
+      buildAccountMasterRecords({
+        users,
+        classes,
+        posts,
+        examScores,
+        quizProgressByUser,
+        currentUserId: currentUser.id
+      }),
+    [users, classes, posts, examScores, quizProgressByUser, currentUser.id]
+  );
+
+  const assignedAccountRecords = useMemo(
+    () => masterAccountRecords.filter((r) => r.isAssigned),
+    [masterAccountRecords]
+  );
+
+  const unassignedAccountRecords = useMemo(
+    () => masterAccountRecords.filter((r) => !r.isAssigned),
+    [masterAccountRecords]
+  );
+
+  const filteredFolderAccountRecords = useMemo(() => {
+    const q = accountFolderQuery.trim().toLowerCase();
+    return masterAccountRecords
+      .filter((r) => {
+        if (accountFolderFilter === 'assigned') return r.isAssigned;
+        if (accountFolderFilter === 'unassigned') return !r.isAssigned;
+        if (accountFolderFilter === 'unassigned_students') {
+          return !r.isAssigned && r.user.memberType === 'student';
+        }
+        if (accountFolderFilter === 'teachers') {
+          return r.user.memberType === 'teacher';
+        }
+        return true;
+      })
+      .filter((r) => {
+        if (!q) return true;
+        return (
+          (r.user.name || '').toLowerCase().includes(q) ||
+          (r.user.username || '').toLowerCase().includes(q) ||
+          r.memberTypeLabel.toLowerCase().includes(q) ||
+          r.systemRoleLabel.toLowerCase().includes(q) ||
+          r.classNamesSummary.toLowerCase().includes(q) ||
+          r.assignmentStatusLabel.toLowerCase().includes(q)
+        );
+      });
+  }, [masterAccountRecords, accountFolderFilter, accountFolderQuery]);
 
   // Lớp học theo 8 danh mục con
   const classesByCategory = useMemo(() => {
@@ -608,6 +684,13 @@ export function AdminTab({
               {MEMBER_TYPE_LABELS[u.memberType] || 'Thành viên'}
             </span>
           )}
+          {isVolunteerTeacher &&
+            !u.classroomAccessApproved &&
+            u.classroomAccessRequest?.status === 'pending' && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                Xin quyền phòng học
+              </span>
+            )}
           {isRevoked && (
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">
               Đã khóa
@@ -722,6 +805,24 @@ export function AdminTab({
 
               {isVolunteerTeacher && !isRevoked && (
                 <>
+                  {canManageAccounts && onToggleClassroomAccess && (
+                    <button
+                      type="button"
+                      onClick={() => openUserActionConfirm(u, 'classroom')}
+                      className={`w-full inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg font-bold transition ${
+                        u.classroomAccessApproved
+                          ? 'bg-rose-100 text-rose-800 hover:bg-rose-200'
+                          : 'bg-rose-600 text-white hover:bg-rose-700'
+                      }`}
+                    >
+                      <Video className="w-3 h-3" />
+                      <span>
+                        {u.classroomAccessApproved
+                          ? 'Đã cấp quyền vào phòng học'
+                          : 'Cấp quyền vào phòng học'}
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => openUserActionConfirm(u, 'lesson')}
@@ -842,7 +943,7 @@ export function AdminTab({
       ? userColumns
       : userColumns.filter((col) => col.id === focusedColumn);
 
-  if (!isTrueSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin && !isDeputyAdmin) {
+  if (!isTrueSuperAdmin && !isDeputySuperAdmin) {
     return null;
   }
 
@@ -1234,11 +1335,11 @@ export function AdminTab({
       )}
 
       {/* =====================================================================
-          MỤC 2: QUẢN LÝ LỚP HỌC (8 MỤC CON: N5, N4, N3, N2, N1, 介護, ANH, TRUNG)
+          MỤC 2: QUẢN LÝ LỚP HỌC (THƯ MỤC "DANH SÁCH TÀI KHOẢN" + 8 MỤC CON LỚP HỌC)
          ===================================================================== */}
       {section === 'classes' && (
         <div className="space-y-4">
-          {/* Thanh chọn 8 mục con Lớp học */}
+          {/* Thư mục mới "Danh sách tài khoản" + Thanh chọn 8 mục con Lớp học */}
           <div className="bg-white/95 rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1247,29 +1348,66 @@ export function AdminTab({
                   <span>Quản lý lớp học theo cấp độ & chuyên ngành</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Chọn 1 trong 8 nhóm lớp bên dưới để tạo lớp và thêm/xóa Giáo viên, Học viên.
+                  Mở thư mục <strong>Danh sách tài khoản</strong> (file Excel tổng hợp) hoặc chọn 1 trong 8 nhóm lớp bên dưới.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => handleOpenCreateClassForCategory(activeClassCategory)}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Tạo {activeCategoryMeta.label}</span>
-              </button>
+              {!showAccountListFolder && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenCreateClassForCategory(activeClassCategory)}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tạo {activeCategoryMeta.label}</span>
+                </button>
+              )}
             </div>
+
+            {/* THƯ MỤC MỚI: "Danh sách tài khoản" */}
+            <button
+              type="button"
+              onClick={() => {
+                setShowAccountListFolder((prev) => !prev);
+                setShowNewClass(false);
+              }}
+              className={`w-full p-3.5 rounded-2xl border-2 text-left transition flex items-center justify-between gap-3 ${
+                showAccountListFolder
+                  ? 'border-emerald-600 bg-emerald-50/80 shadow-xs'
+                  : 'border-emerald-200 bg-gradient-to-r from-emerald-50/60 to-teal-50/40 hover:border-emerald-400'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <Folder className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-extrabold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5 flex-wrap">
+                    <span>📁 Danh sách tài khoản</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      File Excel (.xlsx)
+                    </span>
+                  </p>
+                  <p className="text-[11px] text-slate-600 mt-0.5 truncate">
+                    Tổng hợp {masterAccountRecords.length} tài khoản • Đã xếp lớp: <strong>{assignedAccountRecords.length}</strong> • Chưa xếp lớp: <strong>{unassignedAccountRecords.length}</strong>
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800">
+                {showAccountListFolder ? 'Đang mở' : 'Mở thư mục'}
+              </span>
+            </button>
 
             {/* Lưới 8 mục con */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {CLASS_CATEGORIES.map((cat) => {
                 const count = (classesByCategory[cat.id] || []).length;
-                const active = activeClassCategory === cat.id;
+                const active = !showAccountListFolder && activeClassCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => {
+                      setShowAccountListFolder(false);
                       setActiveClassCategory(cat.id);
                       setShowNewClass(false);
                     }}
@@ -1294,6 +1432,219 @@ export function AdminTab({
               })}
             </div>
           </div>
+
+          {/* GIAO DIỆN BÊN TRONG THƯ MỤC "DANH SÁCH TÀI KHOẢN" */}
+          {showAccountListFolder ? (
+            <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border-2 border-emerald-200 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowAccountListFolder(false)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Quay lại các nhóm lớp học</span>
+                </button>
+
+                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                  📁 Quản lý lớp học / Danh sách tài khoản
+                </span>
+              </div>
+
+              {/* Thẻ File Excel tổng hợp tất cả tài khoản user trên hệ thống */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <FileSpreadsheet className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base break-words">
+                      Danh_sach_tai_khoan_Nhat_Tam.xlsx
+                    </h4>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      File Excel gồm 4 trang tính: <strong>Tổng hợp tất cả tài khoản ({masterAccountRecords.length})</strong>,{' '}
+                      <strong>Đã xếp lớp ({assignedAccountRecords.length})</strong>,{' '}
+                      <strong>Chưa xếp lớp ({unassignedAccountRecords.length})</strong> và <strong>Thống kê tổng quan</strong> (liên kết lớp học, quyền hạn, bài đăng & điểm Quiz).
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadAccountsExcelWorkbook({
+                      users,
+                      classes,
+                      posts,
+                      examScores,
+                      quizProgressByUser,
+                      currentUserId: currentUser.id
+                    })
+                  }
+                  className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Tải file Excel (.xlsx)</span>
+                </button>
+              </div>
+
+              {/* Thanh lọc & tìm kiếm trực tiếp trong thư mục Danh sách tài khoản */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+                  {[
+                    { id: 'all', label: `Tất cả (${masterAccountRecords.length})` },
+                    { id: 'assigned', label: `Đã xếp lớp (${assignedAccountRecords.length})` },
+                    { id: 'unassigned', label: `Chưa xếp lớp (${unassignedAccountRecords.length})` },
+                    {
+                      id: 'unassigned_students',
+                      label: `Học viên chưa xếp lớp (${unassignedAccountRecords.filter((r) => r.user.memberType === 'student').length})`
+                    },
+                    {
+                      id: 'teachers',
+                      label: `Giáo viên thiện nguyện (${masterAccountRecords.filter((r) => r.user.memberType === 'teacher').length})`
+                    }
+                  ].map((tabItem) => (
+                    <button
+                      key={tabItem.id}
+                      type="button"
+                      onClick={() => setAccountFolderFilter(tabItem.id)}
+                      className={`px-3 py-1.5 rounded-full border transition ${
+                        accountFolderFilter === tabItem.id
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {tabItem.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative">
+                  <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-xs select-none">
+                    🔍
+                  </span>
+                  <input
+                    type="text"
+                    value={accountFolderQuery}
+                    onChange={(e) => setAccountFolderQuery(e.target.value)}
+                    placeholder="Tìm kiếm tài khoản theo họ tên, ID, lớp học, trạng thái đã/chưa xếp lớp..."
+                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Bảng danh sách tài khoản chi tiết + liên kết xếp lớp nhanh */}
+              <div className="divide-y divide-slate-100 max-h-[58dvh] overflow-y-auto border border-slate-200 rounded-2xl">
+                {filteredFolderAccountRecords.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-500">
+                    Không có tài khoản nào khớp bộ lọc hiện tại.
+                  </div>
+                ) : (
+                  filteredFolderAccountRecords.map((rec, idx) => {
+                    const u = rec.user;
+                    const canQuickAssign =
+                      u.accessStatus !== 'revoked' &&
+                      (u.memberType === 'student' ||
+                        u.memberType === 'teacher' ||
+                        isAnyAdminRole(u.systemRole));
+                    const assignRole = u.memberType === 'student' ? 'student' : 'teacher';
+                    const availableClassesForUser = classes.filter((c) => {
+                      const field = assignRole === 'student' ? 'studentIds' : 'teacherIds';
+                      return !(c[field] || []).includes(u.id);
+                    });
+                    const chosenClassId =
+                      quickAssignClassByUser[u.id] || availableClassesForUser[0]?.id || '';
+
+                    return (
+                      <div
+                        key={u.id}
+                        className="p-3.5 bg-white hover:bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[11px] font-bold text-slate-400">#{idx + 1}</span>
+                            <button
+                              type="button"
+                              onClick={() => onViewProfile(u)}
+                              className="font-extrabold text-sm text-slate-900 hover:text-rose-600 hover:underline text-left"
+                            >
+                              {u.name}
+                            </button>
+                            <span className="text-[11px] font-semibold text-slate-500">
+                              @{u.username}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                MEMBER_TYPE_BADGE_CLASS[u.memberType || 'member'] || 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {rec.memberTypeLabel}
+                            </span>
+                            <span
+                              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                                rec.isAssigned
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : 'bg-amber-100 text-amber-900 border border-amber-200'
+                              }`}
+                            >
+                              {rec.assignmentStatusLabel}
+                            </span>
+                          </div>
+
+                          <p className="text-[11px] text-slate-600">
+                            <strong>Lớp tham gia:</strong> {rec.classNamesSummary}
+                            {rec.isAssigned && ` (${rec.classRoleLabel})`}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                            <span>Vai trò: <strong>{rec.systemRoleLabel}</strong></span>
+                            <span>• Phòng học: <strong>{rec.classroomPermLabel}</strong></span>
+                            <span>• Bài đăng: <strong>{rec.userPostsCount}</strong></span>
+                            <span>• Điểm Quiz: <strong>{rec.totalQuizScore}</strong></span>
+                            <span>• Tạo TK: <strong>{rec.createdAtLabel}</strong></span>
+                          </div>
+                        </div>
+
+                        {/* Liên kết trực tiếp chức năng xếp lớp */}
+                        {canQuickAssign && availableClassesForUser.length > 0 && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <select
+                              value={chosenClassId}
+                              onChange={(e) =>
+                                setQuickAssignClassByUser((prev) => ({
+                                  ...prev,
+                                  [u.id]: e.target.value
+                                }))
+                              }
+                              className="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 max-w-[175px]"
+                            >
+                              {availableClassesForUser.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.code} - {c.title}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (chosenClassId && onToggleClassMember) {
+                                  onToggleClassMember(chosenClassId, u.id, assignRole);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap transition"
+                            >
+                              + Xếp lớp
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
 
           {/* Form Tạo lớp học mới */}
           {showNewClass && (
@@ -1483,7 +1834,7 @@ export function AdminTab({
                       </div>
                     </div>
 
-                    {onDeleteClass && (
+                    {canManageAccounts && onDeleteClass && (
                       confirmDeleteClassId === cls.id ? (
                         <div className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 text-xs">
                           <button
@@ -1627,6 +1978,8 @@ export function AdminTab({
                 </div>
               );
             })
+          )}
+            </>
           )}
         </div>
       )}
