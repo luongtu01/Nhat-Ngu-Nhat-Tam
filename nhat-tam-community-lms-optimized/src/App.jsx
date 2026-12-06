@@ -924,7 +924,13 @@ export default function App() {
               (p.authorUsername && p.authorUsername === me.username);
             if (isOwn) return;
 
-            const isAdminNotice = p.roleBadge === 'Admin' && p.tag === 'Thông báo';
+            const postAuthorObj = ctx.users.find(
+              (u) =>
+                (p.authorId && u.id === p.authorId) ||
+                (p.authorUsername && u.username === p.authorUsername)
+            );
+            const authorSysRole = p.authorSystemRole || postAuthorObj?.systemRole || '';
+            const isAdminNotice = isSuperOrDeputy(authorSysRole) && p.tag === 'Thông báo';
             const isFriendPost =
               ctx.acceptedFriendIds.has(p.authorId) ||
               (p.authorUsername && ctx.acceptedFriendUsernames.has(p.authorUsername));
@@ -1763,6 +1769,7 @@ export default function App() {
     async (content, tag, images = []) => {
       if (!currentUser) return false;
       const isAdminAuthor = isAnyAdminRole(currentUser.systemRole);
+      const isSuperOrDeputyAuthor = isSuperOrDeputy(currentUser.systemRole);
       const roleBadge = isAdminAuthor ? 'Admin' : 'Thành viên';
 
       let createdId = 'p_' + Date.now();
@@ -1773,6 +1780,7 @@ export default function App() {
             authorId: currentUser.id,
             authorUsername: currentUser.username || '',
             authorAvatar: currentUser.avatarUrl || '',
+            authorSystemRole: currentUser.systemRole || '',
             roleBadge,
             images
           });
@@ -1788,6 +1796,7 @@ export default function App() {
           authorId: currentUser.id,
           authorUsername: currentUser.username || '',
           authorAvatar: currentUser.avatarUrl || '',
+          authorSystemRole: currentUser.systemRole || '',
           author: currentUser.name,
           roleBadge,
           time: 'Vừa xong',
@@ -1803,7 +1812,7 @@ export default function App() {
         showToast('✓ ' + t.feed.postBtn);
       }
 
-      if (isAdminAuthor && tag === 'Thông báo') {
+      if (isSuperOrDeputyAuthor && tag === 'Thông báo') {
         pushNotification({
           targetUserId: 'ALL',
           type: 'admin_announcement',

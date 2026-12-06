@@ -437,7 +437,6 @@ export const FeedTab = memo(function FeedTab({
 
   const imageInputRef = useRef(null);
   const ft = t.feed;
-  const canUseNoticeHashtag = isAnyAdminRole(currentUser.systemRole);
 
   useEffect(() => {
     setCustomTopics(loadLocalState(`nt_custom_post_topics_v1_${currentUser.id}`, []));
@@ -499,9 +498,7 @@ export const FeedTab = memo(function FeedTab({
       setNewTopicName('');
       return;
     }
-    if (val === 'Thông báo' && !canUseNoticeHashtag) {
-      return;
-    }
+
     setNewPostTag(val);
     setShowNewTopicInput(false);
   };
@@ -509,10 +506,7 @@ export const FeedTab = memo(function FeedTab({
   const handleCreateCustomTopic = () => {
     const cleaned = newTopicName.trim().replace(/^#+/, '').slice(0, 40);
     if (!cleaned) return;
-    if (cleaned === 'Thông báo' && !canUseNoticeHashtag) {
-      if (showToast) showToast('Hashtag "Thông báo" chỉ dành cho Phó Admin trở lên.');
-      return;
-    }
+
     const nextList = Array.from(new Set([...(customTopics || []), cleaned]));
     setCustomTopics(nextList);
     saveLocalState(`nt_custom_post_topics_v1_${currentUser.id}`, nextList);
@@ -576,8 +570,7 @@ export const FeedTab = memo(function FeedTab({
     e.preventDefault();
     if ((!newPostText.trim() && pendingImages.length === 0) || submittingPost || checkingImages) return;
 
-    const safeTag =
-      newPostTag === 'Thông báo' && !canUseNoticeHashtag ? 'Hỏi & đáp' : newPostTag;
+    const safeTag = newPostTag;
 
     const quota = getImageQuotaStatus(currentUser.id);
     const finalImages = pendingImages.slice(0, Math.min(IMAGE_LIMITS.MAX_PER_POST, quota.remainingNow));
@@ -684,9 +677,7 @@ export const FeedTab = memo(function FeedTab({
             className="text-xs font-semibold bg-slate-100 rounded-lg px-2.5 py-1.5 text-slate-800 border border-slate-200"
           >
             <option value="Hỏi & đáp">{ft.tags.qa}</option>
-            {canUseNoticeHashtag && (
-              <option value="Thông báo">{ft.tags.notice}</option>
-            )}
+            <option value="Thông báo">{ft.tags.notice}</option>
             <option value="JLPT">{ft.tags.jlptTip}</option>
             <option value="社会">{ft.tags.shakai}</option>
             <option value="介護">{ft.tags.kaigo}</option>

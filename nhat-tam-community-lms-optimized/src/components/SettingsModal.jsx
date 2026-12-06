@@ -552,9 +552,7 @@ export function SettingsModal({
                                 className="text-xs bg-slate-100 rounded-lg px-2 py-1 text-slate-700"
                               >
                                 <option value="Hỏi & đáp">{t.feed.tags.qa}</option>
-                                {isAnyAdminRole(currentUser.systemRole) && (
-                                  <option value="Thông báo">{t.feed.tags.notice}</option>
-                                )}
+                                <option value="Thông báo">{t.feed.tags.notice}</option>
                                 <option value="JLPT">{t.feed.tags.jlptTip}</option>
                                 <option value="社会">{t.feed.tags.shakai}</option>
                                 <option value="介護">{t.feed.tags.kaigo}</option>

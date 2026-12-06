@@ -12,6 +12,31 @@ import {
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 
+function formatAccountCreatedAt(createdAt) {
+  if (!createdAt) return '';
+  let d = null;
+  if (typeof createdAt?.toDate === 'function') {
+    d = createdAt.toDate();
+  } else if (createdAt instanceof Date) {
+    d = createdAt;
+  } else if (typeof createdAt === 'string' || typeof createdAt === 'number') {
+    d = new Date(createdAt);
+  }
+  if (!d || Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function getAccountCreatedTimestamp(createdAt) {
+  if (!createdAt) return 0;
+  if (typeof createdAt?.toDate === 'function') {
+    const t = createdAt.toDate().getTime();
+    return Number.isNaN(t) ? 0 : t;
+  }
+  const t = new Date(createdAt).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
 export function AdminTab({
   activeTheme,
   currentUser,
@@ -48,6 +73,7 @@ export function AdminTab({
   // Bộ lọc & tìm kiếm User trên 5 cột
   const [accountQuery, setAccountQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'online' | 'offline'
+  const [createdSort, setCreatedSort] = useState('default'); // 'default' | 'newest' | 'oldest'
   const [focusedColumn, setFocusedColumn] = useState('all'); // 'all' | 'member' | 'admin' | 'super' | 'reported' | 'violated'
   const [expandedUserKey, setExpandedUserKey] = useState(null);
   const [editingUserId, setEditingUserId] = useState(null);
@@ -230,7 +256,7 @@ export function AdminTab({
   const onlineUsersCount = users.filter((u) => isUserOnlineNow(u)).length;
   const offlineUsersCount = users.filter((u) => !isUserOnlineNow(u)).length;
 
-  // Lọc chung theo tìm kiếm 🔍 + Online/Offline
+  // Lọc chung theo tìm kiếm 🔍 (bao gồm cả thời gian tạo tài khoản) + Online/Offline + Sắp xếp
   const matchedUsers = useMemo(() => {
     const q = accountQuery.trim().toLowerCase();
     return users
@@ -243,6 +269,7 @@ export function AdminTab({
         if (!q) return true;
         const roleLabel = (ROLE_META[u.systemRole]?.label || '').toLowerCase();
         const memberLabel = (MEMBER_TYPE_LABELS[u.memberType] || '').toLowerCase();
+        const createdLabel = canManageAccounts ? formatAccountCreatedAt(u.createdAt).toLowerCase() : '';
         return (
           (u.name || '').toLowerCase().includes(q) ||
           (u.username || '').toLowerCase().includes(q) ||
@@ -250,23 +277,58 @@ export function AdminTab({
           (u.studyGoal || '').toLowerCase().includes(q) ||
           (u.bio || '').toLowerCase().includes(q) ||
           roleLabel.includes(q) ||
-          memberLabel.includes(q)
+          memberLabel.includes(q) ||
+          (createdLabel && createdLabel.includes(q))
         );
       })
-      .sort((a, b) => Number(isUserOnlineNow(b)) - Number(isUserOnlineNow(a)));
-  }, [users, statusFilter, accountQuery]);
+      .sort((a, b) => {
+        if (canManageAccounts && createdSort === 'newest') {
+          return getAccountCreatedTimestamp(b.createdAt) - getAccountCreatedTimestamp(a.createdAt);
+        }
+        if (canManageAccounts && createdSort === 'oldest') {
+          return getAccountCreatedTimestamp(a.createdAt) - getAccountCreatedTimestamp(b.createdAt);
+        }
+        return Number(isUserOnlineNow(b)) - Number(isUserOnlineNow(a));
+      });
+  }, [users, statusFilter, accountQuery, canManageAccounts, createdSort]);
 
-  // 5 CỘT CHÍNH QUẢN LÝ USER
+  // 7 CỘT CHÍNH QUẢN LÝ USER
   const userColumns = useMemo(
     () => [
       {
         id: 'member',
         title: 'Thành viên',
-        subtitle: 'Thành viên, Học viên & Giáo viên thiện nguyện',
+        subtitle: 'Thành viên - Thành viên',
         headerClass: 'bg-slate-100 border-slate-200 text-slate-900',
         countBadge: 'bg-slate-800 text-white',
         borderClass: 'border-slate-200',
-        items: matchedUsers.filter((u) => u.systemRole === SYSTEM_ROLES.NORMAL_USER)
+        items: matchedUsers.filter(
+          (u) =>
+            u.systemRole === SYSTEM_ROLES.NORMAL_USER &&
+            (!u.memberType || u.memberType === 'member')
+        )
+      },
+      {
+        id: 'student',
+        title: 'Học viên',
+        subtitle: 'Thành viên - Học viên',
+        headerClass: 'bg-amber-50 border-amber-200 text-amber-950',
+        countBadge: 'bg-amber-600 text-white',
+        borderClass: 'border-amber-200',
+        items: matchedUsers.filter(
+          (u) => u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'student'
+        )
+      },
+      {
+        id: 'volunteer_teacher',
+        title: 'Giáo viên thiện nguyện',
+        subtitle: 'Thành viên - Giáo viên thiện nguyện',
+        headerClass: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+        countBadge: 'bg-emerald-600 text-white',
+        borderClass: 'border-emerald-200',
+        items: matchedUsers.filter(
+          (u) => u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher'
+        )
       },
       {
         id: 'admin',
@@ -504,6 +566,14 @@ export function AdminTab({
                 @{u.username} • {u.gender || 'Khác'}
                 {u.deviceOs ? ` • ${u.deviceOs}` : ''}
               </p>
+              {canManageAccounts && formatAccountCreatedAt(u.createdAt) && (
+                <p
+                  title="Thời gian tạo tài khoản"
+                  className="text-[10px] font-medium text-indigo-700/90 mt-0.5 truncate"
+                >
+                  🕒 Tạo TK: {formatAccountCreatedAt(u.createdAt)}
+                </p>
+              )}
             </div>
           </div>
 
@@ -1021,7 +1091,7 @@ export function AdminTab({
                       type="text"
                       value={accountQuery}
                       onChange={(e) => setAccountQuery(e.target.value)}
-                      placeholder="Tìm kiếm thông tin người dùng (Họ tên, ID, vai trò, giới tính, mục tiêu...)"
+                      placeholder="Tìm kiếm người dùng (Họ tên, ID, vai trò, ngày tạo TK...)"
                       className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
                     />
                     {accountQuery && (
@@ -1057,9 +1127,22 @@ export function AdminTab({
                       </button>
                     ))}
                   </div>
+
+                  {canManageAccounts && (
+                    <select
+                      value={createdSort}
+                      onChange={(e) => setCreatedSort(e.target.value)}
+                      aria-label="Sắp xếp theo thời gian tạo tài khoản"
+                      className="px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold shrink-0"
+                    >
+                      <option value="default">Sắp xếp: Online</option>
+                      <option value="newest">🕒 Tạo TK: Mới nhất</option>
+                      <option value="oldest">🕒 Tạo TK: Sớm nhất</option>
+                    </select>
+                  )}
                 </div>
 
-                {/* Bộ chọn hiển thị cả 5 cột hoặc phóng to 1 cột cụ thể */}
+                {/* Bộ chọn hiển thị cả 7 cột hoặc phóng to 1 cột cụ thể */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
                   <button
                     type="button"
@@ -1070,7 +1153,7 @@ export function AdminTab({
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    Xem đủ 5 cột
+                    Xem đủ 7 cột
                   </button>
                   {userColumns.map((col) => {
                     const active = focusedColumn === col.id;
@@ -1095,11 +1178,11 @@ export function AdminTab({
                 </div>
               </div>
 
-              {/* LƯỚI 5 CỘT CHÍNH (Desktop hiển thị 5 cột song song, Mobile vuốt ngang hoặc bấm lọc 1 cột) */}
+              {/* LƯỚI 7 CỘT CHÍNH (Desktop rộng hiển thị 7 cột song song, Mobile/Tablet vuốt ngang hoặc bấm lọc 1 cột) */}
               <div
                 className={
                   focusedColumn === 'all'
-                    ? 'flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto pb-2 snap-x'
+                    ? 'flex 2xl:grid 2xl:grid-cols-7 gap-3 overflow-x-auto pb-2 snap-x'
                     : 'grid grid-cols-1 max-w-2xl mx-auto gap-3'
                 }
               >
@@ -1107,7 +1190,7 @@ export function AdminTab({
                   <div
                     key={col.id}
                     className={`rounded-2xl border bg-slate-50/70 flex flex-col overflow-hidden shrink-0 snap-start ${
-                      focusedColumn === 'all' ? 'w-[270px] sm:w-[290px] lg:w-auto' : 'w-full'
+                      focusedColumn === 'all' ? 'w-[260px] sm:w-[275px] 2xl:w-auto' : 'w-full'
                     } ${col.borderClass}`}
                   >
                     {/* Tiêu đề cột */}
