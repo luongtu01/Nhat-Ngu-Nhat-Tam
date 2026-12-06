@@ -842,7 +842,7 @@ export function AdminTab({
       ? userColumns
       : userColumns.filter((col) => col.id === focusedColumn);
 
-  if (!isSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin && !isDeputyAdmin) {
+  if (!isTrueSuperAdmin && !isDeputySuperAdmin && !isRegularAdmin && !isDeputyAdmin) {
     return null;
   }
 
