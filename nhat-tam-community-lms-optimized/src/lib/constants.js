@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.14';
+export const APP_VERSION = 'Ver.sw01.16';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -115,10 +115,27 @@ export const REPORT_STATUS_META = {
   rejected: { label: 'Từ chối / Đóng', className: 'bg-slate-100 text-slate-600' }
 };
 
+export const PRIMARY_SUPER_ADMIN_USERNAME = 'luongtu1st';
+
 export function normalizeRole(role) {
   if (role === 'academic_admin') return SYSTEM_ROLES.ADMIN;
   if (Object.values(SYSTEM_ROLES).includes(role)) return role;
   return SYSTEM_ROLES.NORMAL_USER;
+}
+
+export function isPrimarySuperAdmin(user) {
+  if (!user) return false;
+  const uname = String(user.username || '').trim().toLowerCase();
+  return uname === PRIMARY_SUPER_ADMIN_USERNAME && normalizeRole(user.systemRole) === SYSTEM_ROLES.SUPER_ADMIN;
+}
+
+export function getEffectiveSystemRole(user) {
+  if (!user) return SYSTEM_ROLES.NORMAL_USER;
+  const normalized = normalizeRole(user.systemRole);
+  if (normalized === SYSTEM_ROLES.SUPER_ADMIN && !isPrimarySuperAdmin(user)) {
+    return SYSTEM_ROLES.DEPUTY_SUPER_ADMIN;
+  }
+  return normalized;
 }
 
 export function isSuperOrDeputy(role) {

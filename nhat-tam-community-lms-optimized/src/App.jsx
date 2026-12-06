@@ -8,7 +8,7 @@ import {
 import { TRANSLATIONS } from './lib/i18n';
 import {
   LATEST_POLICY_VERSION, ROLE_META, SYSTEM_ROLES,
-  canUserPinPosts, canUserSeeMaterialsTab, canUserTransferVaultFiles, isAnyAdminRole, isSuperOrDeputy, normalizeRole
+  PRIMARY_SUPER_ADMIN_USERNAME, canUserPinPosts, canUserSeeMaterialsTab, canUserTransferVaultFiles, getEffectiveSystemRole, isAnyAdminRole, isPrimarySuperAdmin, isSuperOrDeputy, normalizeRole
 } from './lib/constants';
 import { DEFAULT_THEME_ID, applyThemeMetaColor, getThemeById } from './lib/themes';
 import {
@@ -109,6 +109,7 @@ import { InAppBrowserBanner } from './components/InAppBrowserBanner';
 import { LanguageFlagSwitcher } from './components/LanguageFlagSwitcher';
 import { LogoutConfirmModal } from './components/LogoutConfirmModal';
 import { DeleteAccountConfirmModal } from './components/DeleteAccountConfirmModal';
+import { ShareAppModal } from './components/ShareAppModal';
 import { NotificationsModal } from './components/NotificationsModal';
 import { OnboardingProfileModal } from './components/OnboardingProfileModal';
 import { PolicyConsentModal } from './components/PolicyConsentModal';
@@ -150,6 +151,9 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
     );
     const resolvedProf = resolveBestProfile(u, profileMap);
 
+    const isPrimaryDefaultSuper =
+      String(u.username || '').trim().toLowerCase() === PRIMARY_SUPER_ADMIN_USERNAME;
+
     byId.set(u.id, {
       ...u,
       name: resolvedProf.name,
@@ -160,8 +164,8 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
       fallbackPlainB64: resolvedProf.fallbackPlainB64 ?? u.fallbackPlainB64,
       passwordUpdatedAt: resolvedProf.passwordUpdatedAt || 0,
       profileUpdatedAt: resolvedProf.profileUpdatedAt,
-      systemRole: normalizeRole(u.systemRole),
-      accessStatus: u.accessStatus || 'active',
+      systemRole: isPrimaryDefaultSuper ? SYSTEM_ROLES.SUPER_ADMIN : normalizeRole(u.systemRole),
+      accessStatus: isPrimaryDefaultSuper ? 'active' : (u.accessStatus || 'active'),
       avatarUrl: resolvedAvatar,
       avatarUpdatedAt: resolvedAvatarTs,
       lessonAccessApproved: Boolean(u.lessonAccessApproved),
@@ -178,7 +182,9 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
     normalized.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
   );
   const deletedUsernames = new Set(
-    (loadLocalState('nt_deleted_users_v1', []) || []).map((u) => String(u || '').toLowerCase())
+    (loadLocalState('nt_deleted_users_v1', []) || [])
+      .map((u) => String(u || '').toLowerCase())
+      .filter((uname) => uname !== PRIMARY_SUPER_ADMIN_USERNAME)
   );
   const missingDefaults = INITIAL_USERS
     .filter(
@@ -326,6 +332,7 @@ export default function App() {
   const [showPolicyReadOnly, setShowPolicyReadOnly] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
+  const [showShareAppModal, setShowShareAppModal] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [settingsModalState, setSettingsModalState] = useState({ open: false, section: 'theme' });
   const [friendsModalState, setFriendsModalState] = useState({ open: false, chatUserId: null });
@@ -1338,7 +1345,7 @@ export default function App() {
   }, [currentUserId, applyDeferredUpdateOnSessionEnd, showToast, t.menu.logoutBtn]);
 
   const handleConfirmDeleteOwnAccount = useCallback(async () => {
-    if (!currentUser) return;
+    if (!currentUser || isPrimarySuperAdmin(currentUser)) return;
     const leavingUid = currentUser.id;
     const leavingUsername = (currentUser.username || '').toLowerCase();
     const leavingName = currentUser.name;
@@ -2170,12 +2177,15 @@ export default function App() {
 
   const handleAdminEditUser = useCallback(
     async (targetUid, patch) => {
-      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) return;
+      if (!currentUser) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
       const target = users.find((u) => u.id === targetUid);
       if (!target) return;
+      if (isPrimarySuperAdmin(target) && !isPrimarySuperAdmin(currentUser)) return;
       if (
-        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
-        target.systemRole === SYSTEM_ROLES.SUPER_ADMIN
+        effectiveRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
+        isSuperOrDeputy(target.systemRole)
       ) {
         return;
       }
@@ -2202,12 +2212,17 @@ export default function App() {
 
   const handleUpdateSystemRole = useCallback(
     (targetUid, nextRole) => {
-      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) return;
+      if (!currentUser) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
       const target = users.find((u) => u.id === targetUid);
       if (!target) return;
+      if (isPrimarySuperAdmin(target)) return;
 
-      if (currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN) {
-        if (target.systemRole === SYSTEM_ROLES.SUPER_ADMIN || nextRole === SYSTEM_ROLES.SUPER_ADMIN) return;
+      // Phó Super Admin (và Super Admin được thăng chức từ Phó Super Admin) không thể thay đổi quyền của nhau
+      // và không thể nâng tài khoản khác lên Super Admin
+      if (effectiveRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN) {
+        if (isSuperOrDeputy(target.systemRole) || nextRole === SYSTEM_ROLES.SUPER_ADMIN) return;
       }
 
       const activeSuperCount = users.filter(
@@ -2436,12 +2451,14 @@ export default function App() {
 
   const handleToggleUserAccess = useCallback(
     (targetUid) => {
-      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) return;
+      if (!currentUser) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
       const target = users.find((u) => u.id === targetUid);
-      if (!target || target.id === currentUser.id) return;
+      if (!target || target.id === currentUser.id || isPrimarySuperAdmin(target)) return;
       if (
-        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
-        target.systemRole === SYSTEM_ROLES.SUPER_ADMIN
+        effectiveRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
+        isSuperOrDeputy(target.systemRole)
       ) {
         return;
       }
@@ -2465,12 +2482,15 @@ export default function App() {
   // Đặt lại mật khẩu cho user (♻️) — Chỉ Super Admin & Phó Super Admin
   const handleAdminResetPassword = useCallback(
     async (targetUid, newPlainPassword) => {
-      if (!currentUser || !isSuperOrDeputy(currentUser.systemRole)) return;
+      if (!currentUser) return;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return;
       const target = users.find((u) => u.id === targetUid);
       if (!target || target.id === currentUser.id) return;
+      if (isPrimarySuperAdmin(target) && !isPrimarySuperAdmin(currentUser)) return;
       if (
-        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
-        target.systemRole === SYSTEM_ROLES.SUPER_ADMIN
+        effectiveRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN &&
+        isSuperOrDeputy(target.systemRole)
       ) {
         return;
       }
@@ -2494,17 +2514,16 @@ export default function App() {
     [currentUser, users, showToast]
   );
 
-  // Xóa tài khoản user khỏi hệ thống (🗑️) — Chỉ Super Admin & Phó Admin
+  // Xóa tài khoản user khỏi hệ thống (🗑️) — Chỉ Super Admin chính & Phó Admin
   const handleAdminDeleteUser = useCallback(
     async (targetUid) => {
       if (!currentUser) return;
-      const isSuper = currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
-      const isDeputyAdminRole = currentUser.systemRole === SYSTEM_ROLES.DEPUTY_ADMIN;
-      if (!isSuper && !isDeputyAdminRole) return;
+      const isTrueSuper = isPrimarySuperAdmin(currentUser);
+      const isDeputyAdminRole = getEffectiveSystemRole(currentUser) === SYSTEM_ROLES.DEPUTY_ADMIN;
+      if (!isTrueSuper && !isDeputyAdminRole) return;
 
       const target = users.find((u) => u.id === targetUid);
-      if (!target || target.id === currentUser.id) return;
-      if (target.systemRole === SYSTEM_ROLES.SUPER_ADMIN) return;
+      if (!target || target.id === currentUser.id || isPrimarySuperAdmin(target)) return;
       if (isDeputyAdminRole && target.systemRole !== SYSTEM_ROLES.NORMAL_USER) return;
 
       const targetUsername = (target.username || '').toLowerCase();
@@ -2852,6 +2871,7 @@ export default function App() {
               onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
               onOpenPolicy={() => setShowPolicyReadOnly(true)}
               onOpenInstall={() => setShowInstallModal(true)}
+              onOpenShareApp={() => setShowShareAppModal(true)}
               onRequestDeleteAccount={() => setShowDeleteAccountConfirm(true)}
               onRequestLogout={() => setShowLogoutConfirm(true)}
             />
@@ -3328,9 +3348,17 @@ export default function App() {
         t={t}
       />
 
+      <ShareAppModal
+        open={showShareAppModal}
+        onClose={() => setShowShareAppModal(false)}
+        activeTheme={activeTheme}
+        t={t}
+        showToast={showToast}
+      />
+
       {!isAppInstalled && showInstallModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 pb-safe space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-8 sm:p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 pb-8 sm:pb-7 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-rose-600" />
@@ -3360,13 +3388,15 @@ export default function App() {
               <span>{t.installModal.watchVideoBtn}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowInstallModal(false)}
-              className={`w-full py-2.5 rounded-xl text-xs font-bold ${activeTheme.primaryBtnClass}`}
-            >
-              {t.common.understood}
-            </button>
+            <div className="pt-1 pb-2">
+              <button
+                type="button"
+                onClick={() => setShowInstallModal(false)}
+                className={`w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold shadow-sm transition ${activeTheme.primaryBtnClass}`}
+              >
+                {t.common.understood}
+              </button>
+            </div>
           </div>
         </div>
       )}

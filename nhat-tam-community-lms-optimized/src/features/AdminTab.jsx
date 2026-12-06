@@ -8,7 +8,7 @@ import {
 import {
   CLASS_CATEGORIES, GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS,
   REPORT_CATEGORIES, REPORT_STATUS_META, ROLE_META,
-  SYSTEM_ROLES, inferClassCategory, isAnyAdminRole, isSuperOrDeputy
+  SYSTEM_ROLES, getEffectiveSystemRole, inferClassCategory, isAnyAdminRole, isPrimarySuperAdmin, isSuperOrDeputy
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 
@@ -61,11 +61,12 @@ export function AdminTab({
   onUpdateReportStatus,
   onViewProfile
 }) {
-  const isSuperAdmin = currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
-  const isDeputySuperAdmin = currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN;
-  const isRegularAdmin = currentUser.systemRole === SYSTEM_ROLES.ADMIN;
-  const isDeputyAdmin = currentUser.systemRole === SYSTEM_ROLES.DEPUTY_ADMIN;
-  const canManageAccounts = isSuperOrDeputy(currentUser.systemRole);
+  const isTrueSuperAdmin = isPrimarySuperAdmin(currentUser);
+  const effectiveViewerRole = getEffectiveSystemRole(currentUser);
+  const isDeputySuperAdmin = effectiveViewerRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN;
+  const isRegularAdmin = effectiveViewerRole === SYSTEM_ROLES.ADMIN;
+  const isDeputyAdmin = effectiveViewerRole === SYSTEM_ROLES.DEPUTY_ADMIN;
+  const canManageAccounts = isTrueSuperAdmin || isDeputySuperAdmin;
 
   // Điều hướng 4 phân khu chính trong tab Quản trị
   const [section, setSection] = useState(canManageAccounts ? 'users' : 'classes'); // 'users' | 'classes' | 'violations' | 'reports'
@@ -503,24 +504,34 @@ export function AdminTab({
     const cardKey = `${colId}_${u.id}`;
     const isExpanded = expandedUserKey === cardKey;
     const meta = ROLE_META[u.systemRole] || ROLE_META.normal_user;
+    const isTargetPrimarySuper = isPrimarySuperAdmin(u);
     const isTargetSuper = u.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+    const isTargetSuperOrDeputy = isSuperOrDeputy(u.systemRole);
     const isSelf = u.id === currentUser.id;
     const isRevoked = u.accessStatus === 'revoked';
     const isOnlineNow = isUserOnlineNow(u);
     const isLastActiveSuper = isTargetSuper && superAdminCount <= 1;
 
-    const lockedForViewer = (isDeputySuperAdmin && isTargetSuper) || isLastActiveSuper;
-    const canEditTarget = !(isDeputySuperAdmin && isTargetSuper);
+    const lockedForViewer =
+      isTargetPrimarySuper ||
+      isLastActiveSuper ||
+      isSelf ||
+      (isDeputySuperAdmin && isTargetSuperOrDeputy);
+    const canEditTarget =
+      !isTargetPrimarySuper && !(isDeputySuperAdmin && isTargetSuperOrDeputy);
     const canRevokeThisUser =
-      !isSelf && !isLastActiveSuper && !(isDeputySuperAdmin && isTargetSuper);
-    const canResetPassword =
-      (isSuperAdmin || isDeputySuperAdmin) && !isSelf && !(isDeputySuperAdmin && isTargetSuper);
-    const canDeleteAccount =
-      (isSuperAdmin || isDeputyAdmin) &&
       !isSelf &&
-      !isTargetSuper &&
+      !isTargetPrimarySuper &&
       !isLastActiveSuper &&
-      !(isDeputyAdmin && u.systemRole !== SYSTEM_ROLES.NORMAL_USER);
+      !(isDeputySuperAdmin && isTargetSuperOrDeputy);
+    const canResetPassword =
+      (isTrueSuperAdmin || isDeputySuperAdmin) &&
+      !isSelf &&
+      !isTargetPrimarySuper &&
+      !(isDeputySuperAdmin && isTargetSuperOrDeputy);
+    const canDeleteAccount =
+      (isTrueSuperAdmin && !isSelf && !isTargetPrimarySuper && !isLastActiveSuper) ||
+      (isDeputyAdmin && !isSelf && u.systemRole === SYSTEM_ROLES.NORMAL_USER);
     const isVolunteerTeacher =
       u.systemRole === SYSTEM_ROLES.NORMAL_USER && u.memberType === 'teacher';
 
@@ -662,7 +673,7 @@ export function AdminTab({
                 <option value={SYSTEM_ROLES.DEPUTY_ADMIN}>Phó Admin</option>
                 <option value={SYSTEM_ROLES.ADMIN}>Admin</option>
                 <option value={SYSTEM_ROLES.DEPUTY_SUPER_ADMIN}>Phó Super Admin</option>
-                {isSuperAdmin && (
+                {(isTrueSuperAdmin || isTargetSuper) && (
                   <option value={SYSTEM_ROLES.SUPER_ADMIN}>Super Admin</option>
                 )}
               </select>

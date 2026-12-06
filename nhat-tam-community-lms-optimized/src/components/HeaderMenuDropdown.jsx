@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Menu, ChevronDown, User, Info, BookOpen, HeartHandshake,
+  Menu, ChevronDown, User, BookOpen, HeartHandshake,
   GraduationCap, Flag, RefreshCw, ShieldCheck, Smartphone,
-  LogOut, ChevronRight, Bell, Settings, Trash2
+  LogOut, ChevronRight, Bell, Settings, Trash2, Share2
 } from 'lucide-react';
 import { APP_VERSION, MEMBER_TYPE_BADGE_CLASS, ROLE_META, formatAppVersion, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
 
@@ -25,6 +25,7 @@ export function HeaderMenuDropdown({
   onCheckUpdate,
   onOpenPolicy,
   onOpenInstall,
+  onOpenShareApp,
   onRequestDeleteAccount,
   onRequestLogout
 }) {
@@ -58,7 +59,7 @@ export function HeaderMenuDropdown({
     fn();
   };
 
-  const hasBadge = hasUpdateAvailable || pendingFriendCount > 0 || unreadNotificationCount > 0;
+  const hasBadge = hasUpdateAvailable || unreadNotificationCount > 0;
 
   return (
     <div ref={menuRef} className="relative">
@@ -147,9 +148,12 @@ export function HeaderMenuDropdown({
               className="w-full px-3 py-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between gap-2 text-left transition"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${primaryBtn}`}>
-                  <Info className="w-4 h-4" />
-                </div>
+                <span
+                  className="w-8 h-8 flex items-center justify-center shrink-0 text-xl leading-none select-none"
+                  aria-hidden="true"
+                >
+                  🍀
+                </span>
                 <div className="min-w-0">
                   <p className="font-bold text-xs text-slate-900 truncate">{m.aboutTitle}</p>
                   <p className="text-[10px] text-slate-500 truncate">{m.aboutSub}</p>
@@ -264,6 +268,30 @@ export function HeaderMenuDropdown({
               )}
             </button>
 
+            {onOpenShareApp && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={runAndClose(onOpenShareApp)}
+                className="w-full px-3 py-2 rounded-xl hover:bg-sky-50/70 flex items-center justify-between gap-2 text-left transition"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                    <Share2 className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-xs text-slate-800 truncate">
+                      {m.shareWithFriendsTitle || 'Giới thiệu với bạn bè'}
+                    </p>
+                    <p className="text-[10px] text-slate-400 truncate">
+                      {m.shareWithFriendsSub || 'Chia sẻ link Cộng đồng Nhất Tâm'}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </button>
+            )}
+
             <button
               type="button"
               role="menuitem"
@@ -310,20 +338,27 @@ export function HeaderMenuDropdown({
             )}
           </div>
 
-          {/* 6. Xoá tài khoản (nằm phía trên Đăng xuất) & Đăng xuất */}
-          <div className="p-1.5 space-y-1">
-            {onRequestDeleteAccount && (
+          {/* 6. Xoá tài khoản (không đóng khung, chữ màu đen, thẳng hàng dọc với các mục trên) */}
+          {onRequestDeleteAccount && (
+            <div className="p-1.5">
               <button
                 type="button"
                 role="menuitem"
                 onClick={runAndClose(onRequestDeleteAccount)}
-                className="w-full px-3 py-2.5 rounded-xl bg-red-50/80 hover:bg-red-100 text-red-800 border border-red-200/80 font-extrabold text-xs flex items-center justify-center gap-2 transition"
+                className="w-full px-3 py-2 rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-left transition"
               >
-                <Trash2 className="w-4 h-4 shrink-0" />
-                <span>{m.deleteAccountBtn || 'Xoá tài khoản'}</span>
+                <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </div>
+                <span className="font-semibold text-xs text-slate-900">
+                  {m.deleteAccountBtn || 'Xoá tài khoản'}
+                </span>
               </button>
-            )}
+            </div>
+          )}
 
+          {/* 7. Đăng xuất (cách nút Xoá tài khoản 1 khoảng cách hợp lý) */}
+          <div className="p-1.5 pt-3.5">
             <button
               type="button"
               role="menuitem"

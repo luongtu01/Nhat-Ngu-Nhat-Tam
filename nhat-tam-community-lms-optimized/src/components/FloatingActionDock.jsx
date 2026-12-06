@@ -104,7 +104,7 @@ export function FloatingActionDock({
     [adminBroadcasts]
   );
 
-  const totalChatDockBadge = unreadChatCount + unreadAdminCount;
+  const totalChatDockBadge = unreadChatCount + unreadAdminCount + incomingRequests.length;
 
   const chatPeer = useMemo(
     () => (activeChatPeerId ? activeUsers.find((u) => u.id === activeChatPeerId) || null : null),
@@ -174,7 +174,9 @@ export function FloatingActionDock({
         if (onMarkChatRead) onMarkChatRead(unreadPeers[0]);
       } else if (!activeChatPeerId) {
         onSelectChatPeer(null);
-        if (unreadAdminCount > 0 && unreadChatCount === 0) {
+        if (incomingRequests.length > 0 && unreadChatCount === 0 && unreadAdminCount === 0) {
+          setChatListTab('requests');
+        } else if (unreadAdminCount > 0 && unreadChatCount === 0) {
           setChatListTab('admin');
         }
       }
@@ -365,9 +367,11 @@ export function FloatingActionDock({
                   <p className="text-xs text-emerald-50">
                     {unreadChatCount > 0
                       ? `${unreadChatCount} tin nhắn chưa đọc`
-                      : unreadAdminCount > 0
-                        ? `${unreadAdminCount} thông báo mới từ Admin`
-                        : `${friendsList.length} bạn bè`}
+                      : incomingRequests.length > 0
+                        ? `${incomingRequests.length} lời mời kết bạn`
+                        : unreadAdminCount > 0
+                          ? `${unreadAdminCount} thông báo mới từ Admin`
+                          : `${friendsList.length} bạn bè`}
                   </p>
                 )}
               </div>

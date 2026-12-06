@@ -37,6 +37,7 @@ export function SettingsModal({
   const [section, setSection] = useState(initialSection);
   const detailPanelRef = useRef(null);
   const [previewThemeId, setPreviewThemeId] = useState(null);
+  const [pendingApplyTheme, setPendingApplyTheme] = useState(null);
   const [osNotiStatus, setOsNotiStatus] = useState(() => getOsNotificationSupport());
 
   const [editingPostId, setEditingPostId] = useState(null);
@@ -299,10 +300,7 @@ export function SettingsModal({
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      onSelectTheme(previewTheme.id);
-                      setPreviewThemeId(null);
-                    }}
+                    onClick={() => setPendingApplyTheme(previewTheme)}
                     className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-sm transition ${previewTheme.primaryBtnClass}`}
                   >
                     <Check className="w-4 h-4" />
@@ -312,10 +310,6 @@ export function SettingsModal({
               </div>
             ) : (
               <div className="space-y-3">
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{st.chooseThemeTitle}</h4>
-                  <p className="text-xs text-slate-500 mt-0.5">{st.chooseThemeDesc}</p>
-                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {APP_THEMES.map((th) => {
                     const active = themeId === th.id;
@@ -677,6 +671,67 @@ export function SettingsModal({
           </div>
         </div>
       </div>
+      {/* Hộp thoại xác nhận lại khi user nhấn "Áp dụng chủ đề" */}
+      {pendingApplyTheme && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={st.confirmApplyThemeTitle || 'Xác nhận áp dụng giao diện hệ thống'}
+          className="fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${pendingApplyTheme.previewGradient} border border-black/10 flex items-center justify-center text-xl shrink-0`}>
+                  {pendingApplyTheme.emoji}
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    {st.confirmApplyThemeTitle || 'Xác nhận áp dụng giao diện hệ thống'}
+                  </h4>
+                  <p className="text-xs font-semibold text-indigo-700">
+                    {pendingApplyTheme.name}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingApplyTheme(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              {st.confirmApplyThemeDesc || 'Bạn có chắc chắn muốn áp dụng giao diện này cho toàn bộ hệ thống không?'}
+            </p>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingApplyTheme(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const chosenId = pendingApplyTheme.id;
+                  setPendingApplyTheme(null);
+                  setPreviewThemeId(null);
+                  onSelectTheme(chosenId);
+                }}
+                className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition ${pendingApplyTheme.primaryBtnClass}`}
+              >
+                <Check className="w-4 h-4" />
+                <span>{st.confirmApplyThemeBtn || 'Xác nhận áp dụng'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
