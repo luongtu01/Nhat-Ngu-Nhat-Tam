@@ -13,8 +13,9 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
+import { getEnvCollection } from './envNamespace';
 
-const POSTS_COLLECTION = 'posts';
+const getPostsCollectionName = () => getEnvCollection('posts');
 const MAX_POSTS_FETCH = 50;
 
 export function formatFirestoreTime(createdAt, lang = 'vi') {
@@ -96,7 +97,7 @@ export async function createPost(author, tag, content, meta = {}) {
     throw new Error('Nội dung bài đăng không được để trống.');
   }
 
-  const docRef = await addDoc(collection(db, POSTS_COLLECTION), {
+  const docRef = await addDoc(collection(db, getPostsCollectionName()), {
     author: String(author || 'Thành viên').trim(),
     authorId: meta.authorId || '',
     authorUsername: meta.authorUsername || '',
@@ -122,7 +123,7 @@ export function subscribePosts(callback, onError) {
   }
 
   const q = query(
-    collection(db, POSTS_COLLECTION),
+    collection(db, getPostsCollectionName()),
     orderBy('createdAt', 'desc'),
     limit(MAX_POSTS_FETCH)
   );
@@ -167,31 +168,31 @@ export async function updatePostInFirestore(postId, { content, tag }) {
   const payload = {};
   if (typeof content === 'string') payload.content = content.trim();
   if (typeof tag === 'string') payload.tag = tag.trim();
-  await updateDoc(doc(db, POSTS_COLLECTION, postId), payload);
+  await updateDoc(doc(db, getPostsCollectionName(), postId), payload);
 }
 
 export async function deletePostFromFirestore(postId) {
   if (!isFirebaseConfigured || !db) return;
-  await deleteDoc(doc(db, POSTS_COLLECTION, postId));
+  await deleteDoc(doc(db, getPostsCollectionName(), postId));
 }
 
 export async function setSinglePostReactionInFirestore(postId, nextReactions) {
   if (!isFirebaseConfigured || !db) return;
-  await updateDoc(doc(db, POSTS_COLLECTION, postId), {
+  await updateDoc(doc(db, getPostsCollectionName(), postId), {
     reactions: nextReactions
   });
 }
 
 export async function addCommentToFirestore(postId, comment) {
   if (!isFirebaseConfigured || !db) return;
-  await updateDoc(doc(db, POSTS_COLLECTION, postId), {
+  await updateDoc(doc(db, getPostsCollectionName(), postId), {
     comments: arrayUnion(comment)
   });
 }
 
 export async function togglePinPostInFirestore(postId, nextPinned) {
   if (!isFirebaseConfigured || !db || !postId) return;
-  await updateDoc(doc(db, POSTS_COLLECTION, postId), {
+  await updateDoc(doc(db, getPostsCollectionName(), postId), {
     pinned: Boolean(nextPinned),
     pinnedAt: nextPinned ? Date.now() : 0
   });
@@ -201,7 +202,7 @@ export async function deleteAllPostsByAuthorInFirestore(authorId, authorUsername
   if (!isFirebaseConfigured || !db) return;
   if (!authorId && !authorUsername) return;
   try {
-    const snap = await getDocs(collection(db, POSTS_COLLECTION));
+    const snap = await getDocs(collection(db, getPostsCollectionName()));
     const deletions = [];
     snap.forEach((docSnap) => {
       const data = docSnap.data() || {};
@@ -211,7 +212,7 @@ export async function deleteAllPostsByAuthorInFirestore(authorId, authorUsername
         Boolean(data.authorUsername) &&
         data.authorUsername.toLowerCase() === authorUsername.toLowerCase();
       if (matchById || matchByUsername) {
-        deletions.push(deleteDoc(doc(db, POSTS_COLLECTION, docSnap.id)));
+        deletions.push(deleteDoc(doc(db, getPostsCollectionName(), docSnap.id)));
       }
     });
     if (deletions.length > 0) {

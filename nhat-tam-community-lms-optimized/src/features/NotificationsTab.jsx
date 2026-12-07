@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   Bell, ArrowLeft, CheckCheck, Shield, MessageSquare, Users,
-  FileText, Clock, ExternalLink
+  FileText, Clock, ExternalLink, Video
 } from 'lucide-react';
 
 export function NotificationsTab({
@@ -36,6 +36,9 @@ export function NotificationsTab({
     }
     if (n.type === 'friend_post') {
       return { label: 'Bài viết mới từ Bạn bè', icon: Users, badgeClass: 'bg-emerald-100 text-emerald-800', iconBg: 'bg-emerald-600 text-white' };
+    }
+    if (n.type === 'classroom_access_request' || n.type === 'classroom_access_result') {
+      return { label: 'Yêu cầu quyền phòng học', icon: Video, badgeClass: 'bg-indigo-100 text-indigo-800', iconBg: 'bg-indigo-600 text-white' };
     }
     if (n.type === 'group_invite' || n.type === 'group_request') {
       return { label: 'Thông báo Nhóm học tập', icon: Users, badgeClass: 'bg-purple-100 text-purple-800', iconBg: 'bg-purple-600 text-white' };
@@ -193,7 +196,7 @@ export function NotificationsTab({
                       }}
                       className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeTheme?.softBtnClass || 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}
                     >
-                      <span>{n.type === 'friend_chat' ? t.notifications.goToChat : t.notifications.goToCommunity}</span>
+                      <span>{n.type === 'friend_chat' ? t.notifications.goToChat : (n.type === 'classroom_access_request' || n.type === 'classroom_access_result' ? (t.tabs?.classes || 'Lớp học') : t.notifications.goToCommunity)}</span>
                       <ExternalLink className="w-3 h-3" />
                     </button>
                   )}

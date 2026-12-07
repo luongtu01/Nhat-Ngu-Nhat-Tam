@@ -8,6 +8,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
+import { getEnvCollection, getEnvDbName, getEnvStorageKey } from './envNamespace';
 
 const IDB_NAME = 'nhat_tam_avatars_db_v1';
 const IDB_STORE = 'avatars';
@@ -20,7 +21,7 @@ function openAvatarDb() {
       reject(new Error('IndexedDB unavailable'));
       return;
     }
-    const req = indexedDB.open(IDB_NAME, 1);
+    const req = indexedDB.open(getEnvDbName(IDB_NAME), 1);
     req.onupgradeneeded = () => {
       const database = req.result;
       if (!database.objectStoreNames.contains(IDB_STORE)) {
@@ -74,7 +75,7 @@ export async function loadAllAvatarsFromIndexedDb() {
 // ===================== LAYER 2: LOCALSTORAGE SYNC CACHE (HIỂN THỊ TỨC THÌ 0ms) =====================
 export function loadAvatarMapFromLocal() {
   try {
-    const raw = localStorage.getItem(LS_AVATAR_MAP_KEY);
+    const raw = localStorage.getItem(getEnvStorageKey(LS_AVATAR_MAP_KEY));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -88,12 +89,12 @@ export function saveAvatarToLocalMap(record) {
   try {
     const map = loadAvatarMapFromLocal();
     map[record.userId] = record;
-    localStorage.setItem(LS_AVATAR_MAP_KEY, JSON.stringify(map));
+    localStorage.setItem(getEnvStorageKey(LS_AVATAR_MAP_KEY), JSON.stringify(map));
   } catch {
     // Nếu localStorage đầy trên thiết bị cũ, lưu riêng cho chính user đang thay đổi
     try {
       const single = { [record.userId]: record };
-      localStorage.setItem(LS_AVATAR_MAP_KEY, JSON.stringify(single));
+      localStorage.setItem(getEnvStorageKey(LS_AVATAR_MAP_KEY), JSON.stringify(single));
     } catch {
       // Đã có IndexedDB + Firestore đảm bảo
     }
@@ -130,7 +131,7 @@ export async function persistAvatarPermanently(fullUser, avatarUrl) {
   // 2a. Ghi vào collection `users/{userId}` kèm đầy đủ username & name (đảm bảo vượt qua mọi Firestore Rules cả create lẫn update)
   try {
     await setDoc(
-      doc(db, 'users', fullUser.id),
+      doc(db, getEnvCollection('users'), fullUser.id),
       {
         ...fullUser,
         avatarUrl: cleanUrl,
@@ -148,7 +149,7 @@ export async function persistAvatarPermanently(fullUser, avatarUrl) {
   // 2b. Ghi vào collection dự phòng vĩnh viễn `avatars/{userId}`
   try {
     await setDoc(
-      doc(db, 'avatars', fullUser.id),
+      doc(db, getEnvCollection('avatars'), fullUser.id),
       {
         userId: fullUser.id,
         username: fullUser.username || '',
@@ -176,7 +177,7 @@ export async function persistAvatarPermanently(fullUser, avatarUrl) {
 // Lắng nghe toàn bộ ảnh Avatar của tất cả user theo thời gian thực
 export function subscribeAvatarsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'avatars'), limit(500));
+  const q = query(collection(db, getEnvCollection('avatars')), limit(500));
   return onSnapshot(
     q,
     (snap) => {

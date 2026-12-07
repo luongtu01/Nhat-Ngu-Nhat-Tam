@@ -1,4 +1,4 @@
-const APP_SW_VERSION = 'Ver.sw01.19';
+const APP_SW_VERSION = 'Ver.sw01.23';
 const CACHE_NAME = `nhat-tam-lms-${APP_SW_VERSION}`;
 const ASSETS = [
   '/manifest.webmanifest',
@@ -148,7 +148,9 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
+          const contentType = (res && res.headers && res.headers.get('content-type')) || '';
+          const isHtmlFallback = contentType.includes('text/html');
+          if (res && res.status === 200 && res.type === 'basic' && !isHtmlFallback) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }

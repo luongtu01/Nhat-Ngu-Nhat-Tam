@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Video, Clock, Lock, Users, Calendar, Edit3, X, Check, ShieldAlert, GraduationCap
+  Video, Clock, Lock, Users, Calendar, Edit3, X, Check,
+  ShieldAlert, GraduationCap, Search, Sparkles
 } from 'lucide-react';
 import {
   CLASS_CATEGORIES,
-  SYSTEM_ROLES,
   getEffectiveSystemRole,
   inferClassCategory,
   isAnyAdminRole,
@@ -12,20 +12,39 @@ import {
 } from '../lib/constants';
 import { CLASS_SCHEDULES, getJstTimeInfo, isScheduleOpenNow } from '../lib/schedule';
 
+const JLPT_SUBFOLDERS = [
+  { id: 'N5', icon: '5⃣', label: 'N5', subLabel: 'Sơ cấp 1', activeCls: 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs' },
+  { id: 'N4', icon: '4⃣', label: 'N4', subLabel: 'Sơ cấp 2', activeCls: 'border-teal-600 bg-teal-50 text-teal-950 shadow-xs' },
+  { id: 'N3', icon: '3⃣', label: 'N3', subLabel: 'Trung cấp', activeCls: 'border-indigo-600 bg-indigo-50 text-indigo-950 shadow-xs' },
+  { id: 'N2', icon: '2⃣', label: 'N2', subLabel: 'Trung thượng cấp', activeCls: 'border-blue-600 bg-blue-50 text-blue-950 shadow-xs' },
+  { id: 'N1', icon: '1⃣', label: 'N1', subLabel: 'Cao cấp', activeCls: 'border-purple-600 bg-purple-50 text-purple-950 shadow-xs' }
+];
+
 export function ClassesTab({
   t,
   classes,
   users,
   currentUser,
+  focusTarget = null,
   onSelectTeamsClass,
   onUpdateClass,
   onRequestClassroomAccess,
+  onToggleClassroomAccess,
   onViewProfile
 }) {
   const [now, setNow] = useState(() => new Date());
 
-  // Hộp thoại xác nhận xin "Cấp quyền vào phòng học" dành cho Giáo viên thiện nguyện
-  const [confirmRequestAccess, setConfirmRequestAccess] = useState(false);
+  // 3 mục chính: 'japanese' (Lớp tiếng Nhật) | 'kaigo' (Lớp 介護) | 'self_study' (Lớp Tự học)
+  const [mainCategory, setMainCategory] = useState('japanese');
+  // 5 thư mục con trong "Lớp tiếng Nhật": 'N5' (5⃣), 'N4' (4⃣), 'N3' (3⃣), 'N2' (2⃣), 'N1' (1⃣)
+  const [jlptLevelFolder, setJlptLevelFolder] = useState('N5');
+  const [classSearch, setClassSearch] = useState('');
+
+  // Hộp thoại xác nhận xin "Cấp quyền vào phòng học" (hỗ trợ cả xin lần đầu lẫn chuyển sang lớp khác)
+  const [pendingAccessRequest, setPendingAccessRequest] = useState(null);
+  // Lớp học được điều hướng tới từ Thông báo & xác nhận duyệt nhanh quyền vào phòng học ngay trên thẻ lớp
+  const [highlightedClassId, setHighlightedClassId] = useState(null);
+  const [pendingApproveTeacher, setPendingApproveTeacher] = useState(null);
 
   // Giao diện chỉnh sửa lớp học (dành cho Phó Super Admin và Super Admin) + hộp thoại xác nhận lại
   const [editingClass, setEditingClass] = useState(null);
@@ -45,28 +64,159 @@ export function ClassesTab({
     return () => clearInterval(timer);
   }, []);
 
+  // Tự động mở đúng thư mục & cuộn tới lớp học gốc khi bấm vào thông báo yêu cầu/duyệt quyền phòng học
+  useEffect(() => {
+    if (!focusTarget?.nonce) return undefined;
+    setClassSearch('');
+
+    let targetCls = focusTarget.classId
+      ? (classes || []).find((c) => c.id === focusTarget.classId) || null
+      : null;
+
+    if (!targetCls && focusTarget.requesterId) {
+      const reqUser = (users || []).find((u) => u.id === focusTarget.requesterId);
+      const fallbackCid =
+        reqUser?.classroomAccessRequest?.classId || reqUser?.approvedClassroomId || '';
+      if (fallbackCid) {
+        targetCls = (classes || []).find((c) => c.id === fallbackCid) || null;
+      }
+    }
+
+    const cat = targetCls ? inferClassCategory(targetCls) : focusTarget.category || '';
+    if (['N5', 'N4', 'N3', 'N2', 'N1'].includes(cat)) {
+      setMainCategory('japanese');
+      setJlptLevelFolder(cat);
+    } else if (cat === 'KAIGO') {
+      setMainCategory('kaigo');
+    } else if (['SELF_STUDY', 'ENGLISH', 'CHINESE'].includes(cat)) {
+      setMainCategory('self_study');
+    }
+
+    if (!targetCls?.id) return undefined;
+
+    setHighlightedClassId(targetCls.id);
+    const scrollTimer = setTimeout(() => {
+      const el = document.getElementById(`class-card-${targetCls.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 120);
+    const clearHighlightTimer = setTimeout(() => {
+      setHighlightedClassId((prev) => (prev === targetCls.id ? null : prev));
+    }, 4800);
+
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimeout(clearHighlightTimer);
+    };
+  }, [focusTarget?.nonce, focusTarget?.classId, focusTarget?.category, focusTarget?.requesterId, classes, users]);
+
+  const safeUsers = Array.isArray(users) ? users : [];
   const effectiveRole = getEffectiveSystemRole(currentUser);
   // Vai trò từ Phó Admin trở lên (Phó Admin, Admin, Phó Super Admin, Super Admin) được trực tiếp vào phòng học
-  const isDeputyAdminOrUp = isAnyAdminRole(currentUser.systemRole);
+  const isDeputyAdminOrUp = Boolean(currentUser && isAnyAdminRole(currentUser.systemRole));
   // Chỉ Phó Super Admin và Super Admin có quyền chỉnh sửa lớp học & xem lớp mẫu
-  const canEditClasses = isSuperOrDeputy(effectiveRole);
-  const isVolunteerTeacher = currentUser.memberType === 'teacher';
-  const hasClassroomPermission =
-    isVolunteerTeacher && Boolean(currentUser.classroomAccessApproved);
-  const isClassroomRequestPending =
-    isVolunteerTeacher &&
-    !hasClassroomPermission &&
-    currentUser.classroomAccessRequest?.status === 'pending';
+  const canEditClasses = Boolean(currentUser && isSuperOrDeputy(effectiveRole));
+  const isVolunteerTeacher = currentUser?.memberType === 'teacher';
 
-  const getUserById = (id) => users.find((u) => u.id === id);
+  const getUserById = (id) => safeUsers.find((u) => u && u.id === id);
 
-  // Tất cả tài khoản User đều có thể xem thấy các lớp học trong Tab "Lớp học"
-  const visibleClasses = canEditClasses
-    ? classes
-    : classes.filter((c) => {
-        const label = `${c.code || ''} ${c.title || ''}`.trim().normalize('NFC').toLowerCase();
-        return !label.includes('n3a - khóa 20') && !label.includes('n2b - khóa 18');
-      });
+  // Đồng bộ hiển thị đầy đủ danh sách lớp từ Firestore cho tất cả tài khoản (quyền vào phòng học kiểm soát riêng ở canJoin)
+  const visibleClasses = useMemo(() => {
+    return Array.isArray(classes) ? classes : [];
+  }, [classes]);
+
+  // Xác định lớp duy nhất mà Giáo viên thiện nguyện đã được cấp quyền vào phòng học (hoặc đang phụ trách)
+  const teacherExistingClass = useMemo(() => {
+    if (!isVolunteerTeacher) return null;
+    if (currentUser?.approvedClassroomId) {
+      const byApprovedId = visibleClasses.find((c) => c.id === currentUser?.approvedClassroomId);
+      if (byApprovedId) return byApprovedId;
+    }
+    const byTeacherIds = visibleClasses.find(
+      (c) => Array.isArray(c.teacherIds) && c.teacherIds.includes(currentUser?.id)
+    );
+    if (byTeacherIds) return byTeacherIds;
+    if (currentUser?.classroomAccessApproved && currentUser?.approvedClassroomName) {
+      return {
+        id: currentUser.approvedClassroomId || 'approved_legacy',
+        code: '',
+        title: currentUser.approvedClassroomName
+      };
+    }
+    return null;
+  }, [isVolunteerTeacher, currentUser, visibleClasses]);
+
+  const pendingReqObj =
+    isVolunteerTeacher && currentUser?.classroomAccessRequest?.status === 'pending'
+      ? currentUser?.classroomAccessRequest
+      : null;
+
+  // Phân loại lớp học vào 3 mục chính: Lớp tiếng Nhật (N5-N1), Lớp 介護, Lớp Tự học
+  const japaneseClassesAll = useMemo(
+    () =>
+      visibleClasses.filter((c) =>
+        ['N5', 'N4', 'N3', 'N2', 'N1'].includes(inferClassCategory(c))
+      ),
+    [visibleClasses]
+  );
+
+  const kaigoClassesAll = useMemo(
+    () => visibleClasses.filter((c) => inferClassCategory(c) === 'KAIGO'),
+    [visibleClasses]
+  );
+
+  const selfStudyClassesAll = useMemo(
+    () =>
+      visibleClasses.filter((c) =>
+        ['SELF_STUDY', 'ENGLISH', 'CHINESE'].includes(inferClassCategory(c))
+      ),
+    [visibleClasses]
+  );
+
+  const jlptCountsByLevel = useMemo(() => {
+    const counts = { N5: 0, N4: 0, N3: 0, N2: 0, N1: 0 };
+    japaneseClassesAll.forEach((c) => {
+      const cat = inferClassCategory(c);
+      if (counts[cat] !== undefined) counts[cat] += 1;
+    });
+    return counts;
+  }, [japaneseClassesAll]);
+
+  // Danh sách lớp thuộc mục & thư mục con đang chọn + bộ lọc tìm kiếm nhanh
+  const activeFilteredClasses = useMemo(() => {
+    let baseList = [];
+    if (mainCategory === 'japanese') {
+      baseList = japaneseClassesAll.filter((c) => inferClassCategory(c) === jlptLevelFolder);
+    } else if (mainCategory === 'kaigo') {
+      baseList = kaigoClassesAll;
+    } else {
+      baseList = selfStudyClassesAll;
+    }
+
+    const q = classSearch.trim().toLowerCase();
+    if (!q) return baseList;
+    return baseList.filter((c) => {
+      const teacherNames = (c.teacherIds || [])
+        .map((tid) => getUserById(tid)?.name || '')
+        .join(' ')
+        .toLowerCase();
+      return (
+        (c.code || '').toLowerCase().includes(q) ||
+        (c.title || '').toLowerCase().includes(q) ||
+        (c.note || '').toLowerCase().includes(q) ||
+        teacherNames.includes(q)
+      );
+    });
+  }, [
+    mainCategory,
+    jlptLevelFolder,
+    japaneseClassesAll,
+    kaigoClassesAll,
+    selfStudyClassesAll,
+    classSearch,
+    users
+  ]);
 
   const jst = getJstTimeInfo(now);
   const mwfOpen = isScheduleOpenNow('mon_wed_fri', now);
@@ -76,14 +226,36 @@ export function ClassesTab({
     {
       meta: CLASS_SCHEDULES.mon_wed_fri,
       isOpen: mwfOpen,
-      classes: visibleClasses.filter((c) => (c.scheduleGroup || 'mon_wed_fri') === 'mon_wed_fri')
+      classes: activeFilteredClasses.filter((c) => (c.scheduleGroup || 'mon_wed_fri') === 'mon_wed_fri')
     },
     {
       meta: CLASS_SCHEDULES.tue_thu_sat,
       isOpen: ttsOpen,
-      classes: visibleClasses.filter((c) => c.scheduleGroup === 'tue_thu_sat')
+      classes: activeFilteredClasses.filter((c) => c.scheduleGroup === 'tue_thu_sat')
     }
   ];
+
+  const handleClickRequestClassroomAccess = (targetCls) => {
+    if (!isVolunteerTeacher || !targetCls) return;
+    if (teacherExistingClass && teacherExistingClass.id !== targetCls.id) {
+      const prevClassDisplay = teacherExistingClass.code
+        ? `${teacherExistingClass.code} - ${teacherExistingClass.title}`
+        : teacherExistingClass.title;
+      setPendingAccessRequest({
+        mode: 'switch',
+        targetClass: targetCls,
+        previousClass: teacherExistingClass,
+        previousClassDisplay: prevClassDisplay
+      });
+    } else {
+      setPendingAccessRequest({
+        mode: 'initial',
+        targetClass: targetCls,
+        previousClass: null,
+        previousClassDisplay: ''
+      });
+    }
+  };
 
   const handleOpenEditClass = (cls) => {
     if (!canEditClasses || !cls) return;
@@ -152,28 +324,158 @@ export function ClassesTab({
     setEditingClass(null);
   };
 
+  const mainSections = [
+    {
+      id: 'japanese',
+      emoji: '🇯🇵',
+      title: t.classes.sectionJapanese || 'Lớp tiếng Nhật',
+      count: japaneseClassesAll.length,
+      subtitle: 'N5 • N4 • N3 • N2 • N1',
+      activeCls: 'border-indigo-600 bg-gradient-to-br from-indigo-50 to-white ring-2 ring-indigo-200',
+      badgeCls: 'bg-indigo-600 text-white'
+    },
+    {
+      id: 'kaigo',
+      emoji: '🩺',
+      title: t.classes.sectionKaigo || 'Lớp 介護',
+      count: kaigoClassesAll.length,
+      subtitle: 'Chuyên ngành Điều dưỡng Nhật Bản',
+      activeCls: 'border-rose-600 bg-gradient-to-br from-rose-50 to-white ring-2 ring-rose-200',
+      badgeCls: 'bg-rose-600 text-white'
+    },
+    {
+      id: 'self_study',
+      emoji: '📖',
+      title: t.classes.sectionSelfStudy || 'Lớp Tự học',
+      count: selfStudyClassesAll.length,
+      subtitle: 'Nhóm tự học & kỹ năng bổ trợ',
+      activeCls: 'border-emerald-600 bg-gradient-to-br from-emerald-50 to-white ring-2 ring-emerald-200',
+      badgeCls: 'bg-emerald-600 text-white'
+    }
+  ];
+
   return (
     <div className="space-y-5">
       {/* Header Lớp học + Giờ Nhật Bản hiện tại */}
-      <div className="bg-indigo-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 text-white rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
         <div>
-          <h2 className="font-bold text-base sm:text-lg flex items-center gap-2">
-            <Video className="w-5 h-5 text-indigo-300" />
+          <h2 className="font-extrabold text-base sm:text-lg flex items-center gap-2">
+            <Video className="w-5 h-5 text-amber-300" />
             <span>{t.classes.title}</span>
           </h2>
-          <p className="text-xs text-indigo-200 mt-1">
+          <p className="text-xs text-indigo-100 mt-1 leading-relaxed">
             {t.classes.scheduleInfo}
           </p>
         </div>
-        <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
-          <span className="inline-flex items-center gap-1.5 text-xs bg-indigo-800 px-3 py-1.5 rounded-xl font-semibold">
+        <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-xs bg-white/15 border border-white/20 px-3 py-1.5 rounded-xl font-bold">
             <Clock className="w-3.5 h-3.5 text-amber-300" />
             <span>{t.classes.jstNow}: {jst.dayLabelVi}, {jst.formattedTime}</span>
           </span>
-          <span className="text-[11px] text-indigo-200">
-            {isDeputyAdminOrUp || hasClassroomPermission ? t.classes.adminView : t.classes.memberView}
+          <span className="text-[11px] text-indigo-200 font-medium">
+            {isDeputyAdminOrUp || Boolean(teacherExistingClass) ? t.classes.adminView : t.classes.memberView}
           </span>
         </div>
+      </div>
+
+      {/* 3 MỤC CHÍNH: LỚP TIẾNG NHẬT | LỚP 介護 | LỚP TỰ HỌC */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {mainSections.map((sec) => {
+          const isActive = mainCategory === sec.id;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => setMainCategory(sec.id)}
+              className={`rounded-2xl p-4 border-2 text-left transition flex items-center justify-between gap-3 ${
+                isActive
+                  ? `${sec.activeCls} shadow-sm`
+                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-2xl sm:text-3xl leading-none shrink-0" aria-hidden="true">
+                  {sec.emoji}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-extrabold text-sm sm:text-base text-slate-900 truncate">
+                    {sec.title}
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                    {sec.subtitle}
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                  isActive ? sec.badgeCls : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {sec.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 5 THƯ MỤC CON TRONG "LỚP TIẾNG NHẬT": 5⃣ (N5), 4⃣ (N4), 3⃣ (N3), 2⃣ (N2), 1⃣ (N1) */}
+      {mainCategory === 'japanese' && (
+        <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-indigo-200/80 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>Chọn trình độ tiếng Nhật</span>
+            </p>
+            <span className="text-[11px] font-semibold text-slate-500">
+              {japaneseClassesAll.length} lớp
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 gap-2">
+            {JLPT_SUBFOLDERS.map((sub) => {
+              const isSelected = jlptLevelFolder === sub.id;
+              const cnt = jlptCountsByLevel[sub.id] || 0;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setJlptLevelFolder(sub.id)}
+                  className={`p-2.5 sm:p-3 rounded-2xl border-2 text-center transition flex flex-col items-center justify-center gap-1 ${
+                    isSelected
+                      ? sub.activeCls
+                      : 'border-slate-200 bg-slate-50/60 hover:bg-white hover:border-slate-300 text-slate-700'
+                  }`}
+                >
+                  <span className="text-xl sm:text-2xl leading-none select-none" aria-hidden="true">
+                    {sub.icon}
+                  </span>
+                  <span className="font-extrabold text-xs sm:text-sm text-slate-900">
+                    {sub.label}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      isSelected ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                    }`}
+                  >
+                    {cnt} lớp
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Thanh tìm kiếm nhanh lớp học */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={classSearch}
+          onChange={(e) => setClassSearch(e.target.value)}
+          placeholder={t.classes.searchClassPlaceholder || 'Tìm nhanh lớp học theo mã lớp, tên lớp hoặc giáo viên...'}
+          className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 shadow-2xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+        />
       </div>
 
       {/* 2 BẢNG THÔNG BÁO RIÊNG CHO 2 LỊCH: T2-T4-T6 & T3-T5-T7 */}
@@ -237,22 +539,49 @@ export function ClassesTab({
               {groupClasses.map((cls) => {
                 // Giữ nguyên chức năng: Học viên & Giáo viên đã được thêm vào lớp có thể trực tiếp vào phòng học
                 const isEnrolledTeacher =
-                  Array.isArray(cls.teacherIds) && cls.teacherIds.includes(currentUser.id);
+                  Array.isArray(cls.teacherIds) && cls.teacherIds.includes(currentUser?.id);
                 const isEnrolledStudent =
-                  Array.isArray(cls.studentIds) && cls.studentIds.includes(currentUser.id);
+                  Array.isArray(cls.studentIds) && cls.studentIds.includes(currentUser?.id);
+
+                // Đối với Giáo viên thiện nguyện: chỉ được phép vào phòng học của duy nhất 1 lớp đã cấp quyền
+                const isApprovedForThisClass =
+                  isVolunteerTeacher &&
+                  (isEnrolledTeacher ||
+                    (Boolean(currentUser?.classroomAccessApproved) &&
+                      (currentUser?.approvedClassroomId === cls.id ||
+                        (!currentUser?.approvedClassroomId && teacherExistingClass?.id === cls.id))));
+
+                const isPendingForThisClass =
+                  isVolunteerTeacher && pendingReqObj?.classId === cls.id;
+
                 const canJoin =
                   isDeputyAdminOrUp ||
-                  isEnrolledTeacher ||
                   isEnrolledStudent ||
-                  hasClassroomPermission;
-                const teacherList = (cls.teacherIds || []).map(getUserById).filter(Boolean);
+                  isApprovedForThisClass;
+
+                const teacherList = (Array.isArray(cls.teacherIds) ? cls.teacherIds : []).map(getUserById).filter(Boolean);
                 const classLiveNow = isScheduleOpenNow(cls.scheduleGroup || 'mon_wed_fri', now);
+                const isFocusedClass = highlightedClassId === cls.id;
+                const pendingTeachersForClass = canEditClasses
+                  ? (users || []).filter(
+                      (u) =>
+                        u.memberType === 'teacher' &&
+                        !u.classroomAccessApproved &&
+                        u.classroomAccessRequest?.status === 'pending' &&
+                        u.classroomAccessRequest?.classId === cls.id
+                    )
+                  : [];
 
                 return (
                   <div
+                    id={`class-card-${cls.id}`}
                     key={cls.id}
-                    className={`bg-white rounded-2xl p-4 border shadow-sm flex flex-col justify-between gap-4 ${
-                      classLiveNow ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'
+                    className={`bg-white rounded-2xl p-4 border shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4 ${
+                      isFocusedClass
+                        ? 'border-amber-500 ring-2 ring-amber-400 bg-amber-50/20'
+                        : classLiveNow
+                          ? 'border-emerald-300 ring-1 ring-emerald-200'
+                          : 'border-slate-200'
                     }`}
                   >
                     <div>
@@ -331,12 +660,44 @@ export function ClassesTab({
 
                       <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
                         <Users className="w-3.5 h-3.5" />
-                        <span>{(cls.studentIds || []).length} {t.classes.studentsEnrolled}</span>
+                        <span>{Array.isArray(cls.studentIds) ? cls.studentIds.length : 0} {t.classes.studentsEnrolled}</span>
                       </div>
 
                       {cls.note && (
                         <div className="mt-2.5 bg-amber-50 border border-amber-100 rounded-xl p-2.5 text-xs text-amber-900">
                           <strong>{t.classes.noteLabel}</strong> {cls.note}
+                        </div>
+                      )}
+
+                      {pendingTeachersForClass.length > 0 && onToggleClassroomAccess && (
+                        <div className="mt-2.5 space-y-1.5">
+                          {pendingTeachersForClass.map((reqTeacher) => (
+                            <div
+                              key={reqTeacher.id}
+                              className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-bold text-rose-900 truncate">
+                                  📩 {reqTeacher.name} (@{reqTeacher.username})
+                                </p>
+                                <p className="text-[11px] text-rose-700">
+                                  Đang xin cấp quyền vào phòng học lớp này
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPendingApproveTeacher({
+                                    teacher: reqTeacher,
+                                    targetClass: cls
+                                  })
+                                }
+                                className="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-2xs transition"
+                              >
+                                Cấp quyền vào phòng học
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -351,7 +712,7 @@ export function ClassesTab({
                         <span>{t.classes.joinTeams}</span>
                       </button>
                     ) : isVolunteerTeacher ? (
-                      isClassroomRequestPending ? (
+                      isPendingForThisClass ? (
                         <div className="w-full py-2.5 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 text-center">
                           <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                           <span>{t.classes.classroomAccessPending}</span>
@@ -359,7 +720,7 @@ export function ClassesTab({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setConfirmRequestAccess(true)}
+                          onClick={() => handleClickRequestClassroomAccess(cls)}
                           className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition"
                         >
                           <Lock className="w-3.5 h-3.5" />
@@ -380,8 +741,8 @@ export function ClassesTab({
         </section>
       ))}
 
-      {/* Hộp thoại xác nhận xin "Cấp quyền vào phòng học" dành cho Giáo viên thiện nguyện */}
-      {confirmRequestAccess && (
+      {/* Hộp thoại xác nhận xin "Cấp quyền vào phòng học" (lần đầu hoặc chuyển lớp) dành cho Giáo viên thiện nguyện */}
+      {pendingAccessRequest && (
         <div
           role="dialog"
           aria-modal="true"
@@ -395,30 +756,38 @@ export function ClassesTab({
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                    {t.classes.confirmRequestClassroomTitle}
+                    {pendingAccessRequest.mode === 'switch'
+                      ? (t.classes.switchClassTitle || 'Xác nhận chuyển lớp phụ trách')
+                      : t.classes.confirmRequestClassroomTitle}
                   </h4>
                   <p className="text-xs text-slate-500">
-                    {currentUser.name} (@{currentUser.username})
+                    {pendingAccessRequest.targetClass.code} — {pendingAccessRequest.targetClass.title}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setConfirmRequestAccess(false)}
+                onClick={() => setPendingAccessRequest(null)}
                 className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-              {t.classes.confirmRequestClassroomDesc}
-            </p>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              {pendingAccessRequest.mode === 'switch' ? (
+                <p className="font-medium text-rose-900">
+                  Nếu bạn nhấn vào “Tiếp tục”, Bạn sẽ thoát ra khỏi Lớp [{pendingAccessRequest.previousClassDisplay}]
+                </p>
+              ) : (
+                <p>{t.classes.confirmRequestClassroomDesc}</p>
+              )}
+            </div>
 
             <div className="flex gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setConfirmRequestAccess(false)}
+                onClick={() => setPendingAccessRequest(null)}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
               >
                 {t.common.cancel}
@@ -426,14 +795,17 @@ export function ClassesTab({
               <button
                 type="button"
                 onClick={() => {
-                  setConfirmRequestAccess(false);
+                  const reqPayload = pendingAccessRequest;
+                  setPendingAccessRequest(null);
                   if (onRequestClassroomAccess) {
-                    onRequestClassroomAccess();
+                    onRequestClassroomAccess(reqPayload.targetClass, reqPayload.previousClass);
                   }
                 }}
                 className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
               >
-                {t.classes.confirmRequestClassroomBtn}
+                {pendingAccessRequest.mode === 'switch'
+                  ? (t.classes.switchClassContinueBtn || 'Tiếp tục')
+                  : t.classes.confirmRequestClassroomBtn}
               </button>
             </div>
           </div>
@@ -677,6 +1049,68 @@ export function ClassesTab({
                 className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition"
               >
                 {t.classes.confirmEditClassBtn || 'Xác nhận thay đổi'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận cấp quyền vào phòng học ngay trên thẻ lớp (Phó Super Admin & Super Admin) */}
+      {pendingApproveTeacher && onToggleClassroomAccess && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Video className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận cấp quyền vào phòng học
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingApproveTeacher.targetClass.code} — {pendingApproveTeacher.targetClass.title}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingApproveTeacher(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p>
+                Bạn có chắc chắn muốn cấp quyền vào phòng học cho Giáo viên thiện nguyện{' '}
+                <strong>{pendingApproveTeacher.teacher.name}</strong> (@{pendingApproveTeacher.teacher.username}) không?
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingApproveTeacher(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const teacherId = pendingApproveTeacher.teacher.id;
+                  setPendingApproveTeacher(null);
+                  onToggleClassroomAccess(teacherId);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận cấp quyền
               </button>
             </div>
           </div>

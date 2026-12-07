@@ -1,43 +1,48 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. Tài khoản người dùng & Hồ sơ (iOS & Android)
-    match /users/{userId} {
-      allow read: if true;
-      allow create: if request.resource.data.username is string
+    // 1. Tài khoản người dùng & Hồ sơ (Chính thức & Môi trường Test)
+    match /{usersColl}/{userId} {
+      allow read: if usersColl in ['users', 'test_users'];
+      allow create: if usersColl in ['users', 'test_users']
+                    && request.resource.data.username is string
                     && request.resource.data.username.size() >= 3
                     && request.resource.data.username.size() <= 40
                     && request.resource.data.name is string
                     && request.resource.data.name.size() > 0
                     && request.resource.data.name.size() <= 100;
-      allow update: if (!('avatarUrl' in request.resource.data) || (request.resource.data.avatarUrl is string && request.resource.data.avatarUrl.size() <= 200000))
+      allow update: if usersColl in ['users', 'test_users']
+                    && (!('avatarUrl' in request.resource.data) || (request.resource.data.avatarUrl is string && request.resource.data.avatarUrl.size() <= 200000))
                     && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100));
-      allow delete: if true;
+      allow delete: if usersColl in ['users', 'test_users'];
     }
 
     // 1b. Kho lưu trữ ảnh Avatar vĩnh viễn
-    match /avatars/{userId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.avatarUrl is string
+    match /{avatarsColl}/{userId} {
+      allow read: if avatarsColl in ['avatars', 'test_avatars'];
+      allow create, update: if avatarsColl in ['avatars', 'test_avatars']
+                            && request.resource.data.avatarUrl is string
                             && request.resource.data.avatarUrl.size() <= 200000;
-      allow delete: if true;
+      allow delete: if avatarsColl in ['avatars', 'test_avatars'];
     }
 
     // 1c. Kho lưu trữ thông tin Hồ sơ cá nhân vĩnh viễn
-    match /profiles/{userId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.name is string
+    match /{profilesColl}/{userId} {
+      allow read: if profilesColl in ['profiles', 'test_profiles'];
+      allow create, update: if profilesColl in ['profiles', 'test_profiles']
+                            && request.resource.data.name is string
                             && request.resource.data.name.size() > 0
                             && request.resource.data.name.size() <= 100
                             && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 1000))
                             && (!('studyGoal' in request.resource.data) || (request.resource.data.studyGoal is string && request.resource.data.studyGoal.size() <= 300));
-      allow delete: if true;
+      allow delete: if profilesColl in ['profiles', 'test_profiles'];
     }
 
     // 2. Bài đăng cộng đồng chung
-    match /posts/{postId} {
-      allow read: if true;
-      allow create: if request.resource.data.author is string
+    match /{postsColl}/{postId} {
+      allow read: if postsColl in ['posts', 'test_posts'];
+      allow create: if postsColl in ['posts', 'test_posts']
+                    && request.resource.data.author is string
                     && request.resource.data.author.size() > 0
                     && request.resource.data.author.size() <= 100
                     && request.resource.data.tag is string
@@ -45,80 +50,86 @@ service cloud.firestore {
                     && request.resource.data.content is string
                     && request.resource.data.content.size() <= 5000
                     && (!('images' in request.resource.data) || (request.resource.data.images is list && request.resource.data.images.size() <= 2));
-      allow update: if request.resource.data.author == resource.data.author
+      allow update: if postsColl in ['posts', 'test_posts']
+                    && request.resource.data.author == resource.data.author
                     && request.resource.data.content is string
                     && request.resource.data.content.size() <= 5000;
-      allow delete: if true;
+      allow delete: if postsColl in ['posts', 'test_posts'];
     }
 
-    // 3. Kết bạn & Chat 1-1 (hỗ trợ đánh dấu đã đọc ✅ mà không cho sửa nội dung tin nhắn)
-    match /friendRequests/{reqId} {
-      allow read, create, update, delete: if true;
+    // 3. Kết bạn & Chat 1-1
+    match /{frColl}/{reqId} {
+      allow read, create, update, delete: if frColl in ['friendRequests', 'test_friendRequests'];
     }
 
-    match /chats/{msgId} {
-      allow read: if true;
-      allow create: if request.resource.data.text is string
+    match /{chatsColl}/{msgId} {
+      allow read: if chatsColl in ['chats', 'test_chats'];
+      allow create: if chatsColl in ['chats', 'test_chats']
+                    && request.resource.data.text is string
                     && request.resource.data.text.size() > 0
                     && request.resource.data.text.size() <= 2000;
-      allow update: if request.resource.data.text == resource.data.text
+      allow update: if chatsColl in ['chats', 'test_chats']
+                    && request.resource.data.text == resource.data.text
                     && request.resource.data.fromId == resource.data.fromId
                     && request.resource.data.toId == resource.data.toId;
       allow delete: if false;
     }
 
-    // 3b. Lớp học trực tuyến (đồng bộ thời gian thực trên iOS, Android & Web)
-    match /classes/{classId} {
-      allow read, create, update, delete: if true;
+    // 3b. Lớp học trực tuyến
+    match /{classesColl}/{classId} {
+      allow read, create, update, delete: if classesColl in ['classes', 'test_classes'];
     }
 
     // 3c. Báo cáo & Phản hồi hệ thống
-    match /reports/{reportId} {
-      allow read, create, update, delete: if true;
+    match /{reportsColl}/{reportId} {
+      allow read, create, update, delete: if reportsColl in ['reports', 'test_reports'];
     }
 
     // 4. Nhóm học tập
-    match /groups/{groupId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.name is string
+    match /{groupsColl}/{groupId} {
+      allow read: if groupsColl in ['groups', 'test_groups'];
+      allow create, update: if groupsColl in ['groups', 'test_groups']
+                            && request.resource.data.name is string
                             && request.resource.data.name.size() >= 2
                             && request.resource.data.name.size() <= 50;
-      allow delete: if true;
+      allow delete: if groupsColl in ['groups', 'test_groups'];
     }
 
     // 5. Thông báo thời gian thực
-    match /notifications/{notiId} {
-      allow read, create, update: if true;
+    match /{notisColl}/{notiId} {
+      allow read, create, update: if notisColl in ['notifications', 'test_notifications'];
       allow delete: if false;
     }
 
-    // 6. Kho tài liệu (Google Drive nội bộ — thư mục & tệp tài liệu)
-    match /documentFolders/{folderId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.name is string
-                            && request.resource.data.name.size() >= 1
-                            && request.resource.data.name.size() <= 80;
-      allow delete: if true;
-    }
-
     // 5b. Điểm tích lũy Quiz & Bảng xếp hạng theo chủ đề
-    match /quizProgress/{userId} {
-      allow read, create, update: if true;
+    match /{quizColl}/{userId} {
+      allow read, create, update: if quizColl in ['quizProgress', 'test_quizProgress'];
       allow delete: if false;
     }
 
     // 5c. Liên hệ Admin / Yêu cầu hỗ trợ trực tiếp từ nút ☎️
-    match /supportRequests/{reqId} {
-      allow read, create, update, delete: if true;
+    match /{supportColl}/{reqId} {
+      allow read, create, update, delete: if supportColl in ['supportRequests', 'test_supportRequests'];
     }
 
-    match /documentVault/{docId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.name is string
+    // 6. Kho tài liệu (thư mục & tệp tài liệu)
+    match /{foldersColl}/{folderId} {
+      allow read: if foldersColl in ['documentFolders', 'test_documentFolders'];
+      allow create, update: if foldersColl in ['documentFolders', 'test_documentFolders']
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() >= 1
+                            && request.resource.data.name.size() <= 80;
+      allow delete: if foldersColl in ['documentFolders', 'test_documentFolders'];
+    }
+
+    match /{vaultColl}/{docId} {
+      allow read: if vaultColl in ['documentVault', 'test_documentVault'];
+      allow create, update: if vaultColl in ['documentVault', 'test_documentVault']
+                            && request.resource.data.name is string
                             && request.resource.data.name.size() >= 1
                             && request.resource.data.name.size() <= 180
                             && (!('dataUrl' in request.resource.data) || (request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() <= 960000));
-      allow delete: if true;
+      allow delete: if vaultColl in ['documentVault', 'test_documentVault'];
     }
   }
 }

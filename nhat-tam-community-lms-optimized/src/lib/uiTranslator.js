@@ -1,0 +1,656 @@
+import { useEffect } from 'react';
+
+// =============================================================================
+// BỘ DỊCH THUẬT GIAO DIỆN HỆ THỐNG BẢN XỨ (VI / JP / EN / ZH)
+// Áp dụng cho toàn bộ giao diện hệ thống (không tác động tới bài đăng trên Cộng đồng)
+// =============================================================================
+
+const EXACT_TRANSLATIONS = {
+  // --- Chung & Điều hướng ---
+  'Hủy': { jp: 'キャンセル', en: 'Cancel', zh: '取消' },
+  'Đóng': { jp: '閉じる', en: 'Close', zh: '关闭' },
+  'Xác nhận': { jp: '確認', en: 'Confirm', zh: '确认' },
+  'Tiếp tục': { jp: '続ける', en: 'Continue', zh: '继续' },
+  'Lưu': { jp: '保存', en: 'Save', zh: '保存' },
+  'Xóa': { jp: '削除', en: 'Delete', zh: '删除' },
+  'Sửa': { jp: '編集', en: 'Edit', zh: '编辑' },
+  'Chỉnh sửa': { jp: '編集', en: 'Edit', zh: '编辑' },
+  'Tạo': { jp: '作成', en: 'Create', zh: '创建' },
+  'Mới': { jp: '新着', en: 'New', zh: '新' },
+  'Trống': { jp: 'データなし', en: 'Empty', zh: '暂无内容' },
+  'Không': { jp: 'いいえ', en: 'No', zh: '否' },
+  'Có, cập nhật ngay': { jp: 'はい、今すぐ更新', en: 'Yes, Update Now', zh: '立即更新' },
+  'Tất cả': { jp: 'すべて', en: 'All', zh: '全部' },
+  'Đang tải nội dung...': { jp: '読み込み中...', en: 'Loading content...', zh: '正在加载内容...' },
+  'Đang tải lại trang này...': { jp: 'ページを再読み込み中...', en: 'Reloading page...', zh: '正在刷新页面...' },
+  'Thả tay để tải lại trang này': { jp: '指を離して再読み込み', en: 'Release to reload page', zh: '松开即可刷新页面' },
+  'Vuốt xuống để tải lại trang này': { jp: '下に引いて再読み込み', en: 'Pull down to reload', zh: '下拉刷新页面' },
+  'Vui lòng xác nhận trước khi thực hiện': {
+    jp: '実行する前に内容をご確認ください',
+    en: 'Please confirm before proceeding',
+    zh: '请确认后再执行此操作'
+  },
+  'Vui lòng xác nhận trước khi thực hiện thao tác này': {
+    jp: 'この操作を実行する前にご確認ください',
+    en: 'Please confirm before performing this action',
+    zh: '执行此操作前请确认'
+  },
+
+  // --- Vai trò & Loại tài khoản ---
+  'Thành viên': { jp: 'メンバー', en: 'Member', zh: '普通成员' },
+  'Học viên': { jp: '受講生', en: 'Student', zh: '学员' },
+  'Giáo viên thiện nguyện': { jp: 'ボランティア講師', en: 'Volunteer Teacher', zh: '志愿教师' },
+  'Giáo viên': { jp: '講師', en: 'Teacher', zh: '教师' },
+  'Phó Admin': { jp: '副管理者', en: 'Deputy Admin', zh: '副管理员' },
+  'Admin': { jp: '管理者', en: 'Admin', zh: '管理员' },
+  'Phó Super Admin': { jp: '副スーパー管理者', en: 'Deputy Super Admin', zh: '副超级管理员' },
+  'Super Admin': { jp: 'スーパー管理者', en: 'Super Admin', zh: '超级管理员' },
+  'Nam': { jp: '男性', en: 'Male', zh: '男' },
+  'Nữ': { jp: '女性', en: 'Female', zh: '女' },
+  'Khác': { jp: 'その他', en: 'Other', zh: '其他' },
+
+  // --- Tab Lớp học (3 mục chính & 5 thư mục con N5-N1) ---
+  'Lớp tiếng Nhật': { jp: '日本語クラス', en: 'Japanese Classes', zh: '日语课程' },
+  'Lớp 介護': { jp: '介護クラス', en: 'Care Worker (介護) Classes', zh: '介护（介護）课程' },
+  'Lớp Tự học': { jp: '自習クラス', en: 'Self-Study Classes', zh: '自习课程' },
+  'Lớp N5': { jp: 'N5クラス', en: 'N5 Class', zh: 'N5 班级' },
+  'Lớp N4': { jp: 'N4クラス', en: 'N4 Class', zh: 'N4 班级' },
+  'Lớp N3': { jp: 'N3クラス', en: 'N3 Class', zh: 'N3 班级' },
+  'Lớp N2': { jp: 'N2クラス', en: 'N2 Class', zh: 'N2 班级' },
+  'Lớp N1': { jp: 'N1クラス', en: 'N1 Class', zh: 'N1 班级' },
+  'Lớp tiếng Anh': { jp: '英語クラス', en: 'English Class', zh: '英语班级' },
+  'Lớp tiếng Trung': { jp: '中国語クラス', en: 'Chinese Class', zh: '中文班级' },
+  'Chọn trình độ tiếng Nhật': { jp: '日本語レベルを選択', en: 'Select Japanese Level', zh: '选择日语等级' },
+  'Xin cấp quyền vào phòng học': { jp: '教室入室権限を申請する', en: 'Request Classroom Access', zh: '申请进入教室权限' },
+  'Đã gửi yêu cầu chờ Admin duyệt': {
+    jp: '申請済み（管理者の承認待ち）',
+    en: 'Request sent — awaiting Admin approval',
+    zh: '已发送申请，等待管理员审批'
+  },
+  'Xác nhận xin cấp quyền vào phòng học': {
+    jp: '教室入室権限の申請確認',
+    en: 'Confirm Classroom Access Request',
+    zh: '确认申请进入教室权限'
+  },
+  'Bạn có muốn gửi yêu cầu xin cấp quyền vào phòng học tới Admin không?': {
+    jp: '管理者に教室入室権限の申請を送信しますか？',
+    en: 'Would you like to send a request for classroom access to Admin?',
+    zh: '您想向管理员发送进入教室权限的申请吗？'
+  },
+  'Gửi yêu cầu': { jp: '申請を送信', en: 'Send Request', zh: '发送申请' },
+  'Xác nhận chuyển lớp phụ trách': {
+    jp: '担当クラス変更の確認',
+    en: 'Confirm Classroom Switch',
+    zh: '确认更换授课班级'
+  },
+  'Chỉnh sửa thông tin lớp học': { jp: 'クラス情報の編集', en: 'Edit Class Details', zh: '编辑班级信息' },
+  'Lưu thay đổi': { jp: '変更を保存', en: 'Save Changes', zh: '保存修改' },
+  'Xác nhận chỉnh sửa lớp học': { jp: 'クラス変更の確認', en: 'Confirm Class Update', zh: '确认修改班级信息' },
+  'Xác nhận thay đổi': { jp: '変更を確定する', en: 'Confirm Update', zh: '确认修改' },
+  'Bạn có chắc chắn muốn lưu các thay đổi cho lớp học này không?': {
+    jp: 'このクラスの編集内容を保存してもよろしいですか？',
+    en: 'Are you sure you want to save these changes to this class?',
+    zh: '确定要保存对该班级的修改内容吗？'
+  },
+  'Danh mục lớp': { jp: 'クラス区分', en: 'Class Category', zh: '班级类别' },
+  'Mã lớp *': { jp: 'クラスコード *', en: 'Class Code *', zh: '班级编号 *' },
+  'Tên lớp học *': { jp: 'クラス名 *', en: 'Class Title *', zh: '班级名称 *' },
+  'Lịch học': { jp: '授業スケジュール', en: 'Schedule', zh: '上课时间' },
+  'Link phòng học': { jp: 'オンライン教室リンク', en: 'Classroom Link', zh: '在线教室链接' },
+  'Ghi chú nội quy lớp': { jp: 'クラス注意事項・ルール', en: 'Class Rules & Notes', zh: '班级规则备注' },
+  'Ảnh đại diện của lớp': { jp: 'クラスアイコン画像', en: 'Class Avatar', zh: '班级头像' },
+  'Tải ảnh mới hoặc giữ ảnh hiện tại': {
+    jp: '新しい画像をアップロードするか現在の画像を維持',
+    en: 'Upload a new image or keep current one',
+    zh: '上传新图片或保留当前图片'
+  },
+  '📷 Tải ảnh': { jp: '📷 画像を選択', en: '📷 Upload Photo', zh: '📷 上传图片' },
+  'Đang cập nhật': { jp: '調整中', en: 'Updating soon', zh: '待更新' },
+  'Chưa có lớp nào trong mục này.': {
+    jp: 'このカテゴリーにはまだクラスがありません。',
+    en: 'No classes in this section yet.',
+    zh: '该分类下暂无班级。'
+  },
+  'Thứ 2, Thứ 4, Thứ 6 • 21:00 ~ 22:30 (Giờ Nhật Bản)': {
+    jp: '月・水・金曜日 • 21:00 〜 22:30（日本時間）',
+    en: 'Mon, Wed, Fri • 21:00 ~ 22:30 (JST)',
+    zh: '周一、周三、周五 • 21:00 ~ 22:30（日本时间）'
+  },
+  'Thứ 3, Thứ 5, Thứ 7 • 21:00 ~ 22:30 (Giờ Nhật Bản)': {
+    jp: '火・木・土曜日 • 21:00 〜 22:30（日本時間）',
+    en: 'Tue, Thu, Sat • 21:00 ~ 22:30 (JST)',
+    zh: '周二、周四、周六 • 21:00 ~ 22:30（日本时间）'
+  },
+  'Thứ 2, Thứ 4, Thứ 6 • 21:00 ~ 22:30 (Giờ Nhật)': {
+    jp: '月・水・金曜日 • 21:00 〜 22:30（日本時間）',
+    en: 'Mon, Wed, Fri • 21:00 ~ 22:30 (JST)',
+    zh: '周一、周三、周五 • 21:00 ~ 22:30（日本时间）'
+  },
+  'Thứ 3, Thứ 5, Thứ 7 • 21:00 ~ 22:30 (Giờ Nhật)': {
+    jp: '火・木・土曜日 • 21:00 〜 22:30（日本時間）',
+    en: 'Tue, Thu, Sat • 21:00 ~ 22:30 (JST)',
+    zh: '周二、周四、周六 • 21:00 ~ 22:30（日本时间）'
+  },
+
+  // --- Tab Phúc lợi & Bảng xếp hạng ---
+  'Đang mở giao diện luyện đề...': { jp: '試験対策画面を開いています...', en: 'Opening practice workspace...', zh: '正在打开刷题界面...' },
+  'Chưa có tài liệu học tập nào được chia sẻ tại đây': {
+    jp: '共有された学習資料はまだありません',
+    en: 'No study materials shared here yet',
+    zh: '此处暂无共享的学习资料'
+  },
+  'Các tài liệu học tập từ Kho tài liệu sau khi được Admin chia sẻ sẽ hiển thị tại mục này để tất cả thành viên cùng học tập.': {
+    jp: '資料庫から管理者が共有した学習資料はここに表示され、全メンバーが閲覧できます。',
+    en: 'Study materials shared by Admins from the Document Vault appear here for all members.',
+    zh: '管理员从资料库分享的学习资料将显示在此处，供全体成员共同学习。'
+  },
+  'Mở & Xem tài liệu': { jp: '資料を開いて閲覧', en: 'Open & View Material', zh: '打开并查看资料' },
+  'Tải về & Xem': { jp: 'ダウンロードして閲覧', en: 'Download & View', zh: '下载并查看' },
+  'Chọn một trong 3 thư mục học tập và thi đua bên dưới để bắt đầu.': {
+    jp: '下の3つの学習・ランキングフォルダから選択して始めましょう。',
+    en: 'Select one of the 3 study and leaderboard folders below to get started.',
+    zh: '请选择下方三个学习与竞赛文件夹开始使用。'
+  },
+  'Bảng Xếp Hạng Vinh Danh Học Tập Nhất Tâm': {
+    jp: '一心 学習ランキング＆表彰ボード',
+    en: 'Nhat Tam Study Honors Leaderboard',
+    zh: '一心学习荣誉排行榜'
+  },
+  'Chinh phục 21 Bộ sưu tập câu hỏi (1 Bộ sưu tập Lịch sử Nhất Tâm & 20 Bộ sưu tập Học tập) để nâng cao thứ hạng của bạn!': {
+    jp: '全21テーマのクイズ（一心歴史1テーマ＋学習20テーマ）に挑戦してランキング上位を目指しましょう！',
+    en: 'Master 21 Quiz Collections (1 Nhat Tam History + 20 Study Collections) to climb the leaderboard!',
+    zh: '挑战 21 套主题问答（1 套一心历史 + 20 套学习专题），提升您的荣誉排名！'
+  },
+  'Quay lại 3 thư mục Phúc lợi': { jp: '3つのフォルダ一覧へ戻る', en: 'Back to 3 Welfare Folders', zh: '返回三大福祉文件夹' },
+  'Thành tích của bạn ở chủ đề này': { jp: 'このテーマのあなたの成績', en: 'Your Progress in This Topic', zh: '您在本专题的成绩' },
+  'Chọn chủ đề xếp hạng (21 Bộ sưu tập)': { jp: 'ランキングテーマを選択（全21コレクション）', en: 'Select Ranking Topic (21 Collections)', zh: '选择排行榜专题（共 21 套）' },
+  'Làm Quiz chủ đề này (20 câu)': { jp: 'このテーマのクイズに挑戦（全20問）', en: 'Start Topic Quiz (20 Questions)', zh: '开始本专题测验（20 题）' },
+  'Danh sách 21 Bộ sưu tập Quiz trên Nhất Tâm': { jp: '一心クイズコレクション一覧（全21テーマ）', en: 'All 21 Nhat Tam Quiz Collections', zh: '一心全部 21 套问答合集' },
+  'Xem xếp hạng': { jp: 'ランキングを見る', en: 'View Ranking', zh: '查看排行榜' },
+  'Test nhanh': { jp: 'クイックテスト', en: 'Quick Test', zh: '快速测试' },
+  'Top 10 Bảng Xếp Hạng': { jp: 'トップ10ランキング', en: 'Top 10 Leaderboard', zh: '前 10 名荣誉榜' },
+  'Thoát lượt làm bài': { jp: 'テストを終了する', en: 'Exit Quiz', zh: '退出本次测验' },
+  '← Câu trước': { jp: '← 前の問題', en: '← Previous', zh: '← 上一题' },
+  'Câu tiếp theo →': { jp: '次の問題 →', en: 'Next Question →', zh: '下一题 →' },
+  'Hoàn thành & Xem điểm': { jp: '完了して採点を見る', en: 'Finish & View Score', zh: '完成并查看得分' },
+  'Trả lời đúng lượt này': { jp: '今回の正解数', en: 'Correct This Run', zh: '本次答对题数' },
+  'Điểm mới cộng thêm': { jp: '新規獲得ポイント', en: 'New Points Earned', zh: '本次新增积分' },
+  'Tổng điểm chủ đề': { jp: 'テーマ合計スコア', en: 'Topic Total Score', zh: '专题总积分' },
+  'Test nhanh lại (Xáo trộn câu hỏi)': { jp: 'もう一度テスト（問題シャッフル）', en: 'Retake Quick Test (Shuffled)', zh: '重新快速测试（随机打乱）' },
+  '👑 Xem Bảng xếp hạng chủ đề': { jp: '👑 テーマ別ランキングを見る', en: '👑 View Topic Leaderboard', zh: '👑 查看本专题排行榜' },
+  'Chi tiết đáp án 20 câu hỏi vừa hoàn thành': { jp: '回答した全20問の解答・解説一覧', en: 'Detailed Review of All 20 Questions', zh: '刚完成的 20 道题详细答案解析' },
+  'Xác nhận thoát lượt làm bài': { jp: 'テスト終了の確認', en: 'Confirm Exit Quiz', zh: '确认退出测验' },
+  'Bạn có chắc chắn muốn thoát lượt làm bài hiện tại không? Các câu trả lời chưa nộp sẽ không được lưu.': {
+    jp: '現在のテストを終了してもよろしいですか？未提出の回答は保存されません。',
+    en: 'Are you sure you want to exit the current quiz? Unsubmitted answers will not be saved.',
+    zh: '确定要退出当前测验吗？未提交的作答将不会被保存。'
+  },
+  'Xác nhận thoát': { jp: '終了する', en: 'Confirm Exit', zh: '确认退出' },
+  'Xác nhận hoàn thành & xem điểm': { jp: '提出・採点の確認', en: 'Confirm Submit & View Score', zh: '确认提交并查看得分' },
+  'Bạn đã chọn đủ 20/20 câu hỏi. Bạn có chắc chắn muốn nộp bài để hoàn thành và xem điểm ngay bây giờ không?': {
+    jp: '全20問の回答が完了しました。提出してスコアを確認しますか？',
+    en: 'You have answered all 20/20 questions. Submit now to finish and view your score?',
+    zh: '您已完成全部 20/20 题。确定现在提交并查看得分吗？'
+  },
+  'Xác nhận xem Bảng xếp hạng': { jp: 'ランキング表示の確認', en: 'Confirm View Leaderboard', zh: '确认查看排行榜' },
+  'Chưa có dữ liệu xếp hạng cho bộ sưu tập này.': {
+    jp: 'このコレクションのランキングデータはまだありません。',
+    en: 'No ranking data for this collection yet.',
+    zh: '该合集暂无排行数据。'
+  },
+
+  // --- Luyện đề ExamRunner & Views ---
+  'Danh sách bộ đề': { jp: '問題セット一覧', en: 'Practice Sets', zh: '套题列表' },
+  'Đối chiếu đề gốc': { jp: '過去問出典を表示', en: 'Reference Source', zh: '对照原题出处' },
+  '1 câu / màn hình': { jp: '1問ずつ表示', en: '1 Question / Screen', zh: '单题模式' },
+  'Xem toàn bộ đề': { jp: '全問一覧表示', en: 'View All Questions', zh: '整卷模式' },
+  'Thi bấm giờ': { jp: 'タイマー試験', en: 'Timed Mode', zh: '计时考试' },
+  'Nộp bài & Chấm điểm': { jp: '提出して採点する', en: 'Submit & Grade', zh: '交卷并评分' },
+  'Làm lại': { jp: 'やり直す', en: 'Retry', zh: '重做' },
+  'Đã lưu điểm cao nhất': { jp: '最高スコアを保存しました', en: 'Best score saved', zh: '已保存最高分' },
+  'Kiểm tra đáp án': { jp: '答え合わせ', en: 'Check Answer', zh: '核对答案' },
+  'Chính xác!': { jp: '正解です！', en: 'Correct!', zh: '回答正确！' },
+  'Tra từ/ngữ pháp với Gia sư Ngọc Lâm': {
+    jp: 'AI講師ゴック・ラムで語彙・文法を調べる',
+    en: 'Look up vocab/grammar with AI Tutor Ngoc Lam',
+    zh: '使用智能导师玉林查询词汇/语法'
+  },
+  'Câu trước': { jp: '前の問題', en: 'Previous', zh: '上一题' },
+  'Câu tiếp': { jp: '次の問題', en: 'Next', zh: '下一题' },
+  'Chọn kỳ thi khác': { jp: '他の試験を選ぶ', en: 'Switch Exam Track', zh: '选择其他考试' },
+  'Luyện đề JLPT (N5 – N1)': { jp: 'JLPT 模擬試験対策（N5〜N1）', en: 'JLPT Practice Tests (N5 – N1)', zh: 'JLPT 真题模拟训练（N5 – N1）' },
+  '100 bộ đề (20 đề / cấp độ N5–N1)': { jp: '全100回分（N5〜N1 各20セット）', en: '100 Sets (20 sets per level N5–N1)', zh: '共 100 套题（N5–N1 每级 20 套）' },
+  'Điểm ngữ pháp trọng tâm': { jp: '重要文法ポイント', en: 'Key Grammar Points', zh: '核心语法要点' },
+  'Luyện lại bộ đề': { jp: 'もう一度解く', en: 'Practice Again', zh: '重新练习' },
+  'Bắt đầu làm đề': { jp: '演習を始める', en: 'Start Test', zh: '开始做题' },
+  'Luyện đề 介護福祉士 (10 Bộ đề Quốc gia)': {
+    jp: '介護福祉士 国家試験対策（全10回分）',
+    en: 'Care Worker (介護福祉士) National Exam Prep (10 Sets)',
+    zh: '介护福祉士国家考试真题训练（10 套）'
+  },
+  'Luyện đề 社会福祉士 (10 Bộ đề Quốc gia)': {
+    jp: '社会福祉士 国家試験対策（全10回分）',
+    en: 'Social Worker (社会福祉士) National Exam Prep (10 Sets)',
+    zh: '社会福祉士国家考试真题训练（10 套）'
+  },
+
+  // --- Hồ sơ & Onboarding ---
+  'Hồ Sơ & Giới Thiệu Bản Thân': { jp: 'プロフィール・自己紹介', en: 'Profile & Bio', zh: '个人资料与自我介绍' },
+  'Thông Tin Thành Viên': { jp: 'メンバー情報', en: 'Member Profile', zh: '成员信息' },
+  'Thêm ảnh Avatar': { jp: 'プロフィール写真を追加', en: 'Add Avatar Photo', zh: '添加头像' },
+  'Đổi ảnh Avatar': { jp: 'プロフィール写真を変更', en: 'Change Avatar Photo', zh: '更换头像' },
+  'Đang lưu ảnh...': { jp: '画像を保存中...', en: 'Saving photo...', zh: '正在保存图片...' },
+  'Gỡ ảnh': { jp: '写真を削除', en: 'Remove Photo', zh: '移除头像' },
+  'Nhắn tin (Chat)': { jp: 'メッセージを送る', en: 'Send Message', zh: '发消息' },
+  'Thêm bạn': { jp: 'フレンド申請', en: 'Add Friend', zh: '加为好友' },
+  'Đã gửi lời mời kết bạn (Chờ đồng ý)': {
+    jp: 'フレンド申請済み（承認待ち）',
+    en: 'Friend request sent (Pending)',
+    zh: '已发送好友申请（等待同意）'
+  },
+  'Đồng ý kết bạn': { jp: 'フレンド申請を承認', en: 'Accept Friend Request', zh: '同意好友申请' },
+  'Tên hiển thị': { jp: '表示名', en: 'Display Name', zh: '显示名称' },
+  'Giới tính': { jp: '性別', en: 'Gender', zh: '性别' },
+  'Giới thiệu bản thân': { jp: '自己紹介', en: 'About Me', zh: '自我介绍' },
+  'Mục tiêu học tập': { jp: '学習目標', en: 'Study Goal', zh: '学习目标' },
+  'Thay đổi mật khẩu mới': { jp: '新しいパスワードに変更', en: 'Change Password', zh: '修改新密码' },
+  'Tùy chọn (bỏ trống nếu giữ mật khẩu cũ). Tối thiểu 6 chữ số / ký tự và không chứa ký tự đặc biệt.': {
+    jp: '任意（変更しない場合は空欄）。半角英数字6文字以上・記号不可。',
+    en: 'Optional (leave blank to keep current password). At least 6 letters/numbers, no special characters.',
+    zh: '可选（不修改请留空）。至少 6 位字母或数字，不含特殊符号。'
+  },
+  'Lưu hồ sơ': { jp: 'プロフィールを保存', en: 'Save Profile', zh: '保存资料' },
+  'Đang lưu...': { jp: '保存中...', en: 'Saving...', zh: '正在保存...' },
+  'Thành viên này chưa cập nhật phần giới thiệu bản thân.': {
+    jp: 'このメンバーはまだ自己紹介を登録していません。',
+    en: 'This member has not updated their bio yet.',
+    zh: '该成员暂未填写自我介绍。'
+  },
+  'Chưa được gán vào lớp học nào.': {
+    jp: 'まだクラスに配属されていません。',
+    en: 'Not assigned to any class yet.',
+    zh: '尚未分配到任何班级。'
+  },
+  'Thông tin Email / Số điện thoại cá nhân được bảo vệ và không cho phép sao chép.': {
+    jp: '個人のメールアドレス・電話番号は保護されておりコピーできません。',
+    en: 'Personal email and phone details are protected and cannot be copied.',
+    zh: '个人邮箱和电话信息受保护，禁止复制。'
+  },
+  'Xác nhận thay đổi mật khẩu mới': {
+    jp: '新しいパスワード変更の確認',
+    en: 'Confirm Password Change',
+    zh: '确认修改新密码'
+  },
+  'Hoàn tất hồ sơ tài khoản': { jp: 'アカウントプロフィールの完了', en: 'Complete Your Profile', zh: '完善账号资料' },
+  'Hoàn tất & Vào ứng dụng': { jp: '完了してアプリを始める', en: 'Complete & Enter App', zh: '完成并进入应用' },
+  'Đăng xuất': { jp: 'ログアウト', en: 'Sign Out', zh: '退出登录' },
+
+  // --- Kho tài liệu & Tài liệu ---
+  'Kho tài liệu': { jp: '共有資料ライブラリ', en: 'Document Vault', zh: '共享资料库' },
+  'Lưu trữ, sắp xếp theo thư mục, chia sẻ và tải tài liệu giảng dạy chung của Nhất Tâm.': {
+    jp: '一心の教材・資料をフォルダ別に整理・共有・ダウンロードできます。',
+    en: 'Store, organize into folders, share, and download Nhat Tam teaching materials.',
+    zh: '按文件夹整理、分享和下载一心共享教学资料。'
+  },
+  'Duyệt quyền truy cập': { jp: 'アクセス権限の管理', en: 'Manage Access Permissions', zh: '审批访问权限' },
+  'Up tài liệu': { jp: '資料をアップロード', en: 'Upload File', zh: '上传资料' },
+  'Đang tải lên...': { jp: 'アップロード中...', en: 'Uploading...', zh: '正在上传...' },
+  'Thư mục mới': { jp: '新規フォルダ', en: 'New Folder', zh: '新建文件夹' },
+  'Duyệt quyền': { jp: '権限を承認', en: 'Grant Access', zh: '批准权限' },
+  '⛔️ Huỷ cấp quyền': { jp: '⛔️ 権限を取り消す', en: '⛔️ Revoke Access', zh: '⛔️ 取消授权' },
+  'Chia sẻ': { jp: '共有する', en: 'Share', zh: '分享' },
+  'Đã chia sẻ (Phúc lợi)': { jp: '共有済み（福祉タブ）', en: 'Shared (Welfare)', zh: '已分享（福祉）' },
+  'Mở / Tải về': { jp: '開く / ダウンロード', en: 'Open / Download', zh: '打开 / 下载' },
+  'Tải về': { jp: 'ダウンロード', en: 'Download', zh: '下载' },
+  '📚 Kho tài liệu của Nhất Tâm': { jp: '📚 一心 共有資料ライブラリ', en: '📚 Nhat Tam Document Vault', zh: '📚 一心共享资料库' },
+  'Quay lại tất cả thư mục': { jp: 'すべてのフォルダへ戻る', en: 'Back to All Folders', zh: '返回所有文件夹' },
+  'Chưa có tài liệu nào trong mục này': { jp: 'このフォルダにはまだ資料がありません', en: 'No documents in this folder yet', zh: '此目录暂无资料' },
+  'Xác nhận chia sẻ tài liệu vào Phúc lợi': {
+    jp: '福祉タブへの資料共有の確認',
+    en: 'Confirm Sharing Material to Welfare',
+    zh: '确认将资料分享至福祉专区'
+  },
+  'Xác nhận chia sẻ': { jp: '共有を確定する', en: 'Confirm Share', zh: '确认分享' },
+  'Xác nhận duyệt quyền truy cập Kho tài liệu': {
+    jp: '資料庫アクセス権限承認の確認',
+    en: 'Confirm Granting Vault Access',
+    zh: '确认批准资料库访问权限'
+  },
+  'Xác nhận huỷ cấp quyền Kho tài liệu': {
+    jp: '資料庫アクセス権限取消の確認',
+    en: 'Confirm Revoking Vault Access',
+    zh: '确认取消资料库访问权限'
+  },
+  'Xác nhận duyệt quyền': { jp: '承認を確定', en: 'Confirm Grant', zh: '确认批准' },
+  'Xác nhận huỷ cấp quyền': { jp: '取消を確定', en: 'Confirm Revoke', zh: '确认取消' },
+
+  // --- Cập nhật hệ thống ---
+  'Hệ thống đang cập nhật phiên bản mới': {
+    jp: '最新バージョンへアップデート中',
+    en: 'Updating to the Latest Version',
+    zh: '系统正在更新至最新版本'
+  },
+  'Đã có phiên bản mới': {
+    jp: '新しいバージョンが利用可能です',
+    en: 'New Version Available',
+    zh: '发现新版本'
+  },
+
+  // --- Quản trị & Quản lý lớp học ---
+  'Bảng Điều Khiển Quản Trị': { jp: '管理者コントロールパネル', en: 'Admin Control Panel', zh: '管理控制台' },
+  'Quản lý lớp học theo cấp độ & chuyên ngành': {
+    jp: 'レベル・専門分野別クラス管理',
+    en: 'Manage Classes by Level & Track',
+    zh: '按等级与专业管理班级'
+  },
+  'Danh sách tài khoản': { jp: 'アカウント一覧', en: 'Account Directory', zh: '账号列表' },
+  'Quay lại các nhóm lớp học': { jp: 'クラスカテゴリー一覧へ戻る', en: 'Back to Class Categories', zh: '返回班级分组' },
+  'Tải file Excel (.xlsx)': { jp: 'Excelファイルをダウンロード (.xlsx)', en: 'Download Excel (.xlsx)', zh: '下载 Excel 文件 (.xlsx)' },
+  'Đã xếp lớp': { jp: 'クラス配属済み', en: 'Assigned to Class', zh: '已排班' },
+  'Chưa xếp lớp': { jp: '未配属', en: 'Unassigned', zh: '未排班' },
+  '+ Xếp lớp': { jp: '+ クラス配属', en: '+ Assign Class', zh: '+ 排班' },
+  'Huỷ xếp lớp': { jp: '配属解除', en: 'Unassign Class', zh: '取消排班' },
+  'Thêm GV': { jp: '講師を追加', en: 'Add Teacher', zh: '添加教师' },
+  'Xóa GV': { jp: '講師を解除', en: 'Remove Teacher', zh: '移除教师' },
+  'Thêm HV': { jp: '受講生を追加', en: 'Add Student', zh: '添加学员' },
+  'Xóa HV': { jp: '受講生を解除', en: 'Remove Student', zh: '移除学员' },
+  'Cấp quyền vào phòng học': { jp: '教室入室権限を付与', en: 'Grant Classroom Access', zh: '授予进入教室权限' },
+  'Đã cấp quyền vào phòng học': { jp: '教室入室権限あり', en: 'Classroom Access Granted', zh: '已授予进入教室权限' },
+  'Cấp quyền xem giáo án': { jp: '教案閲覧権限を付与', en: 'Grant Lesson Plan Access', zh: '授予查看教案权限' },
+  'Đã cấp quyền xem giáo án': { jp: '教案閲覧権限あり', en: 'Lesson Plan Access Granted', zh: '已授予查看教案权限' },
+  'Cấp quyền Kho tài liệu': { jp: '資料庫権限を付与', en: 'Grant Vault Access', zh: '授予资料库权限' },
+  'Đã cấp quyền Kho tài liệu': { jp: '資料庫権限あり', en: 'Vault Access Granted', zh: '已授予资料库权限' },
+  'Khóa quyền truy cập': { jp: 'アクセスを停止', en: 'Suspend Access', zh: '冻结访问权限' },
+  'Mở khóa tài khoản': { jp: 'アカウント停止を解除', en: 'Restore Access', zh: '解除账号冻结' },
+  'Xóa tài khoản': { jp: 'アカウントを削除', en: 'Delete Account', zh: '删除账号' },
+  'Đặt lại MK': { jp: 'PWリセット', en: 'Reset PW', zh: '重置密码' },
+  'Phát thông báo': { jp: '一斉通知を送信', en: 'Broadcast Notice', zh: '发送系统通知' },
+  'Xem đủ 7 cột': { jp: '全7列を表示', en: 'Show All 7 Columns', zh: '显示全部 7 列' },
+  'Lưu & Tạo lớp học': { jp: '保存してクラスを作成', en: 'Save & Create Class', zh: '保存并创建班级' },
+  'Xác nhận tạo lớp học mới': { jp: '新規クラス作成の確認', en: 'Confirm Create New Class', zh: '确认创建新班级' },
+  'Xác nhận tạo lớp': { jp: 'クラス作成を確定', en: 'Confirm Create', zh: '确认创建' },
+  'Xác nhận thêm Giáo viên phụ trách': {
+    jp: '担当講師追加の確認',
+    en: 'Confirm Adding Class Teacher',
+    zh: '确认添加授课教师'
+  },
+  'Xác nhận xóa Giáo viên phụ trách': {
+    jp: '担当講師解除の確認',
+    en: 'Confirm Removing Class Teacher',
+    zh: '确认移除授课教师'
+  },
+  'Xác nhận thêm Học viên vào lớp': {
+    jp: 'クラス受講生追加の確認',
+    en: 'Confirm Adding Student to Class',
+    zh: '确认将学员加入班级'
+  },
+  'Xác nhận xóa Học viên khỏi lớp': {
+    jp: 'クラス受講生解除の確認',
+    en: 'Confirm Removing Student from Class',
+    zh: '确认将学员移出班级'
+  },
+  'Xác nhận xếp lớp cho tài khoản': {
+    jp: 'クラス配属の確認',
+    en: 'Confirm Class Assignment',
+    zh: '确认账号排班'
+  },
+  'Xác nhận huỷ xếp lớp': {
+    jp: 'クラス配属解除の確認',
+    en: 'Confirm Unassigning Class',
+    zh: '确认取消排班'
+  }
+};
+
+// Mẫu dịch động cho các chuỗi chứa số lượng hoặc tên động
+const REGEX_TRANSLATORS = [
+  {
+    re: /^Nếu bạn nhấn vào\s*[“"]Tiếp tục[”"],\s*Bạn sẽ thoát ra khỏi Lớp\s*(.+)$/i,
+    jp: (m) => `「続ける」を押すと、現在のクラス（${m[1]}）から退出します。よろしいですか？`,
+    en: (m) => `If you tap "Continue", you will leave Class ${m[1]}.`,
+    zh: (m) => `如果您点击“继续”，您将退出班级 ${m[1]}。`
+  },
+  {
+    re: /^Câu\s+(\d+)\s*\/\s*(\d+)$/,
+    jp: (m) => `第 ${m[1]} 問 / 全 ${m[2]} 問`,
+    en: (m) => `Question ${m[1]} / ${m[2]}`,
+    zh: (m) => `第 ${m[1]} 题 / 共 ${m[2]} 题`
+  },
+  {
+    re: /^Đã chọn:\s*(\d+)\/(\d+)\s*câu$/,
+    jp: (m) => `回答済み: ${m[1]}/${m[2]} 問`,
+    en: (m) => `Answered: ${m[1]}/${m[2]}`,
+    zh: (m) => `已选：${m[1]}/${m[2]} 题`
+  },
+  {
+    re: /^Còn\s+(\d+)\s+câu chưa chọn$/,
+    jp: (m) => `未回答が残り ${m[1]} 問あります`,
+    en: (m) => `${m[1]} questions remaining`,
+    zh: (m) => `还有 ${m[1]} 题未选择`
+  },
+  {
+    re: /^(\d+)\s+điểm$/,
+    jp: (m) => `${m[1]} 点`,
+    en: (m) => `${m[1]} pts`,
+    zh: (m) => `${m[1]} 分`
+  },
+  {
+    re: /^Hạng #(\d+|-)$/,
+    jp: (m) => `第 ${m[1]} 位`,
+    en: (m) => `Rank #${m[1]}`,
+    zh: (m) => `第 ${m[1]} 名`
+  },
+  {
+    re: /^HẠNG\s+(\d+)$/,
+    jp: (m) => `第${m[1]}位`,
+    en: (m) => `RANK #${m[1]}`,
+    zh: (m) => `第 ${m[1]} 名`
+  },
+  {
+    re: /^(\d+)\s+lớp$/,
+    jp: (m) => `${m[1]} クラス`,
+    en: (m) => `${m[1]} classes`,
+    zh: (m) => `${m[1]} 个班级`
+  },
+  {
+    re: /^(\d+)\s+thành viên$/,
+    jp: (m) => `${m[1]} 名`,
+    en: (m) => `${m[1]} members`,
+    zh: (m) => `${m[1]} 位成员`
+  },
+  {
+    re: /^(\d+)\s+tài liệu học tập$/,
+    jp: (m) => `学習資料 ${m[1]} 件`,
+    en: (m) => `${m[1]} study materials`,
+    zh: (m) => `${m[1]} 份学习资料`
+  },
+  {
+    re: /^(\d+)\s+tệp(\s+tài liệu)?$/,
+    jp: (m) => `ファイル ${m[1]} 件`,
+    en: (m) => `${m[1]} files`,
+    zh: (m) => `${m[1]} 个文件`
+  },
+  {
+    re: /^(\d+)\s+câu$/,
+    jp: (m) => `全 ${m[1]} 問`,
+    en: (m) => `${m[1]} Qs`,
+    zh: (m) => `${m[1]} 题`
+  },
+  {
+    re: /^Bạn bè\s*\((\d+)\)$/,
+    jp: (m) => `フレンド (${m[1]})`,
+    en: (m) => `Friends (${m[1]})`,
+    zh: (m) => `好友 (${m[1]})`
+  },
+  {
+    re: /^Đang online\s*\((\d+)\)$/,
+    jp: (m) => `オンライン (${m[1]})`,
+    en: (m) => `Online (${m[1]})`,
+    zh: (m) => `在线 (${m[1]})`
+  },
+  {
+    re: /^Lời mời\s*\((\d+)\)$/,
+    jp: (m) => `申請 (${m[1]})`,
+    en: (m) => `Requests (${m[1]})`,
+    zh: (m) => `申请 (${m[1]})`
+  },
+  {
+    re: /^Giáo viên phụ trách\s*\((\d+)\)$/,
+    jp: (m) => `担当講師 (${m[1]})`,
+    en: (m) => `Assigned Teachers (${m[1]})`,
+    zh: (m) => `授课教师 (${m[1]})`
+  },
+  {
+    re: /^Học viên trong lớp\s*\((\d+)\)$/,
+    jp: (m) => `クラス受講生 (${m[1]})`,
+    en: (m) => `Enrolled Students (${m[1]})`,
+    zh: (m) => `班级学员 (${m[1]})`
+  },
+  {
+    re: /^Tạo\s+(.+)$/,
+    jp: (m) => `${m[1]} を作成`,
+    en: (m) => `Create ${m[1]}`,
+    zh: (m) => `创建${m[1]}`
+  }
+];
+
+export function translateUiString(lang, rawText) {
+  if (!rawText || typeof rawText !== 'string') return rawText;
+  if (!lang || lang === 'vi') return rawText;
+
+  const trimmed = rawText.trim();
+  if (!trimmed) return rawText;
+
+  const exactHit = EXACT_TRANSLATIONS[trimmed];
+  if (exactHit && exactHit[lang]) {
+    return rawText.replace(trimmed, exactHit[lang]);
+  }
+
+  for (const rule of REGEX_TRANSLATORS) {
+    const match = trimmed.match(rule.re);
+    if (match && typeof rule[lang] === 'function') {
+      return rawText.replace(trimmed, rule[lang](match));
+    }
+  }
+
+  return rawText;
+}
+
+// =============================================================================
+// BỘ ĐỒNG BỘ DỊCH THUẬT GIAO DIỆN TỰ ĐỘNG CHO TOÀN BỘ HỆ THỐNG (TRỪ BÀI ĐĂNG CỘNG ĐỒNG)
+// =============================================================================
+export function UiDomTranslator({ lang }) {
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+
+    const originalTextMap = new WeakMap();
+    const originalAttrMap = new WeakMap();
+
+    const isInsideCommunityPost = (node) => {
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      if (!el || typeof el.closest !== 'function') return false;
+      return Boolean(el.closest('[data-no-auto-translate="true"]'));
+    };
+
+    const translateTextNode = (textNode) => {
+      if (!textNode || isInsideCommunityPost(textNode)) return;
+      const currentVal = textNode.nodeValue;
+      if (!currentVal || !currentVal.trim()) return;
+
+      if (!originalTextMap.has(textNode)) {
+        originalTextMap.set(textNode, currentVal);
+      }
+      const sourceVi = originalTextMap.get(textNode);
+
+      if (lang === 'vi') {
+        if (textNode.nodeValue !== sourceVi) {
+          textNode.nodeValue = sourceVi;
+        }
+        return;
+      }
+
+      const translated = translateUiString(lang, sourceVi);
+      if (translated !== sourceVi) {
+        if (textNode.nodeValue !== translated) {
+          textNode.nodeValue = translated;
+        }
+      } else {
+        // Nếu văn bản đã được React cập nhật sang nội dung động mới
+        const dynamicTranslated = translateUiString(lang, currentVal);
+        if (dynamicTranslated !== currentVal) {
+          originalTextMap.set(textNode, currentVal);
+          textNode.nodeValue = dynamicTranslated;
+        }
+      }
+    };
+
+    const translateElementAttrs = (el) => {
+      if (!el || el.nodeType !== 1 || isInsideCommunityPost(el)) return;
+      ['placeholder', 'title', 'aria-label'].forEach((attr) => {
+        if (!el.hasAttribute(attr)) return;
+        const val = el.getAttribute(attr);
+        if (!val) return;
+        let saved = originalAttrMap.get(el);
+        if (!saved) {
+          saved = {};
+          originalAttrMap.set(el, saved);
+        }
+        if (!(attr in saved)) {
+          saved[attr] = val;
+        }
+        const sourceVi = saved[attr];
+        const nextVal = lang === 'vi' ? sourceVi : translateUiString(lang, sourceVi);
+        if (nextVal && el.getAttribute(attr) !== nextVal) {
+          el.setAttribute(attr, nextVal);
+        }
+      });
+    };
+
+    const walkTree = (rootNode) => {
+      if (!rootNode) return;
+      if (rootNode.nodeType === 3) {
+        translateTextNode(rootNode);
+        return;
+      }
+      if (rootNode.nodeType === 1) {
+        if (isInsideCommunityPost(rootNode)) return;
+        translateElementAttrs(rootNode);
+      }
+      const walker = document.createTreeWalker(
+        rootNode,
+        NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+        null
+      );
+      let current = walker.nextNode();
+      while (current) {
+        if (current.nodeType === 3) {
+          translateTextNode(current);
+        } else if (current.nodeType === 1) {
+          translateElementAttrs(current);
+        }
+        current = walker.nextNode();
+      }
+    };
+
+    walkTree(document.body);
+
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === 'characterData') {
+          translateTextNode(m.target);
+        } else if (m.type === 'childList') {
+          m.addedNodes.forEach((node) => walkTree(node));
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+
+    return () => observer.disconnect();
+  }, [lang]);
+
+  return null;
+}

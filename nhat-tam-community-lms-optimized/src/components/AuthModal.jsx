@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { GENDER_OPTIONS, SYSTEM_ROLES } from '../lib/constants';
 import { hashPassword } from '../lib/storage';
+import { isTestEnvironment } from '../lib/envNamespace';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9]+$/;
@@ -267,6 +268,13 @@ export function AuthModal({
               <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
               <span>{t.slogan}</span>
             </div>
+
+            {isTestEnvironment() && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900/45 border border-white/25 text-[10px] font-bold text-white tracking-wide">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                <span>TEST MODE • Dữ liệu tách biệt</span>
+              </div>
+            )}
           </div>
         </div>
 

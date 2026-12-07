@@ -10,6 +10,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
+import { getEnvCollection } from './envNamespace';
 
 export const MAX_VAULT_FILE_BYTES = 700 * 1024; // 700 KB để lưu trực tiếp an toàn trong Firestore Spark (< 1MB/doc)
 
@@ -100,7 +101,7 @@ export async function saveVaultFolderToFirestore(folder) {
   if (!isFirebaseConfigured || !db || !folder?.id) return false;
   try {
     await setDoc(
-      doc(db, 'documentFolders', folder.id),
+      doc(db, getEnvCollection('documentFolders'), folder.id),
       { ...folder, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -114,7 +115,7 @@ export async function saveVaultFolderToFirestore(folder) {
 export async function deleteVaultFolderFromFirestore(folderId) {
   if (!isFirebaseConfigured || !db || !folderId) return false;
   try {
-    await deleteDoc(doc(db, 'documentFolders', folderId));
+    await deleteDoc(doc(db, getEnvCollection('documentFolders'), folderId));
     return true;
   } catch (err) {
     console.error('[Vault] deleteFolder:', err);
@@ -124,7 +125,7 @@ export async function deleteVaultFolderFromFirestore(folderId) {
 
 export function subscribeVaultFoldersFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'documentFolders'), limit(100));
+  const q = query(collection(db, getEnvCollection('documentFolders')), limit(100));
   return onSnapshot(
     q,
     (snap) => {
@@ -140,7 +141,7 @@ export async function saveVaultFileToFirestore(fileDoc) {
   if (!isFirebaseConfigured || !db || !fileDoc?.id) return false;
   try {
     await setDoc(
-      doc(db, 'documentVault', fileDoc.id),
+      doc(db, getEnvCollection('documentVault'), fileDoc.id),
       { ...fileDoc, ts: fileDoc.ts || Date.now(), updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -154,7 +155,7 @@ export async function saveVaultFileToFirestore(fileDoc) {
 export async function deleteVaultFileFromFirestore(fileId) {
   if (!isFirebaseConfigured || !db || !fileId) return false;
   try {
-    await deleteDoc(doc(db, 'documentVault', fileId));
+    await deleteDoc(doc(db, getEnvCollection('documentVault'), fileId));
     return true;
   } catch (err) {
     console.error('[Vault] deleteFile:', err);
@@ -164,7 +165,7 @@ export async function deleteVaultFileFromFirestore(fileId) {
 
 export function subscribeVaultFilesFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'documentVault'), orderBy('ts', 'desc'), limit(200));
+  const q = query(collection(db, getEnvCollection('documentVault')), orderBy('ts', 'desc'), limit(200));
   return onSnapshot(
     q,
     (snap) => {

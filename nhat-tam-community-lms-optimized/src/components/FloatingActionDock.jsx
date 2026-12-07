@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   X, CheckCheck, Shield, Users, FileText, ExternalLink,
-  MessageSquare, UserPlus, Check, ArrowLeft, Smile, Send, Maximize2
+  MessageSquare, UserPlus, Check, ArrowLeft, Smile, Send, Maximize2, Video
 } from 'lucide-react';
 import { YELLOW_SMILEY_ICONS } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
@@ -151,6 +151,7 @@ export function FloatingActionDock({
   };
 
   const getNotiIconMeta = (n) => {
+    if (n.type === 'classroom_access_request' || n.type === 'classroom_access_result') return { icon: Video, cls: 'bg-indigo-600 text-white' };
     if (n.type === 'friend_post') return { icon: Users, cls: 'bg-emerald-600 text-white' };
     if (n.type === 'group_invite' || n.type === 'group_request') return { icon: Users, cls: 'bg-purple-600 text-white' };
     return { icon: FileText, cls: 'bg-amber-500 text-white' };

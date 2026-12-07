@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { RefreshCw, Sparkles, X } from 'lucide-react';
 import { APP_VERSION, formatAppVersion } from '../lib/constants';
+import { getEnvStorageKey } from '../lib/envNamespace';
 
 const DEFERRED_UPDATE_KEY = 'nt_deferred_update_v1';
 
 export function getDeferredUpdateVersion() {
   try {
-    return localStorage.getItem(DEFERRED_UPDATE_KEY) || '';
+    return localStorage.getItem(getEnvStorageKey(DEFERRED_UPDATE_KEY)) || '';
   } catch {
     return '';
   }
@@ -15,9 +16,9 @@ export function getDeferredUpdateVersion() {
 export function setDeferredUpdateVersion(version) {
   try {
     if (version) {
-      localStorage.setItem(DEFERRED_UPDATE_KEY, version);
+      localStorage.setItem(getEnvStorageKey(DEFERRED_UPDATE_KEY), version);
     } else {
-      localStorage.removeItem(DEFERRED_UPDATE_KEY);
+      localStorage.removeItem(getEnvStorageKey(DEFERRED_UPDATE_KEY));
     }
   } catch {
     // Bỏ qua nếu trình duyệt chặn storage

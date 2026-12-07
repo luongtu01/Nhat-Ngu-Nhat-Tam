@@ -1,45 +1,58 @@
 import React from 'react';
 import { RefreshCw, AlertTriangle } from 'lucide-react';
 
+async function purgeAllCachesAndReload() {
+  try {
+    if ('caches' in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map((n) => caches.delete(n)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+  } catch {
+    // Bỏ qua nếu trình duyệt hạn chế cache API
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.set('_refresh', String(Date.now()));
+  window.location.replace(url.toString());
+}
+
 export class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, errorMessage: '' };
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: String(error?.message || '').slice(0, 180)
+    };
   }
 
   componentDidCatch(error) {
-    // Tự động reload 1 lần nếu gặp lỗi tải chunk sau khi cập nhật phiên bản mới
+    console.error('[App ErrorBoundary]', error);
     const msg = String(error?.message || '');
-    const isChunkError = /Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(msg);
-    if (isChunkError && !sessionStorage.getItem('nt_chunk_reloaded')) {
-      sessionStorage.setItem('nt_chunk_reloaded', '1');
-      window.location.reload();
+    const isChunkError = /Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed|Unexpected token '<'/i.test(msg);
+    if (isChunkError && !sessionStorage.getItem('nt_chunk_reloaded_v23')) {
+      sessionStorage.setItem('nt_chunk_reloaded_v23', '1');
+      purgeAllCachesAndReload();
     }
   }
 
   handleReload = () => {
-    window.location.reload();
+    purgeAllCachesAndReload();
   };
 
   handleResetCache = async () => {
     try {
-      if ('caches' in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map((n) => caches.delete(n)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
       sessionStorage.clear();
     } catch {
       // Bỏ qua
     }
-    window.location.reload();
+    await purgeAllCachesAndReload();
   };
 
   render() {
@@ -50,13 +63,18 @@ export class ErrorBoundary extends React.Component {
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <h2 className="font-bold text-slate-900 text-base">
                 Ứng dụng vừa gặp sự cố hiển thị
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Trình duyệt có thể đang giữ bộ nhớ tạm của phiên bản cũ. Hãy bấm tải lại để khôi phục giao diện Nhật Ngữ Nhất Tâm.
               </p>
+              {this.state.errorMessage && (
+                <p className="text-[11px] font-mono text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-2.5 py-1.5 break-words">
+                  Chi tiết kỹ thuật: {this.state.errorMessage}
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <button

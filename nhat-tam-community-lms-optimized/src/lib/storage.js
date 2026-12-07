@@ -1,6 +1,9 @@
+import { getEnvStorageKey } from './envNamespace';
+
 export function loadLocalState(key, fallback, legacyKeys = []) {
   try {
-    const raw = localStorage.getItem(key);
+    const scopedKey = getEnvStorageKey(key);
+    const raw = localStorage.getItem(scopedKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(fallback)) {
@@ -9,14 +12,15 @@ export function loadLocalState(key, fallback, legacyKeys = []) {
       return parsed ?? fallback;
     }
 
-    // Tự động kế thừa dữ liệu từ phiên bản trước nếu có để không mất tài khoản / bài viết / từ vựng
+    // Tự động kế thừa dữ liệu từ phiên bản trước trong cùng môi trường nếu có
     for (const oldKey of legacyKeys) {
-      const oldRaw = localStorage.getItem(oldKey);
+      const scopedOldKey = getEnvStorageKey(oldKey);
+      const oldRaw = localStorage.getItem(scopedOldKey);
       if (!oldRaw) continue;
       const parsedOld = JSON.parse(oldRaw);
       if (Array.isArray(fallback) && !Array.isArray(parsedOld)) continue;
       if (parsedOld != null) {
-        localStorage.setItem(key, JSON.stringify(parsedOld));
+        localStorage.setItem(scopedKey, JSON.stringify(parsedOld));
         return parsedOld;
       }
     }
@@ -28,14 +32,24 @@ export function loadLocalState(key, fallback, legacyKeys = []) {
 
 export function saveLocalState(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(getEnvStorageKey(key), JSON.stringify(value));
   } catch {
     // Bỏ qua nếu vượt quota storage
   }
 }
 
+export function loadUserScopedState(baseKey, userId, fallback, legacyKeys = []) {
+  const suffix = userId || 'guest';
+  return loadLocalState(`${baseKey}__uid_${suffix}`, fallback, legacyKeys);
+}
+
+export function saveUserScopedState(baseKey, userId, value) {
+  const suffix = userId || 'guest';
+  saveLocalState(`${baseKey}__uid_${suffix}`, value);
+}
+
 // =============================================================================
-// Quản lý phiên đăng nhập:
+// Quản lý phiên đăng nhập (tách riêng theo môi trường Test / Chính thức):
 // - Khi chọn "Ghi nhớ mật khẩu": lưu trong localStorage đúng 7 ngày.
 // - Khi không chọn: lưu trong sessionStorage (hết hiệu lực khi đóng trình duyệt).
 // =============================================================================
@@ -45,8 +59,10 @@ const REMEMBER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function saveAuthSession(userId, rememberMe = false) {
   try {
-    localStorage.removeItem(AUTH_PERSIST_KEY);
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    const persistKey = getEnvStorageKey(AUTH_PERSIST_KEY);
+    const sessionKey = getEnvStorageKey(AUTH_SESSION_KEY);
+    localStorage.removeItem(persistKey);
+    sessionStorage.removeItem(sessionKey);
 
     if (!userId) return;
 
@@ -55,9 +71,9 @@ export function saveAuthSession(userId, rememberMe = false) {
         userId,
         expiresAt: Date.now() + REMEMBER_TTL_MS
       };
-      localStorage.setItem(AUTH_PERSIST_KEY, JSON.stringify(payload));
+      localStorage.setItem(persistKey, JSON.stringify(payload));
     } else {
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId }));
+      sessionStorage.setItem(sessionKey, JSON.stringify({ userId }));
     }
   } catch {
     // Bỏ qua nếu trình duyệt chặn storage
@@ -66,19 +82,22 @@ export function saveAuthSession(userId, rememberMe = false) {
 
 export function loadAuthSession() {
   try {
-    const tempRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    const persistKey = getEnvStorageKey(AUTH_PERSIST_KEY);
+    const sessionKey = getEnvStorageKey(AUTH_SESSION_KEY);
+
+    const tempRaw = sessionStorage.getItem(sessionKey);
     if (tempRaw) {
       const parsedTemp = JSON.parse(tempRaw);
       if (parsedTemp?.userId) return parsedTemp.userId;
     }
 
-    const persistRaw = localStorage.getItem(AUTH_PERSIST_KEY);
+    const persistRaw = localStorage.getItem(persistKey);
     if (persistRaw) {
       const parsed = JSON.parse(persistRaw);
       if (parsed?.userId && typeof parsed.expiresAt === 'number' && Date.now() < parsed.expiresAt) {
         return parsed.userId;
       }
-      localStorage.removeItem(AUTH_PERSIST_KEY);
+      localStorage.removeItem(persistKey);
     }
   } catch {
     return null;
@@ -88,8 +107,8 @@ export function loadAuthSession() {
 
 export function clearAuthSession() {
   try {
-    localStorage.removeItem(AUTH_PERSIST_KEY);
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    localStorage.removeItem(getEnvStorageKey(AUTH_PERSIST_KEY));
+    sessionStorage.removeItem(getEnvStorageKey(AUTH_SESSION_KEY));
   } catch {
     // Bỏ qua
   }

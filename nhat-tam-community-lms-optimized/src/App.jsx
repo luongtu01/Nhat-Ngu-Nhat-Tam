@@ -8,7 +8,7 @@ import {
 import { TRANSLATIONS } from './lib/i18n';
 import {
   LATEST_POLICY_VERSION, ROLE_META, SYSTEM_ROLES,
-  PRIMARY_SUPER_ADMIN_USERNAME, canUserPinPosts, canUserSeeMaterialsTab, canUserTransferVaultFiles, getEffectiveSystemRole, isAnyAdminRole, isPrimarySuperAdmin, isSuperOrDeputy, normalizeRole
+  PRIMARY_SUPER_ADMIN_USERNAME, canUserPinPosts, canUserSeeMaterialsTab, canUserTransferVaultFiles, getEffectiveSystemRole, inferClassCategory, isAnyAdminRole, isPrimarySuperAdmin, isSuperOrDeputy, normalizeRole
 } from './lib/constants';
 import { DEFAULT_THEME_ID, applyThemeMetaColor, getThemeById } from './lib/themes';
 import {
@@ -122,6 +122,7 @@ import { PullToRefresh } from './components/PullToRefresh';
 import { ReportModal } from './components/ReportModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SnowfallPresencePulse } from './components/SnowfallPresencePulse';
+import { UiDomTranslator } from './lib/uiTranslator';
 import { UserProfileModal } from './components/UserProfileModal';
 
 // Code-splitting (React.lazy) tối ưu tốc độ tải ban đầu & hiệu suất trên iOS / Android
@@ -174,6 +175,8 @@ function hydrateUsers(rawUsers, avatarMap = {}, profileMap = {}) {
       avatarUrl: resolvedAvatar,
       avatarUpdatedAt: resolvedAvatarTs,
       classroomAccessApproved: Boolean(u.classroomAccessApproved),
+      approvedClassroomId: u.approvedClassroomId || '',
+      approvedClassroomName: u.approvedClassroomName || '',
       classroomAccessRequest: u.classroomAccessRequest || null,
       lessonAccessApproved: Boolean(u.lessonAccessApproved),
       docVaultApproved: Boolean(u.docVaultApproved),
@@ -271,9 +274,10 @@ export default function App() {
     const uid = loadAuthSession();
     return loadLocalState(`nt_chat_read_v14_${uid || 'guest'}`, {});
   });
-  const [examScores, setExamScores] = useState(() =>
-    loadLocalState('nt_exam_scores_v9', {})
-  );
+  const [examScores, setExamScores] = useState(() => {
+    const uid = loadAuthSession();
+    return loadLocalState(`nt_exam_scores_v21_${uid || 'guest'}`, {}, ['nt_exam_scores_v9']);
+  });
   const [quizProgressByUser, setQuizProgressByUser] = useState(() =>
     loadLocalState('nt_quiz_progress_sw018', {})
   );
@@ -336,6 +340,7 @@ export default function App() {
   const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
   const [showMobileInstallModal, setShowMobileInstallModal] = useState(false);
   const [feedFocusTarget, setFeedFocusTarget] = useState(null);
+  const [classesFocusTarget, setClassesFocusTarget] = useState(null);
   const [showPolicyReadOnly, setShowPolicyReadOnly] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
@@ -422,7 +427,7 @@ export default function App() {
     applyThemeMetaColor(activeTheme);
   }, [activeTheme]);
 
-  // Nạp lại sở thích cá nhân & kho từ vựng khi đổi user
+  // Nạp lại toàn bộ dữ liệu cá nhân (giao diện, cỡ chữ, từ vựng, lịch sử đọc chat, điểm luyện thi) khi đổi user
   useEffect(() => {
     const keySuffix = currentUserId || 'guest';
     setUserPrefs({
@@ -433,6 +438,13 @@ export default function App() {
     const loadedVocab = loadLocalState(`nt_vocab_v12_${keySuffix}`, INITIAL_TOPIC_VOCAB);
     setVocabList(Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB);
     setChatReadMap(loadLocalState(`nt_chat_read_v14_${keySuffix}`, {}));
+    setExamScores(
+      loadLocalState(
+        `nt_exam_scores_v21_${keySuffix}`,
+        {},
+        currentUserId ? ['nt_exam_scores_v9'] : []
+      )
+    );
   }, [currentUserId]);
 
   useEffect(() => {
@@ -568,10 +580,8 @@ export default function App() {
   // kèm debounce 700ms để không bao giờ gây giật/lag khi nhiều user online/offline cùng lúc
   useEffect(() => {
     const timer = setTimeout(() => {
-      try {
-        const slimUsers = users.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u));
-        localStorage.setItem('nt_users_v8', JSON.stringify(slimUsers));
-      } catch {}
+      const slimUsers = users.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u));
+      saveLocalState('nt_users_v8', slimUsers);
     }, 700);
     return () => clearTimeout(timer);
   }, [users]);
@@ -590,7 +600,9 @@ export default function App() {
   useEffect(() => saveLocalState('nt_violations_v12', violationLogs), [violationLogs]);
   useEffect(() => saveLocalState('nt_friends_v8', friendRequests), [friendRequests]);
   useEffect(() => saveLocalState('nt_chats_v8', chatMessages), [chatMessages]);
-  useEffect(() => saveLocalState('nt_exam_scores_v9', examScores), [examScores]);
+  useEffect(() => {
+    saveLocalState(`nt_exam_scores_v21_${currentUserId || 'guest'}`, examScores);
+  }, [examScores, currentUserId]);
   useEffect(() => saveLocalState('nt_quiz_progress_sw018', quizProgressByUser), [quizProgressByUser]);
   useEffect(() => saveLocalState('nt_notifications_v12', notifications), [notifications]);
   useEffect(() => saveLocalState('nt_support_requests_v1', supportRequests), [supportRequests]);
@@ -619,9 +631,14 @@ export default function App() {
       const cloudNames = new Set(
         cloudUsers.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
       );
+      const deletedUsernames = new Set(
+        (loadLocalState('nt_deleted_users_v1', []) || [])
+          .map((u) => String(u || '').toLowerCase())
+          .filter((uname) => uname !== PRIMARY_SUPER_ADMIN_USERNAME)
+      );
       INITIAL_USERS.forEach((defUser) => {
         const key = defUser.username.toLowerCase();
-        if (!cloudNames.has(key) && !seededDefaultUsernames.has(key)) {
+        if (!cloudNames.has(key) && !deletedUsernames.has(key) && !seededDefaultUsernames.has(key)) {
           seededDefaultUsernames.add(key);
           saveUserToFirestore(defUser);
         }
@@ -775,18 +792,21 @@ export default function App() {
       setSupportRequests(cloudSupport);
     });
 
-    const seededClasses = new Set();
+    let didCheckInitialClassSeed = false;
     const unsubClasses = subscribeClassesFromFirestore((cloudClasses) => {
-      const cloudIds = new Set(cloudClasses.map((c) => c.id));
-      // Đồng bộ tự động các lớp mẫu mặc định & bất kỳ lớp nào Admin đã tạo cục bộ trên máy này lên Firestore
-      const localClasses = loadLocalState('nt_classes_v8', INITIAL_CLASSES);
-      const candidates = Array.isArray(localClasses) && localClasses.length > 0 ? localClasses : INITIAL_CLASSES;
-      candidates.forEach((item) => {
-        if (item?.id && !cloudIds.has(item.id) && !seededClasses.has(item.id)) {
-          seededClasses.add(item.id);
-          saveClassToFirestore(item);
+      // Chỉ khởi tạo lớp mẫu 1 lần duy nhất khi Firestore hoàn toàn trống; tuyệt đối không ghi đè ngược từ localStorage cũ
+      if (!didCheckInitialClassSeed) {
+        didCheckInitialClassSeed = true;
+        const alreadySeeded = loadLocalState('nt_classes_initial_seeded_v21', false);
+        if (cloudClasses.length === 0 && !alreadySeeded) {
+          saveLocalState('nt_classes_initial_seeded_v21', true);
+          INITIAL_CLASSES.forEach((item) => {
+            if (item?.id) saveClassToFirestore(item);
+          });
+        } else if (cloudClasses.length > 0 && !alreadySeeded) {
+          saveLocalState('nt_classes_initial_seeded_v21', true);
         }
-      });
+      }
 
       const byId = new Map();
       cloudClasses.forEach((c) => {
@@ -801,9 +821,7 @@ export default function App() {
       const mergedList = Array.from(byId.values()).sort((a, b) =>
         String(b.id || '').localeCompare(String(a.id || ''))
       );
-      if (mergedList.length > 0) {
-        setClasses(mergedList);
-      }
+      setClasses(mergedList);
     });
 
     const unsubReports = subscribeReportsFromFirestore((cloudReports) => {
@@ -919,7 +937,9 @@ export default function App() {
       isAdminBroadcast = false,
       relatedPostId = null,
       relatedCommentId = null,
-      relatedUserId = null
+      relatedUserId = null,
+      relatedClassId = null,
+      relatedClassCode = null
     }) => {
       const entry = {
         id: 'noti_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -931,6 +951,8 @@ export default function App() {
         relatedPostId,
         relatedCommentId,
         relatedUserId,
+        relatedClassId,
+        relatedClassCode,
         readBy: [],
         createdAt: new Date().toISOString()
       };
@@ -1265,6 +1287,51 @@ export default function App() {
         setDockChatPeerId(noti.relatedUserId);
         setDockPanel('chat');
       } else if (
+        noti.type === 'classroom_access_request' ||
+        noti.type === 'classroom_access_result' ||
+        /yêu cầu xin cấp quyền vào phòng học|quyền vào phòng học/i.test(String(noti.detail || ''))
+      ) {
+        let matchedClass = null;
+        const safeClasses = Array.isArray(classes) ? classes : [];
+        const safeUsers = Array.isArray(users) ? users : [];
+        if (noti.relatedClassId) {
+          matchedClass = safeClasses.find((c) => c && c.id === noti.relatedClassId) || null;
+        }
+        if (!matchedClass && noti.detail) {
+          const parenMatch = String(noti.detail).match(/phòng học\s*\((.+)\)\s*\.?\s*$/i);
+          const rawLabel = (parenMatch ? parenMatch[1] : '').trim().normalize('NFC').toLowerCase();
+          if (rawLabel) {
+            matchedClass =
+              safeClasses.find((c) => {
+                const code = String(c.code || '').trim().normalize('NFC').toLowerCase();
+                const title = String(c.title || '').trim().normalize('NFC').toLowerCase();
+                const combined = `${code} - ${title}`.trim();
+                return (
+                  rawLabel === code ||
+                  rawLabel === combined ||
+                  rawLabel.startsWith(`${code} -`) ||
+                  (code && rawLabel.includes(code))
+                );
+              }) || null;
+          }
+        }
+        if (!matchedClass && noti.relatedUserId) {
+          const reqUser = safeUsers.find((u) => u && u.id === noti.relatedUserId);
+          const fallbackClassId =
+            reqUser?.classroomAccessRequest?.classId || reqUser?.approvedClassroomId || '';
+          if (fallbackClassId) {
+            matchedClass = safeClasses.find((c) => c && c.id === fallbackClassId) || null;
+          }
+        }
+
+        setClassesFocusTarget({
+          classId: matchedClass?.id || noti.relatedClassId || '',
+          category: matchedClass ? inferClassCategory(matchedClass) : '',
+          requesterId: noti.relatedUserId || '',
+          nonce: Date.now()
+        });
+        setActiveTab('classes');
+      } else if (
         noti.type === 'vault_request' ||
         noti.type === 'vault_request_result' ||
         /quyền truy cập đầy đủ|kho tài liệu/i.test(String(noti.detail || ''))
@@ -1284,7 +1351,7 @@ export default function App() {
         }
       }
     },
-    [handleMarkOneNotificationRead]
+    [handleMarkOneNotificationRead, classes, users]
   );
 
   const getFriendRelationWith = useCallback(
@@ -1328,6 +1395,15 @@ export default function App() {
       );
       syncUserPresence(uid, true);
       saveAuthSession(uid, rememberMe);
+      setDockPanel(null);
+      setDockChatPeerId(null);
+      setFriendsModalState({ open: false, chatUserId: null });
+      setProfileUser(null);
+      setReportContext(null);
+      setFeedFocusTarget(null);
+      setClassesFocusTarget(null);
+      setHighlightedNotificationId(null);
+      setLiveAlerts([]);
       setCurrentUserId(uid);
       setShowAuthModal(false);
 
@@ -1382,6 +1458,20 @@ export default function App() {
     }
     clearAuthSession();
     setCurrentUserId(null);
+    setDockPanel(null);
+    setDockChatPeerId(null);
+    setFriendsModalState({ open: false, chatUserId: null });
+    setProfileUser(null);
+    setReportContext(null);
+    setSettingsModalState({ open: false, section: 'theme' });
+    setShowNotificationsModal(false);
+    setTeamsModalClass(null);
+    setFeedFocusTarget(null);
+    setClassesFocusTarget(null);
+    setWelfareTrack(null);
+    setLessonsForcedSubTab(null);
+    setHighlightedNotificationId(null);
+    setLiveAlerts([]);
     setShowLogoutConfirm(false);
     setShowAuthModal(false);
     setActiveTab('feed');
@@ -1406,7 +1496,7 @@ export default function App() {
     setUsers(remainingUsers);
     try {
       const slimUsers = remainingUsers.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u));
-      localStorage.setItem('nt_users_v8', JSON.stringify(slimUsers));
+      saveLocalState('nt_users_v8', slimUsers);
     } catch {}
 
     setPosts((prev) =>
@@ -2210,62 +2300,128 @@ export default function App() {
     [currentUser, showToast, t.common.delete]
   );
 
-  // Giáo viên thiện nguyện xin "Cấp quyền vào phòng học" từ Phó Super Admin và Super Admin
-  const handleRequestClassroomAccess = useCallback(() => {
-    if (!currentUser || currentUser.memberType !== 'teacher') return;
-    const reqObj = { status: 'pending', requestedAt: Date.now() };
-    setUsers((prev) =>
-      prev.map((u) => (u.id === currentUser.id ? { ...u, classroomAccessRequest: reqObj } : u))
-    );
-    updateUserInFirestore(
-      currentUser.id,
-      { classroomAccessRequest: reqObj },
-      { ...currentUser, classroomAccessRequest: reqObj }
-    );
-    users
-      .filter((u) => isSuperOrDeputy(u.systemRole))
-      .forEach((adminUser) => {
-        pushNotification({
-          targetUserId: adminUser.id,
-          type: 'classroom_access_request',
-          detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu xin cấp quyền vào phòng học.`,
-          isAdminBroadcast: false,
-          relatedUserId: currentUser.id
-        });
-      });
-    showToast('✓ Đã gửi yêu cầu xin cấp quyền vào phòng học tới Phó Super Admin / Super Admin!');
-  }, [currentUser, users, pushNotification, showToast]);
+  // Giáo viên thiện nguyện xin "Cấp quyền vào phòng học" (tối đa 1 lớp trên toàn hệ thống)
+  const handleRequestClassroomAccess = useCallback(
+    async (targetClass = null, previousClass = null) => {
+      if (!currentUser || currentUser.memberType !== 'teacher') return;
 
-  // Chỉ Phó Super Admin và Super Admin có quyền "Cấp quyền vào phòng học" cho Giáo viên thiện nguyện
+      // Nếu trước đó giáo viên đã được cấp quyền / ở trong một lớp cũ -> xoá khỏi lớp cũ trước
+      if (previousClass && previousClass.id) {
+        const updatedClasses = classes.map((c) => {
+          if (c.id !== previousClass.id) return c;
+          const nextTeachers = (c.teacherIds || []).filter((id) => id !== currentUser.id);
+          return { ...c, teacherIds: nextTeachers };
+        });
+        setClasses(updatedClasses);
+        const changedOld = updatedClasses.find((c) => c.id === previousClass.id);
+        if (changedOld) {
+          await saveClassToFirestore(changedOld);
+        }
+      }
+
+      const reqObj = {
+        status: 'pending',
+        classId: targetClass?.id || '',
+        classCode: targetClass?.code || '',
+        classTitle: targetClass?.title || '',
+        requestedAt: Date.now()
+      };
+
+      const userPatch = {
+        classroomAccessApproved: false,
+        approvedClassroomId: '',
+        approvedClassroomName: '',
+        classroomAccessRequest: reqObj
+      };
+
+      setUsers((prev) =>
+        prev.map((u) => (u.id === currentUser.id ? { ...u, ...userPatch } : u))
+      );
+      await updateUserInFirestore(currentUser.id, userPatch, { ...currentUser, ...userPatch });
+
+      const classLabel = targetClass ? ` (${targetClass.code} - ${targetClass.title})` : '';
+      users
+        .filter((u) => isSuperOrDeputy(u.systemRole))
+        .forEach((adminUser) => {
+          pushNotification({
+            targetUserId: adminUser.id,
+            type: 'classroom_access_request',
+            detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu xin cấp quyền vào phòng học${classLabel}.`,
+            isAdminBroadcast: false,
+            relatedUserId: currentUser.id,
+            relatedClassId: targetClass?.id || '',
+            relatedClassCode: targetClass?.code || ''
+          });
+        });
+      showToast('✓ Đã gửi yêu cầu chờ Admin duyệt');
+    },
+    [currentUser, classes, users, pushNotification, showToast]
+  );
+
+  // Chỉ Phó Super Admin và Super Admin có quyền "Cấp quyền vào phòng học" cho Giáo viên thiện nguyện (tối đa 1 lớp)
   const handleToggleClassroomAccess = useCallback(
-    (targetUid) => {
+    async (targetUid) => {
       if (!currentUser) return;
       const effectiveRole = getEffectiveSystemRole(currentUser);
       if (!isSuperOrDeputy(effectiveRole)) return;
       const target = users.find((u) => u.id === targetUid);
       if (!target) return;
+
       const nextApproved = !target.classroomAccessApproved;
+      const requestedClassId = target.classroomAccessRequest?.classId || target.approvedClassroomId || '';
+      const targetClassObj = requestedClassId ? classes.find((c) => c.id === requestedClassId) : null;
+
       const nextReq = nextApproved
-        ? { status: 'approved', reviewedAt: Date.now(), reviewedBy: currentUser.name }
+        ? {
+            status: 'approved',
+            classId: targetClassObj?.id || requestedClassId,
+            classCode: targetClassObj?.code || target.classroomAccessRequest?.classCode || '',
+            classTitle: targetClassObj?.title || target.classroomAccessRequest?.classTitle || '',
+            reviewedAt: Date.now(),
+            reviewedBy: currentUser.name
+          }
         : null;
+
+      const userPatch = {
+        classroomAccessApproved: nextApproved,
+        approvedClassroomId: nextApproved ? (targetClassObj?.id || requestedClassId) : '',
+        approvedClassroomName: nextApproved
+          ? (targetClassObj ? `${targetClassObj.code} - ${targetClassObj.title}` : (target.classroomAccessRequest?.classTitle || ''))
+          : '',
+        classroomAccessRequest: nextReq
+      };
+
       setUsers((prev) =>
-        prev.map((u) =>
-          u.id === targetUid
-            ? { ...u, classroomAccessApproved: nextApproved, classroomAccessRequest: nextReq }
-            : u
-        )
+        prev.map((u) => (u.id === targetUid ? { ...u, ...userPatch } : u))
       );
-      updateUserInFirestore(
-        targetUid,
-        { classroomAccessApproved: nextApproved, classroomAccessRequest: nextReq },
-        { ...target, classroomAccessApproved: nextApproved, classroomAccessRequest: nextReq }
-      );
+      await updateUserInFirestore(targetUid, userPatch, { ...target, ...userPatch });
+
+      // Đồng bộ danh sách giáo viên của lớp học (đảm bảo giáo viên chỉ thuộc duy nhất 1 lớp được duyệt)
+      if (targetClassObj) {
+        const syncedClasses = classes.map((c) => {
+          const filteredTeachers = (c.teacherIds || []).filter((id) => id !== targetUid);
+          if (nextApproved && c.id === targetClassObj.id) {
+            return { ...c, teacherIds: [...filteredTeachers, targetUid] };
+          }
+          if (!nextApproved && c.id === targetClassObj.id) {
+            return { ...c, teacherIds: filteredTeachers };
+          }
+          return { ...c, teacherIds: filteredTeachers };
+        });
+        setClasses(syncedClasses);
+        await Promise.allSettled(
+          syncedClasses.map((c) => saveClassToFirestore(c))
+        );
+      }
+
       if (nextApproved) {
         pushNotification({
           targetUserId: targetUid,
           type: 'classroom_access_result',
           detail: `Yêu cầu quyền vào phòng học của bạn đã được ${currentUser.name} phê duyệt!`,
-          isAdminBroadcast: false
+          isAdminBroadcast: false,
+          relatedClassId: targetClassObj?.id || requestedClassId || '',
+          relatedClassCode: targetClassObj?.code || ''
         });
       }
       showToast(
@@ -2274,7 +2430,7 @@ export default function App() {
           : `Đã thu hồi quyền vào phòng học của ${target.name}.`
       );
     },
-    [currentUser, users, pushNotification, showToast]
+    [currentUser, users, classes, pushNotification, showToast]
   );
 
   const handleToggleClassMember = useCallback(
@@ -2851,6 +3007,7 @@ export default function App() {
   if (!currentUser) {
     return (
       <>
+        <UiDomTranslator lang={lang} />
         <PullToRefresh />
         <InAppBrowserBanner t={t} />
         <AppUpdateOverlay
@@ -3119,9 +3276,11 @@ export default function App() {
               classes={classes}
               users={users}
               currentUser={currentUser}
+              focusTarget={classesFocusTarget}
               onSelectTeamsClass={setTeamsModalClass}
               onUpdateClass={handleUpdateClass}
               onRequestClassroomAccess={handleRequestClassroomAccess}
+              onToggleClassroomAccess={handleToggleClassroomAccess}
               onViewProfile={setProfileUser}
             />
           )}

@@ -253,7 +253,7 @@ const PostCard = memo(function PostCard({
       </div>
 
       {post.content && (
-        <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-line break-words">
+        <p data-no-auto-translate="true" className="text-sm text-slate-800 leading-relaxed whitespace-pre-line break-words">
           {post.content}
         </p>
       )}
@@ -371,7 +371,7 @@ const PostCard = memo(function PostCard({
             >
               {c.author}:
             </button>
-            <span className="text-slate-700 break-words">{c.text}</span>
+            <span data-no-auto-translate="true" className="text-slate-700 break-words">{c.text}</span>
           </div>
         ))}
         <div className="flex items-center gap-2 pt-1">

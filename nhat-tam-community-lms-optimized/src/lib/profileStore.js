@@ -8,6 +8,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
+import { getEnvCollection, getEnvDbName, getEnvStorageKey } from './envNamespace';
 
 const IDB_NAME = 'nhat_tam_profiles_db_v1';
 const IDB_STORE = 'profiles';
@@ -20,7 +21,7 @@ function openProfileDb() {
       reject(new Error('IndexedDB unavailable'));
       return;
     }
-    const req = indexedDB.open(IDB_NAME, 1);
+    const req = indexedDB.open(getEnvDbName(IDB_NAME), 1);
     req.onupgradeneeded = () => {
       const database = req.result;
       if (!database.objectStoreNames.contains(IDB_STORE)) {
@@ -74,7 +75,7 @@ export async function loadAllProfilesFromIndexedDb() {
 // ===================== LAYER 2: LOCALSTORAGE SYNC CACHE =====================
 export function loadProfileMapFromLocal() {
   try {
-    const raw = localStorage.getItem(LS_PROFILE_MAP_KEY);
+    const raw = localStorage.getItem(getEnvStorageKey(LS_PROFILE_MAP_KEY));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -88,10 +89,10 @@ export function saveProfileToLocalMap(record) {
   try {
     const map = loadProfileMapFromLocal();
     map[record.userId] = record;
-    localStorage.setItem(LS_PROFILE_MAP_KEY, JSON.stringify(map));
+    localStorage.setItem(getEnvStorageKey(LS_PROFILE_MAP_KEY), JSON.stringify(map));
   } catch {
     try {
-      localStorage.setItem(LS_PROFILE_MAP_KEY, JSON.stringify({ [record.userId]: record }));
+      localStorage.setItem(getEnvStorageKey(LS_PROFILE_MAP_KEY), JSON.stringify({ [record.userId]: record }));
     } catch {}
   }
 }
@@ -147,7 +148,7 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
   // 2a. Ghi vào `users/{userId}` kèm đầy đủ định danh
   try {
     await setDoc(
-      doc(db, 'users', fullUser.id),
+      doc(db, getEnvCollection('users'), fullUser.id),
       {
         ...fullUser,
         name: cleanName,
@@ -170,7 +171,7 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
   // 2b. Ghi vào collection chuyên biệt `profiles/{userId}`
   try {
     await setDoc(
-      doc(db, 'profiles', fullUser.id),
+      doc(db, getEnvCollection('profiles'), fullUser.id),
       {
         userId: fullUser.id,
         username: fullUser.username || '',
@@ -202,7 +203,7 @@ export async function persistProfilePermanently(fullUser, profilePatch) {
 // Lắng nghe thông tin hồ sơ đã lưu của tất cả user theo thời gian thực
 export function subscribeProfilesFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'profiles'), limit(500));
+  const q = query(collection(db, getEnvCollection('profiles')), limit(500));
   return onSnapshot(
     q,
     (snap) => {

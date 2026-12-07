@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.19';
+export const APP_VERSION = 'Ver.sw01.23';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -197,7 +197,7 @@ export function isValidGroupName(name) {
   return GROUP_NAME_VALID_REGEX.test(cleaned);
 }
 
-// 8 danh mục con trong Quản lý lớp học
+// Danh mục con trong Quản lý lớp học & Tab Lớp học
 export const CLASS_CATEGORIES = [
   { id: 'N5', label: 'Lớp N5', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   { id: 'N4', label: 'Lớp N4', badgeClass: 'bg-teal-50 text-teal-700 border-teal-200' },
@@ -205,6 +205,7 @@ export const CLASS_CATEGORIES = [
   { id: 'N2', label: 'Lớp N2', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
   { id: 'N1', label: 'Lớp N1', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
   { id: 'KAIGO', label: 'Lớp 介護', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { id: 'SELF_STUDY', label: 'Lớp Tự học', badgeClass: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
   { id: 'ENGLISH', label: 'Lớp tiếng Anh', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
   { id: 'CHINESE', label: 'Lớp tiếng Trung', badgeClass: 'bg-red-50 text-red-700 border-red-200' }
 ];
@@ -216,6 +217,7 @@ export function inferClassCategory(cls) {
   }
   const text = `${cls.code || ''} ${cls.title || ''}`.toUpperCase();
   if (text.includes('介護') || text.includes('KAIGO')) return 'KAIGO';
+  if (text.includes('TỰ HỌC') || text.includes('SELF STUDY') || text.includes('SELF_STUDY') || text.includes('自習') || text.includes('自学')) return 'SELF_STUDY';
   if (text.includes('TIẾNG ANH') || text.includes('ENGLISH') || text.includes('TOEIC') || text.includes('IELTS')) return 'ENGLISH';
   if (text.includes('TIẾNG TRUNG') || text.includes('HSK') || text.includes('CHINESE') || text.includes('中文')) return 'CHINESE';
   if (text.includes('N5')) return 'N5';

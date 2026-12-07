@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { isIosDevice, isAndroidDevice } from './deviceNotifications';
+import { getEnvCollection } from './envNamespace';
 
 export function detectDeviceOs() {
   if (isIosDevice()) return 'iOS';
@@ -32,7 +33,7 @@ export async function saveUserToFirestore(user) {
   if (!isFirebaseConfigured || !db || !user?.id) return false;
   try {
     await setDoc(
-      doc(db, 'users', user.id),
+      doc(db, getEnvCollection('users'), user.id),
       { ...user, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -56,7 +57,7 @@ export async function updateUserInFirestore(userId, patch, fullUserSnapshot = nu
         }
       : {};
     await setDoc(
-      doc(db, 'users', userId),
+      doc(db, getEnvCollection('users'), userId),
       { ...identityFields, ...patch, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -72,7 +73,7 @@ export async function syncUserPresence(userId, isOnline) {
   try {
     const nowMs = Date.now();
     await setDoc(
-      doc(db, 'users', userId),
+      doc(db, getEnvCollection('users'), userId),
       {
         isOnline: Boolean(isOnline),
         lastSeenAt: nowMs,
@@ -91,9 +92,9 @@ export async function deleteUserFromFirestore(userId) {
   if (!isFirebaseConfigured || !db || !userId) return false;
   try {
     await Promise.allSettled([
-      deleteDoc(doc(db, 'users', userId)),
-      deleteDoc(doc(db, 'profiles', userId)),
-      deleteDoc(doc(db, 'avatars', userId))
+      deleteDoc(doc(db, getEnvCollection('users'), userId)),
+      deleteDoc(doc(db, getEnvCollection('profiles'), userId)),
+      deleteDoc(doc(db, getEnvCollection('avatars'), userId))
     ]);
     return true;
   } catch (err) {
@@ -104,7 +105,7 @@ export async function deleteUserFromFirestore(userId) {
 
 export function subscribeUsersFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'users'), limit(500));
+  const q = query(collection(db, getEnvCollection('users')), limit(500));
   return onSnapshot(
     q,
     (snap) => {
@@ -119,7 +120,7 @@ export function subscribeUsersFromFirestore(callback) {
 export async function saveFriendRequestToFirestore(fr) {
   if (!isFirebaseConfigured || !db || !fr?.id) return;
   try {
-    await setDoc(doc(db, 'friendRequests', fr.id), fr, { merge: true });
+    await setDoc(doc(db, getEnvCollection('friendRequests'), fr.id), fr, { merge: true });
   } catch (err) {
     console.error('[Sync] saveFriendRequest:', err);
   }
@@ -128,7 +129,7 @@ export async function saveFriendRequestToFirestore(fr) {
 export async function deleteFriendRequestFromFirestore(frId) {
   if (!isFirebaseConfigured || !db || !frId) return;
   try {
-    await deleteDoc(doc(db, 'friendRequests', frId));
+    await deleteDoc(doc(db, getEnvCollection('friendRequests'), frId));
   } catch (err) {
     console.error('[Sync] deleteFriendRequest:', err);
   }
@@ -136,7 +137,7 @@ export async function deleteFriendRequestFromFirestore(frId) {
 
 export function subscribeFriendRequestsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'friendRequests'), limit(500));
+  const q = query(collection(db, getEnvCollection('friendRequests')), limit(500));
   return onSnapshot(
     q,
     (snap) => {
@@ -151,7 +152,7 @@ export function subscribeFriendRequestsFromFirestore(callback) {
 export async function saveChatMessageToFirestore(msg) {
   if (!isFirebaseConfigured || !db || !msg?.id) return;
   try {
-    await setDoc(doc(db, 'chats', msg.id), { ...msg, ts: Date.now() });
+    await setDoc(doc(db, getEnvCollection('chats'), msg.id), { ...msg, ts: Date.now() });
   } catch (err) {
     console.error('[Sync] saveChatMessage:', err);
   }
@@ -162,7 +163,7 @@ export async function markChatMessagesReadInFirestore(messageIds) {
   const nowMs = Date.now();
   await Promise.allSettled(
     messageIds.map((msgId) =>
-      updateDoc(doc(db, 'chats', msgId), {
+      updateDoc(doc(db, getEnvCollection('chats'), msgId), {
         readByReceiver: true,
         readAt: nowMs
       })
@@ -172,7 +173,7 @@ export async function markChatMessagesReadInFirestore(messageIds) {
 
 export function subscribeChatMessagesFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'chats'), orderBy('ts', 'asc'), limit(300));
+  const q = query(collection(db, getEnvCollection('chats')), orderBy('ts', 'asc'), limit(300));
   return onSnapshot(
     q,
     (snap) => {
@@ -188,7 +189,7 @@ export async function saveGroupToFirestore(group) {
   if (!isFirebaseConfigured || !db || !group?.id) return;
   try {
     await setDoc(
-      doc(db, 'groups', group.id),
+      doc(db, getEnvCollection('groups'), group.id),
       { ...group, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -200,7 +201,7 @@ export async function saveGroupToFirestore(group) {
 export async function deleteGroupFromFirestore(groupId) {
   if (!isFirebaseConfigured || !db || !groupId) return;
   try {
-    await deleteDoc(doc(db, 'groups', groupId));
+    await deleteDoc(doc(db, getEnvCollection('groups'), groupId));
   } catch (err) {
     console.error('[Sync] deleteGroup:', err);
   }
@@ -209,7 +210,7 @@ export async function deleteGroupFromFirestore(groupId) {
 export async function addGroupMessageToFirestore(groupId, message) {
   if (!isFirebaseConfigured || !db || !groupId || !message) return;
   try {
-    await updateDoc(doc(db, 'groups', groupId), {
+    await updateDoc(doc(db, getEnvCollection('groups'), groupId), {
       messages: arrayUnion(message),
       updatedAt: serverTimestamp()
     });
@@ -220,7 +221,7 @@ export async function addGroupMessageToFirestore(groupId, message) {
 
 export function subscribeGroupsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'groups'), limit(100));
+  const q = query(collection(db, getEnvCollection('groups')), limit(100));
   return onSnapshot(
     q,
     (snap) => {
@@ -235,7 +236,7 @@ export function subscribeGroupsFromFirestore(callback) {
 export async function saveNotificationToFirestore(noti) {
   if (!isFirebaseConfigured || !db || !noti?.id) return;
   try {
-    await setDoc(doc(db, 'notifications', noti.id), { ...noti, ts: Date.now() });
+    await setDoc(doc(db, getEnvCollection('notifications'), noti.id), { ...noti, ts: Date.now() });
   } catch (err) {
     console.error('[Sync] saveNotification:', err);
   }
@@ -244,7 +245,7 @@ export async function saveNotificationToFirestore(noti) {
 export async function markNotificationReadInFirestore(notiId, userId) {
   if (!isFirebaseConfigured || !db || !notiId || !userId) return;
   try {
-    await updateDoc(doc(db, 'notifications', notiId), {
+    await updateDoc(doc(db, getEnvCollection('notifications'), notiId), {
       readBy: arrayUnion(userId)
     });
   } catch {
@@ -254,7 +255,7 @@ export async function markNotificationReadInFirestore(notiId, userId) {
 
 export function subscribeNotificationsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'notifications'), orderBy('ts', 'desc'), limit(80));
+  const q = query(collection(db, getEnvCollection('notifications')), orderBy('ts', 'desc'), limit(80));
   return onSnapshot(
     q,
     (snap) => {
@@ -270,7 +271,7 @@ export async function saveUserQuizProgressToFirestore(userId, progressByCollecti
   if (!isFirebaseConfigured || !db || !userId) return;
   try {
     await setDoc(
-      doc(db, 'quizProgress', userId),
+      doc(db, getEnvCollection('quizProgress'), userId),
       { collections: progressByCollection || {}, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -281,7 +282,7 @@ export async function saveUserQuizProgressToFirestore(userId, progressByCollecti
 
 export function subscribeQuizProgressFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'quizProgress'), limit(500));
+  const q = query(collection(db, getEnvCollection('quizProgress')), limit(500));
   return onSnapshot(
     q,
     (snap) => {
@@ -301,7 +302,7 @@ export async function saveSupportRequestToFirestore(reqItem) {
   if (!isFirebaseConfigured || !db || !reqItem?.id) return false;
   try {
     await setDoc(
-      doc(db, 'supportRequests', reqItem.id),
+      doc(db, getEnvCollection('supportRequests'), reqItem.id),
       { ...reqItem, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -316,7 +317,7 @@ export async function updateSupportRequestInFirestore(reqId, patch) {
   if (!isFirebaseConfigured || !db || !reqId) return false;
   try {
     await setDoc(
-      doc(db, 'supportRequests', reqId),
+      doc(db, getEnvCollection('supportRequests'), reqId),
       { ...patch, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -330,7 +331,7 @@ export async function updateSupportRequestInFirestore(reqId, patch) {
 export async function deleteSupportRequestFromFirestore(reqId) {
   if (!isFirebaseConfigured || !db || !reqId) return false;
   try {
-    await deleteDoc(doc(db, 'supportRequests', reqId));
+    await deleteDoc(doc(db, getEnvCollection('supportRequests'), reqId));
     return true;
   } catch (err) {
     console.error('[Sync] deleteSupportRequest:', err);
@@ -340,7 +341,7 @@ export async function deleteSupportRequestFromFirestore(reqId) {
 
 export function subscribeSupportRequestsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'supportRequests'), orderBy('ts', 'desc'), limit(120));
+  const q = query(collection(db, getEnvCollection('supportRequests')), orderBy('ts', 'desc'), limit(120));
   return onSnapshot(
     q,
     (snap) => {
@@ -356,7 +357,7 @@ export async function saveClassToFirestore(clsItem) {
   if (!isFirebaseConfigured || !db || !clsItem?.id) return false;
   try {
     await setDoc(
-      doc(db, 'classes', clsItem.id),
+      doc(db, getEnvCollection('classes'), clsItem.id),
       { ...clsItem, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -370,7 +371,7 @@ export async function saveClassToFirestore(clsItem) {
 export async function deleteClassFromFirestore(classId) {
   if (!isFirebaseConfigured || !db || !classId) return false;
   try {
-    await deleteDoc(doc(db, 'classes', classId));
+    await deleteDoc(doc(db, getEnvCollection('classes'), classId));
     return true;
   } catch (err) {
     console.error('[Sync] deleteClassFromFirestore:', err);
@@ -380,7 +381,7 @@ export async function deleteClassFromFirestore(classId) {
 
 export function subscribeClassesFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'classes'), limit(200));
+  const q = query(collection(db, getEnvCollection('classes')), limit(200));
   return onSnapshot(
     q,
     (snap) => {
@@ -395,7 +396,7 @@ export async function saveReportToFirestore(repItem) {
   if (!isFirebaseConfigured || !db || !repItem?.id) return false;
   try {
     await setDoc(
-      doc(db, 'reports', repItem.id),
+      doc(db, getEnvCollection('reports'), repItem.id),
       { ...repItem, updatedAt: serverTimestamp() },
       { merge: true }
     );
@@ -408,7 +409,7 @@ export async function saveReportToFirestore(repItem) {
 
 export function subscribeReportsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, 'reports'), limit(200));
+  const q = query(collection(db, getEnvCollection('reports')), limit(200));
   return onSnapshot(
     q,
     (snap) => {
