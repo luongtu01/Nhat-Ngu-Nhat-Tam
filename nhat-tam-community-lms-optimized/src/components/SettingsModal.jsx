@@ -52,7 +52,9 @@ export function SettingsModal({
       posts.filter(
         (p) =>
           p.authorId === currentUser.id ||
-          (p.authorUsername && p.authorUsername === currentUser.username)
+          (Boolean(p.authorUsername) &&
+            Boolean(currentUser.username) &&
+            p.authorUsername.toLowerCase() === currentUser.username.toLowerCase())
       ),
     [posts, currentUser]
   );
@@ -596,22 +598,29 @@ export function SettingsModal({
                                   <span>{t.common.edit}</span>
                                 </button>
                                 {confirmDeleteId === post.id ? (
-                                  <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 text-xs">
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-300 rounded-xl px-2 py-1 text-xs"
+                                  >
                                     <button
                                       type="button"
-                                      onClick={() => {
-                                        onDeletePost(post.id);
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        const idToDelete = post.id;
                                         setConfirmDeleteId(null);
+                                        onDeletePost(idToDelete);
                                       }}
-                                      className="font-bold text-rose-700"
+                                      className="px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold"
                                     >
                                       {t.common.delete}
                                     </button>
-                                    <span className="text-slate-300">|</span>
                                     <button
                                       type="button"
-                                      onClick={() => setConfirmDeleteId(null)}
-                                      className="text-slate-500"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setConfirmDeleteId(null);
+                                      }}
+                                      className="px-1.5 py-0.5 rounded-md text-slate-600 hover:bg-rose-100/70 font-semibold"
                                     >
                                       {t.common.cancel}
                                     </button>

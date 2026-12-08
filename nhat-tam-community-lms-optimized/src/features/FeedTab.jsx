@@ -85,7 +85,9 @@ const PostCard = memo(function PostCard({
   const authorOnline = isUserOnlineNow(authorObj);
   const isOwnPost =
     post.authorId === currentUser.id ||
-    (Boolean(post.authorUsername) && post.authorUsername === currentUser.username);
+    (Boolean(post.authorUsername) &&
+      Boolean(currentUser.username) &&
+      post.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
   // Phó Admin, Admin, Phó Super Admin, Super Admin có quyền quản lý / xóa tất cả bài đăng trên Cộng đồng
   const allowDelete = isAnyAdminRole(currentUser.systemRole) || isOwnPost;
   // Chỉ Super Admin, Phó Super Admin và Admin mới có quyền ghim bài đăng lên đầu trang Cộng đồng

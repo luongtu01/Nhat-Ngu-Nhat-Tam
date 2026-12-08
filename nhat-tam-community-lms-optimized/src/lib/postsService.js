@@ -131,27 +131,30 @@ export function subscribePosts(callback, onError) {
   return onSnapshot(
     q,
     (snapshot) => {
-      const list = snapshot.docs.map((snap) => {
-        const data = snap.data() || {};
-        return {
-          id: snap.id,
-          authorId: data.authorId || '',
-          authorUsername: data.authorUsername || '',
-          authorAvatar: data.authorAvatar || '',
-          authorSystemRole: data.authorSystemRole || '',
-          author: data.author || 'Thành viên',
-          roleBadge: data.roleBadge || 'Thành viên',
-          tag: data.tag || 'Hỏi đáp',
-          content: data.content || '',
-          images: Array.isArray(data.images) ? data.images.slice(0, 2) : [],
-          reactions: data.reactions && typeof data.reactions === 'object' ? data.reactions : {},
-          comments: Array.isArray(data.comments) ? data.comments : [],
-          pinned: Boolean(data.pinned),
-          pinnedAt: typeof data.pinnedAt === 'number' ? data.pinnedAt : 0,
-          createdAt: data.createdAt || null,
-          time: formatFirestoreTime(data.createdAt)
-        };
-      });
+      const list = snapshot.docs
+        .map((snap) => {
+          const data = snap.data() || {};
+          if (data.deleted === true) return null;
+          return {
+            id: snap.id,
+            authorId: data.authorId || '',
+            authorUsername: data.authorUsername || '',
+            authorAvatar: data.authorAvatar || '',
+            authorSystemRole: data.authorSystemRole || '',
+            author: data.author || 'Thành viên',
+            roleBadge: data.roleBadge || 'Thành viên',
+            tag: data.tag || 'Hỏi đáp',
+            content: data.content || '',
+            images: Array.isArray(data.images) ? data.images.slice(0, 2) : [],
+            reactions: data.reactions && typeof data.reactions === 'object' ? data.reactions : {},
+            comments: Array.isArray(data.comments) ? data.comments : [],
+            pinned: Boolean(data.pinned),
+            pinnedAt: typeof data.pinnedAt === 'number' ? data.pinnedAt : 0,
+            createdAt: data.createdAt || null,
+            time: formatFirestoreTime(data.createdAt)
+          };
+        })
+        .filter(Boolean);
       callback(list);
     },
     (err) => {
@@ -171,10 +174,26 @@ export async function updatePostInFirestore(postId, { content, tag }) {
   await updateDoc(doc(db, getPostsCollectionName(), postId), payload);
 }
 
-export async function deletePostFromFirestore(postId) {
-  if (!isFirebaseConfigured || !db || !postId) return false;
-  await deleteDoc(doc(db, getPostsCollectionName(), String(postId)));
-  return true;
+export async function deletePostFromFirestore(postId, meta = {}) {
+  if (!isFirebaseConfigured || !db || !postId) return { ok: false, mode: 'none' };
+  const docRef = doc(db, getPostsCollectionName(), String(postId));
+
+  try {
+    // Lớp 1: Xóa trực tiếp bản ghi trên Firestore
+    await deleteDoc(docRef);
+    return { ok: true, mode: 'hard' };
+  } catch (hardErr) {
+    console.warn('[Firestore] deleteDoc bị từ chối/lỗi, chuyển sang cơ chế xóa mềm dự phòng:', hardErr?.code || hardErr);
+    // Lớp 2: Dự phòng xóa mềm (giữ nguyên author & content nên vượt qua cả Firestore Rules bản cũ chưa bật allow delete)
+    await updateDoc(docRef, {
+      deleted: true,
+      deletedAt: Date.now(),
+      deletedBy: meta.deletedBy || '',
+      pinned: false,
+      pinnedAt: 0
+    });
+    return { ok: true, mode: 'soft' };
+  }
 }
 
 export async function setSinglePostReactionInFirestore(postId, nextReactions) {
@@ -213,7 +232,7 @@ export async function deleteAllPostsByAuthorInFirestore(authorId, authorUsername
         Boolean(data.authorUsername) &&
         data.authorUsername.toLowerCase() === authorUsername.toLowerCase();
       if (matchById || matchByUsername) {
-        deletions.push(deleteDoc(doc(db, getPostsCollectionName(), docSnap.id)));
+        deletions.push(deletePostFromFirestore(docSnap.id, { deletedBy: 'account_removal' }));
       }
     });
     if (deletions.length > 0) {

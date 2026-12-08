@@ -365,7 +365,13 @@ export default function App() {
   ]);
 
   const seenPostIdsRef = useRef(new Set());
-  const deletedPostIdsRef = useRef(new Set());
+  const deletedPostIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState('nt_deleted_posts_v25', []))
+        ? loadLocalState('nt_deleted_posts_v25', [])
+        : []
+    )
+  );
   const postsRef = useRef(posts);
   postsRef.current = posts;
   const firstSnapshotRef = useRef(true);
@@ -2028,22 +2034,32 @@ export default function App() {
 
       // Xóa ngay lập tức trên giao diện (Optimistic UI) và ghi nhận ID đã xóa để không bị snapshot cũ hoàn tác
       deletedPostIdsRef.current.add(postId);
+      saveLocalState(
+        'nt_deleted_posts_v25',
+        Array.from(deletedPostIdsRef.current).slice(-120)
+      );
       setPosts((prev) => prev.filter((p) => p.id !== postId));
 
       if (isFirebaseConfigured) {
         try {
-          await deletePostFromFirestore(postId);
+          await deletePostFromFirestore(postId, {
+            deletedBy: currentUser.username || currentUser.id
+          });
           showToast('✓ ' + t.common.delete);
         } catch (err) {
           console.error('[Firestore] deletePost:', err);
           deletedPostIdsRef.current.delete(postId);
+          saveLocalState(
+            'nt_deleted_posts_v25',
+            Array.from(deletedPostIdsRef.current).slice(-120)
+          );
           if (target) {
             setPosts((prev) => (prev.some((p) => p.id === postId) ? prev : [target, ...prev]));
           }
           showToast(
             err?.code === 'permission-denied'
-              ? 'Không thể xóa bài đăng do chưa cập nhật Firestore Rules.'
-              : 'Lỗi kết nối khi xóa bài đăng. Vui lòng thử lại.'
+              ? 'Không thể xóa bài đăng: cần Publish lại firestore.rules trên Firebase Console.'
+              : `Lỗi xóa bài đăng (${err?.code || 'network'}). Vui lòng thử lại.`
           );
         }
         return;
