@@ -23,7 +23,7 @@ import {
   clearAuthSession, hashPassword, loadAuthSession, loadLocalState,
   saveAuthSession, saveLocalState
 } from './lib/storage';
-import { isFirebaseConfigured } from './lib/firebase';
+import { isFirebaseConfigured, firebaseIsolationWarning } from './lib/firebase';
 import {
   loadAllAvatarsFromIndexedDb,
   loadAvatarMapFromLocal,
@@ -3390,6 +3390,12 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+        {firebaseIsolationWarning && canSeeAdminTab && (
+          <div className="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5 shadow-2xs leading-relaxed">
+            <span className="text-base leading-none shrink-0" aria-hidden="true">🛡️</span>
+            <p>{firebaseIsolationWarning}</p>
+          </div>
+        )}
         <Suspense fallback={<TabLoadingFallback label={t.common.loading} />}>
           {activeTab === 'about' && (
             <div className="space-y-3">

@@ -1,17 +1,10 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.26`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.27`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.26`
-1. **Khắc phục triệt để lỗi đăng bài viết mới không tải được trên tab Cộng đồng & Đồng bộ 1 mã nguồn duy nhất cho cả bản Test và bản Chính thức:**
-   - Gỡ bỏ hoàn toàn việc nhúng ảnh đại diện base64 nặng vào từng bài viết Firestore (tránh vượt giới hạn 1MB và tăng tốc độ tải trên 4G/5G), chèn hiển thị tức thì (0ms) ngay sau khi đăng bài, bổ sung cơ chế truy vấn dự phòng và nút **Tải lại bảng tin** khi mất mạng.
-   - Hợp nhất 100% mã nguồn và cấu trúc collection (`users`, `posts`, `classes`, `documentVault`...) giữa bản Test và bản Chính thức; việc tách dữ liệu giữa 2 máy chủ & 2 tên miền thực hiện sạch sẽ qua Biến môi trường `VITE_FIREBASE_*` trên từng tài khoản Vercel.
-2. **Giao diện xác nhận khi Ghim / Bỏ ghim bài viết:**
-   - Hiển thị hộp thoại xác nhận kèm xem trước tác giả, chủ đề và nội dung bài đăng mỗi khi quản trị viên nhấn ghim (`📌`) hoặc bỏ ghim bài viết trên Cộng đồng.
-3. **Phân trang / Tải thêm (Pagination & Load More) tối ưu tốc độ trên mạng di động:**
-   - **Bảng tin Cộng đồng:** tải ban đầu 20 bài mới nhất + nút **Tải thêm bài viết cũ hơn (+20)** bằng cursor Firestore (`startAfter`).
-   - **Kho tài liệu:** tải theo trang 25 tệp từ Firestore và hiển thị 15 tệp/lượt + nút **Tải thêm tài liệu**.
-   - **Quản trị User:** nâng giới hạn đồng bộ lên 2.000 tài khoản, phân trang mượt mà trên lưới 7 cột (+20/cột), thư mục Danh sách tài khoản (+25/lượt) và danh sách kiểm duyệt bài viết (+15/lượt).
-4. **Xuất báo cáo tổng hợp nâng cao (Excel `.xlsx` & CSV `.csv`) phục vụ tổng kết cuối khóa:**
-   - Tự động ghi nhận ngày chuyên cần (`attendanceDays` theo JST) và đồng bộ kết quả luyện đề (JLPT / 介護 / 社会) toàn hệ thống.
-   - Bổ sung bộ lọc báo cáo theo **Khóa học**, **Danh mục lớp**, **Từng lớp cụ thể**, **Đối tượng** và **Mức độ luyện đề / chuyên cần**, hỗ trợ xuất **Excel 5 trang tính** và **CSV chuẩn UTF-8 BOM**.
+## Cập nhật trong phiên bản `Ver.sw01.27`
+1. **Chốt chặn bảo vệ dữ liệu bản Chính thức (`nhattam.congdong.org`) khỏi mọi rò rỉ từ máy chủ Test (`src/lib/firebase.js`):**
+   - Khóa cấu hình mặc định `nhat-ngu-nhat-tam` chỉ hoạt động trên tên miền chính thức **`nhattam.congdong.org`**.
+   - Trên mọi tên miền Test / Preview (`*.vercel.app`, `localhost`, tên miền phụ), hệ thống yêu cầu một dự án Firebase riêng (`VITE_FIREBASE_PROJECT_ID` khác `nhat-ngu-nhat-tam`). Nếu máy chủ Test chưa khai báo hoặc dán nhầm mã dự án của bản Chính thức, hệ thống tự động ngắt ghi lên đám mây chính thức và hiển thị cảnh báo hướng dẫn cho Quản trị viên.
+2. **Hiển thị trực tiếp Máy chủ & Dự án Firebase đang kết nối trong `Cài đặt → Cập nhật` (`SettingsModal.jsx`)** để dễ dàng đối chiếu độc lập giữa 2 môi trường.
+3. **Kế thừa trọn vẹn toàn bộ tính năng đăng bài 0ms, xác nhận ghim bài, phân trang Cộng đồng / Kho tài liệu / Quản trị User, xuất báo cáo Excel & CSV theo khóa và lớp.**

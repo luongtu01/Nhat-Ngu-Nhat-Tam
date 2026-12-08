@@ -5,6 +5,7 @@ import {
   Smartphone, Users, Video, GraduationCap
 } from 'lucide-react';
 import { APP_VERSION, formatAppVersion, isAnyAdminRole } from '../lib/constants';
+import { activeFirebaseProjectId, firebaseIsolationWarning } from '../lib/firebase';
 import { APP_THEMES, FONT_SIZE_OPTIONS, getThemeById } from '../lib/themes';
 import {
   getOsNotificationSupport, isIosDevice, requestOsNotificationPermission,
@@ -657,12 +658,15 @@ export function SettingsModal({
                 <p className="text-xs text-slate-500 mt-0.5">{st.updateDesc}</p>
               </div>
               <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
+                <div className="space-y-1">
                   <p className="font-bold text-sm text-slate-900">
                     {t.appName} — {formatAppVersion(APP_VERSION)}
                   </p>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500">
                     {hasUpdateAvailable ? t.menu.updateReady : `${t.menu.updateCurrent} ${formatAppVersion(APP_VERSION)}`}
+                  </p>
+                  <p className="text-[11px] text-slate-600 font-mono">
+                    Máy chủ: <strong>{typeof window !== 'undefined' ? window.location.hostname : '-'}</strong> • DB: <strong>{activeFirebaseProjectId}</strong>
                   </p>
                 </div>
                 <button
@@ -675,6 +679,13 @@ export function SettingsModal({
                   <span>{checkingUpdate ? st.checkingBtn : st.checkUpdateBtn}</span>
                 </button>
               </div>
+
+              {firebaseIsolationWarning && (
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5 leading-relaxed">
+                  <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>{firebaseIsolationWarning}</span>
+                </div>
+              )}
             </div>
           )}
           </div>
