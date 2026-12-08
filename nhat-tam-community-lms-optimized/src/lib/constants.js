@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.23';
+export const APP_VERSION = 'Ver.sw01.24';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -118,8 +118,13 @@ export const REPORT_STATUS_META = {
 export const PRIMARY_SUPER_ADMIN_USERNAME = 'luongtu1st';
 
 export function normalizeRole(role) {
-  if (role === 'academic_admin') return SYSTEM_ROLES.ADMIN;
-  if (Object.values(SYSTEM_ROLES).includes(role)) return role;
+  const raw = String(role || '').trim().toLowerCase();
+  if (!raw) return SYSTEM_ROLES.NORMAL_USER;
+  if (raw === 'academic_admin' || raw === 'admin' || raw === 'quản trị viên') return SYSTEM_ROLES.ADMIN;
+  if (raw === 'deputy_admin' || raw === 'phó admin' || raw === 'pho admin') return SYSTEM_ROLES.DEPUTY_ADMIN;
+  if (raw === 'deputy_super_admin' || raw === 'phó super admin' || raw === 'pho super admin') return SYSTEM_ROLES.DEPUTY_SUPER_ADMIN;
+  if (raw === 'super_admin' || raw === 'super admin') return SYSTEM_ROLES.SUPER_ADMIN;
+  if (Object.values(SYSTEM_ROLES).includes(raw)) return raw;
   return SYSTEM_ROLES.NORMAL_USER;
 }
 
@@ -144,7 +149,13 @@ export function isSuperOrDeputy(role) {
 
 // Phó Admin, Admin, Phó Super Admin, Super Admin
 export function isAnyAdminRole(role) {
-  return role !== SYSTEM_ROLES.NORMAL_USER;
+  const normalized = normalizeRole(role);
+  return (
+    normalized === SYSTEM_ROLES.DEPUTY_ADMIN ||
+    normalized === SYSTEM_ROLES.ADMIN ||
+    normalized === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
+    normalized === SYSTEM_ROLES.SUPER_ADMIN
+  );
 }
 
 // Quyền ghim bài đăng lên đầu trang cộng đồng: Super Admin, Phó Super Admin và Admin

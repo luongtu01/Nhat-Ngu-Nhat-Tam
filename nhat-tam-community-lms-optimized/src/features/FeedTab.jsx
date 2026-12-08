@@ -218,22 +218,29 @@ const PostCard = memo(function PostCard({
 
           {allowDelete && (
             confirmDeleteId === post.id ? (
-              <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-0.5">
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-300 rounded-xl px-2.5 py-1 shadow-2xs shrink-0"
+              >
                 <button
                   type="button"
-                  onClick={() => {
-                    onDeletePost(post.id);
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const idToDelete = post.id;
                     setConfirmDeleteId(null);
+                    onDeletePost(idToDelete);
                   }}
-                  className="text-[11px] font-bold text-rose-700 hover:underline"
+                  className="px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition"
                 >
                   {t.common.delete}
                 </button>
-                <span className="text-slate-300">|</span>
                 <button
                   type="button"
-                  onClick={() => setConfirmDeleteId(null)}
-                  className="text-[11px] text-slate-500 hover:text-slate-800"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setConfirmDeleteId(null);
+                  }}
+                  className="px-1.5 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:bg-rose-100/70 transition"
                 >
                   {t.common.cancel}
                 </button>
@@ -241,9 +248,13 @@ const PostCard = memo(function PostCard({
             ) : (
               <button
                 type="button"
-                onClick={() => setConfirmDeleteId(post.id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setConfirmDeleteId(post.id);
+                }}
                 title={t.common.delete}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                aria-label={t.common.delete}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

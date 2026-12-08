@@ -365,6 +365,9 @@ export default function App() {
   ]);
 
   const seenPostIdsRef = useRef(new Set());
+  const deletedPostIdsRef = useRef(new Set());
+  const postsRef = useRef(posts);
+  postsRef.current = posts;
   const firstSnapshotRef = useRef(true);
   const seenChatIdsRef = useRef(new Set());
   const firstChatSnapshotRef = useRef(true);
@@ -1045,10 +1048,11 @@ export default function App() {
             }
           });
         }
-        cloudPosts.forEach((p) => seenPostIdsRef.current.add(p.id));
+        const visibleCloudPosts = cloudPosts.filter((p) => p?.id && !deletedPostIdsRef.current.has(p.id));
+        visibleCloudPosts.forEach((p) => seenPostIdsRef.current.add(p.id));
         firstSnapshotRef.current = false;
 
-        setPosts(cloudPosts);
+        setPosts(visibleCloudPosts);
         setPostsLoading(false);
         setPostsSyncError('');
       },
@@ -2008,13 +2012,23 @@ export default function App() {
 
   const handleDeletePost = useCallback(
     async (postId) => {
-      if (!currentUser) return;
-      const target = posts.find((p) => p.id === postId);
-      if (!target) return;
-      const isOwner =
-        target.authorId === currentUser.id ||
-        (target.authorUsername && target.authorUsername === currentUser.username);
-      if (!isAnyAdminRole(currentUser.systemRole) && !isOwner) return;
+      if (!currentUser || !postId) return;
+      const hasAdminPrivilege = isAnyAdminRole(currentUser.systemRole);
+      const target = (postsRef.current || []).find((p) => p.id === postId);
+
+      if (!hasAdminPrivilege) {
+        if (!target) return;
+        const isOwner =
+          target.authorId === currentUser.id ||
+          (Boolean(target.authorUsername) &&
+            Boolean(currentUser.username) &&
+            target.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
+        if (!isOwner) return;
+      }
+
+      // Xóa ngay lập tức trên giao diện (Optimistic UI) và ghi nhận ID đã xóa để không bị snapshot cũ hoàn tác
+      deletedPostIdsRef.current.add(postId);
+      setPosts((prev) => prev.filter((p) => p.id !== postId));
 
       if (isFirebaseConfigured) {
         try {
@@ -2022,14 +2036,22 @@ export default function App() {
           showToast('✓ ' + t.common.delete);
         } catch (err) {
           console.error('[Firestore] deletePost:', err);
+          deletedPostIdsRef.current.delete(postId);
+          if (target) {
+            setPosts((prev) => (prev.some((p) => p.id === postId) ? prev : [target, ...prev]));
+          }
+          showToast(
+            err?.code === 'permission-denied'
+              ? 'Không thể xóa bài đăng do chưa cập nhật Firestore Rules.'
+              : 'Lỗi kết nối khi xóa bài đăng. Vui lòng thử lại.'
+          );
         }
         return;
       }
 
-      setPosts((prev) => prev.filter((p) => p.id !== postId));
       showToast('✓ ' + t.common.delete);
     },
-    [currentUser, posts, showToast, t.common.delete]
+    [currentUser, showToast, t.common.delete]
   );
 
   // Ghim / bỏ ghim bài đăng lên đầu trang Cộng đồng (chỉ Super Admin, Phó Super Admin và Admin)

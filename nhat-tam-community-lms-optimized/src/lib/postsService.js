@@ -172,8 +172,9 @@ export async function updatePostInFirestore(postId, { content, tag }) {
 }
 
 export async function deletePostFromFirestore(postId) {
-  if (!isFirebaseConfigured || !db) return;
-  await deleteDoc(doc(db, getPostsCollectionName(), postId));
+  if (!isFirebaseConfigured || !db || !postId) return false;
+  await deleteDoc(doc(db, getPostsCollectionName(), String(postId)));
+  return true;
 }
 
 export async function setSinglePostReactionInFirestore(postId, nextReactions) {
