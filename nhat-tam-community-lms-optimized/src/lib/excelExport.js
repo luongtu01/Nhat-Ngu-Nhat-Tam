@@ -1,6 +1,6 @@
 // =============================================================================
-// TRÌNH XUẤT FILE EXCEL (.XLSX) ĐA TRANG TÍNH (OPENXML) — NHẬT NGỮ NHẤT TÂM
-// Tạo trực tiếp tệp .xlsx chuẩn Microsoft Excel / Numbers / Google Sheets
+// TRÌNH XUẤT BÁO CÁO TỔNG HỢP NÂNG CAO (EXCEL .XLSX & CSV UTF-8) — NHẬT NGỮ NHẤT TÂM
+// Hỗ trợ lọc thống kê luyện đề, chuyên cần theo từng Khóa học và từng Lớp phục vụ tổng kết cuối khóa
 // =============================================================================
 
 import {
@@ -24,6 +24,14 @@ function escapeXml(val) {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
 }
 
+function escapeCsvCell(val) {
+  const str = String(val ?? '');
+  if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 function colIndexToLetter(colIdx) {
   let n = colIdx + 1;
   let s = '';
@@ -35,7 +43,6 @@ function colIndexToLetter(colIdx) {
   return s;
 }
 
-// CRC-32 chuẩn cho định dạng tệp ZIP / OOXML (.xlsx)
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i += 1) {
@@ -68,18 +75,17 @@ function buildZipStore(entries) {
       : entry.content;
     const checksum = crc32(dataBytes);
 
-    // Local File Header (30 bytes + filename + data)
     const localHeader = new Uint8Array(30 + nameBytes.length);
     const lhView = new DataView(localHeader.buffer);
-    lhView.setUint32(0, 0x04034b50, true); // signature
-    lhView.setUint16(4, 20, true); // version needed
-    lhView.setUint16(6, 0x0800, true); // UTF-8 flag
-    lhView.setUint16(8, 0, true); // compression: 0 (store)
-    lhView.setUint16(10, 0, true); // mod time
-    lhView.setUint16(12, 0x0021, true); // mod date
+    lhView.setUint32(0, 0x04034b50, true);
+    lhView.setUint16(4, 20, true);
+    lhView.setUint16(6, 0x0800, true);
+    lhView.setUint16(8, 0, true);
+    lhView.setUint16(10, 0, true);
+    lhView.setUint16(12, 0x0021, true);
     lhView.setUint32(14, checksum, true);
-    lhView.setUint32(18, dataBytes.length, true); // compressed size
-    lhView.setUint32(22, dataBytes.length, true); // uncompressed size
+    lhView.setUint32(18, dataBytes.length, true);
+    lhView.setUint32(22, dataBytes.length, true);
     lhView.setUint16(26, nameBytes.length, true);
     lhView.setUint16(28, 0, true);
     localHeader.set(nameBytes, 30);
@@ -104,7 +110,7 @@ function buildZipStore(entries) {
     cdView.setUint32(0, 0x02014b50, true);
     cdView.setUint16(4, 20, true);
     cdView.setUint16(6, 20, true);
-    cdView.setUint16(8, 0x0800, true); // UTF-8
+    cdView.setUint16(8, 0x0800, true);
     cdView.setUint16(10, 0, true);
     cdView.setUint16(12, 0, true);
     cdView.setUint16(14, 0x0021, true);
@@ -197,11 +203,70 @@ function formatDateTimeVi(rawVal) {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+export function extractCourseLabel(cls) {
+  if (!cls) return 'Chưa gắn khóa';
+  if (cls.course && String(cls.course).trim()) {
+    return String(cls.course).trim().normalize('NFC');
+  }
+  const text = `${cls.code || ''} ${cls.title || ''}`.normalize('NFC');
+  const mKhoa = text.match(/kh[oóò]a\s*([0-9]+[a-zA-Z]?)/i);
+  if (mKhoa && mKhoa[1]) {
+    return `Khóa ${mKhoa[1].toUpperCase()}`;
+  }
+  const mShort = text.match(/\bK([0-9]{1,3})\b/i);
+  if (mShort && mShort[1]) {
+    return `Khóa ${mShort[1]}`;
+  }
+  return 'Chưa gắn khóa';
+}
+
+export function getAvailableCourses(classes = []) {
+  const set = new Set();
+  (classes || []).forEach((cls) => {
+    set.add(extractCourseLabel(cls));
+  });
+  return Array.from(set).sort((a, b) => {
+    if (a === 'Chưa gắn khóa') return 1;
+    if (b === 'Chưa gắn khóa') return -1;
+    const na = parseInt(a.replace(/[^0-9]/g, ''), 10);
+    const nb = parseInt(b.replace(/[^0-9]/g, ''), 10);
+    if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return nb - na;
+    return a.localeCompare(b, 'vi');
+  });
+}
+
+function computeAttendanceAndRating({
+  attendanceDaysCount,
+  totalExamsDone,
+  totalQuizScore,
+  userPostsCount
+}) {
+  let attendanceRating = 'Chưa ghi nhận';
+  if (attendanceDaysCount >= 10) attendanceRating = 'Chuyên cần cao';
+  else if (attendanceDaysCount >= 4) attendanceRating = 'Khá đều';
+  else if (attendanceDaysCount >= 1) attendanceRating = 'Ít hoạt động';
+
+  const engagementPoints =
+    attendanceDaysCount * 5 +
+    totalExamsDone * 12 +
+    Math.min(60, Math.floor(totalQuizScore / 10)) +
+    userPostsCount * 3;
+
+  let finalSummaryRating = 'Chưa hoạt động';
+  if (engagementPoints >= 80) finalSummaryRating = 'Xuất sắc';
+  else if (engagementPoints >= 45) finalSummaryRating = 'Tốt';
+  else if (engagementPoints >= 20) finalSummaryRating = 'Khá';
+  else if (engagementPoints >= 5) finalSummaryRating = 'Cần cố gắng';
+
+  return { attendanceRating, finalSummaryRating };
+}
+
 export function buildAccountMasterRecords({
   users = [],
   classes = [],
   posts = [],
   examScores = {},
+  examScoresByUser = {},
   quizProgressByUser = {},
   currentUserId = ''
 }) {
@@ -237,8 +302,15 @@ export function buildAccountMasterRecords({
       ? joinedClasses.map((c) => `${c.code} (${c.title})`).join('; ')
       : 'Chưa xếp lớp';
 
+    const classIds = joinedClasses.map((c) => c.id);
+    const categoryIds = Array.from(new Set(joinedClasses.map((c) => inferClassCategory(c))));
+    const courseLabels = isAssigned
+      ? Array.from(new Set(joinedClasses.map((c) => extractCourseLabel(c))))
+      : [];
+    const courseSummary = courseLabels.length > 0 ? courseLabels.join(', ') : '-';
+
     const classCategoriesSummary = isAssigned
-      ? Array.from(new Set(joinedClasses.map((c) => catLabelMap[inferClassCategory(c)] || inferClassCategory(c)))).join(', ')
+      ? categoryIds.map((cid) => catLabelMap[cid] || cid).join(', ')
       : '-';
 
     const classSchedulesSummary = isAssigned
@@ -252,13 +324,54 @@ export function buildAccountMasterRecords({
     ).length;
 
     const userQuizMap = quizProgressByUser?.[u.id] || {};
-    const totalQuizScore = Object.values(userQuizMap).reduce(
+    const quizEntries = Object.values(userQuizMap);
+    const quizTopicsCount = quizEntries.filter((rec) => (rec?.score || 0) > 0 || (rec?.masteredIds?.length || 0) > 0).length;
+    const quizMasteredCount = quizEntries.reduce(
+      (sum, rec) => sum + (Array.isArray(rec?.masteredIds) ? rec.masteredIds.length : 0),
+      0
+    );
+    const totalQuizScore = quizEntries.reduce(
       (sum, rec) => sum + (typeof rec?.score === 'number' ? rec.score : 0),
       0
     );
 
-    const examsCompletedCount =
-      u.id === currentUserId ? Object.keys(examScores || {}).length : 0;
+    const mergedUserExams = {
+      ...(examScoresByUser?.[u.id] || {}),
+      ...(u.id === currentUserId ? (examScores || {}) : {})
+    };
+    const examEntries = Object.entries(mergedUserExams);
+    const jlptExamsDone = examEntries.filter(([k]) => k.startsWith('jlpt_')).length;
+    const kaigoExamsDone = examEntries.filter(([k]) => k.startsWith('kaigo_')).length;
+    const shakaiExamsDone = examEntries.filter(([k]) => k.startsWith('shakai_')).length;
+    const totalExamsDone = examEntries.length;
+
+    let totalExamPctSum = 0;
+    let validExamPctCount = 0;
+    examEntries.forEach(([, rec]) => {
+      const best = typeof rec?.best === 'number' ? rec.best : 0;
+      const total = typeof rec?.total === 'number' ? rec.total : 0;
+      if (total > 0) {
+        totalExamPctSum += Math.round((best / total) * 100);
+        validExamPctCount += 1;
+      }
+    });
+    const examAvgPercent = validExamPctCount > 0 ? Math.round(totalExamPctSum / validExamPctCount) : 0;
+
+    const uniqueAttendanceDays = Array.isArray(u.attendanceDays)
+      ? Array.from(new Set(u.attendanceDays.filter(Boolean)))
+      : [];
+    const attendanceDaysCount =
+      uniqueAttendanceDays.length > 0
+        ? uniqueAttendanceDays.length
+        : (u.lastLoginAt || u.lastSeenAt ? 1 : 0);
+    const lastActiveLabel = formatDateTimeVi(u.lastLoginAt || u.lastSeenAt) || 'Chưa đăng nhập';
+
+    const { attendanceRating, finalSummaryRating } = computeAttendanceAndRating({
+      attendanceDaysCount,
+      totalExamsDone,
+      totalQuizScore,
+      userPostsCount
+    });
 
     const isAdminOrUp = isAnyAdminRole(u.systemRole);
     const classroomPermLabel = isAdminOrUp
@@ -298,6 +411,10 @@ export function buildAccountMasterRecords({
       teachingClasses,
       studyingClasses,
       joinedClasses,
+      classIds,
+      categoryIds,
+      courseLabels,
+      courseSummary,
       classRoleLabel,
       classNamesSummary,
       classCategoriesSummary,
@@ -308,12 +425,218 @@ export function buildAccountMasterRecords({
       lessonPermLabel,
       vaultPermLabel,
       userPostsCount,
-      examsCompletedCount,
+      quizTopicsCount,
+      quizMasteredCount,
       totalQuizScore,
+      jlptExamsDone,
+      kaigoExamsDone,
+      shakaiExamsDone,
+      examsCompletedCount: totalExamsDone,
+      examAvgPercent,
+      attendanceDaysCount,
+      lastActiveLabel,
+      attendanceRating,
+      finalSummaryRating,
       accountStatusLabel: u.accessStatus === 'revoked' ? 'Đã khóa' : 'Đang hoạt động',
       onlineStatusLabel: isUserOnlineNow(u) ? 'Online' : 'Offline',
       createdAtLabel: formatDateTimeVi(u.createdAt) || '-'
     };
+  });
+}
+
+export function filterAccountRecordsForReport(records = [], filters = {}) {
+  const {
+    course = 'all',
+    category = 'all',
+    classId = 'all',
+    memberScope = 'all',
+    practiceFilter = 'all'
+  } = filters || {};
+
+  return (records || []).filter((rec) => {
+    if (course !== 'all' && !rec.courseLabels.includes(course)) return false;
+    if (category !== 'all' && !rec.categoryIds.includes(category)) return false;
+    if (classId !== 'all' && !rec.classIds.includes(classId)) return false;
+
+    if (memberScope === 'student' && rec.user.memberType !== 'student') return false;
+    if (memberScope === 'teacher' && rec.user.memberType !== 'teacher') return false;
+    if (memberScope === 'assigned' && !rec.isAssigned) return false;
+    if (memberScope === 'unassigned' && rec.isAssigned) return false;
+
+    if (practiceFilter === 'practiced' && rec.examsCompletedCount === 0 && rec.totalQuizScore === 0) return false;
+    if (practiceFilter === 'not_practiced' && (rec.examsCompletedCount > 0 || rec.totalQuizScore > 0)) return false;
+    if (practiceFilter === 'high_attendance' && rec.attendanceDaysCount < 5) return false;
+
+    return true;
+  });
+}
+
+function buildFilterSummaryText(filters = {}, classes = []) {
+  const parts = [];
+  if (filters?.course && filters.course !== 'all') parts.push(`Khóa: ${filters.course}`);
+  if (filters?.category && filters.category !== 'all') {
+    const catObj = CLASS_CATEGORIES.find((c) => c.id === filters.category);
+    parts.push(`Trình độ: ${catObj?.label || filters.category}`);
+  }
+  if (filters?.classId && filters.classId !== 'all') {
+    const clsObj = (classes || []).find((c) => c.id === filters.classId);
+    parts.push(`Lớp: ${clsObj ? `${clsObj.code} - ${clsObj.title}` : filters.classId}`);
+  }
+  if (filters?.memberScope && filters.memberScope !== 'all') {
+    const map = {
+      student: 'Chỉ Học viên',
+      teacher: 'Chỉ Giáo viên thiện nguyện',
+      assigned: 'Đã xếp lớp',
+      unassigned: 'Chưa xếp lớp'
+    };
+    parts.push(`Đối tượng: ${map[filters.memberScope] || filters.memberScope}`);
+  }
+  if (filters?.practiceFilter && filters.practiceFilter !== 'all') {
+    const map = {
+      practiced: 'Đã luyện đề / Quiz',
+      not_practiced: 'Chưa luyện đề',
+      high_attendance: 'Chuyên cần cao (≥ 5 ngày)'
+    };
+    parts.push(`Luyện đề/Chuyên cần: ${map[filters.practiceFilter] || filters.practiceFilter}`);
+  }
+  return parts.length > 0 ? parts.join(' | ') : 'Toàn bộ hệ thống (Tất cả khóa & lớp)';
+}
+
+function buildSafeFileSlug(filters = {}, classes = []) {
+  const tokens = [];
+  if (filters?.course && filters.course !== 'all') {
+    tokens.push(filters.course.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_'));
+  }
+  if (filters?.classId && filters.classId !== 'all') {
+    const cls = (classes || []).find((c) => c.id === filters.classId);
+    if (cls?.code) {
+      tokens.push(cls.code.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_'));
+    }
+  } else if (filters?.category && filters.category !== 'all') {
+    tokens.push(filters.category);
+  }
+  return tokens.length > 0 ? `_${tokens.join('_').slice(0, 42)}` : '';
+}
+
+const REPORT_HEADERS = [
+  'STT',
+  'ID tài khoản',
+  'Họ và tên',
+  'Giới tính',
+  'Loại tài khoản',
+  'Vai trò hệ thống',
+  'Khóa học',
+  'Danh mục lớp',
+  'Danh sách lớp tham gia',
+  'Vai trò trong lớp',
+  'Số ngày chuyên cần',
+  'Đánh giá chuyên cần',
+  'Lần hoạt động gần nhất',
+  'Đề JLPT đã làm',
+  'Đề 介護 đã làm',
+  'Đề 社会 đã làm',
+  'Tổng số đề luyện',
+  'Tỷ lệ đúng luyện đề (%)',
+  'Chủ đề Quiz đã học',
+  'Số câu nắm vững (Quiz)',
+  'Tổng điểm Quiz',
+  'Số bài đăng Cộng đồng',
+  'Xếp loại cuối khóa',
+  'Trạng thái xếp lớp',
+  'Quyền phòng học',
+  'Trạng thái tài khoản',
+  'Trạng thái Online',
+  'Thời gian tạo TK'
+];
+
+const REPORT_COL_WIDTHS = [
+  6, 18, 24, 10, 22, 18, 14, 16, 36, 20, 16, 18, 20, 14, 14, 14, 15, 18, 16, 18, 15, 16, 18, 15, 22, 16, 13, 20
+];
+
+function recordToReportRow(rec, idx) {
+  return [
+    idx + 1,
+    `@${rec.user.username || ''}`,
+    rec.user.name || '',
+    rec.user.gender || 'Khác',
+    rec.memberTypeLabel,
+    rec.systemRoleLabel,
+    rec.courseSummary,
+    rec.classCategoriesSummary,
+    rec.classNamesSummary,
+    rec.classRoleLabel,
+    rec.attendanceDaysCount,
+    rec.attendanceRating,
+    rec.lastActiveLabel,
+    rec.jlptExamsDone,
+    rec.kaigoExamsDone,
+    rec.shakaiExamsDone,
+    rec.examsCompletedCount,
+    rec.examsCompletedCount > 0 ? `${rec.examAvgPercent}%` : '0%',
+    rec.quizTopicsCount,
+    rec.quizMasteredCount,
+    rec.totalQuizScore,
+    rec.userPostsCount,
+    rec.finalSummaryRating,
+    rec.assignmentStatusLabel,
+    rec.classroomPermLabel,
+    rec.accountStatusLabel,
+    rec.onlineStatusLabel,
+    rec.createdAtLabel
+  ];
+}
+
+function buildClassSummaryRows(allRecords, classes = [], filters = {}) {
+  const catLabelMap = {};
+  CLASS_CATEGORIES.forEach((c) => {
+    catLabelMap[c.id] = c.label;
+  });
+  const byUserId = new Map();
+  allRecords.forEach((r) => byUserId.set(r.user.id, r));
+
+  const filteredClasses = (classes || []).filter((cls) => {
+    if (filters?.course && filters.course !== 'all' && extractCourseLabel(cls) !== filters.course) return false;
+    if (filters?.category && filters.category !== 'all' && inferClassCategory(cls) !== filters.category) return false;
+    if (filters?.classId && filters.classId !== 'all' && cls.id !== filters.classId) return false;
+    return true;
+  });
+
+  return filteredClasses.map((cls, idx) => {
+    const teacherNames = (cls.teacherIds || [])
+      .map((tid) => byUserId.get(tid)?.user?.name)
+      .filter(Boolean)
+      .join(', ') || 'Chưa phân công';
+
+    const studentRecs = (cls.studentIds || [])
+      .map((sid) => byUserId.get(sid))
+      .filter(Boolean);
+
+    const totalStudents = studentRecs.length;
+    const practicedStudents = studentRecs.filter((r) => r.examsCompletedCount > 0 || r.totalQuizScore > 0).length;
+    const totalExams = studentRecs.reduce((s, r) => s + r.examsCompletedCount, 0);
+    const avgQuiz = totalStudents > 0
+      ? Math.round(studentRecs.reduce((s, r) => s + r.totalQuizScore, 0) / totalStudents)
+      : 0;
+    const avgAttendance = totalStudents > 0
+      ? Number((studentRecs.reduce((s, r) => s + r.attendanceDaysCount, 0) / totalStudents).toFixed(1))
+      : 0;
+    const activeRatePct = totalStudents > 0 ? Math.round((practicedStudents / totalStudents) * 100) : 0;
+
+    return [
+      idx + 1,
+      extractCourseLabel(cls),
+      catLabelMap[inferClassCategory(cls)] || inferClassCategory(cls),
+      cls.code || '',
+      cls.title || '',
+      cls.schedule || '',
+      teacherNames,
+      totalStudents,
+      practicedStudents,
+      totalExams,
+      avgQuiz,
+      avgAttendance,
+      `${activeRatePct}%`
+    ];
   });
 }
 
@@ -322,125 +645,134 @@ export function downloadAccountsExcelWorkbook({
   classes = [],
   posts = [],
   examScores = {},
+  examScoresByUser = {},
   quizProgressByUser = {},
-  currentUserId = ''
+  currentUserId = '',
+  filters = {}
 }) {
-  const records = buildAccountMasterRecords({
+  const allRecords = buildAccountMasterRecords({
     users,
     classes,
     posts,
     examScores,
+    examScoresByUser,
     quizProgressByUser,
     currentUserId
   });
+  const filteredRecords = filterAccountRecordsForReport(allRecords, filters);
+  const unassignedRecords = allRecords.filter((r) => !r.isAssigned);
+  const practicedSorted = [...filteredRecords].sort(
+    (a, b) =>
+      (b.totalQuizScore + b.examsCompletedCount * 20 + b.attendanceDaysCount * 5) -
+      (a.totalQuizScore + a.examsCompletedCount * 20 + a.attendanceDaysCount * 5)
+  );
 
-  const assignedRecords = records.filter((r) => r.isAssigned);
-  const unassignedRecords = records.filter((r) => !r.isAssigned);
   const exportedAtStr = formatDateTimeVi(new Date());
   const verLabel = formatAppVersion(APP_VERSION);
+  const filterDesc = buildFilterSummaryText(filters, classes);
 
-  const headers = [
+  const sheet1Rows = [
+    [`BÁO CÁO TỔNG KẾT CUỐI KHÓA — NHẬT NGỮ NHẤT TÂM (${verLabel})`],
+    [`Thời gian xuất: ${exportedAtStr} | Bộ lọc: ${filterDesc} | Số tài khoản: ${filteredRecords.length}`],
+    REPORT_HEADERS,
+    ...filteredRecords.map(recordToReportRow)
+  ];
+
+  const classSummaryHeaders = [
     'STT',
+    'Khóa học',
+    'Danh mục',
+    'Mã lớp',
+    'Tên lớp học',
+    'Lịch học',
+    'Giáo viên phụ trách',
+    'Sĩ số HV',
+    'HV có luyện đề/Quiz',
+    'Tổng số đề đã luyện',
+    'Điểm Quiz TB / HV',
+    'Ngày chuyên cần TB',
+    'Tỷ lệ HV tích cực'
+  ];
+  const classSummaryData = buildClassSummaryRows(allRecords, classes, filters);
+  const sheet2Rows = [
+    [`THỐNG KÊ CHUYÊN CẦN & LUYỆN ĐỀ THEO TỪNG KHÓA VÀ LỚP (${classSummaryData.length} LỚP)`],
+    [`Bộ lọc áp dụng: ${filterDesc} | Xuất lúc: ${exportedAtStr}`],
+    classSummaryHeaders,
+    ...classSummaryData
+  ];
+
+  const practiceHeaders = [
+    'Hạng',
     'ID tài khoản',
     'Họ và tên',
-    'Giới tính',
     'Loại tài khoản',
-    'Vai trò hệ thống',
-    'Trạng thái xếp lớp',
-    'Vai trò trong lớp',
-    'Danh sách lớp tham gia',
-    'Danh mục lớp',
-    'Lịch học',
-    'Quyền vào phòng học',
-    'Quyền xem giáo án',
-    'Quyền Kho tài liệu',
-    'Số bài đăng Cộng đồng',
-    'Tổng điểm Quiz (Phúc lợi)',
-    'Trạng thái tài khoản',
-    'Trạng thái Online',
-    'Thiết bị',
-    'Thời gian tạo tài khoản',
-    'Mục tiêu học tập',
-    'Giới thiệu bản thân'
+    'Khóa học',
+    'Lớp tham gia',
+    'Số ngày chuyên cần',
+    'Đánh giá chuyên cần',
+    'Tổng đề luyện (JLPT/介護/社会)',
+    'Tỷ lệ đúng TB (%)',
+    'Tổng điểm Quiz',
+    'Bài đăng Cộng đồng',
+    'Xếp loại cuối khóa'
   ];
-
-  const colWidths = [
-    6, 18, 24, 11, 22, 18, 16, 20, 36, 18, 32, 24, 18, 18, 16, 18, 16, 14, 12, 20, 28, 34
-  ];
-
-  const toDataRow = (rec, idx) => [
-    idx + 1,
-    `@${rec.user.username || ''}`,
-    rec.user.name || '',
-    rec.user.gender || 'Khác',
-    rec.memberTypeLabel,
-    rec.systemRoleLabel,
-    rec.assignmentStatusLabel,
-    rec.classRoleLabel,
-    rec.classNamesSummary,
-    rec.classCategoriesSummary,
-    rec.classSchedulesSummary,
-    rec.classroomPermLabel,
-    rec.lessonPermLabel,
-    rec.vaultPermLabel,
-    rec.userPostsCount,
-    rec.totalQuizScore,
-    rec.accountStatusLabel,
-    rec.onlineStatusLabel,
-    rec.user.deviceOs || 'Web',
-    rec.createdAtLabel,
-    rec.user.studyGoal || '',
-    rec.user.bio || ''
-  ];
-
-  // Sheet 1: Tổng hợp tất cả tài khoản
-  const sheet1Rows = [
-    [`DANH SÁCH TỔNG HỢP TẤT CẢ TÀI KHOẢN USER — NHẬT NGỮ NHẤT TÂM (${verLabel})`],
-    [`Xuất dữ liệu lúc: ${exportedAtStr} | Tổng số tài khoản: ${records.length} | Đã xếp lớp: ${assignedRecords.length} | Chưa xếp lớp: ${unassignedRecords.length}`],
-    headers,
-    ...records.map(toDataRow)
-  ];
-
-  // Sheet 2: Đã xếp lớp
-  const sheet2Rows = [
-    [`DANH SÁCH TÀI KHOẢN ĐÃ XẾP LỚP (${assignedRecords.length} TÀI KHOẢN)`],
-    [`Cập nhật lúc: ${exportedAtStr}`],
-    headers,
-    ...assignedRecords.map(toDataRow)
-  ];
-
-  // Sheet 3: Chưa xếp lớp
   const sheet3Rows = [
+    [`BẢNG XẾP HẠNG LUYỆN ĐỀ & CHUYÊN CẦN CUỐI KHÓA (${practicedSorted.length} TÀI KHOẢN)`],
+    [`Bộ lọc áp dụng: ${filterDesc} | Xuất lúc: ${exportedAtStr}`],
+    practiceHeaders,
+    ...practicedSorted.map((r, i) => [
+      i + 1,
+      `@${r.user.username || ''}`,
+      r.user.name || '',
+      r.memberTypeLabel,
+      r.courseSummary,
+      r.classNamesSummary,
+      r.attendanceDaysCount,
+      r.attendanceRating,
+      `${r.examsCompletedCount} (${r.jlptExamsDone}/${r.kaigoExamsDone}/${r.shakaiExamsDone})`,
+      r.examsCompletedCount > 0 ? `${r.examAvgPercent}%` : '0%',
+      r.totalQuizScore,
+      r.userPostsCount,
+      r.finalSummaryRating
+    ])
+  ];
+
+  const sheet4Rows = [
     [`DANH SÁCH TÀI KHOẢN CHƯA XẾP LỚP (${unassignedRecords.length} TÀI KHOẢN)`],
     [`Cập nhật lúc: ${exportedAtStr}`],
-    headers,
-    ...unassignedRecords.map(toDataRow)
+    REPORT_HEADERS,
+    ...unassignedRecords.map(recordToReportRow)
   ];
 
-  // Sheet 4: Thống kê tổng quan
-  const studentUnassignedCount = unassignedRecords.filter((r) => r.user.memberType === 'student').length;
-  const teacherUnassignedCount = unassignedRecords.filter((r) => r.user.memberType === 'teacher').length;
-  const sheet4Rows = [
-    [`BÁO CÁO THỐNG KÊ TỔNG QUAN HỆ THỐNG — NHẬT NGỮ NHẤT TÂM (${verLabel})`],
-    [`Thời gian xuất báo cáo: ${exportedAtStr}`],
-    ['STT', 'Chỉ tiêu thống kê', 'Số lượng', 'Ghi chú'],
-    [1, 'Tổng số tài khoản trên hệ thống', records.length, 'Bao gồm tất cả vai trò và loại tài khoản'],
-    [2, 'Tài khoản ĐÃ XẾP LỚP', assignedRecords.length, 'Đang tham gia giảng dạy hoặc học tập tại ít nhất 1 lớp'],
-    [3, 'Tài khoản CHƯA XẾP LỚP', unassignedRecords.length, 'Chưa được thêm vào lớp học nào'],
-    [4, 'Học viên chưa xếp lớp', studentUnassignedCount, 'Tài khoản Học viên đang chờ phân lớp'],
-    [5, 'Giáo viên thiện nguyện chưa xếp lớp', teacherUnassignedCount, 'Giáo viên thiện nguyện chưa phân công lớp'],
-    [6, 'Tổng số lớp học hiện có', (classes || []).length, 'Tất cả danh mục N5–N1, 介護, Tiếng Anh, Tiếng Trung'],
-    [7, 'Tài khoản đang Online', records.filter((r) => r.onlineStatusLabel === 'Online').length, 'Đang trực tuyến tại thời điểm xuất file'],
-    [8, 'Tài khoản bị khóa truy cập', records.filter((r) => r.accountStatusLabel === 'Đã khóa').length, 'Đang bị thu hồi quyền truy cập']
+  const practicedCount = filteredRecords.filter((r) => r.examsCompletedCount > 0 || r.totalQuizScore > 0).length;
+  const totalExamsAll = filteredRecords.reduce((s, r) => s + r.examsCompletedCount, 0);
+  const totalQuizAll = filteredRecords.reduce((s, r) => s + r.totalQuizScore, 0);
+  const avgAttendanceAll = filteredRecords.length > 0
+    ? Number((filteredRecords.reduce((s, r) => s + r.attendanceDaysCount, 0) / filteredRecords.length).toFixed(1))
+    : 0;
+
+  const sheet5Rows = [
+    [`BÁO CÁO THỐNG KÊ TỔNG QUAN CUỐI KHÓA — NHẬT NGỮ NHẤT TÂM (${verLabel})`],
+    [`Thời gian xuất: ${exportedAtStr} | Phạm vi: ${filterDesc}`],
+    ['STT', 'Chỉ tiêu thống kê', 'Giá trị', 'Ghi chú'],
+    [1, 'Số tài khoản thuộc bộ lọc báo cáo', filteredRecords.length, filterDesc],
+    [2, 'Số lớp thuộc phạm vi thống kê', classSummaryData.length, 'Bao gồm các lớp khớp khóa & danh mục đã chọn'],
+    [3, 'Số tài khoản có tham gia luyện đề / Quiz', practicedCount, 'Có hoàn thành ít nhất 1 đề luyện hoặc có điểm Quiz'],
+    [4, 'Tổng số đề thi luyện tập đã hoàn thành', totalExamsAll, 'Bao gồm JLPT, 介護福祉士 và 社会福祉士'],
+    [5, 'Tổng điểm tích lũy Quiz (Phúc lợi)', totalQuizAll, 'Tổng điểm cộng dồn trong nhóm lọc'],
+    [6, 'Số ngày chuyên cần trung bình / tài khoản', avgAttendanceAll, 'Tính theo số ngày hoạt động ghi nhận tự động'],
+    [7, 'Tổng số tài khoản toàn hệ thống', allRecords.length, 'Tất cả vai trò & loại tài khoản'],
+    [8, 'Tài khoản CHƯA XẾP LỚP toàn hệ thống', unassignedRecords.length, 'Tài khoản đang chờ phân lớp']
   ];
 
   const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="Tong hop tai khoan" sheetId="1" r:id="rId1"/>
-    <sheet name="Da xep lop" sheetId="2" r:id="rId2"/>
-    <sheet name="Chua xep lop" sheetId="3" r:id="rId3"/>
-    <sheet name="Thong ke tong quan" sheetId="4" r:id="rId4"/>
+    <sheet name="Tong ket cuoi khoa" sheetId="1" r:id="rId1"/>
+    <sheet name="Thong ke theo Lop" sheetId="2" r:id="rId2"/>
+    <sheet name="Luyen de Chuyen can" sheetId="3" r:id="rId3"/>
+    <sheet name="Chua xep lop" sheetId="4" r:id="rId4"/>
+    <sheet name="Thong ke tong quan" sheetId="5" r:id="rId5"/>
   </sheets>
 </workbook>`;
 
@@ -450,7 +782,8 @@ export function downloadAccountsExcelWorkbook({
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
   <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/>
-  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet5.xml"/>
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`;
 
   const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -467,6 +800,7 @@ export function downloadAccountsExcelWorkbook({
   <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet5.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>`;
 
@@ -511,16 +845,60 @@ export function downloadAccountsExcelWorkbook({
     { name: 'xl/workbook.xml', content: workbookXml },
     { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
     { name: 'xl/styles.xml', content: stylesXml },
-    { name: 'xl/worksheets/sheet1.xml', content: buildWorksheetXml(sheet1Rows, colWidths) },
-    { name: 'xl/worksheets/sheet2.xml', content: buildWorksheetXml(sheet2Rows, colWidths) },
-    { name: 'xl/worksheets/sheet3.xml', content: buildWorksheetXml(sheet3Rows, colWidths) },
-    { name: 'xl/worksheets/sheet4.xml', content: buildWorksheetXml(sheet4Rows, [8, 36, 16, 48]) }
+    { name: 'xl/worksheets/sheet1.xml', content: buildWorksheetXml(sheet1Rows, REPORT_COL_WIDTHS) },
+    { name: 'xl/worksheets/sheet2.xml', content: buildWorksheetXml(sheet2Rows, [6, 14, 14, 16, 34, 30, 26, 12, 18, 18, 18, 18, 18]) },
+    { name: 'xl/worksheets/sheet3.xml', content: buildWorksheetXml(sheet3Rows, [8, 18, 24, 22, 14, 34, 18, 18, 24, 16, 16, 16, 18]) },
+    { name: 'xl/worksheets/sheet4.xml', content: buildWorksheetXml(sheet4Rows, REPORT_COL_WIDTHS) },
+    { name: 'xl/worksheets/sheet5.xml', content: buildWorksheetXml(sheet5Rows, [8, 38, 16, 48]) }
   ]);
 
-  const fileName = `Danh_sach_tai_khoan_Nhat_Tam_${verLabel}.xlsx`;
+  const slug = buildSafeFileSlug(filters, classes);
+  const fileName = `Bao_cao_tong_ket_Nhat_Tam${slug}_${verLabel}.xlsx`;
   const blob = new Blob([zipBytes], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return fileName;
+}
+
+export function downloadAccountsCsvReport({
+  users = [],
+  classes = [],
+  posts = [],
+  examScores = {},
+  examScoresByUser = {},
+  quizProgressByUser = {},
+  currentUserId = '',
+  filters = {}
+}) {
+  const allRecords = buildAccountMasterRecords({
+    users,
+    classes,
+    posts,
+    examScores,
+    examScoresByUser,
+    quizProgressByUser,
+    currentUserId
+  });
+  const filteredRecords = filterAccountRecordsForReport(allRecords, filters);
+  const verLabel = formatAppVersion(APP_VERSION);
+
+  const lines = [
+    REPORT_HEADERS.map(escapeCsvCell).join(','),
+    ...filteredRecords.map((rec, idx) => recordToReportRow(rec, idx).map(escapeCsvCell).join(','))
+  ];
+  const csvContent = '\uFEFF' + lines.join('\r\n');
+
+  const slug = buildSafeFileSlug(filters, classes);
+  const fileName = `Bao_cao_tong_ket_Nhat_Tam${slug}_${verLabel}.csv`;
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

@@ -1,74 +1,28 @@
 // =============================================================================
-// Phân tách tuyệt đối môi trường chạy ứng dụng:
-// - Môi trường App chính thức (nhattam.congdong.org / www.nhattam.congdong.org):
-//   LUÔN ưu tiên sử dụng trực tiếp không gian dữ liệu chính thức độc lập hoàn toàn.
-// - Môi trường Test / Preview (*.vercel.app, localhost, subdomain test/staging/preview):
-//   Tự động gắn tiền tố `test_` cho toàn bộ Firestore collections, localStorage,
-//   sessionStorage và IndexedDB để dữ liệu thử nghiệm không bao giờ trộn lẫn
-//   hay ảnh hưởng đến App bản chính thức.
+// ĐỒNG BỘ 1 MÃ NGUỒN DUY NHẤT CHO CẢ BẢN TEST VÀ BẢN CHÍNH THỨC:
+// - Không gắn tiền tố test_ hay phân biệt tên miền bên trong mã nguồn để hành vi
+//   giữa môi trường Test và Chính thức giống nhau 100%, dễ phát hiện và xử lý lỗi.
+// - Tách biệt dữ liệu giữa bản Test và bản Chính thức được thực hiện ở cấp
+//   hạ tầng: 2 tài khoản Vercel/tên miền riêng biệt kết nối tới 2 dự án Firebase
+//   riêng biệt thông qua Biến môi trường (VITE_FIREBASE_*).
 // =============================================================================
 
-const OFFICIAL_PRODUCTION_HOSTS = new Set([
-  'nhattam.congdong.org',
-  'www.nhattam.congdong.org'
-]);
-
 export function isTestEnvironment() {
-  if (typeof window !== 'undefined') {
-    const host = String(window.location?.hostname || '').trim().toLowerCase();
-    // Bảo vệ tuyệt đối tên miền chính thức: không bao giờ bị chuyển nhầm sang test_
-    if (OFFICIAL_PRODUCTION_HOSTS.has(host)) return false;
-
-    try {
-      const forcedEnv = String(import.meta?.env?.VITE_APP_ENV || '').trim().toLowerCase();
-      if (forcedEnv === 'test' || forcedEnv === 'staging' || forcedEnv === 'preview') return true;
-      if (forcedEnv === 'production' || forcedEnv === 'prod') return false;
-    } catch {
-      // Bỏ qua nếu không có import.meta.env
-    }
-
-    if (!host) return false;
-    return (
-      host.endsWith('.vercel.app') ||
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host.endsWith('.local') ||
-      host.includes('test') ||
-      host.includes('preview') ||
-      host.includes('staging')
-    );
-  }
-
-  try {
-    const forcedEnv = String(import.meta?.env?.VITE_APP_ENV || '').trim().toLowerCase();
-    if (forcedEnv === 'test' || forcedEnv === 'staging' || forcedEnv === 'preview') return true;
-  } catch {
-    // Bỏ qua
-  }
   return false;
 }
 
 export function getEnvNamespacePrefix() {
-  return isTestEnvironment() ? 'test_' : '';
+  return '';
 }
 
 export function getEnvCollection(baseCollectionName) {
-  const clean = String(baseCollectionName || '').trim();
-  if (!clean) return clean;
-  const prefix = getEnvNamespacePrefix();
-  return prefix && !clean.startsWith(prefix) ? `${prefix}${clean}` : clean;
+  return String(baseCollectionName || '').trim();
 }
 
 export function getEnvStorageKey(baseKey) {
-  const clean = String(baseKey || '').trim();
-  if (!clean) return clean;
-  const prefix = getEnvNamespacePrefix();
-  return prefix && !clean.startsWith(prefix) ? `${prefix}${clean}` : clean;
+  return String(baseKey || '').trim();
 }
 
 export function getEnvDbName(baseDbName) {
-  const clean = String(baseDbName || '').trim();
-  if (!clean) return clean;
-  const prefix = getEnvNamespacePrefix();
-  return prefix && !clean.startsWith(prefix) ? `${prefix}${clean}` : clean;
+  return String(baseDbName || '').trim();
 }

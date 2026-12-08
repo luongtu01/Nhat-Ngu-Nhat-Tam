@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Folder, FolderPlus, Upload, Download, Trash2, Share2,
   Lock, Shield, Search, Link2, ExternalLink, X, Check,
-  ChevronRight, ArrowLeft, LayoutGrid, List, Loader2, Clock
+  ChevronRight, ChevronDown, ArrowLeft, LayoutGrid, List, Loader2, Clock
 } from 'lucide-react';
 import {
   MEMBER_TYPE_LABELS,
@@ -44,6 +44,9 @@ export function DocumentVaultSection({
   users,
   vaultFolders,
   vaultFiles,
+  hasMoreVaultFiles = false,
+  loadingMoreVaultFiles = false,
+  onLoadMoreVaultFiles,
   onCreateVaultFolder,
   onDeleteVaultFolder,
   onUploadVaultFile,
@@ -68,6 +71,8 @@ export function DocumentVaultSection({
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [viewMode, setViewMode] = useState('list');
+  const VAULT_DISPLAY_STEP = 15;
+  const [visibleFileLimit, setVisibleFileLimit] = useState(VAULT_DISPLAY_STEP);
 
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
@@ -123,6 +128,16 @@ export function DocumentVaultSection({
         );
       });
   }, [vaultFiles, currentFolderId, categoryFilter, searchQuery]);
+
+  useEffect(() => {
+    setVisibleFileLimit(VAULT_DISPLAY_STEP);
+  }, [currentFolderId, categoryFilter, searchQuery]);
+
+  const paginatedVaultFiles = useMemo(
+    () => visibleFiles.slice(0, visibleFileLimit),
+    [visibleFiles, visibleFileLimit]
+  );
+  const remainingLocalVaultFiles = Math.max(0, visibleFiles.length - visibleFileLimit);
 
   const pendingVaultRequests = useMemo(
     () =>
@@ -638,7 +653,7 @@ export function DocumentVaultSection({
           </div>
         ) : (
           <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' : 'space-y-2.5'}>
-            {visibleFiles.map((item) => {
+            {paginatedVaultFiles.map((item) => {
               const catKey = item.category || detectFileCategory(item.name, item.mimeType);
               const meta = FILE_TYPE_META[catKey] || FILE_TYPE_META.other;
               const folderObj = allFolders.find((f) => f.id === (item.folderId || 'folder_general'));
@@ -746,6 +761,38 @@ export function DocumentVaultSection({
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* Phân trang / Tải thêm tài liệu tối ưu cho mạng di động */}
+        {(remainingLocalVaultFiles > 0 || (hasMoreVaultFiles && onLoadMoreVaultFiles)) && (
+          <div className="pt-2 flex flex-col items-center gap-1.5">
+            <button
+              type="button"
+              disabled={loadingMoreVaultFiles}
+              onClick={() => {
+                if (remainingLocalVaultFiles > 0) {
+                  setVisibleFileLimit((prev) => prev + VAULT_DISPLAY_STEP);
+                } else if (hasMoreVaultFiles && onLoadMoreVaultFiles) {
+                  setVisibleFileLimit((prev) => prev + VAULT_DISPLAY_STEP);
+                  onLoadMoreVaultFiles();
+                }
+              }}
+              className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 shadow-xs text-xs font-bold text-slate-800 inline-flex items-center justify-center gap-2 disabled:opacity-60 transition"
+            >
+              {loadingMoreVaultFiles ? (
+                <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-indigo-600" />
+              )}
+              <span>
+                {loadingMoreVaultFiles
+                  ? 'Đang tải thêm tài liệu...'
+                  : remainingLocalVaultFiles > 0
+                    ? `Tải thêm tài liệu (+${Math.min(VAULT_DISPLAY_STEP, remainingLocalVaultFiles)} • còn ${remainingLocalVaultFiles} tệp)`
+                    : 'Tải thêm tài liệu cũ hơn từ máy chủ'}
+              </span>
+            </button>
           </div>
         )}
       </div>

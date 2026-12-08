@@ -68,17 +68,32 @@ export async function updateUserInFirestore(userId, patch, fullUserSnapshot = nu
   }
 }
 
+export function getTodayDateKeyJst() {
+  const now = new Date();
+  const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(jst.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export async function syncUserPresence(userId, isOnline) {
   if (!isFirebaseConfigured || !db || !userId) return;
   try {
     const nowMs = Date.now();
+    const todayKey = getTodayDateKeyJst();
     await setDoc(
       doc(db, getEnvCollection('users'), userId),
       {
         isOnline: Boolean(isOnline),
         lastSeenAt: nowMs,
         deviceOs: detectDeviceOs(),
-        ...(isOnline ? { lastLoginAt: new Date(nowMs).toISOString() } : {}),
+        ...(isOnline
+          ? {
+              lastLoginAt: new Date(nowMs).toISOString(),
+              attendanceDays: arrayUnion(todayKey)
+            }
+          : {}),
         updatedAt: serverTimestamp()
       },
       { merge: true }
@@ -105,7 +120,7 @@ export async function deleteUserFromFirestore(userId) {
 
 export function subscribeUsersFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('users')), limit(500));
+  const q = query(collection(db, getEnvCollection('users')), limit(2000));
   return onSnapshot(
     q,
     (snap) => {
@@ -280,18 +295,38 @@ export async function saveUserQuizProgressToFirestore(userId, progressByCollecti
   }
 }
 
-export function subscribeQuizProgressFromFirestore(callback) {
+export async function saveUserExamScoresToFirestore(userId, examScores) {
+  if (!isFirebaseConfigured || !db || !userId) return;
+  try {
+    await setDoc(
+      doc(db, getEnvCollection('quizProgress'), userId),
+      { examScores: examScores || {}, updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+  } catch (err) {
+    console.error('[Sync] saveUserExamScores:', err);
+  }
+}
+
+export function subscribeQuizProgressFromFirestore(callback, onExamScoresCallback = null) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('quizProgress')), limit(500));
+  const q = query(collection(db, getEnvCollection('quizProgress')), limit(2000));
   return onSnapshot(
     q,
     (snap) => {
       const map = {};
+      const examMap = {};
       snap.docs.forEach((d) => {
         const data = d.data() || {};
         map[d.id] = data.collections && typeof data.collections === 'object' ? data.collections : {};
+        if (data.examScores && typeof data.examScores === 'object') {
+          examMap[d.id] = data.examScores;
+        }
       });
       callback(map);
+      if (typeof onExamScoresCallback === 'function') {
+        onExamScoresCallback(examMap);
+      }
     },
     (err) => console.error('[Sync] subscribeQuizProgress:', err)
   );

@@ -9,6 +9,7 @@ import {
   query,
   orderBy,
   limit,
+  startAfter,
   onSnapshot,
   serverTimestamp
 } from 'firebase/firestore';
@@ -16,7 +17,7 @@ import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 
 const getPostsCollectionName = () => getEnvCollection('posts');
-const MAX_POSTS_FETCH = 50;
+export const POSTS_PAGE_SIZE = 20;
 
 export function formatFirestoreTime(createdAt, lang = 'vi') {
   const justNow = lang === 'jp' ? 'たった今' : lang === 'en' ? 'Just now' : lang === 'zh' ? '刚刚' : 'Vừa xong';
@@ -58,6 +59,44 @@ export function formatFirestoreTime(createdAt, lang = 'vi') {
   });
 }
 
+function getPostTimestampMs(data) {
+  if (!data) return 0;
+  if (typeof data.createdAt?.toMillis === 'function') return data.createdAt.toMillis();
+  if (typeof data.createdAt?.toDate === 'function') return data.createdAt.toDate().getTime();
+  if (typeof data.createdAtMs === 'number' && Number.isFinite(data.createdAtMs)) return data.createdAtMs;
+  if (typeof data.createdAt === 'number') return data.createdAt;
+  if (typeof data.createdAt === 'string') {
+    const t = new Date(data.createdAt).getTime();
+    return Number.isNaN(t) ? 0 : t;
+  }
+  return Date.now();
+}
+
+function normalizePostDoc(snap) {
+  const data = snap.data() || {};
+  if (data.deleted === true) return null;
+  const effectiveTimeSource = data.createdAt || data.createdAtMs || null;
+  return {
+    id: snap.id,
+    authorId: data.authorId || '',
+    authorUsername: data.authorUsername || '',
+    authorAvatar: data.authorAvatar || '',
+    authorSystemRole: data.authorSystemRole || '',
+    author: data.author || 'Thành viên',
+    roleBadge: data.roleBadge || 'Thành viên',
+    tag: data.tag || 'Hỏi đáp',
+    content: data.content || '',
+    images: Array.isArray(data.images) ? data.images.slice(0, 2) : [],
+    reactions: data.reactions && typeof data.reactions === 'object' ? data.reactions : {},
+    comments: Array.isArray(data.comments) ? data.comments : [],
+    pinned: Boolean(data.pinned),
+    pinnedAt: typeof data.pinnedAt === 'number' ? data.pinnedAt : 0,
+    createdAt: data.createdAt || null,
+    createdAtMs: getPostTimestampMs(data),
+    time: formatFirestoreTime(effectiveTimeSource)
+  };
+}
+
 // Mỗi user CHỈ giữ tối đa 1 icon tương tác trên 1 bài viết; chọn icon mới sẽ xóa icon cũ và thay bằng icon mới
 export function computeSingleUserReactionMap(existingReactions, emojiId, userKeys) {
   const keysToMatch = Array.isArray(userKeys) ? userKeys.filter(Boolean) : [userKeys].filter(Boolean);
@@ -90,87 +129,141 @@ export async function createPost(author, tag, content, meta = {}) {
     throw new Error('Chưa cấu hình Firebase Firestore.');
   }
 
-  const cleanContent = String(content || '').trim();
-  const images = Array.isArray(meta.images) ? meta.images.slice(0, 2) : [];
+  const cleanAuthor = String(author || 'Thành viên').trim().slice(0, 100) || 'Thành viên';
+  const cleanTag = String(tag || 'Hỏi & đáp').trim().slice(0, 50) || 'Hỏi & đáp';
+  const cleanContent = String(content || '').trim().slice(0, 5000);
+  const images = Array.isArray(meta.images) ? meta.images.filter(Boolean).slice(0, 2) : [];
 
   if (!cleanContent && images.length === 0) {
     throw new Error('Nội dung bài đăng không được để trống.');
   }
 
-  const docRef = await addDoc(collection(db, getPostsCollectionName()), {
-    author: String(author || 'Thành viên').trim(),
+  // Không nhúng ảnh base64 avatar nặng vào tài liệu bài viết để tránh vượt giới hạn 1MB Firestore và tải nhanh trên 4G/5G
+  const rawAvatar = String(meta.authorAvatar || '');
+  const compactAvatar = rawAvatar && !rawAvatar.startsWith('data:') && rawAvatar.length <= 400 ? rawAvatar : '';
+  const nowMs = Date.now();
+
+  const docPayload = {
+    author: cleanAuthor,
     authorId: meta.authorId || '',
     authorUsername: meta.authorUsername || '',
-    authorAvatar: meta.authorAvatar || '',
+    authorAvatar: compactAvatar,
     authorSystemRole: meta.authorSystemRole || '',
     roleBadge: meta.roleBadge || 'Thành viên',
-    tag: String(tag || 'Hỏi đáp').trim(),
+    tag: cleanTag,
     content: cleanContent,
     images,
     reactions: {},
     comments: [],
     pinned: false,
     pinnedAt: 0,
+    createdAtMs: nowMs,
     createdAt: serverTimestamp()
-  });
+  };
 
-  return docRef.id;
+  const docRef = await addDoc(collection(db, getPostsCollectionName()), docPayload);
+
+  return {
+    id: docRef.id,
+    post: {
+      id: docRef.id,
+      authorId: docPayload.authorId,
+      authorUsername: docPayload.authorUsername,
+      authorAvatar: rawAvatar,
+      authorSystemRole: docPayload.authorSystemRole,
+      author: docPayload.author,
+      roleBadge: docPayload.roleBadge,
+      tag: docPayload.tag,
+      content: docPayload.content,
+      images: docPayload.images,
+      reactions: {},
+      comments: [],
+      pinned: false,
+      pinnedAt: 0,
+      createdAt: new Date(nowMs),
+      createdAtMs: nowMs,
+      time: 'Vừa xong'
+    }
+  };
 }
 
-export function subscribePosts(callback, onError) {
+export function subscribePosts(callback, onError, pageSize = POSTS_PAGE_SIZE) {
   if (!isFirebaseConfigured || !db) {
     return () => {};
   }
 
-  const q = query(
-    collection(db, getPostsCollectionName()),
-    orderBy('createdAt', 'desc'),
-    limit(MAX_POSTS_FETCH)
-  );
+  let fallbackUnsub = null;
+  const collRef = collection(db, getPostsCollectionName());
+  const q = query(collRef, orderBy('createdAt', 'desc'), limit(pageSize));
 
-  return onSnapshot(
+  const primaryUnsub = onSnapshot(
     q,
     (snapshot) => {
-      const list = snapshot.docs
-        .map((snap) => {
-          const data = snap.data() || {};
-          if (data.deleted === true) return null;
-          return {
-            id: snap.id,
-            authorId: data.authorId || '',
-            authorUsername: data.authorUsername || '',
-            authorAvatar: data.authorAvatar || '',
-            authorSystemRole: data.authorSystemRole || '',
-            author: data.author || 'Thành viên',
-            roleBadge: data.roleBadge || 'Thành viên',
-            tag: data.tag || 'Hỏi đáp',
-            content: data.content || '',
-            images: Array.isArray(data.images) ? data.images.slice(0, 2) : [],
-            reactions: data.reactions && typeof data.reactions === 'object' ? data.reactions : {},
-            comments: Array.isArray(data.comments) ? data.comments : [],
-            pinned: Boolean(data.pinned),
-            pinnedAt: typeof data.pinnedAt === 'number' ? data.pinnedAt : 0,
-            createdAt: data.createdAt || null,
-            time: formatFirestoreTime(data.createdAt)
-          };
-        })
-        .filter(Boolean);
-      callback(list);
+      const list = snapshot.docs.map(normalizePostDoc).filter(Boolean);
+      const lastDocSnap = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
+      const hasMore = snapshot.docs.length >= pageSize;
+      callback(list, { hasMore, lastDocSnap });
     },
     (err) => {
-      console.error('[Firestore] Lỗi subscribePosts:', err);
-      if (typeof onError === 'function') {
-        onError(err);
-      }
+      console.warn('[Firestore] subscribePosts chính gặp lỗi, thử dự phòng không orderBy:', err?.code || err);
+      fallbackUnsub = onSnapshot(
+        query(collRef, limit(pageSize)),
+        (fbSnap) => {
+          const list = fbSnap.docs
+            .map(normalizePostDoc)
+            .filter(Boolean)
+            .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          const lastDocSnap = fbSnap.docs.length > 0 ? fbSnap.docs[fbSnap.docs.length - 1] : null;
+          callback(list, { hasMore: fbSnap.docs.length >= pageSize, lastDocSnap });
+        },
+        (fbErr) => {
+          console.error('[Firestore] Lỗi subscribePosts:', fbErr);
+          if (typeof onError === 'function') {
+            onError(fbErr);
+          }
+        }
+      );
     }
   );
+
+  return () => {
+    try { primaryUnsub(); } catch {}
+    if (typeof fallbackUnsub === 'function') {
+      try { fallbackUnsub(); } catch {}
+    }
+  };
+}
+
+export async function fetchOlderPostsFromFirestore(lastDocSnap, pageSize = POSTS_PAGE_SIZE) {
+  if (!isFirebaseConfigured || !db || !lastDocSnap) {
+    return { posts: [], hasMore: false, lastDocSnap: null };
+  }
+  try {
+    const q = query(
+      collection(db, getPostsCollectionName()),
+      orderBy('createdAt', 'desc'),
+      startAfter(lastDocSnap),
+      limit(pageSize)
+    );
+    const snap = await getDocs(q);
+    const posts = snap.docs.map(normalizePostDoc).filter(Boolean);
+    const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+    return {
+      posts,
+      hasMore: snap.docs.length >= pageSize,
+      lastDocSnap: nextCursor
+    };
+  } catch (err) {
+    console.error('[Firestore] Lỗi fetchOlderPostsFromFirestore:', err);
+    return { posts: [], hasMore: false, lastDocSnap: null };
+  }
 }
 
 export async function updatePostInFirestore(postId, { content, tag }) {
   if (!isFirebaseConfigured || !db) return;
   const payload = {};
-  if (typeof content === 'string') payload.content = content.trim();
-  if (typeof tag === 'string') payload.tag = tag.trim();
+  if (typeof content === 'string') payload.content = content.trim().slice(0, 5000);
+  if (typeof tag === 'string') payload.tag = tag.trim().slice(0, 50);
   await updateDoc(doc(db, getPostsCollectionName(), postId), payload);
 }
 
@@ -179,12 +272,10 @@ export async function deletePostFromFirestore(postId, meta = {}) {
   const docRef = doc(db, getPostsCollectionName(), String(postId));
 
   try {
-    // Lớp 1: Xóa trực tiếp bản ghi trên Firestore
     await deleteDoc(docRef);
     return { ok: true, mode: 'hard' };
   } catch (hardErr) {
     console.warn('[Firestore] deleteDoc bị từ chối/lỗi, chuyển sang cơ chế xóa mềm dự phòng:', hardErr?.code || hardErr);
-    // Lớp 2: Dự phòng xóa mềm (giữ nguyên author & content nên vượt qua cả Firestore Rules bản cũ chưa bật allow delete)
     await updateDoc(docRef, {
       deleted: true,
       deletedAt: Date.now(),

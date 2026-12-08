@@ -18,6 +18,9 @@ export function LessonsTab({
   users,
   vaultFolders,
   vaultFiles,
+  hasMoreVaultFiles = false,
+  loadingMoreVaultFiles = false,
+  onLoadMoreVaultFiles,
   vocabTopics,
   vocabList,
   currentUser,
@@ -229,6 +232,9 @@ export function LessonsTab({
               users={users}
               vaultFolders={vaultFolders}
               vaultFiles={vaultFiles}
+              hasMoreVaultFiles={hasMoreVaultFiles}
+              loadingMoreVaultFiles={loadingMoreVaultFiles}
+              onLoadMoreVaultFiles={onLoadMoreVaultFiles}
               onCreateVaultFolder={onCreateVaultFolder}
               onDeleteVaultFolder={onDeleteVaultFolder}
               onUploadVaultFile={onUploadVaultFile}

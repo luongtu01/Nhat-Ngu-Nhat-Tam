@@ -48,12 +48,16 @@ import {
   deleteVaultFolderFromFirestore,
   subscribeVaultFoldersFromFirestore,
   saveVaultFileToFirestore,
+  VAULT_PAGE_SIZE,
   deleteVaultFileFromFirestore,
-  subscribeVaultFilesFromFirestore
+  subscribeVaultFilesFromFirestore,
+  fetchOlderVaultFilesFromFirestore
 } from './lib/documentVaultService';
 import {
+  POSTS_PAGE_SIZE,
   createPost,
   subscribePosts,
+  fetchOlderPostsFromFirestore,
   updatePostInFirestore,
   deletePostFromFirestore,
   deleteAllPostsByAuthorInFirestore,
@@ -83,6 +87,7 @@ import {
   markNotificationReadInFirestore,
   subscribeNotificationsFromFirestore,
   saveUserQuizProgressToFirestore,
+  saveUserExamScoresToFirestore,
   subscribeQuizProgressFromFirestore,
   saveSupportRequestToFirestore,
   updateSupportRequestInFirestore,
@@ -252,6 +257,11 @@ export default function App() {
   );
   const [postsLoading, setPostsLoading] = useState(() => isFirebaseConfigured);
   const [postsSyncError, setPostsSyncError] = useState('');
+  const [postsSyncNonce, setPostsSyncNonce] = useState(0);
+  const [hasMorePosts, setHasMorePosts] = useState(false);
+  const [loadingMorePosts, setLoadingMorePosts] = useState(false);
+  const postsLastDocRef = useRef(null);
+  const olderPostsRef = useRef([]);
 
   const [groups, setGroups] = useState(() => loadLocalState('nt_groups_v14', []));
   const [vaultFolders, setVaultFolders] = useState(() =>
@@ -260,6 +270,10 @@ export default function App() {
   const [vaultFiles, setVaultFiles] = useState(() =>
     loadLocalState('nt_vault_files_sw01', [])
   );
+  const [hasMoreVaultFiles, setHasMoreVaultFiles] = useState(false);
+  const [loadingMoreVaultFiles, setLoadingMoreVaultFiles] = useState(false);
+  const vaultLastDocRef = useRef(null);
+  const olderVaultFilesRef = useRef([]);
   const [reports, setReports] = useState(() => loadLocalState('nt_reports_v8', INITIAL_REPORTS));
   const [violationLogs, setViolationLogs] = useState(() =>
     loadLocalState('nt_violations_v12', [])
@@ -280,6 +294,9 @@ export default function App() {
   });
   const [quizProgressByUser, setQuizProgressByUser] = useState(() =>
     loadLocalState('nt_quiz_progress_sw018', {})
+  );
+  const [examScoresByUser, setExamScoresByUser] = useState(() =>
+    loadLocalState('nt_exam_scores_all_v26', {})
   );
   const [lessonsForcedSubTab, setLessonsForcedSubTab] = useState(null);
   const [notifications, setNotifications] = useState(() =>
@@ -613,6 +630,7 @@ export default function App() {
     saveLocalState(`nt_exam_scores_v21_${currentUserId || 'guest'}`, examScores);
   }, [examScores, currentUserId]);
   useEffect(() => saveLocalState('nt_quiz_progress_sw018', quizProgressByUser), [quizProgressByUser]);
+  useEffect(() => saveLocalState('nt_exam_scores_all_v26', examScoresByUser), [examScoresByUser]);
   useEffect(() => saveLocalState('nt_notifications_v12', notifications), [notifications]);
   useEffect(() => saveLocalState('nt_support_requests_v1', supportRequests), [supportRequests]);
 
@@ -789,13 +807,27 @@ export default function App() {
       });
     });
 
-    const unsubVaultFiles = subscribeVaultFilesFromFirestore((cloudFiles) => {
-      setVaultFiles(cloudFiles);
-    });
+    const unsubVaultFiles = subscribeVaultFilesFromFirestore((cloudFiles, meta = {}) => {
+      if (!vaultLastDocRef.current || olderVaultFilesRef.current.length === 0) {
+        vaultLastDocRef.current = meta.lastDocSnap || null;
+        setHasMoreVaultFiles(Boolean(meta.hasMore));
+      }
+      const byId = new Map();
+      cloudFiles.forEach((f) => { if (f?.id) byId.set(f.id, f); });
+      olderVaultFilesRef.current.forEach((f) => {
+        if (f?.id && !byId.has(f.id)) byId.set(f.id, f);
+      });
+      setVaultFiles(Array.from(byId.values()));
+    }, VAULT_PAGE_SIZE);
 
-    const unsubQuizProgress = subscribeQuizProgressFromFirestore((cloudProgress) => {
-      setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
-    });
+    const unsubQuizProgress = subscribeQuizProgressFromFirestore(
+      (cloudProgress) => {
+        setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
+      },
+      (cloudExamMap) => {
+        setExamScoresByUser((prev) => ({ ...prev, ...cloudExamMap }));
+      }
+    );
 
     const unsubSupportRequests = subscribeSupportRequestsFromFirestore((cloudSupport) => {
       setSupportRequests(cloudSupport);
@@ -992,12 +1024,12 @@ export default function App() {
     [currentUser, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, pushLiveScreenAlert, t.notifications.newHeadline]
   );
 
-  // Lắng nghe bài đăng chung Firestore DUY NHẤT 1 LẦN khi khởi động (tránh tái đăng ký gây giật/rung/lag mỗi khi user khác tải lại trang!)
+  // Lắng nghe bảng tin Cộng đồng theo trang đầu (20 bài mới nhất) + hỗ trợ tải thêm (Load More) và tự đồng bộ lại
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined;
     setPostsLoading((prev) => (firstSnapshotRef.current ? true : prev));
     const unsubscribe = subscribePosts(
-      (cloudPosts) => {
+      (cloudPosts, meta = {}) => {
         const ctx = latestContextRef.current;
         const me = ctx.currentUser;
         if (!firstSnapshotRef.current && me) {
@@ -1054,7 +1086,25 @@ export default function App() {
             }
           });
         }
-        const visibleCloudPosts = cloudPosts.filter((p) => p?.id && !deletedPostIdsRef.current.has(p.id));
+
+        if (!postsLastDocRef.current || olderPostsRef.current.length === 0) {
+          postsLastDocRef.current = meta.lastDocSnap || null;
+          setHasMorePosts(Boolean(meta.hasMore));
+        }
+
+        const mergedById = new Map();
+        cloudPosts.forEach((p) => {
+          if (p?.id && !deletedPostIdsRef.current.has(p.id)) {
+            mergedById.set(p.id, p);
+          }
+        });
+        olderPostsRef.current.forEach((p) => {
+          if (p?.id && !deletedPostIdsRef.current.has(p.id) && !mergedById.has(p.id)) {
+            mergedById.set(p.id, p);
+          }
+        });
+
+        const visibleCloudPosts = Array.from(mergedById.values());
         visibleCloudPosts.forEach((p) => seenPostIdsRef.current.add(p.id));
         firstSnapshotRef.current = false;
 
@@ -1067,12 +1117,79 @@ export default function App() {
         setPostsSyncError(
           err?.message || 'Firestore connection error. Please check Firestore Rules.'
         );
-      }
+      },
+      POSTS_PAGE_SIZE
     );
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
+  }, [postsSyncNonce]);
+
+  const handleRetryPostsSync = useCallback(() => {
+    setPostsSyncError('');
+    setPostsLoading(true);
+    postsLastDocRef.current = null;
+    olderPostsRef.current = [];
+    setPostsSyncNonce((n) => n + 1);
   }, []);
+
+  const handleLoadMorePosts = useCallback(async () => {
+    if (loadingMorePosts || !hasMorePosts || !postsLastDocRef.current) return;
+    setLoadingMorePosts(true);
+    try {
+      const res = await fetchOlderPostsFromFirestore(postsLastDocRef.current, POSTS_PAGE_SIZE);
+      postsLastDocRef.current = res.lastDocSnap || null;
+      setHasMorePosts(Boolean(res.hasMore));
+
+      const freshOlder = (res.posts || []).filter((p) => p?.id && !deletedPostIdsRef.current.has(p.id));
+      if (freshOlder.length > 0) {
+        const olderMap = new Map();
+        olderPostsRef.current.forEach((p) => { if (p?.id) olderMap.set(p.id, p); });
+        freshOlder.forEach((p) => olderMap.set(p.id, p));
+        olderPostsRef.current = Array.from(olderMap.values());
+
+        setPosts((prev) => {
+          const byId = new Map();
+          prev.forEach((p) => { if (p?.id) byId.set(p.id, p); });
+          freshOlder.forEach((p) => {
+            if (!byId.has(p.id)) byId.set(p.id, p);
+          });
+          return Array.from(byId.values());
+        });
+      }
+    } finally {
+      setLoadingMorePosts(false);
+    }
+  }, [loadingMorePosts, hasMorePosts]);
+
+  const handleLoadMoreVaultFiles = useCallback(async () => {
+    if (loadingMoreVaultFiles || !hasMoreVaultFiles || !vaultLastDocRef.current) return;
+    setLoadingMoreVaultFiles(true);
+    try {
+      const res = await fetchOlderVaultFilesFromFirestore(vaultLastDocRef.current, VAULT_PAGE_SIZE);
+      vaultLastDocRef.current = res.lastDocSnap || null;
+      setHasMoreVaultFiles(Boolean(res.hasMore));
+
+      const freshOlder = (res.files || []).filter((f) => Boolean(f?.id));
+      if (freshOlder.length > 0) {
+        const olderMap = new Map();
+        olderVaultFilesRef.current.forEach((f) => { if (f?.id) olderMap.set(f.id, f); });
+        freshOlder.forEach((f) => olderMap.set(f.id, f));
+        olderVaultFilesRef.current = Array.from(olderMap.values());
+
+        setVaultFiles((prev) => {
+          const byId = new Map();
+          prev.forEach((f) => { if (f?.id) byId.set(f.id, f); });
+          freshOlder.forEach((f) => {
+            if (!byId.has(f.id)) byId.set(f.id, f);
+          });
+          return Array.from(byId.values());
+        });
+      }
+    } finally {
+      setLoadingMoreVaultFiles(false);
+    }
+  }, [loadingMoreVaultFiles, hasMoreVaultFiles]);
 
   // Presence theo sự kiện tức thời (iOS / Android / Web) — Đã tắt chu kỳ gửi tín hiệu 25 giây
   useEffect(() => {
@@ -1929,7 +2046,7 @@ export default function App() {
 
       if (isFirebaseConfigured) {
         try {
-          createdId = await createPost(currentUser.name, tag, content, {
+          const createdRes = await createPost(currentUser.name, tag, content, {
             authorId: currentUser.id,
             authorUsername: currentUser.username || '',
             authorAvatar: currentUser.avatarUrl || '',
@@ -1937,10 +2054,23 @@ export default function App() {
             roleBadge,
             images
           });
+          createdId = createdRes.id;
+          seenPostIdsRef.current.add(createdId);
+          // Hiển thị bài vừa đăng ngay lập tức (0ms), không bị kẹt khi chờ serverTimestamp hoặc mạng di động chậm
+          if (createdRes.post) {
+            setPosts((prev) =>
+              prev.some((p) => p.id === createdId) ? prev : [createdRes.post, ...prev]
+            );
+          }
+          setPostsSyncError('');
           showToast('✓ ' + t.feed.postBtn);
         } catch (err) {
           console.error('[Firestore] createPost:', err);
-          showToast('Error publishing post.');
+          showToast(
+            err?.code === 'permission-denied'
+              ? 'Không thể đăng bài: kiểm tra Firestore Rules trên Firebase Console.'
+              : `Không thể đăng bài (${err?.code || 'network'}). Vui lòng thử lại.`
+          );
           return false;
         }
       } else {
@@ -3001,12 +3131,20 @@ export default function App() {
     setExamScores((prev) => {
       const existing = prev[setId];
       const best = existing ? Math.max(existing.best, score) : score;
-      return {
+      const nextScores = {
         ...prev,
         [setId]: { best, last: score, total, updatedAt: new Date().toISOString() }
       };
+      if (currentUser?.id) {
+        setExamScoresByUser((allPrev) => ({
+          ...allPrev,
+          [currentUser.id]: nextScores
+        }));
+        saveUserExamScoresToFirestore(currentUser.id, nextScores);
+      }
+      return nextScores;
     });
-  }, []);
+  }, [currentUser?.id]);
 
   const isAnyAdmin = !!currentUser && isAnyAdminRole(currentUser.systemRole);
   // Vai trò từ Admin trở xuống (Thành viên, Phó Admin, Admin) sẽ KHÔNG có Tab "Quản trị"
@@ -3290,6 +3428,10 @@ export default function App() {
               feedFocusTarget={feedFocusTarget}
               postsLoading={postsLoading}
               postsSyncError={postsSyncError}
+              onRetryPostsSync={handleRetryPostsSync}
+              hasMorePosts={hasMorePosts}
+              loadingMorePosts={loadingMorePosts}
+              onLoadMorePosts={handleLoadMorePosts}
               users={users}
               currentUser={currentUser}
               pendingFriendCount={pendingFriendCount}
@@ -3378,6 +3520,9 @@ export default function App() {
               users={users}
               vaultFolders={vaultFolders}
               vaultFiles={vaultFiles}
+              hasMoreVaultFiles={hasMoreVaultFiles}
+              loadingMoreVaultFiles={loadingMoreVaultFiles}
+              onLoadMoreVaultFiles={handleLoadMoreVaultFiles}
               vocabTopics={vocabTopics}
               vocabList={vocabList}
               currentUser={currentUser}
@@ -3408,6 +3553,7 @@ export default function App() {
               reports={reports}
               violationLogs={violationLogs}
               examScores={examScores}
+              examScoresByUser={examScoresByUser}
               quizProgressByUser={quizProgressByUser}
               onCreateClass={handleCreateClass}
               onDeleteClass={handleDeleteClass}

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo, memo } from 'react';
 import {
   Send, MessageSquare, User, Trash2, Smile,
   HeartHandshake, UserPlus, Loader2,
-  AlertCircle, Image as ImageIcon, X
+  AlertCircle, Image as ImageIcon, X, RefreshCw, ChevronDown
 } from 'lucide-react';
 import {
   MEMBER_TYPE_BADGE_CLASS,
@@ -205,7 +205,7 @@ const PostCard = memo(function PostCard({
           {allowPin && onTogglePinPost && (
             <button
               type="button"
-              onClick={() => onTogglePinPost(post.id)}
+              onClick={() => onTogglePinPost(post)}
               title={isPinned ? 'Bỏ ghim bài đăng' : 'Ghim bài đăng lên đầu trang'}
               aria-label={isPinned ? 'Bỏ ghim bài đăng' : 'Ghim bài đăng lên đầu trang'}
               className={`p-1.5 rounded-lg text-xs leading-none transition ${
@@ -418,6 +418,10 @@ export const FeedTab = memo(function FeedTab({
   feedFocusTarget = null,
   postsLoading = false,
   postsSyncError = '',
+  onRetryPostsSync,
+  hasMorePosts = false,
+  loadingMorePosts = false,
+  onLoadMorePosts,
   users,
   currentUser,
   acceptedFriendIds,
@@ -446,6 +450,7 @@ export const FeedTab = memo(function FeedTab({
   const [commentInputs, setCommentInputs] = useState({});
   const [openPickerPostId, setOpenPickerPostId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [pendingPinPost, setPendingPinPost] = useState(null);
   const [lightboxImage, setLightboxImage] = useState(null);
 
   const imageInputRef = useRef(null);
@@ -633,9 +638,21 @@ export const FeedTab = memo(function FeedTab({
     <div className="max-w-2xl mx-auto space-y-4">
 
       {postsSyncError && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-          <span>{postsSyncError}</span>
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-start gap-2 min-w-0 flex-1">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <span className="break-words">{postsSyncError}</span>
+          </div>
+          {onRetryPostsSync && (
+            <button
+              type="button"
+              onClick={onRetryPostsSync}
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Tải lại bảng tin</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -849,7 +866,7 @@ export const FeedTab = memo(function FeedTab({
               onChangeCommentInput={handleChangeCommentInput}
               onSubmitComment={handleComment}
               onDeletePost={onDeletePost}
-              onTogglePinPost={onTogglePinPost}
+              onTogglePinPost={onTogglePinPost ? setPendingPinPost : null}
               onToggleReaction={onToggleReaction}
               onOpenChatWithUser={onOpenChatWithUser}
               onSendFriendRequest={onSendFriendRequest}
@@ -858,6 +875,100 @@ export const FeedTab = memo(function FeedTab({
             />
           );
         })
+      )}
+
+      {/* Phân trang / Tải thêm bài viết cho Bảng tin Cộng đồng */}
+      {sortedPosts.length > 0 && (
+        <div className="pt-1 pb-2 flex flex-col items-center gap-2">
+          {hasMorePosts && onLoadMorePosts ? (
+            <button
+              type="button"
+              disabled={loadingMorePosts}
+              onClick={onLoadMorePosts}
+              className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 shadow-xs text-xs sm:text-sm font-bold text-slate-800 inline-flex items-center justify-center gap-2 disabled:opacity-60 transition"
+            >
+              {loadingMorePosts ? (
+                <Loader2 className="w-4 h-4 animate-spin text-rose-600" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-rose-600" />
+              )}
+              <span>
+                {loadingMorePosts ? 'Đang tải thêm bài viết...' : 'Tải thêm bài viết cũ hơn (+20)'}
+              </span>
+            </button>
+          ) : (
+            <p className="text-[11px] text-slate-400 font-medium">
+              Đã hiển thị tất cả {sortedPosts.length} bài viết trên Cộng đồng
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận Ghim / Bỏ ghim bài viết */}
+      {pendingPinPost && onTogglePinPost && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[95] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-lg">
+                  <span aria-hidden="true">📌</span>
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    {pendingPinPost.pinned ? 'Xác nhận bỏ ghim bài viết' : 'Xác nhận ghim bài viết'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingPinPost.author || 'Thành viên'} • #{pendingPinPost.tag || 'Hỏi & đáp'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingPinPost(null)}
+                aria-label={t.common.close}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="font-medium text-slate-900">
+                {pendingPinPost.pinned
+                  ? 'Bạn có chắc chắn muốn bỏ ghim bài viết này khỏi đầu trang Cộng đồng không?'
+                  : 'Bạn có chắc chắn muốn ghim bài viết này lên đầu trang Cộng đồng không?'}
+              </p>
+              <p className="text-xs text-slate-600 line-clamp-3 whitespace-pre-line break-words bg-white/80 rounded-lg p-2.5 border border-amber-100">
+                {pendingPinPost.content || '[Bài đăng hình ảnh]'}
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingPinPost(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = pendingPinPost.id;
+                  setPendingPinPost(null);
+                  onTogglePinPost(targetId);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                {pendingPinPost.pinned ? 'Xác nhận bỏ ghim' : 'Xác nhận ghim'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {lightboxImage && (

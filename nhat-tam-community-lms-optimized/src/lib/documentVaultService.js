@@ -6,13 +6,16 @@ import {
   query,
   orderBy,
   limit,
+  startAfter,
+  getDocs,
   onSnapshot,
   serverTimestamp
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 
-export const MAX_VAULT_FILE_BYTES = 700 * 1024; // 700 KB để lưu trực tiếp an toàn trong Firestore Spark (< 1MB/doc)
+export const MAX_VAULT_FILE_BYTES = 700 * 1024;
+export const VAULT_PAGE_SIZE = 25; // 700 KB để lưu trực tiếp an toàn trong Firestore Spark (< 1MB/doc)
 
 export const DEFAULT_VAULT_FOLDERS = [
   { id: 'folder_jlpt', name: 'Giáo trình N5 – N1', color: 'indigo', isDefault: true, createdBy: 'Hệ thống' },
@@ -163,15 +166,41 @@ export async function deleteVaultFileFromFirestore(fileId) {
   }
 }
 
-export function subscribeVaultFilesFromFirestore(callback) {
+export function subscribeVaultFilesFromFirestore(callback, pageSize = VAULT_PAGE_SIZE) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('documentVault')), orderBy('ts', 'desc'), limit(200));
+  const q = query(collection(db, getEnvCollection('documentVault')), orderBy('ts', 'desc'), limit(pageSize));
   return onSnapshot(
     q,
     (snap) => {
       const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      callback(list);
+      const lastDocSnap = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+      callback(list, { hasMore: snap.docs.length >= pageSize, lastDocSnap });
     },
     (err) => console.warn('[Vault] subscribeFiles:', err?.code || err?.message)
   );
+}
+
+export async function fetchOlderVaultFilesFromFirestore(lastDocSnap, pageSize = VAULT_PAGE_SIZE) {
+  if (!isFirebaseConfigured || !db || !lastDocSnap) {
+    return { files: [], hasMore: false, lastDocSnap: null };
+  }
+  try {
+    const q = query(
+      collection(db, getEnvCollection('documentVault')),
+      orderBy('ts', 'desc'),
+      startAfter(lastDocSnap),
+      limit(pageSize)
+    );
+    const snap = await getDocs(q);
+    const files = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+    return {
+      files,
+      hasMore: snap.docs.length >= pageSize,
+      lastDocSnap: nextCursor
+    };
+  } catch (err) {
+    console.warn('[Vault] fetchOlderFiles:', err?.code || err?.message);
+    return { files: [], hasMore: false, lastDocSnap: null };
+  }
 }
