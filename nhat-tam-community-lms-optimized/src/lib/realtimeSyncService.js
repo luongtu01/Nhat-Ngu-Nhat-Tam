@@ -4,16 +4,22 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  getDocs,
   query,
+  where,
   orderBy,
   limit,
+  startAfter,
   onSnapshot,
   arrayUnion,
   serverTimestamp
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { isIosDevice, isAndroidDevice } from './deviceNotifications';
-import { getEnvCollection } from './envNamespace';
+import { getEnvCollection, getEnvStorageKey } from './envNamespace';
+
+export const USERS_DIRECTORY_PAGE_SIZE = 300;
+export const ONLINE_USERS_MAX_LIMIT = 150;
 
 export function detectDeviceOs() {
   if (isIosDevice()) return 'iOS';
@@ -22,19 +28,175 @@ export function detectDeviceOs() {
 }
 
 // Trạng thái Online/Offline hoàn toàn theo sự kiện tức thời (login, logout, visibilitychange, pagehide, online/offline)
-// Không còn chu kỳ gửi tín hiệu 25 giây định kỳ để tiết kiệm pin và lượt ghi Firestore.
 export function isUserOnlineNow(user) {
   if (!user || user.accessStatus === 'revoked') return false;
   return Boolean(user.isOnline);
 }
 
-// --- 1. USERS & EVENT-DRIVEN PRESENCE ---
+export function getTodayDateKeyJst() {
+  const now = new Date();
+  const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(jst.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getTimeMs(val) {
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  if (typeof val?.toMillis === 'function') return val.toMillis();
+  if (typeof val?.toDate === 'function') return val.toDate().getTime();
+  const parsed = new Date(val).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// --- 1. USERS: 1-READ AUTH, UNLIMITED REGISTRATION & SCALABLE DIRECTORY ---
+
+// Tra cứu trực tiếp 1 tài khoản theo ID đăng nhập (chỉ tốn 1 lượt đọc Firestore — hỗ trợ hàng chục nghìn tài khoản)
+export async function findUserByUsernameInFirestore(rawUsername) {
+  const trimmed = String(rawUsername || '').trim();
+  const lower = trimmed.toLowerCase();
+  if (!isFirebaseConfigured || !db || !lower) {
+    return { ok: true, user: null };
+  }
+
+  const usersRef = collection(db, getEnvCollection('users'));
+  try {
+    // 1. Ưu tiên tìm theo usernameLower (tài khoản mới & tài khoản đã đăng nhập)
+    const snapLower = await getDocs(query(usersRef, where('usernameLower', '==', lower), limit(1)));
+    if (!snapLower.empty) {
+      const d = snapLower.docs[0];
+      return { ok: true, user: { id: d.id, ...d.data() } };
+    }
+
+    // 2. Dự phòng tìm theo trường username gốc cho tài khoản tạo từ phiên bản cũ
+    const snapExact = await getDocs(query(usersRef, where('username', '==', trimmed), limit(1)));
+    if (!snapExact.empty) {
+      const d = snapExact.docs[0];
+      return { ok: true, user: { id: d.id, ...d.data() } };
+    }
+
+    if (lower !== trimmed) {
+      const snapExactLower = await getDocs(query(usersRef, where('username', '==', lower), limit(1)));
+      if (!snapExactLower.empty) {
+        const d = snapExactLower.docs[0];
+        return { ok: true, user: { id: d.id, ...d.data() } };
+      }
+    }
+
+    return { ok: true, user: null };
+  } catch (err) {
+    console.error('[Sync] findUserByUsernameInFirestore:', err);
+    return {
+      ok: false,
+      user: null,
+      code: err?.code || 'unknown',
+      error: err?.message || 'Không thể kết nối máy chủ xác thực.'
+    };
+  }
+}
+
+// Đăng ký tài khoản mới an toàn: tự chuẩn hóa độ dài theo Firestore Rules, kiểm tra trùng ID trên máy chủ và tự thử lại khi mạng yếu
+export async function registerUserAccountInFirestore(newUser) {
+  if (!newUser?.id) {
+    return { ok: false, code: 'invalid-argument', message: 'Thiếu thông tin tài khoản.' };
+  }
+
+  const cleanUsername = String(newUser.username || '').trim().slice(0, 40);
+  const cleanName = String(newUser.name || '').trim().slice(0, 100);
+  if (cleanUsername.length < 3 || !cleanName) {
+    return { ok: false, code: 'invalid-argument', message: 'ID hoặc Họ và tên không hợp lệ.' };
+  }
+
+  const sanitizedUser = {
+    ...newUser,
+    username: cleanUsername,
+    usernameLower: cleanUsername.toLowerCase(),
+    name: cleanName,
+    avatarUrl: '' // Giữ tài liệu user siêu gọn (~0.7 KB) để chứa tối đa 50.000+ tài khoản trên gói miễn phí
+  };
+
+  if (!isFirebaseConfigured || !db) {
+    return { ok: true, user: sanitizedUser, localOnly: true };
+  }
+
+  // Kiểm tra trùng ID trực tiếp trên Firestore (chỉ 1 lượt đọc)
+  const existingCheck = await findUserByUsernameInFirestore(cleanUsername);
+  if (!existingCheck.ok) {
+    if (existingCheck.code === 'resource-exhausted') {
+      return {
+        ok: false,
+        code: 'resource-exhausted',
+        message: 'Hệ thống đang đạt giới hạn lượt truy cập miễn phí trong ngày. Vui lòng thử lại sau ít phút.'
+      };
+    }
+    if (existingCheck.code === 'permission-denied') {
+      return {
+        ok: false,
+        code: 'permission-denied',
+        message: 'Máy chủ chưa cấp quyền đăng ký (cần Publish lại firestore.rules trên Firebase Console).'
+      };
+    }
+  } else if (existingCheck.user) {
+    return {
+      ok: false,
+      code: 'username-exists',
+      existingUser: existingCheck.user,
+      message: `ID "${cleanUsername}" đã có người sử dụng. Vui lòng chọn ID khác.`
+    };
+  }
+
+  // Ghi tài khoản mới lên Firestore kèm cơ chế tự thử lại 2 lần nếu mạng di động chập chờn
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await setDoc(
+        doc(db, getEnvCollection('users'), sanitizedUser.id),
+        { ...sanitizedUser, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return { ok: true, user: sanitizedUser };
+    } catch (err) {
+      lastErr = err;
+      const code = err?.code || '';
+      if (code === 'permission-denied' || code === 'resource-exhausted' || code === 'invalid-argument') {
+        break;
+      }
+      if (attempt === 0) {
+        await sleepMs(750);
+      }
+    }
+  }
+
+  console.error('[Sync] registerUserAccountInFirestore failed:', lastErr);
+  const errCode = lastErr?.code || 'unknown';
+  let friendlyMsg = 'Không thể tạo tài khoản lúc này do lỗi kết nối mạng. Vui lòng thử lại.';
+  if (errCode === 'resource-exhausted') {
+    friendlyMsg = 'Hệ thống đang đạt hạn mức lượt truy cập miễn phí trong ngày. Vui lòng thử lại sau ít phút.';
+  } else if (errCode === 'permission-denied') {
+    friendlyMsg = 'Máy chủ từ chối tạo tài khoản do quy tắc Firestore Rules chưa khớp. Vui lòng báo Quản trị viên.';
+  }
+  return { ok: false, code: errCode, message: friendlyMsg };
+}
+
 export async function saveUserToFirestore(user) {
   if (!isFirebaseConfigured || !db || !user?.id) return false;
   try {
+    const cleanUsername = String(user.username || '').trim().slice(0, 40);
+    const cleanName = String(user.name || '').trim().slice(0, 100);
     await setDoc(
       doc(db, getEnvCollection('users'), user.id),
-      { ...user, updatedAt: serverTimestamp() },
+      {
+        ...user,
+        ...(cleanUsername ? { username: cleanUsername, usernameLower: cleanUsername.toLowerCase() } : {}),
+        ...(cleanName ? { name: cleanName } : {}),
+        updatedAt: serverTimestamp()
+      },
       { merge: true }
     );
     return true;
@@ -47,11 +209,11 @@ export async function saveUserToFirestore(user) {
 export async function updateUserInFirestore(userId, patch, fullUserSnapshot = null) {
   if (!isFirebaseConfigured || !db || !userId) return false;
   try {
-    // Luôn kèm username & name (nếu có) để Firestore Rules vượt qua cả trường hợp tạo mới (create) lẫn cập nhật (update)
     const identityFields = fullUserSnapshot
       ? {
           id: fullUserSnapshot.id || userId,
           username: fullUserSnapshot.username,
+          ...(fullUserSnapshot.username ? { usernameLower: String(fullUserSnapshot.username).trim().toLowerCase() } : {}),
           name: fullUserSnapshot.name,
           systemRole: fullUserSnapshot.systemRole
         }
@@ -68,36 +230,62 @@ export async function updateUserInFirestore(userId, patch, fullUserSnapshot = nu
   }
 }
 
-export function getTodayDateKeyJst() {
-  const now = new Date();
-  const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  const y = jst.getUTCFullYear();
-  const m = String(jst.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(jst.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+// Chống ghi spam trạng thái Online/Offline: hạn chế tối đa lượt ghi & fan-out read khi 100 user đổi tab liên tục
+const presenceMemo = {
+  userId: null,
+  isOnline: null,
+  lastWriteAt: 0
+};
+const ONLINE_REFRESH_COOLDOWN_MS = 3 * 60 * 1000;
 
-export async function syncUserPresence(userId, isOnline) {
+export async function syncUserPresence(userId, isOnline, meta = {}) {
   if (!isFirebaseConfigured || !db || !userId) return;
+  const nowMs = Date.now();
+  const nextOnline = Boolean(isOnline);
+
+  // Nếu vừa ghi đúng trạng thái online cách đây chưa tới 3 phút thì bỏ qua (tiết kiệm >90% lượt ghi & đọc fan-out)
+  if (
+    !meta.force &&
+    presenceMemo.userId === userId &&
+    presenceMemo.isOnline === nextOnline &&
+    (nextOnline ? nowMs - presenceMemo.lastWriteAt < ONLINE_REFRESH_COOLDOWN_MS : nowMs - presenceMemo.lastWriteAt < 15_000)
+  ) {
+    return;
+  }
+
+  presenceMemo.userId = userId;
+  presenceMemo.isOnline = nextOnline;
+  presenceMemo.lastWriteAt = nowMs;
+
   try {
-    const nowMs = Date.now();
     const todayKey = getTodayDateKeyJst();
-    await setDoc(
-      doc(db, getEnvCollection('users'), userId),
-      {
-        isOnline: Boolean(isOnline),
-        lastSeenAt: nowMs,
-        deviceOs: detectDeviceOs(),
-        ...(isOnline
-          ? {
-              lastLoginAt: new Date(nowMs).toISOString(),
-              attendanceDays: arrayUnion(todayKey)
-            }
-          : {}),
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
+    const attFlagKey = getEnvStorageKey(`nt_att_day_v28_${userId}`);
+    let needAttendanceStamp = false;
+    if (nextOnline) {
+      try {
+        needAttendanceStamp = localStorage.getItem(attFlagKey) !== todayKey;
+      } catch {
+        needAttendanceStamp = true;
+      }
+    }
+
+    const payload = {
+      isOnline: nextOnline,
+      lastSeenAt: nowMs,
+      deviceOs: detectDeviceOs(),
+      ...(meta.username ? { usernameLower: String(meta.username).trim().toLowerCase() } : {}),
+      ...(nextOnline ? { lastLoginAt: new Date(nowMs).toISOString() } : {}),
+      ...(needAttendanceStamp ? { attendanceDays: arrayUnion(todayKey) } : {}),
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(doc(db, getEnvCollection('users'), userId), payload, { merge: true });
+
+    if (needAttendanceStamp) {
+      try {
+        localStorage.setItem(attFlagKey, todayKey);
+      } catch {}
+    }
   } catch {
     // Bỏ qua khi thiết bị tạm mất kết nối
   }
@@ -118,9 +306,78 @@ export async function deleteUserFromFirestore(userId) {
   }
 }
 
+// Lắng nghe thời gian thực DUY NHẤT 1 tài liệu của chính user đang đăng nhập (chỉ 1 lượt đọc)
+export function subscribeSingleUserFromFirestore(userId, callback) {
+  if (!isFirebaseConfigured || !db || !userId) return () => {};
+  return onSnapshot(
+    doc(db, getEnvCollection('users'), userId),
+    (snap) => {
+      if (snap.exists()) {
+        callback({ id: snap.id, ...snap.data() });
+      }
+    },
+    (err) => console.warn('[Sync] subscribeSingleUser:', err?.code || err?.message)
+  );
+}
+
+// Lắng nghe thời gian thực CHỈ những tài khoản đang Online (where isOnline == true) — không tải toàn bộ hàng chục nghìn user!
+export function subscribeOnlineUsersFromFirestore(callback, maxOnline = ONLINE_USERS_MAX_LIMIT) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  const q = query(
+    collection(db, getEnvCollection('users')),
+    where('isOnline', '==', true),
+    limit(maxOnline)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      callback(list);
+    },
+    (err) => console.warn('[Sync] subscribeOnlineUsers:', err?.code || err?.message)
+  );
+}
+
+// Tải danh sách tài khoản theo từng trang bằng getDocs (không mở listener toàn bảng gây bùng nổ N^2 reads!)
+export async function fetchUsersDirectoryPage(lastDocSnap = null, pageSize = USERS_DIRECTORY_PAGE_SIZE) {
+  if (!isFirebaseConfigured || !db) {
+    return { users: [], hasMore: false, lastDocSnap: null };
+  }
+  const collRef = collection(db, getEnvCollection('users'));
+  try {
+    const q = lastDocSnap
+      ? query(collRef, orderBy('createdAt', 'desc'), startAfter(lastDocSnap), limit(pageSize))
+      : query(collRef, orderBy('createdAt', 'desc'), limit(pageSize));
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+    return {
+      users: list,
+      hasMore: snap.docs.length >= pageSize,
+      lastDocSnap: nextCursor
+    };
+  } catch (err) {
+    // Dự phòng nếu có tài liệu cũ thiếu trường createdAt
+    console.warn('[Sync] fetchUsersDirectoryPage fallback:', err?.code || err?.message);
+    try {
+      const snap = await getDocs(query(collRef, limit(pageSize)));
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
+      return {
+        users: list,
+        hasMore: snap.docs.length >= pageSize,
+        lastDocSnap: nextCursor
+      };
+    } catch (fbErr) {
+      console.error('[Sync] fetchUsersDirectoryPage error:', fbErr);
+      return { users: [], hasMore: false, lastDocSnap: null };
+    }
+  }
+}
+
 export function subscribeUsersFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('users')), limit(2000));
+  const q = query(collection(db, getEnvCollection('users')), limit(USERS_DIRECTORY_PAGE_SIZE));
   return onSnapshot(
     q,
     (snap) => {
@@ -131,7 +388,7 @@ export function subscribeUsersFromFirestore(callback) {
   );
 }
 
-// --- 2. FRIEND REQUESTS ---
+// --- 2. FRIEND REQUESTS (CHỈ LẮNG NGHE LỜI MỜI LIÊN QUAN TỚI CHÍNH USER HIỆN TẠI) ---
 export async function saveFriendRequestToFirestore(fr) {
   if (!isFirebaseConfigured || !db || !fr?.id) return;
   try {
@@ -150,9 +407,46 @@ export async function deleteFriendRequestFromFirestore(frId) {
   }
 }
 
+export function subscribeUserFriendRequestsFromFirestore(userId, callback) {
+  if (!isFirebaseConfigured || !db || !userId) return () => {};
+  const collRef = collection(db, getEnvCollection('friendRequests'));
+  let sentList = [];
+  let recvList = [];
+
+  const emitMerged = () => {
+    const byId = new Map();
+    sentList.forEach((item) => byId.set(item.id, item));
+    recvList.forEach((item) => byId.set(item.id, item));
+    callback(Array.from(byId.values()));
+  };
+
+  const unsubSent = onSnapshot(
+    query(collRef, where('fromId', '==', userId), limit(250)),
+    (snap) => {
+      sentList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      emitMerged();
+    },
+    (err) => console.warn('[Sync] subscribeUserFriendRequests (sent):', err?.code || err?.message)
+  );
+
+  const unsubRecv = onSnapshot(
+    query(collRef, where('toId', '==', userId), limit(250)),
+    (snap) => {
+      recvList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      emitMerged();
+    },
+    (err) => console.warn('[Sync] subscribeUserFriendRequests (recv):', err?.code || err?.message)
+  );
+
+  return () => {
+    unsubSent();
+    unsubRecv();
+  };
+}
+
 export function subscribeFriendRequestsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('friendRequests')), limit(500));
+  const q = query(collection(db, getEnvCollection('friendRequests')), limit(250));
   return onSnapshot(
     q,
     (snap) => {
@@ -163,7 +457,7 @@ export function subscribeFriendRequestsFromFirestore(callback) {
   );
 }
 
-// --- 3. DIRECT CHAT MESSAGES ---
+// --- 3. DIRECT CHAT MESSAGES (CHỈ LẮNG NGHE TIN NHẮN CỦA CHÍNH USER HIỆN TẠI — KHÔNG TẢI TRỘM CHAT NGƯỜI KHÁC) ---
 export async function saveChatMessageToFirestore(msg) {
   if (!isFirebaseConfigured || !db || !msg?.id) return;
   try {
@@ -186,13 +480,75 @@ export async function markChatMessagesReadInFirestore(messageIds) {
   );
 }
 
+// Thu hồi tin nhắn 1-1: xóa hoàn toàn bản ghi trên Firestore (kèm cơ chế dự phòng xóa mềm nếu Rules cũ chưa bật allow delete)
+export async function recallChatMessageInFirestore(msgId) {
+  if (!isFirebaseConfigured || !db || !msgId) return { ok: false, mode: 'none' };
+  const docRef = doc(db, getEnvCollection('chats'), String(msgId));
+  try {
+    await deleteDoc(docRef);
+    return { ok: true, mode: 'hard' };
+  } catch (hardErr) {
+    console.warn('[Sync] recallChatMessage deleteDoc fallback:', hardErr?.code || hardErr);
+    try {
+      await updateDoc(docRef, {
+        recalled: true,
+        recalledAt: Date.now()
+      });
+      return { ok: true, mode: 'soft' };
+    } catch (softErr) {
+      console.error('[Sync] recallChatMessage failed:', softErr);
+      return { ok: false, mode: 'error', code: softErr?.code || 'unknown' };
+    }
+  }
+}
+
+export function subscribeUserChatMessagesFromFirestore(userId, callback) {
+  if (!isFirebaseConfigured || !db || !userId) return () => {};
+  const collRef = collection(db, getEnvCollection('chats'));
+  let sentMsgs = [];
+  let recvMsgs = [];
+
+  const emitMerged = () => {
+    const byId = new Map();
+    sentMsgs.forEach((m) => byId.set(m.id, m));
+    recvMsgs.forEach((m) => byId.set(m.id, m));
+    const merged = Array.from(byId.values()).sort(
+      (a, b) => (getTimeMs(a.ts || a.createdAt) - getTimeMs(b.ts || b.createdAt))
+    );
+    callback(merged);
+  };
+
+  const unsubSent = onSnapshot(
+    query(collRef, where('fromId', '==', userId), limit(150)),
+    (snap) => {
+      sentMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
+      emitMerged();
+    },
+    (err) => console.warn('[Sync] subscribeUserChats (sent):', err?.code || err?.message)
+  );
+
+  const unsubRecv = onSnapshot(
+    query(collRef, where('toId', '==', userId), limit(150)),
+    (snap) => {
+      recvMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
+      emitMerged();
+    },
+    (err) => console.warn('[Sync] subscribeUserChats (recv):', err?.code || err?.message)
+  );
+
+  return () => {
+    unsubSent();
+    unsubRecv();
+  };
+}
+
 export function subscribeChatMessagesFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('chats')), orderBy('ts', 'asc'), limit(300));
+  const q = query(collection(db, getEnvCollection('chats')), orderBy('ts', 'asc'), limit(150));
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeChatMessages:', err)
@@ -234,6 +590,20 @@ export async function addGroupMessageToFirestore(groupId, message) {
   }
 }
 
+export async function recallGroupMessageInFirestore(groupId, nextMessages) {
+  if (!isFirebaseConfigured || !db || !groupId || !Array.isArray(nextMessages)) return false;
+  try {
+    await updateDoc(doc(db, getEnvCollection('groups'), groupId), {
+      messages: nextMessages,
+      updatedAt: serverTimestamp()
+    });
+    return true;
+  } catch (err) {
+    console.error('[Sync] recallGroupMessage:', err);
+    return false;
+  }
+}
+
 export function subscribeGroupsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, getEnvCollection('groups')), limit(100));
@@ -247,7 +617,7 @@ export function subscribeGroupsFromFirestore(callback) {
   );
 }
 
-// --- 5. NOTIFICATIONS ---
+// --- 5. NOTIFICATIONS (CHỈ LẮNG NGHE THÔNG BÁO CHUNG 'ALL' + THÔNG BÁO RIÊNG CỦA USER) ---
 export async function saveNotificationToFirestore(noti) {
   if (!isFirebaseConfigured || !db || !noti?.id) return;
   try {
@@ -268,9 +638,49 @@ export async function markNotificationReadInFirestore(notiId, userId) {
   }
 }
 
+export function subscribeUserNotificationsFromFirestore(userId, callback) {
+  if (!isFirebaseConfigured || !db || !userId) return () => {};
+  const collRef = collection(db, getEnvCollection('notifications'));
+  let broadcastNotis = [];
+  let personalNotis = [];
+
+  const emitMerged = () => {
+    const byId = new Map();
+    broadcastNotis.forEach((n) => byId.set(n.id, n));
+    personalNotis.forEach((n) => byId.set(n.id, n));
+    const sorted = Array.from(byId.values())
+      .sort((a, b) => (getTimeMs(b.ts || b.createdAt) - getTimeMs(a.ts || a.createdAt)))
+      .slice(0, 60);
+    callback(sorted);
+  };
+
+  const unsubAll = onSnapshot(
+    query(collRef, where('targetUserId', '==', 'ALL'), limit(25)),
+    (snap) => {
+      broadcastNotis = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      emitMerged();
+    },
+    (err) => console.warn('[Sync] subscribeUserNotis (ALL):', err?.code || err?.message)
+  );
+
+  const unsubMe = onSnapshot(
+    query(collRef, where('targetUserId', '==', userId), limit(40)),
+    (snap) => {
+      personalNotis = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      emitMerged();
+    },
+    (err) => console.warn('[Sync] subscribeUserNotis (me):', err?.code || err?.message)
+  );
+
+  return () => {
+    unsubAll();
+    unsubMe();
+  };
+}
+
 export function subscribeNotificationsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('notifications')), orderBy('ts', 'desc'), limit(80));
+  const q = query(collection(db, getEnvCollection('notifications')), orderBy('ts', 'desc'), limit(60));
   return onSnapshot(
     q,
     (snap) => {
@@ -310,7 +720,7 @@ export async function saveUserExamScoresToFirestore(userId, examScores) {
 
 export function subscribeQuizProgressFromFirestore(callback, onExamScoresCallback = null) {
   if (!isFirebaseConfigured || !db) return () => {};
-  const q = query(collection(db, getEnvCollection('quizProgress')), limit(2000));
+  const q = query(collection(db, getEnvCollection('quizProgress')), limit(500));
   return onSnapshot(
     q,
     (snap) => {
@@ -374,6 +784,24 @@ export async function deleteSupportRequestFromFirestore(reqId) {
   }
 }
 
+export function subscribeUserSupportRequestsFromFirestore(userId, isAdmin, callback) {
+  if (!isFirebaseConfigured || !db || !userId) return () => {};
+  const collRef = collection(db, getEnvCollection('supportRequests'));
+  const q = isAdmin
+    ? query(collRef, orderBy('ts', 'desc'), limit(120))
+    : query(collRef, where('userId', '==', userId), limit(50));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (getTimeMs(b.ts || b.createdAt) - getTimeMs(a.ts || a.createdAt)));
+      callback(list);
+    },
+    (err) => console.warn('[Sync] subscribeSupportRequests:', err?.code || err?.message)
+  );
+}
+
 export function subscribeSupportRequestsFromFirestore(callback) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, getEnvCollection('supportRequests')), orderBy('ts', 'desc'), limit(120));
@@ -387,7 +815,7 @@ export function subscribeSupportRequestsFromFirestore(callback) {
   );
 }
 
-// --- 8. LIVE CLASSES & REPORTS SYNC (ĐỒNG BỘ LỚP HỌC TRÊN iOS, ANDROID & WEB) ---
+// --- 8. LIVE CLASSES & REPORTS SYNC ---
 export async function saveClassToFirestore(clsItem) {
   if (!isFirebaseConfigured || !db || !clsItem?.id) return false;
   try {
@@ -440,6 +868,24 @@ export async function saveReportToFirestore(repItem) {
     console.error('[Sync] saveReportToFirestore:', err);
     return false;
   }
+}
+
+export function subscribeUserReportsFromFirestore(userId, isAdmin, callback) {
+  if (!isFirebaseConfigured || !db || !userId) return () => {};
+  const collRef = collection(db, getEnvCollection('reports'));
+  const q = isAdmin
+    ? query(collRef, limit(200))
+    : query(collRef, where('reporterId', '==', userId), limit(50));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (getTimeMs(b.createdAt) - getTimeMs(a.createdAt)));
+      callback(list);
+    },
+    (err) => console.warn('[Sync] subscribeReports:', err?.code || err?.message)
+  );
 }
 
 export function subscribeReportsFromFirestore(callback) {

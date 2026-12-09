@@ -2,9 +2,9 @@ import React, { useState, useMemo, useRef } from 'react';
 import {
   Settings, X, Palette, Type, Bell, BellOff, History,
   RefreshCw, Check, Edit3, Trash2, ShieldAlert, Eye, ArrowLeft,
-  Smartphone, Users, Video, GraduationCap
+  Smartphone, Users, Video, GraduationCap, Sparkles, Rocket
 } from 'lucide-react';
-import { APP_VERSION, formatAppVersion, isAnyAdminRole } from '../lib/constants';
+import { APP_RELEASE_NOTES, APP_VERSION, formatAppVersion, isAnyAdminRole } from '../lib/constants';
 import { activeFirebaseProjectId, firebaseIsolationWarning } from '../lib/firebase';
 import { APP_THEMES, FONT_SIZE_OPTIONS, getThemeById } from '../lib/themes';
 import {
@@ -30,8 +30,11 @@ export function SettingsModal({
   onDeletePost,
   isAppInstalled = false,
   hasUpdateAvailable,
+  availableVersion = '',
+  releaseInfo = APP_RELEASE_NOTES,
   checkingUpdate,
   onCheckUpdate,
+  onApplyUpdateNow,
   onClose,
   showToast
 }) {
@@ -651,43 +654,123 @@ export function SettingsModal({
             </div>
           )}
 
-          {section === 'update' && (
-            <div className="space-y-4">
-              <div>
-                <h4 className="font-bold text-slate-900 text-sm">{st.updateTitle}</h4>
-                <p className="text-xs text-slate-500 mt-0.5">{st.updateDesc}</p>
-              </div>
-              <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="font-bold text-sm text-slate-900">
-                    {t.appName} — {formatAppVersion(APP_VERSION)}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {hasUpdateAvailable ? t.menu.updateReady : `${t.menu.updateCurrent} ${formatAppVersion(APP_VERSION)}`}
-                  </p>
-                  <p className="text-[11px] text-slate-600 font-mono">
-                    Máy chủ: <strong>{typeof window !== 'undefined' ? window.location.hostname : '-'}</strong> • DB: <strong>{activeFirebaseProjectId}</strong>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={checkingUpdate}
-                  onClick={onCheckUpdate}
-                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition"
-                >
-                  <RefreshCw className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`} />
-                  <span>{checkingUpdate ? st.checkingBtn : st.checkUpdateBtn}</span>
-                </button>
-              </div>
+          {section === 'update' && (() => {
+            const activeRelease = releaseInfo || APP_RELEASE_NOTES;
+            const releaseHighlights =
+              Array.isArray(activeRelease?.highlights) && activeRelease.highlights.length > 0
+                ? activeRelease.highlights
+                : APP_RELEASE_NOTES.highlights;
+            const displayTargetVer =
+              hasUpdateAvailable && availableVersion && availableVersion !== 'mới nhất'
+                ? formatAppVersion(availableVersion)
+                : formatAppVersion(APP_VERSION);
 
-              {firebaseIsolationWarning && (
-                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5 leading-relaxed">
-                  <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <span>{firebaseIsolationWarning}</span>
+            return (
+              <div className="space-y-4">
+                {/* Thẻ giới thiệu phiên bản mới trực quan, sinh động */}
+                <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 text-white shadow-md space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-[11px] font-extrabold">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                      <span>
+                        {hasUpdateAvailable
+                          ? `Bản mới sẵn sàng • ${displayTargetVer}`
+                          : `Phiên bản hiện tại • ${formatAppVersion(APP_VERSION)}`}
+                      </span>
+                    </span>
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/20">
+                      {hasUpdateAvailable ? '✨ Có bản cập nhật mới' : '✓ Mới nhất'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h4 className="font-extrabold text-base sm:text-lg leading-snug">
+                      {st.updateTitle}
+                    </h4>
+                    <p className="text-xs sm:text-sm text-rose-50/95 mt-1 leading-relaxed">
+                      {activeRelease.headline || APP_RELEASE_NOTES.headline}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {hasUpdateAvailable && onApplyUpdateNow ? (
+                      <button
+                        type="button"
+                        onClick={() => onApplyUpdateNow(availableVersion)}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-[0.99]"
+                      >
+                        <Rocket className="w-4 h-4" />
+                        <span>Cập nhật & Trải nghiệm ngay</span>
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={checkingUpdate}
+                      onClick={onCheckUpdate}
+                      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-extrabold transition disabled:opacity-60 ${
+                        hasUpdateAvailable
+                          ? 'bg-white/20 hover:bg-white/30 text-white border border-white/30'
+                          : 'bg-white text-slate-900 hover:bg-slate-100 shadow-sm'
+                      }`}
+                    >
+                      <RefreshCw className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`} />
+                      <span>{checkingUpdate ? st.checkingBtn : st.checkUpdateBtn}</span>
+                    </button>
+                  </div>
                 </div>
-              )}
-            </div>
-          )}
+
+                {/* Danh sách tính năng mới ngắn gọn, dễ hiểu */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h5 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                      🚀 Tính năng nổi bật ({displayTargetVer})
+                    </h5>
+                    <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      Sẵn sàng trải nghiệm
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {releaseHighlights.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-rose-300 shadow-2xs flex items-start gap-3 transition"
+                      >
+                        <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-100 flex items-center justify-center text-lg shrink-0 select-none">
+                          {item.icon || '✨'}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Thông tin kỹ thuật gọn nhẹ */}
+                <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                  <span>
+                    Phiên bản đang chạy: <strong className="text-slate-900">{formatAppVersion(APP_VERSION)}</strong>
+                  </span>
+                  <span className="font-mono">
+                    Máy chủ: <strong>{typeof window !== 'undefined' ? window.location.hostname : '-'}</strong> • DB: <strong>{activeFirebaseProjectId}</strong>
+                  </span>
+                </div>
+
+                {firebaseIsolationWarning && (
+                  <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5 leading-relaxed">
+                    <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <span>{firebaseIsolationWarning}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           </div>
         </div>
       </div>

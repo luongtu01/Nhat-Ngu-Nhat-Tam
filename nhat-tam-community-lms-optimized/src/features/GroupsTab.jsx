@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Users, Plus, BookOpen, Lock, Sparkles, ArrowLeft, UserPlus,
-  Check, X, Send, Trash2, LogOut, Clock, ChevronRight
+  Check, X, Send, Trash2, LogOut, Clock, ChevronRight, RotateCcw
 } from 'lucide-react';
 import { isSuperOrDeputy, isValidGroupName } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
@@ -20,6 +20,7 @@ export function GroupsTab({
   onRequestJoinGroup,
   onRespondJoinRequest,
   onSendGroupMessage,
+  onRecallGroupMessage,
   onLeaveGroup,
   onDeleteGroup,
   onViewProfile,
@@ -47,6 +48,7 @@ export function GroupsTab({
   // Inside group state
   const [showInvitePanel, setShowInvitePanel] = useState(false);
   const [groupMsgText, setGroupMsgText] = useState('');
+  const [pendingRecallGroupMsg, setPendingRecallGroupMsg] = useState(null);
   const msgEndRef = useRef(null);
 
   const gt = t.groups;
@@ -373,7 +375,7 @@ export function GroupsTab({
         </div>
 
         {/* Khung thảo luận nhóm */}
-        <div className={`rounded-2xl border shadow-xs overflow-hidden flex flex-col h-[52dvh] ${cardCls}`}>
+        <div className={`rounded-2xl border shadow-xs overflow-hidden flex flex-col h-[60dvh] ${cardCls}`}>
           <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50/70">
             {messages.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-400">
@@ -390,7 +392,7 @@ export function GroupsTab({
                       </span>
                     )}
                     <div
-                      className={`max-w-[84%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                      className={`max-w-[84%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words ${
                         mine
                           ? `${primaryBtn} rounded-br-sm`
                           : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
@@ -398,6 +400,17 @@ export function GroupsTab({
                     >
                       {m.text}
                     </div>
+                    {mine && onRecallGroupMessage && (
+                      <button
+                        type="button"
+                        onClick={() => setPendingRecallGroupMsg(m)}
+                        className="mt-0.5 px-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition"
+                        title="Thu hồi tin nhắn"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Thu hồi</span>
+                      </button>
+                    )}
                   </div>
                 );
               })
@@ -405,19 +418,94 @@ export function GroupsTab({
             <div ref={msgEndRef} />
           </div>
 
-          <form onSubmit={handleSendMsg} className="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-            <input
-              type="text"
+          <form onSubmit={handleSendMsg} className="p-3 bg-white border-t border-slate-200 flex items-end gap-2">
+            <textarea
+              rows={4}
+              maxLength={2000}
               value={groupMsgText}
               onChange={(e) => setGroupMsgText(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSendMsg(e);
+                }
+              }}
               placeholder={gt.chatPlaceholder}
-              className="flex-1 bg-slate-100 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+              className="flex-1 bg-slate-100 rounded-xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-rose-500"
             />
-            <button type="submit" className={`p-2.5 rounded-xl ${primaryBtn}`}>
+            <button
+              type="submit"
+              disabled={!groupMsgText.trim()}
+              className={`p-2.5 rounded-xl disabled:opacity-50 shrink-0 transition ${primaryBtn}`}
+            >
               <Send className="w-4 h-4" />
             </button>
           </form>
         </div>
+
+        {/* Hộp thoại xác nhận thu hồi tin nhắn nhóm */}
+        {pendingRecallGroupMsg && onRecallGroupMessage && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[98] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <RotateCcw className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                      Xác nhận thu hồi tin nhắn
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Tin nhắn sẽ biến mất hoàn toàn khỏi nhóm
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingRecallGroupMsg(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+                <p className="line-clamp-3 whitespace-pre-line break-words font-medium text-slate-900">
+                  “{pendingRecallGroupMsg.text}”
+                </p>
+                <p className="text-[11px] text-rose-700">
+                  Thao tác này không thể khôi phục và tin nhắn sẽ bị xóa hoàn toàn trên hệ thống.
+                </p>
+              </div>
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingRecallGroupMsg(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = pendingRecallGroupMsg.id;
+                    setPendingRecallGroupMsg(null);
+                    onRecallGroupMessage(activeGroup.id, targetId);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+                >
+                  Xác nhận thu hồi
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

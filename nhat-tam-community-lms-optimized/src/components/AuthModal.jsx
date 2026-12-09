@@ -32,6 +32,7 @@ export function AuthModal({
   lang,
   onChangeLang,
   users,
+  onLookupUserByUsername,
   onLoginUser,
   onCreateAccount,
   onClose,
@@ -57,6 +58,7 @@ export function AuthModal({
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -65,57 +67,83 @@ export function AuthModal({
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (loggingIn) return;
     setError('');
-    const normalizedId = loginId.trim().toLowerCase();
-    const found = users.find((u) => (u.username || '').toLowerCase() === normalizedId);
+    const rawTrimmed = loginId.trim();
+    const normalizedId = rawTrimmed.toLowerCase();
+    if (!normalizedId) return;
 
-    if (!found) {
-      setError(
-        lang === 'jp'
-          ? 'このユーザーIDは見つかりません。IDをご確認ください。'
-          : lang === 'en'
-            ? 'No account found with this User ID. Please check again.'
-            : lang === 'zh'
-              ? '未找到该用户 ID，请检查后重试。'
-              : 'Không tìm thấy tài khoản với ID này. Vui lòng kiểm tra lại ID.'
-      );
-      return;
+    setLoggingIn(true);
+    try {
+      let found = (users || []).find((u) => (u.username || '').toLowerCase() === normalizedId) || null;
+
+      // Nếu chưa có trong bộ nhớ đệm cục bộ (hỗ trợ hàng chục nghìn tài khoản) -> tra cứu trực tiếp 1 lượt đọc từ Firestore
+      if (!found && typeof onLookupUserByUsername === 'function') {
+        const lookupRes = await onLookupUserByUsername(rawTrimmed);
+        if (lookupRes && lookupRes.ok === false) {
+          setError(
+            lookupRes.code === 'resource-exhausted'
+              ? 'Hệ thống đang quá tải lượt truy cập miễn phí trong ngày. Vui lòng thử lại sau ít phút.'
+              : 'Không thể kết nối máy chủ đăng nhập. Vui lòng kiểm tra mạng và thử lại.'
+          );
+          return;
+        }
+        found = lookupRes?.user || null;
+      }
+
+      if (!found) {
+        setError(
+          lang === 'jp'
+            ? 'このユーザーIDは見つかりません。IDをご確認ください。'
+            : lang === 'en'
+              ? 'No account found with this User ID. Please check again.'
+              : lang === 'zh'
+                ? '未找到该用户 ID，请检查后重试。'
+                : 'Không tìm thấy tài khoản với ID này. Vui lòng kiểm tra lại ID.'
+        );
+        return;
+      }
+
+      if (found.accessStatus === 'revoked') {
+        setError(
+          lang === 'jp'
+            ? 'このアカウントはアクセス権が停止されています。管理者にお問い合わせください。'
+            : lang === 'en'
+              ? 'This account has been suspended. Please contact an administrator.'
+              : lang === 'zh'
+                ? '该账号已被停止访问权限，请联系管理员。'
+                : 'Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.'
+        );
+        return;
+      }
+
+      const hashed = await hashPassword(loginPassword);
+      const matchPrimary = found.passwordHash === hashed;
+      const matchFallback = found.fallbackPlainB64 && found.fallbackPlainB64 === hashed;
+
+      if (!matchPrimary && !matchFallback) {
+        setWrongPasswordAttempts((prev) => prev + 1);
+        setError(
+          lang === 'jp'
+            ? 'パスワードが正しくありません。もう一度ご確認ください。'
+            : lang === 'en'
+              ? 'Incorrect password. Please try again.'
+              : lang === 'zh'
+                ? '密码不正确，请重新输入。'
+                : 'Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.'
+        );
+        return;
+      }
+
+      setWrongPasswordAttempts(0);
+      setShowLoginPassword(false);
+      onLoginUser(found.id, rememberMe, found);
+    } catch (err) {
+      console.error('[Auth] handleLogin:', err);
+      setError('Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại.');
+    } finally {
+      setLoggingIn(false);
     }
-
-    if (found.accessStatus === 'revoked') {
-      setError(
-        lang === 'jp'
-          ? 'このアカウントはアクセス権が停止されています。管理者にお問い合わせください。'
-          : lang === 'en'
-            ? 'This account has been suspended. Please contact an administrator.'
-            : lang === 'zh'
-              ? '该账号已被停止访问权限，请联系管理员。'
-              : 'Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.'
-      );
-      return;
-    }
-
-    const hashed = await hashPassword(loginPassword);
-    const matchPrimary = found.passwordHash === hashed;
-    const matchFallback = found.fallbackPlainB64 && found.fallbackPlainB64 === hashed;
-
-    if (!matchPrimary && !matchFallback) {
-      setWrongPasswordAttempts((prev) => prev + 1);
-      setError(
-        lang === 'jp'
-          ? 'パスワードが正しくありません。もう一度ご確認ください。'
-          : lang === 'en'
-            ? 'Incorrect password. Please try again.'
-            : lang === 'zh'
-              ? '密码不正确，请重新输入。'
-              : 'Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.'
-      );
-      return;
-    }
-
-    setWrongPasswordAttempts(0);
-    setShowLoginPassword(false);
-    onLoginUser(found.id, rememberMe);
   };
 
   const handleRegister = async (e) => {
@@ -124,23 +152,23 @@ export function AuthModal({
     setError('');
     setSuccessMsg('');
 
-    const cleanName = fullName.trim();
-    const cleanId = registerId.trim();
+    const cleanName = fullName.trim().slice(0, 100);
+    const cleanId = registerId.trim().replace(/[^a-zA-Z0-9]/g, '');
 
     if (!cleanName) {
       setError(lang === 'jp' ? '氏名を入力してください。' : lang === 'en' ? 'Please enter your full name.' : lang === 'zh' ? '请输入姓名。' : 'Vui lòng nhập Họ và tên.');
       return;
     }
     const hasLetterAndNumber = /[a-zA-Z]/.test(cleanId) && /[0-9]/.test(cleanId);
-    if (!cleanId || cleanId.length < 6 || !VALID_ID_REGEX.test(cleanId) || !hasLetterAndNumber) {
+    if (!cleanId || cleanId.length < 6 || cleanId.length > 40 || !VALID_ID_REGEX.test(cleanId) || !hasLetterAndNumber) {
       setError(
         lang === 'jp'
-          ? 'ユーザーIDは6文字以上で、英字と数字の両方を含めてください（特殊文字不可・例：ngoclam01）。'
+          ? 'ユーザーIDは6〜40文字で、英字と数字の両方を含めてください（特殊文字不可・例：ngoclam01）。'
           : lang === 'en'
-            ? 'User ID must be at least 6 characters and include both letters and numbers with no special characters (e.g. ngoclam01).'
+            ? 'User ID must be 6–40 characters and include both letters and numbers with no special characters (e.g. ngoclam01).'
             : lang === 'zh'
-              ? '用户 ID 至少需要 6 位字符，必须同时包含字母和数字，不能包含特殊符号（如：ngoclam01）。'
-              : 'ID phải có tối thiểu 6 ký tự, bao gồm cả chữ và số, không chứa ký tự đặc biệt (vd: ngoclam01).'
+              ? '用户 ID 需为 6–40 位字符，必须同时包含字母和数字，不能包含特殊符号（如：ngoclam01）。'
+              : 'ID phải có từ 6 đến 40 ký tự, bao gồm cả chữ và số, không chứa ký tự đặc biệt (vd: ngoclam01).'
       );
       return;
     }
@@ -189,6 +217,7 @@ export function AuthModal({
       const newUser = {
         id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         username: cleanId,
+        usernameLower: cleanId.toLowerCase(),
         name: cleanName,
         gender,
         avatarUrl: '',
@@ -208,7 +237,23 @@ export function AuthModal({
         lastLoginAt: null
       };
 
-      await onCreateAccount(newUser);
+      const createRes = await onCreateAccount(newUser);
+      if (createRes && createRes.ok === false) {
+        if (createRes.code === 'username-exists') {
+          setError(
+            lang === 'jp'
+              ? `ID「${cleanId}」はすでに使用されています。別のIDをお選びください。`
+              : lang === 'en'
+                ? `User ID "${cleanId}" is already taken. Please choose another.`
+                : lang === 'zh'
+                  ? `ID “${cleanId}” 已被使用，请更换其他 ID。`
+                  : `ID "${cleanId}" đã có người sử dụng. Vui lòng chọn ID khác.`
+          );
+        } else {
+          setError(createRes.message || 'Không thể tạo tài khoản lúc này. Vui lòng thử lại.');
+        }
+        return;
+      }
 
       setFullName('');
       setGender('Nam');
@@ -230,6 +275,9 @@ export function AuthModal({
               ? `账号创建成功（ID: ${cleanId}）。请使用刚才注册的 ID 和密码登录！`
               : `Tạo tài khoản thành công (ID: ${cleanId}). Vui lòng nhập ID và Mật khẩu vừa đăng ký để đăng nhập!`
       );
+    } catch (err) {
+      console.error('[Auth] handleRegister:', err);
+      setError('Không thể tạo tài khoản do lỗi kết nối tạm thời. Vui lòng thử lại sau vài giây.');
     } finally {
       setSubmitting(false);
     }
@@ -469,9 +517,11 @@ export function AuthModal({
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition shadow-sm"
+                    disabled={loggingIn}
+                    className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold transition shadow-sm inline-flex items-center justify-center gap-1.5"
                   >
-                    {a.loginBtn}
+                    {loggingIn && <Loader2 className="w-4 h-4 animate-spin" />}
+                    <span>{a.loginBtn}</span>
                   </button>
 
                   <p className="text-center text-xs text-slate-500 pt-1">
@@ -503,6 +553,7 @@ export function AuthModal({
                       <input
                         type="text"
                         required
+                        maxLength={100}
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder={a.fullNamePlaceholder}
@@ -543,6 +594,7 @@ export function AuthModal({
                         type="text"
                         required
                         minLength={6}
+                        maxLength={40}
                         value={registerId}
                         onChange={(e) => setRegisterId(e.target.value.replace(/[^a-zA-Z0-9]/g, ''))}
                         placeholder="vd: ngoclam01"

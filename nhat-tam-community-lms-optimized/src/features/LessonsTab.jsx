@@ -27,6 +27,7 @@ export function LessonsTab({
   onCreateVaultFolder,
   onDeleteVaultFolder,
   onUploadVaultFile,
+  onUpdateVaultFile,
   onDeleteVaultFile,
   onToggleVaultPermission,
   forcedSubTab = null,
@@ -238,6 +239,7 @@ export function LessonsTab({
               onCreateVaultFolder={onCreateVaultFolder}
               onDeleteVaultFolder={onDeleteVaultFolder}
               onUploadVaultFile={onUploadVaultFile}
+              onUpdateVaultFile={onUpdateVaultFile}
               onDeleteVaultFile={onDeleteVaultFile}
               onToggleVaultPermission={onToggleVaultPermission}
               onRequestVaultAccess={onRequestVaultAccess}

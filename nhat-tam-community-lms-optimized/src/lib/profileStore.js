@@ -97,6 +97,37 @@ export function saveProfileToLocalMap(record) {
   }
 }
 
+
+// Ghi gộp nhiều hồ sơ cá nhân trong 1 giao dịch IndexedDB duy nhất (chống giật lag khi nhiều user truy cập đồng thời)
+export async function saveProfilesBatchToCache(records = []) {
+  const valid = (Array.isArray(records) ? records : []).filter((r) => r && r.userId);
+  if (valid.length === 0) return;
+
+  try {
+    const map = loadProfileMapFromLocal();
+    valid.forEach((rec) => {
+      map[rec.userId] = rec;
+    });
+    localStorage.setItem(getEnvStorageKey(LS_PROFILE_MAP_KEY), JSON.stringify(map));
+  } catch {
+    // Bỏ qua nếu vượt quota localStorage
+  }
+
+  try {
+    const database = await openProfileDb();
+    await new Promise((resolve, reject) => {
+      const tx = database.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      valid.forEach((rec) => store.put(rec));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+    database.close();
+  } catch {
+    // Bỏ qua nếu IndexedDB tạm bị khóa
+  }
+}
+
 // ===================== LAYER 3: FIRESTORE CLOUD PERMANENT STORAGE =====================
 // Lưu đồng thời vào cả `users/{userId}` VÀ `profiles/{userId}` để thông tin cá nhân của user
 // (Tên hiển thị, Giới tính, Giới thiệu bản thân, Mục tiêu học tập) tồn tại vĩnh viễn trên mọi thiết bị

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Folder, FolderPlus, Upload, Download, Trash2, Share2,
   Lock, Shield, Search, Link2, ExternalLink, X, Check,
-  ChevronRight, ChevronDown, ArrowLeft, LayoutGrid, List, Loader2, Clock
+  ChevronRight, ChevronDown, ArrowLeft, LayoutGrid, List, Loader2, Clock, Edit3
 } from 'lucide-react';
 import {
   MEMBER_TYPE_LABELS,
@@ -50,6 +50,7 @@ export function DocumentVaultSection({
   onCreateVaultFolder,
   onDeleteVaultFolder,
   onUploadVaultFile,
+  onUpdateVaultFile,
   onDeleteVaultFile,
   onToggleVaultPermission,
   onRequestVaultAccess,
@@ -89,6 +90,15 @@ export function DocumentVaultSection({
   const [uploading, setUploading] = useState(false);
   const [confirmDeleteFileId, setConfirmDeleteFileId] = useState(null);
   const [pendingShareDoc, setPendingShareDoc] = useState(null);
+  const [pendingSaveLinkDoc, setPendingSaveLinkDoc] = useState(null);
+  const [editingDoc, setEditingDoc] = useState(null);
+  const [editDocForm, setEditDocForm] = useState({
+    name: '',
+    folderId: 'folder_general',
+    externalUrl: '',
+    note: ''
+  });
+  const [pendingConfirmEditDoc, setPendingConfirmEditDoc] = useState(null);
   const [pendingVaultPermConfirm, setPendingVaultPermConfirm] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -219,31 +229,81 @@ export function DocumentVaultSection({
     }
   };
 
-  const handleAddExternalLink = async (e) => {
+  const handleAddExternalLink = (e) => {
     e.preventDefault();
     if (!canTransfer || !linkTitle.trim() || !linkUrl.trim()) return;
+    const docItem = {
+      id: 'vdoc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      folderId: currentFolderId || 'folder_general',
+      name: linkTitle.trim().slice(0, 180),
+      mimeType: 'text/uri-list',
+      category: detectFileCategory(linkTitle.trim(), ''),
+      sizeBytes: 0,
+      dataUrl: '',
+      externalUrl: linkUrl.trim(),
+      note: linkNote.trim(),
+      uploaderId: currentUser.id,
+      uploaderName: currentUser.name,
+      createdAt: new Date().toISOString(),
+      ts: Date.now()
+    };
+    setPendingSaveLinkDoc(docItem);
+  };
+
+  const handleConfirmSaveExternalLink = async () => {
+    if (!pendingSaveLinkDoc || uploading) return;
+    const docToSave = pendingSaveLinkDoc;
     setUploading(true);
     try {
-      const docItem = {
-        id: 'vdoc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        folderId: currentFolderId || 'folder_general',
-        name: linkTitle.trim(),
-        mimeType: 'text/uri-list',
-        category: detectFileCategory(linkTitle.trim(), ''),
-        sizeBytes: 0,
-        dataUrl: '',
-        externalUrl: linkUrl.trim(),
-        note: linkNote.trim(),
-        uploaderId: currentUser.id,
-        uploaderName: currentUser.name,
-        createdAt: new Date().toISOString(),
-        ts: Date.now()
-      };
-      await onUploadVaultFile(docItem);
+      await onUploadVaultFile(docToSave);
+      setPendingSaveLinkDoc(null);
       setLinkTitle('');
       setLinkUrl('');
       setLinkNote('');
       setShowLinkModal(false);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleOpenEditDoc = (docItem) => {
+    if (!docItem) return;
+    setEditingDoc(docItem);
+    setEditDocForm({
+      name: docItem.name || '',
+      folderId: docItem.folderId || 'folder_general',
+      externalUrl: docItem.externalUrl || '',
+      note: docItem.note || ''
+    });
+  };
+
+  const handleSubmitEditDocForm = (e) => {
+    e.preventDefault();
+    if (!editingDoc || !editDocForm.name.trim()) return;
+    const cleanName = editDocForm.name.trim().slice(0, 180);
+    const updatedDoc = {
+      ...editingDoc,
+      name: cleanName,
+      folderId: editDocForm.folderId || 'folder_general',
+      externalUrl: editingDoc.externalUrl ? editDocForm.externalUrl.trim() : (editDocForm.externalUrl.trim() || ''),
+      note: editDocForm.note.trim(),
+      category: detectFileCategory(cleanName, editingDoc.mimeType || ''),
+      editedAt: Date.now(),
+      editedBy: currentUser.name
+    };
+    setPendingConfirmEditDoc(updatedDoc);
+  };
+
+  const handleConfirmApplyEditDoc = async () => {
+    if (!pendingConfirmEditDoc || uploading) return;
+    const docToUpdate = pendingConfirmEditDoc;
+    setUploading(true);
+    try {
+      if (onUpdateVaultFile) {
+        await onUpdateVaultFile(docToUpdate);
+      }
+      setPendingConfirmEditDoc(null);
+      setEditingDoc(null);
     } finally {
       setUploading(false);
     }
@@ -489,13 +549,18 @@ export function DocumentVaultSection({
               placeholder="Đường dẫn chia sẻ (https://drive.google.com/...) *"
               className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
             />
-            <input
-              type="text"
-              value={linkNote}
-              onChange={(e) => setLinkNote(e.target.value)}
-              placeholder="Ghi chú ngắn (tùy chọn)"
-              className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
-            />
+            <div className="sm:col-span-2 space-y-1">
+              <label className="block text-[11px] font-bold text-emerald-900">
+                Mô tả chi tiết tài liệu (tùy chọn)
+              </label>
+              <textarea
+                rows={4}
+                value={linkNote}
+                onChange={(e) => setLinkNote(e.target.value)}
+                placeholder="Nhập mô tả chi tiết nội dung, trình độ, hướng dẫn học hoặc lưu ý sử dụng tài liệu..."
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm leading-relaxed resize-y min-h-[112px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <button
                 type="button"
@@ -686,7 +751,7 @@ export function DocumentVaultSection({
                         )}
                       </div>
                       {item.note && (
-                        <p className="text-xs text-slate-600 mt-1 line-clamp-2">{item.note}</p>
+                        <p className="text-xs text-slate-600 mt-1 whitespace-pre-line break-words line-clamp-4">{item.note}</p>
                       )}
                     </div>
                   </div>
@@ -723,6 +788,18 @@ export function DocumentVaultSection({
                       )}
                       <span>{item.externalUrl ? 'Mở / Tải về' : 'Tải về'}</span>
                     </button>
+
+                    {canDeleteThis && onUpdateVaultFile && (
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditDoc(item)}
+                        title="Chỉnh sửa tài liệu"
+                        className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Sửa</span>
+                      </button>
+                    )}
 
                     {canDeleteThis && (
                       confirmDeleteFileId === item.id ? (
@@ -892,6 +969,269 @@ export function DocumentVaultSection({
           </div>
         </div>
       )}
+      {/* Hộp thoại xác nhận lại trước khi Lưu tài liệu vào Kho tài liệu */}
+      {pendingSaveLinkDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[94] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-emerald-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <Link2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận lưu vào Kho tài liệu
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng kiểm tra lại thông tin tài liệu trước khi lưu
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingSaveLinkDoc(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+              <p className="font-bold text-slate-900 text-sm break-words">{pendingSaveLinkDoc.name}</p>
+              <p className="text-slate-600">
+                Thư mục:{' '}
+                <strong>
+                  {allFolders.find((f) => f.id === pendingSaveLinkDoc.folderId)?.name || 'Tài liệu chung'}
+                </strong>
+              </p>
+              <p className="text-indigo-700 break-all">{pendingSaveLinkDoc.externalUrl}</p>
+              {pendingSaveLinkDoc.note && (
+                <div className="pt-1.5 border-t border-slate-200">
+                  <p className="text-[11px] font-bold text-slate-500 mb-0.5">Mô tả:</p>
+                  <p className="text-slate-700 whitespace-pre-line break-words max-h-32 overflow-y-auto">
+                    {pendingSaveLinkDoc.note}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => setPendingSaveLinkDoc(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={handleConfirmSaveExternalLink}
+                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Xác nhận lưu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Chỉnh sửa tài liệu đã chia sẻ */}
+      {editingDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[93] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleSubmitEditDocForm}
+            className="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 shadow-2xl border border-amber-200 space-y-3.5"
+          >
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <Edit3 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Chỉnh sửa tài liệu chia sẻ
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    Cập nhật tên, thư mục, liên kết và mô tả tài liệu
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Tên tài liệu *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={180}
+                  value={editDocForm.name}
+                  onChange={(e) => setEditDocForm((prev) => ({ ...prev, name: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Thư mục lưu trữ
+                </label>
+                <select
+                  value={editDocForm.folderId}
+                  onChange={(e) => setEditDocForm((prev) => ({ ...prev, folderId: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800"
+                >
+                  {allFolders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {editingDoc.externalUrl && (
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Đường dẫn chia sẻ *
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={editDocForm.externalUrl}
+                    onChange={(e) => setEditDocForm((prev) => ({ ...prev, externalUrl: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Mô tả chi tiết tài liệu
+                </label>
+                <textarea
+                  rows={4}
+                  value={editDocForm.note}
+                  onChange={(e) => setEditDocForm((prev) => ({ ...prev, note: e.target.value }))}
+                  placeholder="Nhập mô tả chi tiết cho tài liệu..."
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed resize-y min-h-[112px] focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingDoc(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                <Check className="w-4 h-4" />
+                <span>Lưu chỉnh sửa</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận lại trước khi hoàn thành chỉnh sửa tài liệu */}
+      {pendingConfirmEditDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[98] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <Edit3 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận hoàn thành chỉnh sửa
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Bạn có chắc chắn muốn áp dụng các thay đổi cho tài liệu này không?
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingConfirmEditDoc(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+              <p className="font-bold text-slate-900 text-sm break-words">{pendingConfirmEditDoc.name}</p>
+              <p className="text-slate-600">
+                Thư mục:{' '}
+                <strong>
+                  {allFolders.find((f) => f.id === pendingConfirmEditDoc.folderId)?.name || 'Tài liệu chung'}
+                </strong>
+              </p>
+              {pendingConfirmEditDoc.externalUrl && (
+                <p className="text-indigo-700 break-all">{pendingConfirmEditDoc.externalUrl}</p>
+              )}
+              {pendingConfirmEditDoc.note && (
+                <div className="pt-1.5 border-t border-slate-200">
+                  <p className="text-[11px] font-bold text-slate-500 mb-0.5">Mô tả mới:</p>
+                  <p className="text-slate-700 whitespace-pre-line break-words max-h-32 overflow-y-auto">
+                    {pendingConfirmEditDoc.note}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => setPendingConfirmEditDoc(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={handleConfirmApplyEditDoc}
+                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                {uploading && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Xác nhận chỉnh sửa</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hộp thoại xác nhận trước khi Admin chia sẻ tài liệu sang thư mục 📒 của tab Phúc lợi */}
       {pendingShareDoc && canShareToWelfare && (
         <div

@@ -1,10 +1,16 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.27`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.29`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.27`
-1. **Chốt chặn bảo vệ dữ liệu bản Chính thức (`nhattam.congdong.org`) khỏi mọi rò rỉ từ máy chủ Test (`src/lib/firebase.js`):**
-   - Khóa cấu hình mặc định `nhat-ngu-nhat-tam` chỉ hoạt động trên tên miền chính thức **`nhattam.congdong.org`**.
-   - Trên mọi tên miền Test / Preview (`*.vercel.app`, `localhost`, tên miền phụ), hệ thống yêu cầu một dự án Firebase riêng (`VITE_FIREBASE_PROJECT_ID` khác `nhat-ngu-nhat-tam`). Nếu máy chủ Test chưa khai báo hoặc dán nhầm mã dự án của bản Chính thức, hệ thống tự động ngắt ghi lên đám mây chính thức và hiển thị cảnh báo hướng dẫn cho Quản trị viên.
-2. **Hiển thị trực tiếp Máy chủ & Dự án Firebase đang kết nối trong `Cài đặt → Cập nhật` (`SettingsModal.jsx`)** để dễ dàng đối chiếu độc lập giữa 2 môi trường.
-3. **Kế thừa trọn vẹn toàn bộ tính năng đăng bài 0ms, xác nhận ghim bài, phân trang Cộng đồng / Kho tài liệu / Quản trị User, xuất báo cáo Excel & CSV theo khóa và lớp.**
+## Cập nhật trong phiên bản `Ver.sw01.29`
+1. **Mở rộng ô nhập mô tả tài liệu & khung soạn tin nhắn (4 dòng) kèm xác nhận lưu Kho tài liệu:**
+   - Mở rộng ô nhập mô tả trong mục **Chia sẻ tài liệu** (`<textarea rows={4}>`) và bổ sung hộp thoại xác nhận lại trước khi nhấn **Lưu vào Kho tài liệu**.
+   - Mở rộng ô nhập tin nhắn lên 4 dòng trong toàn bộ khung chat 1-1 (**Chat nổi**, **Bạn bè & Chat**) và **Thảo luận Nhóm** để nhập tin nhắn dài thoải mái.
+2. **Thu hồi tin nhắn cho tất cả User (xóa hoàn toàn khỏi hệ thống + xác nhận lại):**
+   - Mọi người dùng có thể bấm **Thu hồi** trên tin nhắn do mình gửi, xác nhận trong hộp thoại và xóa hoàn toàn tin nhắn khỏi hệ thống (`deleteDoc` trên Firestore kèm dự phòng xóa mềm).
+3. **Chỉnh sửa tài liệu trong mục Chia sẻ tài liệu (có xác nhận trước khi hoàn thành):**
+   - Bổ sung nút **Sửa** cho từng tài liệu trong Kho tài liệu để cập nhật tên, thư mục, đường dẫn và mô tả 4 dòng kèm hộp thoại xác nhận trước khi áp dụng.
+4. **Chặn sao chép văn bản im lặng toàn hệ thống (miễn trừ Phó Super Admin & Super Admin):**
+   - Chặn sao chép (`copy`, `cut`, chọn văn bản ngoài ô nhập, phím tắt `Ctrl/Cmd+C`) một cách im lặng không hiển thị thông báo cho toàn bộ tài khoản từ Admin trở xuống và thành viên.
+5. **Giao diện giới thiệu tính năng mới trực quan trong mục Cập nhật phiên bản mới:**
+   - Nâng cấp hộp thoại **Đã có phiên bản mới** và mục **Cài đặt → Cập nhật** với thẻ mô tả tính năng ngắn gọn, dễ hiểu, đồng bộ tự động từ `public/version.json`.

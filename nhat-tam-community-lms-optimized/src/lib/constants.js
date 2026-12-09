@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.27';
+export const APP_VERSION = 'Ver.sw01.29';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -9,6 +9,33 @@ export function formatAppVersion(version) {
   return raw.startsWith('v') ? raw : `Ver.${raw}`;
 }
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
+export const APP_RELEASE_NOTES = {
+  version: APP_VERSION,
+  headline: 'Nhắn tin thoải mái, thu hồi tức thì & quản lý tài liệu thông minh hơn!',
+  highlights: [
+    {
+      icon: '↩️',
+      title: 'Thu hồi tin nhắn tức thì',
+      desc: 'Thu hồi tin nhắn đã gửi và xóa hoàn toàn khỏi hệ thống, có bước xác nhận an toàn.'
+    },
+    {
+      icon: '💬',
+      title: 'Khung soạn tin nhắn & mô tả 4 dòng',
+      desc: 'Mở rộng ô nhập tin nhắn và ô mô tả tài liệu giúp viết nội dung dài rõ ràng, dễ dàng.'
+    },
+    {
+      icon: '✏️',
+      title: 'Chỉnh sửa & xác nhận tài liệu',
+      desc: 'Chỉnh sửa trực tiếp tên, thư mục, đường dẫn và mô tả tài liệu kèm xác nhận trước khi lưu.'
+    },
+    {
+      icon: '⚡',
+      title: 'Tối ưu mượt mà & bảo vệ nội dung',
+      desc: 'Tăng tốc phản hồi cho 100+ thành viên đồng thời và bảo vệ an toàn dữ liệu cộng đồng.'
+    }
+  ]
+};
+
 export const LATEST_POLICY_VERSION = '2026.3';
 
 export const SYSTEM_ROLES = {

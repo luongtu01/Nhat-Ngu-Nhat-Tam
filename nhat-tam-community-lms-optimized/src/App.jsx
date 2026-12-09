@@ -29,18 +29,14 @@ import {
   loadAvatarMapFromLocal,
   persistAvatarPermanently,
   resolveBestAvatar,
-  saveAvatarToIndexedDb,
-  saveAvatarToLocalMap,
-  subscribeAvatarsFromFirestore
+  saveAvatarsBatchToCache
 } from './lib/avatarStore';
 import {
   loadAllProfilesFromIndexedDb,
   loadProfileMapFromLocal,
   persistProfilePermanently,
   resolveBestProfile,
-  saveProfileToIndexedDb,
-  saveProfileToLocalMap,
-  subscribeProfilesFromFirestore
+  saveProfilesBatchToCache
 } from './lib/profileStore';
 import {
   DEFAULT_VAULT_FOLDERS,
@@ -67,37 +63,45 @@ import {
   togglePinPostInFirestore
 } from './lib/postsService';
 import {
+  USERS_DIRECTORY_PAGE_SIZE,
+  ONLINE_USERS_MAX_LIMIT,
   isUserOnlineNow,
+  findUserByUsernameInFirestore,
+  registerUserAccountInFirestore,
   saveUserToFirestore,
   updateUserInFirestore,
   deleteUserFromFirestore,
   syncUserPresence,
-  subscribeUsersFromFirestore,
+  subscribeSingleUserFromFirestore,
+  subscribeOnlineUsersFromFirestore,
+  fetchUsersDirectoryPage,
   saveFriendRequestToFirestore,
   deleteFriendRequestFromFirestore,
-  subscribeFriendRequestsFromFirestore,
+  subscribeUserFriendRequestsFromFirestore,
   saveChatMessageToFirestore,
   markChatMessagesReadInFirestore,
-  subscribeChatMessagesFromFirestore,
+  recallChatMessageInFirestore,
+  subscribeUserChatMessagesFromFirestore,
   saveGroupToFirestore,
   deleteGroupFromFirestore,
   addGroupMessageToFirestore,
+  recallGroupMessageInFirestore,
   subscribeGroupsFromFirestore,
   saveNotificationToFirestore,
   markNotificationReadInFirestore,
-  subscribeNotificationsFromFirestore,
+  subscribeUserNotificationsFromFirestore,
   saveUserQuizProgressToFirestore,
   saveUserExamScoresToFirestore,
   subscribeQuizProgressFromFirestore,
   saveSupportRequestToFirestore,
   updateSupportRequestInFirestore,
   deleteSupportRequestFromFirestore,
-  subscribeSupportRequestsFromFirestore,
+  subscribeUserSupportRequestsFromFirestore,
   saveClassToFirestore,
   deleteClassFromFirestore,
   subscribeClassesFromFirestore,
   saveReportToFirestore,
-  subscribeReportsFromFirestore
+  subscribeUserReportsFromFirestore
 } from './lib/realtimeSyncService';
 import {
   INITIAL_CHAT_MESSAGES, INITIAL_CLASSES, INITIAL_FRIEND_REQUESTS,
@@ -251,6 +255,10 @@ export default function App() {
     )
   );
   const [currentUserId, setCurrentUserId] = useState(() => loadAuthSession());
+  const [hasMoreUsers, setHasMoreUsers] = useState(false);
+  const [loadingMoreUsers, setLoadingMoreUsers] = useState(false);
+  const usersLastDocRef = useRef(null);
+  const usersDirFetchedAtRef = useRef(0);
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
   const [posts, setPosts] = useState(() =>
     isFirebaseConfigured ? [] : loadLocalState('nt_posts_v8', INITIAL_POSTS)
@@ -393,6 +401,13 @@ export default function App() {
   postsRef.current = posts;
   const firstSnapshotRef = useRef(true);
   const seenChatIdsRef = useRef(new Set());
+  const recalledChatIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState('nt_recalled_chats_v29', []))
+        ? loadLocalState('nt_recalled_chats_v29', [])
+        : []
+    )
+  );
   const firstChatSnapshotRef = useRef(true);
   const seenNotiIdsRef = useRef(new Set());
   const firstNotiSnapshotRef = useRef(true);
@@ -647,121 +662,172 @@ export default function App() {
     saveLocalState(`nt_chat_read_v14_${currentUserId || 'guest'}`, chatReadMap);
   }, [chatReadMap, currentUserId]);
 
+  // Helper hợp nhất danh sách user từ Firestore kèm ghi gộp 1 giao dịch IndexedDB duy nhất (chống giật lag khi 100+ user online)
+  const syncIncomingUsersBatch = useCallback((incomingList, { replaceOnlineFlags = false } = {}) => {
+    const validIncoming = (Array.isArray(incomingList) ? incomingList : []).filter((u) => u && u.id);
+    if (validIncoming.length === 0 && !replaceOnlineFlags) return;
+
+    const changedAvatars = [];
+    const changedProfiles = [];
+
+    validIncoming.forEach((cu) => {
+      const existingAv = avatarMapRef.current[cu.id];
+      const cuAvTs = typeof cu.avatarUpdatedAt === 'number' ? cu.avatarUpdatedAt : 0;
+      const exAvTs = typeof existingAv?.avatarUpdatedAt === 'number' ? existingAv.avatarUpdatedAt : 0;
+      if ((cu.avatarUrl && (!existingAv || cuAvTs > exAvTs || !existingAv.avatarUrl)) || cuAvTs > exAvTs) {
+        const rec = {
+          userId: cu.id,
+          username: cu.username || '',
+          avatarUrl: cu.avatarUrl || '',
+          avatarUpdatedAt: cuAvTs
+        };
+        avatarMapRef.current = { ...avatarMapRef.current, [cu.id]: rec };
+        changedAvatars.push(rec);
+      }
+
+      const existingPr = profileMapRef.current[cu.id];
+      const cuPrTs = typeof cu.profileUpdatedAt === 'number' ? cu.profileUpdatedAt : 0;
+      const exPrTs = typeof existingPr?.profileUpdatedAt === 'number' ? existingPr.profileUpdatedAt : 0;
+      if (cuPrTs > exPrTs || (!existingPr && cu.name)) {
+        const prRec = {
+          userId: cu.id,
+          username: cu.username || '',
+          name: cu.name || '',
+          gender: cu.gender || 'Khác',
+          bio: cu.bio || '',
+          studyGoal: cu.studyGoal || '',
+          profileUpdatedAt: cuPrTs
+        };
+        profileMapRef.current = { ...profileMapRef.current, [cu.id]: prRec };
+        changedProfiles.push(prRec);
+      }
+    });
+
+    if (changedAvatars.length > 0) {
+      saveAvatarsBatchToCache(changedAvatars);
+    }
+    if (changedProfiles.length > 0) {
+      saveProfilesBatchToCache(changedProfiles);
+    }
+
+    const onlineIdSet = replaceOnlineFlags ? new Set(validIncoming.map((u) => u.id)) : null;
+
+    setUsers((prev) => {
+      const byId = new Map();
+      (prev || []).forEach((u) => {
+        if (!u?.id) return;
+        if (onlineIdSet && !onlineIdSet.has(u.id) && u.isOnline) {
+          byId.set(u.id, { ...u, isOnline: false });
+        } else {
+          byId.set(u.id, u);
+        }
+      });
+      validIncoming.forEach((cu) => {
+        const prevUser = byId.get(cu.id);
+        byId.set(cu.id, prevUser ? { ...prevUser, ...cu } : cu);
+      });
+      return hydrateUsers(Array.from(byId.values()), avatarMapRef.current, profileMapRef.current);
+    });
+  }, []);
+
+  // Tải danh bạ tài khoản theo trang (dùng getDocs có cache 5 phút — không mở onSnapshot toàn bảng để tiết kiệm >90% lượt đọc!)
+  const handleRefreshUsersDirectory = useCallback(async ({ force = false } = {}) => {
+    if (!isFirebaseConfigured) return;
+    const nowMs = Date.now();
+    if (!force && usersDirFetchedAtRef.current > 0 && nowMs - usersDirFetchedAtRef.current < 5 * 60 * 1000) {
+      return;
+    }
+    setLoadingMoreUsers(true);
+    try {
+      const res = await fetchUsersDirectoryPage(null, USERS_DIRECTORY_PAGE_SIZE);
+      usersDirFetchedAtRef.current = Date.now();
+      usersLastDocRef.current = res.lastDocSnap || null;
+      setHasMoreUsers(Boolean(res.hasMore));
+
+      const fetched = res.users || [];
+      if (fetched.length > 0) {
+        const cloudNames = new Set(
+          fetched.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
+        );
+        const deletedUsernames = new Set(
+          (loadLocalState('nt_deleted_users_v1', []) || [])
+            .map((u) => String(u || '').toLowerCase())
+            .filter((uname) => uname !== PRIMARY_SUPER_ADMIN_USERNAME)
+        );
+        // Chỉ khởi tạo tài khoản mặc định khi dự án mới tinh
+        if (fetched.length < INITIAL_USERS.length) {
+          INITIAL_USERS.forEach((defUser) => {
+            const key = defUser.username.toLowerCase();
+            if (!cloudNames.has(key) && !deletedUsernames.has(key)) {
+              saveUserToFirestore(defUser);
+            }
+          });
+        }
+        syncIncomingUsersBatch(fetched);
+      } else {
+        // Nếu dự án Firestore hoàn toàn trống (mới tạo), seed các tài khoản mặc định 1 lần
+        const alreadySeededUsers = loadLocalState('nt_users_initial_seeded_v28', false);
+        if (!alreadySeededUsers) {
+          saveLocalState('nt_users_initial_seeded_v28', true);
+          INITIAL_USERS.forEach((defUser) => saveUserToFirestore(defUser));
+        }
+      }
+    } finally {
+      setLoadingMoreUsers(false);
+    }
+  }, [syncIncomingUsersBatch]);
+
+  const handleLoadMoreUsers = useCallback(async () => {
+    if (!isFirebaseConfigured || loadingMoreUsers || !hasMoreUsers || !usersLastDocRef.current) return;
+    setLoadingMoreUsers(true);
+    try {
+      const res = await fetchUsersDirectoryPage(usersLastDocRef.current, USERS_DIRECTORY_PAGE_SIZE);
+      usersLastDocRef.current = res.lastDocSnap || null;
+      setHasMoreUsers(Boolean(res.hasMore));
+      if (res.users && res.users.length > 0) {
+        syncIncomingUsersBatch(res.users);
+      }
+    } finally {
+      setLoadingMoreUsers(false);
+    }
+  }, [loadingMoreUsers, hasMoreUsers, syncIncomingUsersBatch]);
+
   // =========================================================================
-  // ĐỒNG BỘ THỜI GIAN THỰC TOÀN BỘ USER, BẠN BÈ, CHAT, NHÓM & THÔNG BÁO (iOS + ANDROID)
+  // ĐỒNG BỘ LÕI KHI ĐÃ ĐĂNG NHẬP (0 LƯỢT ĐỌC TRƯỚC KHI ĐĂNG NHẬP — CHỊU TẢI 100+ USER ĐỒNG THỜI)
   // =========================================================================
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
+    if (!isFirebaseConfigured || !currentUserId) return undefined;
 
-    const seededDefaultUsernames = new Set();
-    const unsubUsers = subscribeUsersFromFirestore((cloudUsers) => {
-      const cloudNames = new Set(
-        cloudUsers.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
-      );
-      const deletedUsernames = new Set(
-        (loadLocalState('nt_deleted_users_v1', []) || [])
-          .map((u) => String(u || '').toLowerCase())
-          .filter((uname) => uname !== PRIMARY_SUPER_ADMIN_USERNAME)
-      );
-      INITIAL_USERS.forEach((defUser) => {
-        const key = defUser.username.toLowerCase();
-        if (!cloudNames.has(key) && !deletedUsernames.has(key) && !seededDefaultUsernames.has(key)) {
-          seededDefaultUsernames.add(key);
-          saveUserToFirestore(defUser);
-        }
-      });
+    // 1. Nạp danh bạ tài khoản 1 lần (có cache 5 phút)
+    handleRefreshUsersDirectory({ force: false });
 
-      // Đồng bộ mọi ảnh avatar hợp lệ từ cloudUsers vào bộ đệm bền vững trên máy (IndexedDB + localStorage)
-      cloudUsers.forEach((cu) => {
-        if (!cu?.id) return;
-        const existing = avatarMapRef.current[cu.id];
-        const cuTs = typeof cu.avatarUpdatedAt === 'number' ? cu.avatarUpdatedAt : 0;
-        const exTs = typeof existing?.avatarUpdatedAt === 'number' ? existing.avatarUpdatedAt : 0;
-        if ((cu.avatarUrl && (!existing || cuTs >= exTs)) || (cuTs > exTs)) {
-          const rec = {
-            userId: cu.id,
-            username: cu.username || '',
-            avatarUrl: cu.avatarUrl || '',
-            avatarUpdatedAt: cuTs
-          };
-          avatarMapRef.current = { ...avatarMapRef.current, [cu.id]: rec };
-          saveAvatarToLocalMap(rec);
-          saveAvatarToIndexedDb(rec);
-        }
-      });
-
-      // Đồng bộ hồ sơ cá nhân từ cloudUsers vào bộ đệm bền vững trên máy
-      cloudUsers.forEach((cu) => {
-        if (!cu?.id) return;
-        const existingPr = profileMapRef.current[cu.id];
-        const cuPrTs = typeof cu.profileUpdatedAt === 'number' ? cu.profileUpdatedAt : 0;
-        const exPrTs = typeof existingPr?.profileUpdatedAt === 'number' ? existingPr.profileUpdatedAt : 0;
-        if (cuPrTs > exPrTs || (!existingPr && cu.name)) {
-          const prRec = {
-            userId: cu.id,
-            username: cu.username || '',
-            name: cu.name || '',
-            gender: cu.gender || 'Khác',
-            bio: cu.bio || '',
-            studyGoal: cu.studyGoal || '',
-            profileUpdatedAt: cuPrTs
-          };
-          profileMapRef.current = { ...profileMapRef.current, [cu.id]: prRec };
-          saveProfileToLocalMap(prRec);
-          saveProfileToIndexedDb(prRec);
-        } else if (existingPr && exPrTs > cuPrTs) {
-          // Nếu máy vừa sửa hồ sơ lúc mất mạng và mới có mạng lại -> tự đẩy bản mới nhất lên Firestore
-          persistProfilePermanently({ ...cu, ...existingPr }, existingPr);
-        }
-      });
-
-      setUsers(hydrateUsers(cloudUsers, avatarMapRef.current, profileMapRef.current));
+    // 2. Lắng nghe thời gian thực DUY NHẤT tài liệu của chính user đang đăng nhập (1 lượt đọc)
+    const unsubSelf = subscribeSingleUserFromFirestore(currentUserId, (selfDoc) => {
+      syncIncomingUsersBatch([selfDoc]);
     });
 
-    const unsubAvatars = subscribeAvatarsFromFirestore((cloudAvatarMap) => {
-      const merged = { ...avatarMapRef.current };
-      Object.entries(cloudAvatarMap).forEach(([uid, rec]) => {
-        const prev = merged[uid];
-        const recTs = typeof rec.avatarUpdatedAt === 'number' ? rec.avatarUpdatedAt : 0;
-        const prevTs = typeof prev?.avatarUpdatedAt === 'number' ? prev.avatarUpdatedAt : 0;
-        if (!prev || recTs >= prevTs || (!prev.avatarUrl && rec.avatarUrl)) {
-          merged[uid] = rec;
-          saveAvatarToLocalMap(rec);
-          saveAvatarToIndexedDb(rec);
-        }
-      });
-      avatarMapRef.current = merged;
-      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current, profileMapRef.current));
-    });
+    // 3. Lắng nghe CHỈ danh sách user đang Online (where isOnline == true) kèm debounce 450ms để chống giật khi 100 user đăng nhập cùng lúc
+    let onlineDebounceTimer = null;
+    const unsubOnlineUsers = subscribeOnlineUsersFromFirestore((onlineList) => {
+      if (onlineDebounceTimer) clearTimeout(onlineDebounceTimer);
+      onlineDebounceTimer = setTimeout(() => {
+        syncIncomingUsersBatch(onlineList, { replaceOnlineFlags: true });
+      }, 450);
+    }, ONLINE_USERS_MAX_LIMIT);
 
-    const unsubProfiles = subscribeProfilesFromFirestore((cloudProfileMap) => {
-      const merged = { ...profileMapRef.current };
-      Object.entries(cloudProfileMap).forEach(([uid, rec]) => {
-        const prev = merged[uid];
-        const recTs = typeof rec.profileUpdatedAt === 'number' ? rec.profileUpdatedAt : 0;
-        const prevTs = typeof prev?.profileUpdatedAt === 'number' ? prev.profileUpdatedAt : 0;
-        if (!prev || recTs >= prevTs) {
-          merged[uid] = rec;
-          saveProfileToLocalMap(rec);
-          saveProfileToIndexedDb(rec);
-        }
-      });
-      profileMapRef.current = merged;
-      setUsers((prev) => hydrateUsers(prev, avatarMapRef.current, profileMapRef.current));
-    });
-
-    const unsubFriends = subscribeFriendRequestsFromFirestore((cloudFr) => {
+    // 4. Lắng nghe lời mời kết bạn CỦA RIÊNG USER HIỆN TẠI
+    const unsubFriends = subscribeUserFriendRequestsFromFirestore(currentUserId, (cloudFr) => {
       setFriendRequests(cloudFr);
     });
 
-    const unsubChats = subscribeChatMessagesFromFirestore((cloudChats) => {
+    // 5. Lắng nghe tin nhắn chat 1-1 CỦA RIÊNG USER HIỆN TẠI
+    const unsubChats = subscribeUserChatMessagesFromFirestore(currentUserId, (cloudChats) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
       if (!firstChatSnapshotRef.current && me) {
         cloudChats.forEach((m) => {
           if (!m?.id || seenChatIdsRef.current.has(m.id)) return;
           if (m.toId !== me.id || m.fromId === me.id) return;
-          // Nếu đang mở thẳng khung chat với đúng người gửi này thì chỉ đánh dấu đã đọc, không cần popup đè
           const viewingSamePeer = ctx.dockPanel === 'chat' && ctx.dockChatPeerId === m.fromId;
           if (viewingSamePeer) return;
 
@@ -769,7 +835,6 @@ export default function App() {
           const senderName = sender?.name || 'Bạn bè';
           const preview = String(m.text || '').slice(0, 80);
 
-          // Hiển thị thông báo tin nhắn trực tiếp trên màn hình (dưới cùng bên phải + OS screen notification)
           pushLiveScreenAlert({
             kind: 'chat',
             headline: `Tin nhắn mới từ ${senderName}`,
@@ -787,97 +852,23 @@ export default function App() {
           }
         });
       }
-      cloudChats.forEach((m) => {
+      const visibleChats = cloudChats.filter(
+        (m) => m?.id && m.recalled !== true && !recalledChatIdsRef.current.has(m.id)
+      );
+      visibleChats.forEach((m) => {
         if (m?.id) seenChatIdsRef.current.add(m.id);
       });
       firstChatSnapshotRef.current = false;
-      setChatMessages(cloudChats);
+      setChatMessages(visibleChats);
     });
 
-    const unsubGroups = subscribeGroupsFromFirestore((cloudGroups) => {
-      setGroups(cloudGroups);
-    });
-
-    const unsubVaultFolders = subscribeVaultFoldersFromFirestore((cloudFolders) => {
-      setVaultFolders((prev) => {
-        const byId = new Map();
-        DEFAULT_VAULT_FOLDERS.forEach((f) => byId.set(f.id, f));
-        cloudFolders.forEach((f) => { if (f?.id) byId.set(f.id, f); });
-        return Array.from(byId.values());
-      });
-    });
-
-    const unsubVaultFiles = subscribeVaultFilesFromFirestore((cloudFiles, meta = {}) => {
-      if (!vaultLastDocRef.current || olderVaultFilesRef.current.length === 0) {
-        vaultLastDocRef.current = meta.lastDocSnap || null;
-        setHasMoreVaultFiles(Boolean(meta.hasMore));
-      }
-      const byId = new Map();
-      cloudFiles.forEach((f) => { if (f?.id) byId.set(f.id, f); });
-      olderVaultFilesRef.current.forEach((f) => {
-        if (f?.id && !byId.has(f.id)) byId.set(f.id, f);
-      });
-      setVaultFiles(Array.from(byId.values()));
-    }, VAULT_PAGE_SIZE);
-
-    const unsubQuizProgress = subscribeQuizProgressFromFirestore(
-      (cloudProgress) => {
-        setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
-      },
-      (cloudExamMap) => {
-        setExamScoresByUser((prev) => ({ ...prev, ...cloudExamMap }));
-      }
-    );
-
-    const unsubSupportRequests = subscribeSupportRequestsFromFirestore((cloudSupport) => {
-      setSupportRequests(cloudSupport);
-    });
-
-    let didCheckInitialClassSeed = false;
-    const unsubClasses = subscribeClassesFromFirestore((cloudClasses) => {
-      // Chỉ khởi tạo lớp mẫu 1 lần duy nhất khi Firestore hoàn toàn trống; tuyệt đối không ghi đè ngược từ localStorage cũ
-      if (!didCheckInitialClassSeed) {
-        didCheckInitialClassSeed = true;
-        const alreadySeeded = loadLocalState('nt_classes_initial_seeded_v21', false);
-        if (cloudClasses.length === 0 && !alreadySeeded) {
-          saveLocalState('nt_classes_initial_seeded_v21', true);
-          INITIAL_CLASSES.forEach((item) => {
-            if (item?.id) saveClassToFirestore(item);
-          });
-        } else if (cloudClasses.length > 0 && !alreadySeeded) {
-          saveLocalState('nt_classes_initial_seeded_v21', true);
-        }
-      }
-
-      const byId = new Map();
-      cloudClasses.forEach((c) => {
-        if (c?.id) {
-          byId.set(c.id, {
-            ...c,
-            teacherIds: Array.isArray(c.teacherIds) ? c.teacherIds : [],
-            studentIds: Array.isArray(c.studentIds) ? c.studentIds : []
-          });
-        }
-      });
-      const mergedList = Array.from(byId.values()).sort((a, b) =>
-        String(b.id || '').localeCompare(String(a.id || ''))
-      );
-      setClasses(mergedList);
-    });
-
-    const unsubReports = subscribeReportsFromFirestore((cloudReports) => {
-      if (Array.isArray(cloudReports) && cloudReports.length > 0) {
-        setReports(cloudReports);
-      }
-    });
-
-    const unsubNotis = subscribeNotificationsFromFirestore((cloudNotis) => {
+    // 6. Lắng nghe thông báo chung ('ALL') & thông báo riêng CỦA USER HIỆN TẠI
+    const unsubNotis = subscribeUserNotificationsFromFirestore(currentUserId, (cloudNotis) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
       if (!firstNotiSnapshotRef.current && me) {
         cloudNotis.forEach((n) => {
           if (!n?.id || seenNotiIdsRef.current.has(n.id)) return;
-          // Tuyệt đối không đưa thông báo tin nhắn chat vào luồng thông báo hệ thống
           if (n.type === 'friend_chat') return;
           const isForMe = n.targetUserId === 'ALL' || n.targetUserId === me.id;
           if (!isForMe) return;
@@ -912,24 +903,134 @@ export default function App() {
       setNotifications(cloudNotis);
     });
 
-
-
     return () => {
-      unsubUsers();
-      unsubAvatars();
-      unsubProfiles();
+      if (onlineDebounceTimer) clearTimeout(onlineDebounceTimer);
+      unsubSelf();
+      unsubOnlineUsers();
       unsubFriends();
       unsubChats();
-      unsubGroups();
-      unsubVaultFolders();
-      unsubVaultFiles();
-      unsubQuizProgress();
-      unsubSupportRequests();
-      unsubClasses();
-      unsubReports();
       unsubNotis();
     };
-  }, []);
+  }, [currentUserId, handleRefreshUsersDirectory, syncIncomingUsersBatch, pushLiveScreenAlert]);
+
+  // =========================================================================
+  // ĐỒNG BỘ THEO NHU CẦU TỪNG TAB (LAZY LISTENERS — TIẾT KIỆM >85% HẠN MỨC MIỄN PHÍ)
+  // =========================================================================
+  const needClassesSync = Boolean(currentUserId) && (activeTab === 'classes' || activeTab === 'admin' || Boolean(profileUser));
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needClassesSync) return undefined;
+    let didCheckInitialClassSeed = false;
+    const unsubClasses = subscribeClassesFromFirestore((cloudClasses) => {
+      if (!didCheckInitialClassSeed) {
+        didCheckInitialClassSeed = true;
+        const alreadySeeded = loadLocalState('nt_classes_initial_seeded_v21', false);
+        if (cloudClasses.length === 0 && !alreadySeeded) {
+          saveLocalState('nt_classes_initial_seeded_v21', true);
+          INITIAL_CLASSES.forEach((item) => {
+            if (item?.id) saveClassToFirestore(item);
+          });
+        } else if (cloudClasses.length > 0 && !alreadySeeded) {
+          saveLocalState('nt_classes_initial_seeded_v21', true);
+        }
+      }
+
+      const byId = new Map();
+      cloudClasses.forEach((c) => {
+        if (c?.id) {
+          byId.set(c.id, {
+            ...c,
+            teacherIds: Array.isArray(c.teacherIds) ? c.teacherIds : [],
+            studentIds: Array.isArray(c.studentIds) ? c.studentIds : []
+          });
+        }
+      });
+      const mergedList = Array.from(byId.values()).sort((a, b) =>
+        String(b.id || '').localeCompare(String(a.id || ''))
+      );
+      setClasses(mergedList);
+    });
+    return () => unsubClasses();
+  }, [needClassesSync]);
+
+  const needGroupsSync = Boolean(currentUserId) && activeTab === 'groups';
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needGroupsSync) return undefined;
+    const unsubGroups = subscribeGroupsFromFirestore((cloudGroups) => {
+      setGroups(cloudGroups);
+    });
+    return () => unsubGroups();
+  }, [needGroupsSync]);
+
+  const needVaultSync = Boolean(currentUserId) && (activeTab === 'lessons' || activeTab === 'welfare');
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needVaultSync) return undefined;
+    const unsubVaultFolders = subscribeVaultFoldersFromFirestore((cloudFolders) => {
+      setVaultFolders(() => {
+        const byId = new Map();
+        DEFAULT_VAULT_FOLDERS.forEach((f) => byId.set(f.id, f));
+        cloudFolders.forEach((f) => { if (f?.id) byId.set(f.id, f); });
+        return Array.from(byId.values());
+      });
+    });
+
+    const unsubVaultFiles = subscribeVaultFilesFromFirestore((cloudFiles, meta = {}) => {
+      if (!vaultLastDocRef.current || olderVaultFilesRef.current.length === 0) {
+        vaultLastDocRef.current = meta.lastDocSnap || null;
+        setHasMoreVaultFiles(Boolean(meta.hasMore));
+      }
+      const byId = new Map();
+      cloudFiles.forEach((f) => { if (f?.id) byId.set(f.id, f); });
+      olderVaultFilesRef.current.forEach((f) => {
+        if (f?.id && !byId.has(f.id)) byId.set(f.id, f);
+      });
+      setVaultFiles(Array.from(byId.values()));
+    }, VAULT_PAGE_SIZE);
+
+    return () => {
+      unsubVaultFolders();
+      unsubVaultFiles();
+    };
+  }, [needVaultSync]);
+
+  const needQuizSync = Boolean(currentUserId) && (activeTab === 'welfare' || activeTab === 'admin');
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needQuizSync) return undefined;
+    const unsubQuizProgress = subscribeQuizProgressFromFirestore(
+      (cloudProgress) => {
+        setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
+      },
+      (cloudExamMap) => {
+        setExamScoresByUser((prev) => ({ ...prev, ...cloudExamMap }));
+      }
+    );
+    return () => unsubQuizProgress();
+  }, [needQuizSync]);
+
+  const needReportsSync = Boolean(currentUserId) && (activeTab === 'admin' || Boolean(reportContext));
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needReportsSync) return undefined;
+    const viewerIsAdmin = Boolean(
+      latestContextRef.current.currentUser &&
+      isAnyAdminRole(latestContextRef.current.currentUser.systemRole)
+    );
+    const unsubReports = subscribeUserReportsFromFirestore(currentUserId, viewerIsAdmin, (cloudReports) => {
+      setReports(cloudReports);
+    });
+    return () => unsubReports();
+  }, [needReportsSync, currentUserId]);
+
+  const needSupportSync = Boolean(currentUserId) && dockPanel === 'support';
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needSupportSync) return undefined;
+    const viewerIsAdmin = Boolean(
+      latestContextRef.current.currentUser &&
+      isAnyAdminRole(latestContextRef.current.currentUser.systemRole)
+    );
+    const unsubSupport = subscribeUserSupportRequestsFromFirestore(currentUserId, viewerIsAdmin, (cloudSupport) => {
+      setSupportRequests(cloudSupport);
+    });
+    return () => unsubSupport();
+  }, [needSupportSync, currentUserId]);
 
   const currentUser = useMemo(() => {
     const found = users.find((u) => u.id === currentUserId) || null;
@@ -1024,9 +1125,9 @@ export default function App() {
     [currentUser, userPrefs.notificationsMuted, userPrefs.osScreenNotificationsEnabled, pushLiveScreenAlert, t.notifications.newHeadline]
   );
 
-  // Lắng nghe bảng tin Cộng đồng theo trang đầu (20 bài mới nhất) + hỗ trợ tải thêm (Load More) và tự đồng bộ lại
+  // Lắng nghe bảng tin Cộng đồng theo trang đầu (20 bài mới nhất) CHỈ KHI ĐÃ ĐĂNG NHẬP + hỗ trợ tải thêm (Load More)
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
+    if (!isFirebaseConfigured || !currentUserId) return undefined;
     setPostsLoading((prev) => (firstSnapshotRef.current ? true : prev));
     const unsubscribe = subscribePosts(
       (cloudPosts, meta = {}) => {
@@ -1123,7 +1224,7 @@ export default function App() {
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
-  }, [postsSyncNonce]);
+  }, [currentUserId, postsSyncNonce]);
 
   const handleRetryPostsSync = useCallback(() => {
     setPostsSyncError('');
@@ -1191,15 +1292,22 @@ export default function App() {
     }
   }, [loadingMoreVaultFiles, hasMoreVaultFiles]);
 
-  // Presence theo sự kiện tức thời (iOS / Android / Web) — Đã tắt chu kỳ gửi tín hiệu 25 giây
+  // Presence thông minh tối ưu cho 100+ user đồng thời: gộp chuyển tab nhanh 15 giây để tránh spam lượt ghi Firestore
   useEffect(() => {
     if (!currentUserId) {
       applyDeferredUpdateOnSessionEnd();
       return undefined;
     }
 
-    const markOnline = () => {
+    let hiddenOfflineTimer = null;
+
+    const markOnline = (force = false) => {
+      if (hiddenOfflineTimer) {
+        clearTimeout(hiddenOfflineTimer);
+        hiddenOfflineTimer = null;
+      }
       const nowMs = Date.now();
+      const currentUsername = latestContextRef.current.currentUser?.username || '';
       setUsers((prev) =>
         prev.map((u) =>
           u.id === currentUserId
@@ -1207,11 +1315,15 @@ export default function App() {
             : u
         )
       );
-      syncUserPresence(currentUserId, true);
+      syncUserPresence(currentUserId, true, { force, username: currentUsername });
     };
 
-    const markOffline = () => {
-      syncUserPresence(currentUserId, false);
+    const markOfflineNow = () => {
+      if (hiddenOfflineTimer) {
+        clearTimeout(hiddenOfflineTimer);
+        hiddenOfflineTimer = null;
+      }
+      syncUserPresence(currentUserId, false, { force: true });
       try {
         const latest = loadLocalState('nt_users_v8', []);
         const updated = latest.map((u) =>
@@ -1221,33 +1333,45 @@ export default function App() {
       } catch {}
     };
 
-    markOnline();
+    markOnline(false);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        markOffline();
+        if (hiddenOfflineTimer) clearTimeout(hiddenOfflineTimer);
+        hiddenOfflineTimer = setTimeout(() => {
+          if (document.visibilityState === 'hidden') {
+            markOfflineNow();
+          }
+        }, 15_000);
       } else {
+        if (hiddenOfflineTimer) {
+          clearTimeout(hiddenOfflineTimer);
+          hiddenOfflineTimer = null;
+        }
         const validUid = loadAuthSession();
         if (!validUid) {
           setCurrentUserId(null);
           applyDeferredUpdateOnSessionEnd();
         } else {
-          markOnline();
+          markOnline(false);
         }
       }
     };
 
-    window.addEventListener('pagehide', markOffline);
-    window.addEventListener('beforeunload', markOffline);
-    window.addEventListener('online', markOnline);
-    window.addEventListener('offline', markOffline);
+    const handleNetworkOnline = () => markOnline(false);
+
+    window.addEventListener('pagehide', markOfflineNow);
+    window.addEventListener('beforeunload', markOfflineNow);
+    window.addEventListener('online', handleNetworkOnline);
+    window.addEventListener('offline', markOfflineNow);
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      window.removeEventListener('pagehide', markOffline);
-      window.removeEventListener('beforeunload', markOffline);
-      window.removeEventListener('online', markOnline);
-      window.removeEventListener('offline', markOffline);
+      if (hiddenOfflineTimer) clearTimeout(hiddenOfflineTimer);
+      window.removeEventListener('pagehide', markOfflineNow);
+      window.removeEventListener('beforeunload', markOfflineNow);
+      window.removeEventListener('online', handleNetworkOnline);
+      window.removeEventListener('offline', markOfflineNow);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [currentUserId, applyDeferredUpdateOnSessionEnd]);
@@ -1498,29 +1622,58 @@ export default function App() {
     [currentUser, acceptedFriendIds, friendRequests]
   );
 
-  // --- AUTH & PROFILE HANDLERS (Lưu tài khoản mới lên Firestore + localStorage) ---
-  const handleCreateAccount = useCallback(async (newUser) => {
-    setUsers((prev) => [...prev, newUser]);
-    await saveUserToFirestore(newUser);
-  }, []);
+  // --- AUTH & PROFILE HANDLERS (1-READ LOGIN & ĐĂNG KÝ KHÔNG GIỚI HẠN SỐ TÀI KHOẢN) ---
+  const handleLookupUserByUsername = useCallback(
+    async (rawUsername) => {
+      const res = await findUserByUsernameInFirestore(rawUsername);
+      if (res.ok && res.user) {
+        syncIncomingUsersBatch([res.user]);
+      }
+      return res;
+    },
+    [syncIncomingUsersBatch]
+  );
+
+  const handleCreateAccount = useCallback(
+    async (newUser) => {
+      const res = await registerUserAccountInFirestore(newUser);
+      if (!res.ok) {
+        if (res.existingUser) {
+          syncIncomingUsersBatch([res.existingUser]);
+        }
+        return res;
+      }
+      const savedUser = res.user || newUser;
+      syncIncomingUsersBatch([savedUser]);
+      return { ok: true, user: savedUser };
+    },
+    [syncIncomingUsersBatch]
+  );
 
   const handleLoginUser = useCallback(
-    (uid, rememberMe = false) => {
-      const target = users.find((u) => u.id === uid);
+    (uid, rememberMe = false, userSnapshot = null) => {
+      const target = users.find((u) => u.id === uid) || userSnapshot;
       if (!target || target.accessStatus === 'revoked') {
         showToast('Tài khoản này đã bị thu hồi quyền truy cập.');
         return;
       }
 
       const nowMs = Date.now();
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === uid
-            ? { ...u, isOnline: true, lastSeenAt: nowMs, lastLoginAt: new Date(nowMs).toISOString() }
-            : u
-        )
-      );
-      syncUserPresence(uid, true);
+      const onlineTarget = {
+        ...target,
+        usernameLower: String(target.username || '').trim().toLowerCase(),
+        isOnline: true,
+        lastSeenAt: nowMs,
+        lastLoginAt: new Date(nowMs).toISOString()
+      };
+      setUsers((prev) => {
+        const exists = prev.some((u) => u.id === uid);
+        if (exists) {
+          return prev.map((u) => (u.id === uid ? { ...u, ...onlineTarget } : u));
+        }
+        return hydrateUsers([onlineTarget, ...prev], avatarMapRef.current, profileMapRef.current);
+      });
+      syncUserPresence(uid, true, { force: true, username: target.username || '' });
       saveAuthSession(uid, rememberMe);
       setDockPanel(null);
       setDockChatPeerId(null);
@@ -1848,6 +2001,31 @@ export default function App() {
     [currentUser, acceptedFriendIds]
   );
 
+  const handleRecallChatMessage = useCallback(
+    async (msgId) => {
+      if (!currentUser || !msgId) return;
+      const target = chatMessages.find((m) => m.id === msgId);
+      if (!target || target.fromId !== currentUser.id) return;
+
+      recalledChatIdsRef.current.add(msgId);
+      saveLocalState('nt_recalled_chats_v29', Array.from(recalledChatIdsRef.current).slice(-150));
+      setChatMessages((prev) => prev.filter((m) => m.id !== msgId));
+
+      if (isFirebaseConfigured) {
+        const res = await recallChatMessageInFirestore(msgId);
+        if (!res.ok) {
+          recalledChatIdsRef.current.delete(msgId);
+          saveLocalState('nt_recalled_chats_v29', Array.from(recalledChatIdsRef.current).slice(-150));
+          setChatMessages((prev) => (prev.some((m) => m.id === msgId) ? prev : [...prev, target]));
+          showToast('Không thể thu hồi tin nhắn lúc này. Vui lòng thử lại.');
+          return;
+        }
+      }
+      showToast('✓ Đã thu hồi tin nhắn.');
+    },
+    [currentUser, chatMessages, showToast]
+  );
+
   // --- STUDY GROUPS HANDLERS (Requirement 4 — Synced to Firestore) ---
   const handleCreateGroup = useCallback(
     (name, description) => {
@@ -1992,6 +2170,24 @@ export default function App() {
       addGroupMessageToFirestore(groupId, msg);
     },
     [currentUser, groups]
+  );
+
+  const handleRecallGroupMessage = useCallback(
+    async (groupId, msgId) => {
+      if (!currentUser || !groupId || !msgId) return;
+      const targetGroup = groups.find((g) => g.id === groupId);
+      if (!targetGroup) return;
+      const targetMsg = (targetGroup.messages || []).find((m) => m.id === msgId);
+      if (!targetMsg || targetMsg.senderId !== currentUser.id) return;
+
+      const nextMessages = (targetGroup.messages || []).filter((m) => m.id !== msgId);
+      setGroups((prev) =>
+        prev.map((g) => (g.id === groupId ? { ...g, messages: nextMessages } : g))
+      );
+      await recallGroupMessageInFirestore(groupId, nextMessages);
+      showToast('✓ Đã thu hồi tin nhắn.');
+    },
+    [currentUser, groups, showToast]
   );
 
   const handleLeaveGroup = useCallback(
@@ -2760,6 +2956,24 @@ export default function App() {
     [currentUser, showToast]
   );
 
+  const handleUpdateVaultFile = useCallback(
+    async (updatedDoc) => {
+      if (!currentUser || !updatedDoc?.id) return false;
+      const existing = vaultFiles.find((f) => f.id === updatedDoc.id);
+      if (!existing) return false;
+      if (!isAnyAdminRole(currentUser.systemRole) && existing.uploaderId !== currentUser.id) {
+        showToast('Bạn không có quyền chỉnh sửa tài liệu này.');
+        return false;
+      }
+      const mergedDoc = { ...existing, ...updatedDoc };
+      setVaultFiles((prev) => prev.map((f) => (f.id === mergedDoc.id ? mergedDoc : f)));
+      const ok = await saveVaultFileToFirestore(mergedDoc);
+      showToast(ok ? `✓ Đã cập nhật tài liệu "${mergedDoc.name}"!` : `✓ Đã lưu chỉnh sửa "${mergedDoc.name}" trên thiết bị.`);
+      return ok;
+    },
+    [currentUser, vaultFiles, showToast]
+  );
+
   const handleDeleteVaultFile = useCallback(
     async (fileId) => {
       if (!currentUser) return;
@@ -3149,7 +3363,68 @@ export default function App() {
   const isAnyAdmin = !!currentUser && isAnyAdminRole(currentUser.systemRole);
   // Vai trò từ Admin trở xuống (Thành viên, Phó Admin, Admin) sẽ KHÔNG có Tab "Quản trị"
   const canSeeAdminTab = !!currentUser && isSuperOrDeputy(getEffectiveSystemRole(currentUser));
+  const canCopySystemText = canSeeAdminTab;
   const userCanSeeMaterials = canUserSeeMaterialsTab(currentUser);
+
+  // Chặn sao chép văn bản toàn hệ thống một cách im lặng cho mọi tài khoản trừ Phó Super Admin & Super Admin
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+
+    if (canCopySystemText) {
+      document.documentElement.classList.remove('nt-copy-protected');
+      document.body.classList.remove('nt-copy-protected');
+      return undefined;
+    }
+
+    document.documentElement.classList.add('nt-copy-protected');
+    document.body.classList.add('nt-copy-protected');
+
+    const isEditableField = (el) => {
+      if (!el || !(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+    };
+
+    const blockCopyCut = (e) => {
+      e.preventDefault();
+    };
+
+    const blockNonEditableSelect = (e) => {
+      if (!isEditableField(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const blockCopyShortcuts = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = String(e.key || '').toLowerCase();
+      if (key === 'c' || key === 'x') {
+        e.preventDefault();
+        return;
+      }
+      if (key === 'a' && !isEditableField(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('copy', blockCopyCut, true);
+    document.addEventListener('cut', blockCopyCut, true);
+    document.addEventListener('contextmenu', blockNonEditableSelect, true);
+    document.addEventListener('selectstart', blockNonEditableSelect, true);
+    document.addEventListener('dragstart', blockNonEditableSelect, true);
+    document.addEventListener('keydown', blockCopyShortcuts, true);
+
+    return () => {
+      document.documentElement.classList.remove('nt-copy-protected');
+      document.body.classList.remove('nt-copy-protected');
+      document.removeEventListener('copy', blockCopyCut, true);
+      document.removeEventListener('cut', blockCopyCut, true);
+      document.removeEventListener('contextmenu', blockNonEditableSelect, true);
+      document.removeEventListener('selectstart', blockNonEditableSelect, true);
+      document.removeEventListener('dragstart', blockNonEditableSelect, true);
+      document.removeEventListener('keydown', blockCopyShortcuts, true);
+    };
+  }, [canCopySystemText]);
 
   useEffect(() => {
     if (currentUser && !canSeeAdminTab && activeTab === 'admin') {
@@ -3190,6 +3465,7 @@ export default function App() {
           showPrompt={updater.showPrompt}
           updating={updater.updating}
           availableVersion={updater.availableVersion}
+          releaseInfo={updater.availableReleaseInfo}
           onAccept={updater.applyUpdateNow}
           onDecline={updater.handleDeclineUpdate}
         />
@@ -3198,6 +3474,7 @@ export default function App() {
           lang={lang}
           onChangeLang={setLang}
           users={users}
+          onLookupUserByUsername={handleLookupUserByUsername}
           onLoginUser={handleLoginUser}
           onCreateAccount={handleCreateAccount}
           allowClose={false}
@@ -3216,6 +3493,7 @@ export default function App() {
         showPrompt={updater.showPrompt}
         updating={updater.updating}
         availableVersion={updater.availableVersion}
+        releaseInfo={updater.availableReleaseInfo}
         onAccept={updater.applyUpdateNow}
         onDecline={updater.handleDeclineUpdate}
       />
@@ -3504,6 +3782,7 @@ export default function App() {
               onRequestJoinGroup={handleRequestJoinGroup}
               onRespondJoinRequest={handleRespondJoinRequest}
               onSendGroupMessage={handleSendGroupMessage}
+              onRecallGroupMessage={handleRecallGroupMessage}
               onLeaveGroup={handleLeaveGroup}
               onDeleteGroup={handleDeleteGroup}
               onViewProfile={setProfileUser}
@@ -3535,6 +3814,7 @@ export default function App() {
               onCreateVaultFolder={handleCreateVaultFolder}
               onDeleteVaultFolder={handleDeleteVaultFolder}
               onUploadVaultFile={handleUploadVaultFile}
+              onUpdateVaultFile={handleUpdateVaultFile}
               onDeleteVaultFile={handleDeleteVaultFile}
               onToggleVaultPermission={handleToggleVaultPermission}
               forcedSubTab={lessonsForcedSubTab}
@@ -3554,6 +3834,10 @@ export default function App() {
               activeTheme={activeTheme}
               currentUser={currentUser}
               users={users}
+              hasMoreUsers={hasMoreUsers}
+              loadingMoreUsers={loadingMoreUsers}
+              onLoadMoreUsers={handleLoadMoreUsers}
+              onRefreshUsersDirectory={() => handleRefreshUsersDirectory({ force: true })}
               posts={posts}
               classes={classes}
               reports={reports}
@@ -3645,6 +3929,7 @@ export default function App() {
         onRespondFriendRequest={handleRespondFriendRequest}
         onRemoveFriend={handleRemoveFriend}
         onSendChatMessage={handleSendChatMessage}
+        onRecallChatMessage={handleRecallChatMessage}
         onViewProfile={setProfileUser}
       />
 
@@ -3765,8 +4050,11 @@ export default function App() {
           onDeletePost={handleDeletePost}
           isAppInstalled={isAppInstalled}
           hasUpdateAvailable={updater.hasUpdateAvailable}
+          availableVersion={updater.availableVersion}
+          releaseInfo={updater.availableReleaseInfo}
           checkingUpdate={updater.checking}
           onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
+          onApplyUpdateNow={updater.applyUpdateNow}
           onClose={() => setSettingsModalState({ open: false, section: 'theme' })}
           showToast={showToast}
         />
@@ -3785,6 +4073,7 @@ export default function App() {
           onRespondFriendRequest={handleRespondFriendRequest}
           onRemoveFriend={handleRemoveFriend}
           onSendMessage={handleSendChatMessage}
+          onRecallMessage={handleRecallChatMessage}
           onViewProfile={setProfileUser}
           onClose={() => setFriendsModalState({ open: false, chatUserId: null })}
         />
@@ -3796,6 +4085,7 @@ export default function App() {
           lang={lang}
           onChangeLang={setLang}
           users={users}
+          onLookupUserByUsername={handleLookupUserByUsername}
           onLoginUser={handleLoginUser}
           onCreateAccount={handleCreateAccount}
           onClose={() => setShowAuthModal(false)}

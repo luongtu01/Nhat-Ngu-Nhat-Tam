@@ -49,6 +49,10 @@ export function AdminTab({
   activeTheme,
   currentUser,
   users,
+  hasMoreUsers = false,
+  loadingMoreUsers = false,
+  onLoadMoreUsers,
+  onRefreshUsersDirectory,
   posts,
   classes,
   reports,
@@ -1339,6 +1343,38 @@ export function AdminTab({
                     </select>
                   )}
                 </div>
+
+                {/* Thanh đồng bộ & tải thêm tài khoản từ máy chủ (hỗ trợ hàng chục nghìn user) */}
+                {(onRefreshUsersDirectory || (hasMoreUsers && onLoadMoreUsers)) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-600">
+                    <span>
+                      Đang nạp <strong>{users.length}</strong> tài khoản trên giao diện quản trị
+                      {hasMoreUsers ? ' (còn thêm trên máy chủ)' : ' (đã đủ toàn bộ)'}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {onRefreshUsersDirectory && (
+                        <button
+                          type="button"
+                          disabled={loadingMoreUsers}
+                          onClick={onRefreshUsersDirectory}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold disabled:opacity-60 transition"
+                        >
+                          {loadingMoreUsers ? 'Đang tải...' : '↻ Làm mới'}
+                        </button>
+                      )}
+                      {hasMoreUsers && onLoadMoreUsers && (
+                        <button
+                          type="button"
+                          disabled={loadingMoreUsers}
+                          onClick={onLoadMoreUsers}
+                          className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-60 transition"
+                        >
+                          {loadingMoreUsers ? 'Đang tải...' : '+ Tải thêm tài khoản từ máy chủ (+300)'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Bộ chọn hiển thị cả 7 cột hoặc phóng to 1 cột cụ thể */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">

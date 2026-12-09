@@ -64,7 +64,7 @@ service cloud.firestore {
       allow update: if request.resource.data.text == resource.data.text
                     && request.resource.data.fromId == resource.data.fromId
                     && request.resource.data.toId == resource.data.toId;
-      allow delete: if false;
+      allow delete: if true;
     }
 
     // 3b. Lớp học trực tuyến

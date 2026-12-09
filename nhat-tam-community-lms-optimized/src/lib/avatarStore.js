@@ -101,6 +101,37 @@ export function saveAvatarToLocalMap(record) {
   }
 }
 
+
+// Ghi gộp nhiều bản ghi Avatar trong 1 giao dịch IndexedDB duy nhất (chống đơ/giật khi 100+ user online cùng lúc)
+export async function saveAvatarsBatchToCache(records = []) {
+  const valid = (Array.isArray(records) ? records : []).filter((r) => r && r.userId);
+  if (valid.length === 0) return;
+
+  try {
+    const map = loadAvatarMapFromLocal();
+    valid.forEach((rec) => {
+      map[rec.userId] = rec;
+    });
+    localStorage.setItem(getEnvStorageKey(LS_AVATAR_MAP_KEY), JSON.stringify(map));
+  } catch {
+    // Bỏ qua nếu vượt quota localStorage (đã có IndexedDB bên dưới)
+  }
+
+  try {
+    const database = await openAvatarDb();
+    await new Promise((resolve, reject) => {
+      const tx = database.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      valid.forEach((rec) => store.put(rec));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+    database.close();
+  } catch {
+    // Bỏ qua nếu IndexedDB tạm bị khóa
+  }
+}
+
 // ===================== LAYER 3: FIRESTORE CLOUD PERMANENT STORAGE =====================
 // Lưu đồng thời vào cả `users/{userId}` (đủ trường username & name) VÀ `avatars/{userId}`
 export async function persistAvatarPermanently(fullUser, avatarUrl) {
