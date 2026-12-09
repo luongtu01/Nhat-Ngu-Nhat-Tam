@@ -86,7 +86,7 @@ const RAW_SHAKAI_POOL = [
       3
     ],
     "ICFはすべての人を対象とし、心身機能・活動・参加と環境因子・個人因子が双方向に影響し合うモデルである。",
-    "Đáp án (4). '参加' là sự tham gia đời sống xã hội. Câu (2) là 個人因子; câu (3) là mô hình cũ ICIDH; ICF áp dụng cho tất cả mọi người.",
+    "'参加' là sự tham gia đời sống xã hội. Tuổi tác/giới tính/giá trị quan thuộc 個人因子 (không phải 環境因子); mô hình 1 chiều là ICIDH cũ; ICF áp dụng cho tất cả mọi người.",
     "第37回・医学概論（新カリキュラム）"
   ],
   [
@@ -105,7 +105,7 @@ const RAW_SHAKAI_POOL = [
       2
     ],
     "青年期の発達課題は「同一性（アイデンティティ）対 同一性拡散」である。老年期は「統合性 対 絶望」、乳児期は「基本的信頼 対 不信」。",
-    "Đáp án (3). Tuổi thanh niên (青年期): Bản sắc (Identity) vs Khủng hoảng bản sắc. Tuổi già là 統合性 vs 絶望; nhũ nhi là 基本的信頼 vs 不信.",
+    "Tuổi thanh niên (青年期): Bản sắc (Identity) vs Khủng hoảng bản sắc. Tuổi già là 統合性 vs 絶望; nhũ nhi là 基本的信頼 vs 不信.",
     "第37回・心理学と心理的支援"
   ],
   [
@@ -124,7 +124,7 @@ const RAW_SHAKAI_POOL = [
       1
     ],
     "65歳以上の者のいる世帯では「単独世帯」と「夫婦のみの世帯」が合わせて過半数を占めており、高齢者の孤立対策が重要課題である。",
-    "Đáp án (2). Trong các hộ có người ≥65 tuổi, hộ sống một mình và hộ vợ chồng già chiếm trên 50%. Tỷ lệ già hóa ở Nhật hiện đã vượt 29%.",
+    "Trong các hộ có người ≥65 tuổi, hộ sống một mình và hộ vợ chồng già chiếm trên 50%. Tỷ lệ già hóa ở Nhật hiện đã vượt 29%.",
     "第36回・社会理論と社会システム"
   ],
   [
@@ -143,7 +143,7 @@ const RAW_SHAKAI_POOL = [
       1
     ],
     "重層的支援体制整備事業は市町村が任意（手挙げ方式）で実施し、①属性を問わない相談支援②参加支援③地域づくりに向けた支援を一体的に行う。",
-    "Đáp án (2). Chương trình hỗ trợ đa tầng (重層的支援体制整備事業) do 市町村 tự nguyện triển khai, tích hợp 3 trụ cột: tư vấn không phân biệt đối tượng, hỗ trợ tham gia và xây dựng cộng đồng.",
+    "Chương trình hỗ trợ đa tầng (重層的支援体制整備事業) do 市町村 tự nguyện triển khai, tích hợp 3 trụ cột: tư vấn không phân biệt đối tượng, hỗ trợ tham gia và xây dựng cộng đồng.",
     "第37回・社会福祉の原理と政策"
   ],
   [
@@ -162,7 +162,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "国民年金第1号被保険者は20〜59歳の自営業者・学生等。後期高齢者医療は原則75歳以上、労災保険料は全額事業主負担である。",
-    "Đáp án (1). Nhóm 1 Lương hưu Quốc dân là người 20–59 tuổi tự kinh doanh/sinh viên. Y tế người cao tuổi giai đoạn cuối là từ 75 tuổi; phí bảo hiểm tai nạn lao động do chủ sử dụng trả 100%.",
+    "Nhóm 1 Lương hưu Quốc dân là người 20–59 tuổi tự kinh doanh/sinh viên. Y tế người cao tuổi giai đoạn cuối là từ 75 tuổi; phí bảo hiểm tai nạn lao động do chủ sử dụng trả 100%.",
     "第36回・社会保障"
   ],
   [
@@ -181,7 +181,7 @@ const RAW_SHAKAI_POOL = [
       2
     ],
     "実施主体は都道府県・指定都市社会福祉協議会。契約締結能力が必要で、不動産売却等の重大な財産処分は成年後見制度の対象となる。",
-    "Đáp án (3). Cơ quan thực hiện là Hội đồng Phúc lợi Xã hội cấp tỉnh/thành phố chỉ định; hỗ trợ dùng dịch vụ và quản lý tiền sinh hoạt hằng ngày, không bán bất động sản.",
+    "Cơ quan thực hiện là Hội đồng Phúc lợi Xã hội cấp tỉnh/thành phố chỉ định; hỗ trợ dùng dịch vụ và quản lý tiền sinh hoạt hằng ngày, không bán bất động sản.",
     "第37回・権利擁護を支える法制度"
   ],
   [
@@ -200,7 +200,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "法定後見は後見・保佐・補助の3類型。任意後見契約は公正証書が必要、日用品の購入は取消対象外、補助開始には本人の同意が必須。",
-    "Đáp án (1). Giám hộ pháp định gồm 3 bậc 後見・保佐・補助 do Tòa án Gia đình quyết định. Hợp đồng giám hộ tự nguyện phải lập bằng công chứng; mua đồ sinh hoạt hàng ngày không bị hủy.",
+    "Giám hộ pháp định gồm 3 bậc 後見・保佐・補助 do Tòa án Gia đình quyết định. Hợp đồng giám hộ tự nguyện phải lập bằng công chứng; mua đồ sinh hoạt hàng ngày không bị hủy.",
     "第35回・権利擁護と成年後見制度"
   ],
   [
@@ -220,7 +220,7 @@ const RAW_SHAKAI_POOL = [
       2
     ],
     "地域生活定着支援センターは保護観察所や矯正施設、市町村・相談支援事業所等と連携し、退所前から住居や福祉サービスへの移行支援（特別調整）を行う。",
-    "Đáp án (1) và (3). Trung tâm 地域生活定着支援センター phối hợp với 保護観察所 làm 特別調整 từ trước khi ra trại và kết nối chính quyền địa phương/cơ sở hỗ trợ khuyết tật.",
+    "Trung tâm 地域生活定着支援センター phối hợp với 保護観察所 làm 特別調整 từ trước khi ra trại và kết nối chính quyền địa phương/cơ sở hỗ trợ khuyết tật.",
     "第37回・刑事司法と福祉"
   ],
   [
@@ -239,7 +239,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "保護司は法務大臣委嘱の非常勤国家公務員（無給・実費弁償のみ）。少年法の少年は20歳未満（18・19歳は特定少年）、仮釈放は地方更生保護委員会が決定。",
-    "Đáp án (1). 保護司 là công chức nhà nước bán thời gian không hưởng lương (chỉ bù chi phí thực tế) do Bộ trưởng Tư pháp ủy nhiệm. Thiếu niên theo Luật Thiếu niên là dưới 20 tuổi.",
+    "保護司 là công chức nhà nước bán thời gian không hưởng lương (chỉ bù chi phí thực tế) do Bộ trưởng Tư pháp ủy nhiệm. Thiếu niên theo Luật Thiếu niên là dưới 20 tuổi.",
     "第36回・更生保護制度"
   ],
   [
@@ -258,7 +258,7 @@ const RAW_SHAKAI_POOL = [
       1
     ],
     "非審判的態度はクライエントを一方的に善悪で裁かない姿勢。「受容」は感情や人格を受け止めることであり、非行や違法行為への同意ではない。",
-    "Đáp án (2). Thái độ không phán xét (非審判的態度) là không phán xét đạo đức một chiều đối với thân chủ. Chấp nhận (受容) không đồng nghĩa với đồng tình hành vi sai.",
+    "Thái độ không phán xét (非審判的態度) là không phán xét đạo đức một chiều đối với thân chủ. Chấp nhận (受容) không đồng nghĩa với đồng tình hành vi sai.",
     "第37回・ソーシャルワークの基盤と専門職"
   ],
   [
@@ -278,7 +278,7 @@ const RAW_SHAKAI_POOL = [
       2
     ],
     "アセスメントではエコマップ等で環境との相互作用を可視化し、ストレングス視点に基づいて本人の自己決定と残存能力を尊重した支援を組み立てる。",
-    "Đáp án (1) và (3). Dùng Eco-map hệ thống hóa mạng lưới quan hệ xã hội của thân chủ và áp dụng góc nhìn thế mạnh (Strengths perspective), tôn trọng quyền tự quyết.",
+    "Dùng Eco-map hệ thống hóa mạng lưới quan hệ xã hội của thân chủ và áp dụng góc nhìn thế mạnh (Strengths perspective), tôn trọng quyền tự quyết.",
     "第36回・相談援助の理論と方法"
   ],
   [
@@ -297,7 +297,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "第2号被保険者は40〜64歳の医療保険加入者で特定疾病（16疾病）に限定される。認定申請先・介護認定審査会の設置主体は市町村（広域連合等を含む）。",
-    "Đáp án (1). Nhóm 2 (40–64 tuổi có BHYT) chỉ được hưởng khi mắc 1 trong 16 bệnh đặc định (tai nạn giao thông không thuộc diện này). Nộp đơn xét duyệt tại 市町村.",
+    "Nhóm 2 (40–64 tuổi có BHYT) chỉ được hưởng khi mắc 1 trong 16 bệnh đặc định (tai nạn giao thông không thuộc diện này). Nộp đơn xét duyệt tại 市町村.",
     "第35回・高齢者に対する支援と介護保険制度"
   ],
   [
@@ -316,7 +316,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "養介護施設従事者等による虐待を発見した場合は市町村への通報義務があり、通報は守秘義務違反にならない。また通報を理由とする不利益取扱いも禁止されている。",
-    "Đáp án (1). Nhân viên phát hiện ngược đãi trong cơ sở có nghĩa vụ báo cáo cho 市町村; việc báo cáo KHÔNG vi phạm nghĩa vụ bảo mật và được pháp luật bảo vệ.",
+    "Nhân viên phát hiện ngược đãi trong cơ sở có nghĩa vụ báo cáo cho 市町村; việc báo cáo KHÔNG vi phạm nghĩa vụ bảo mật và được pháp luật bảo vệ.",
     "第34回・高齢者に対する支援と介護保険制度"
   ],
   [
@@ -336,7 +336,7 @@ const RAW_SHAKAI_POOL = [
       2
     ],
     "SSWは『人と環境の交互作用』の視点から家庭・学校・地域の福祉資源を結びつけ、校内チームと協働して環境へ働きかける専門職である。",
-    "Đáp án (2) và (3). SSW tiếp cận hệ sinh thái: đồng cảm gia đình, kết nối chế độ hỗ trợ người khó khăn tài chính và điều phối mô hình Team Gakkou cùng giáo viên/SC.",
+    "SSW tiếp cận hệ sinh thái: đồng cảm gia đình, kết nối chế độ hỗ trợ người khó khăn tài chính và điều phối mô hình Team Gakkou cùng giáo viên/SC.",
     "第37回・児童・家庭福祉"
   ],
   [
@@ -355,7 +355,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "要対協の構成員には守秘義務があり円滑な情報共有が可能。児童相談所の設置義務は都道府県・指定都市、虐待通告は『思われる』段階で可、ダイヤルは「189（いちはやく）」。",
-    "Đáp án (1). Thành viên Hội đồng 要対協 có nghĩa vụ bảo mật pháp định để chia sẻ thông tin ca trẻ em. Tổng đài báo ngược đãi trẻ em là 189 (いちはやく).",
+    "Thành viên Hội đồng 要対協 có nghĩa vụ bảo mật pháp định để chia sẻ thông tin ca trẻ em. Tổng đài báo ngược đãi trẻ em là 189 (いちはやく).",
     "第35回・児童や家庭に対する支援と児童・家庭福祉制度"
   ],
   [
@@ -374,7 +374,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "2024年4月施行の改正障害者差別解消法により、行政機関だけでなく民間事業者も合理的配慮の提供が「努力義務」から「法的義務」に引き上げられた。",
-    "Đáp án (1). Từ tháng 4/2024, Luật xóa bỏ phân biệt đối xử với người khuyết tật sửa đổi quy định cả doanh nghiệp tư nhân cũng có NGHĨA VỤ PHÁP LÝ về 合理的配慮 (hỗ trợ hợp lý).",
+    "Từ tháng 4/2024, Luật xóa bỏ phân biệt đối xử với người khuyết tật sửa đổi quy định cả doanh nghiệp tư nhân cũng có NGHĨA VỤ PHÁP LÝ về 合理的配慮 (hỗ trợ hợp lý).",
     "第37回・障害者福祉"
   ],
   [
@@ -393,7 +393,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "無差別平等の原理は困窮理由を問わず要件該当者を平等に保護する。補足性の原理は資産・能力・他法他施策の活用が優先、教育扶助は義務教育（小・中学校）が対象。",
-    "Đáp án (1). Nguyên lý bình đẳng không phân biệt (無差別平等の原理) bảo đảm mọi công dân đủ điều kiện đều được bảo trợ bất kể nguyên nhân nghèo khó. Trợ cấp giáo dục chỉ áp dụng bậc giáo dục bắt buộc (Tiểu học & THCS).",
+    "Nguyên lý bình đẳng không phân biệt (無差別平等の原理) bảo đảm mọi công dân đủ điều kiện đều được bảo trợ bất kể nguyên nhân nghèo khó. Trợ cấp giáo dục chỉ áp dụng bậc giáo dục bắt buộc (Tiểu học & THCS).",
     "第36回・低所得者に対する支援と生活保護制度"
   ],
   [
@@ -412,7 +412,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "平成28年改正社会福祉法により、すべての社会福祉法人に議決機関としての評議員会設置が義務化され、理事・監事・職員と評議員の兼職は禁止されている。",
-    "Đáp án (1). Pháp nhân phúc lợi xã hội bắt buộc phải có Hội đồng Ủy viên (評議員会) làm cơ quan quyết nghị tối cao, cấm kiêm nhiệm giữa 評議員 và 理事/監事/nhân viên.",
+    "Pháp nhân phúc lợi xã hội bắt buộc phải có Hội đồng Ủy viên (評議員会) làm cơ quan quyết nghị tối cao, cấm kiêm nhiệm giữa 評議員 và 理事/監事/nhân viên.",
     "第37回・福祉サービスの組織と経営"
   ],
   [
@@ -431,7 +431,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "MSWは療養中の心理的・社会的・経済的問題の解決を援助し、退院援助（転院・在宅移行支援）において地域の多職種と連携する。",
-    "Đáp án (1). MSW hỗ trợ các vấn đề tâm lý – xã hội – kinh tế trong quá trình điều trị và phối hợp liên ngành (Care Manager, điều dưỡng tại nhà...) khi xuất viện.",
+    "MSW hỗ trợ các vấn đề tâm lý – xã hội – kinh tế trong quá trình điều trị và phối hợp liên ngành (Care Manager, điều dưỡng tại nhà...) khi xuất viện.",
     "第35回・保健医療サービス"
   ],
   [
@@ -450,7 +450,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "民生委員は児童委員を兼ね、都道府県知事の推薦に基づき厚生労働大臣が委嘱する非常勤・無給の特別職地方公務員。任期は3年（再任可）で守秘義務がある。",
-    "Đáp án (1). 民生委員 kiêm nhiệm 児童委員, do Bộ trưởng Y tế - Lao động - Phúc lợi ủy nhiệm, không hưởng lương, nhiệm kỳ 3 năm và có nghĩa vụ bảo mật thông tin.",
+    "民生委員 kiêm nhiệm 児童委員, do Bộ trưởng Y tế - Lao động - Phúc lợi ủy nhiệm, không hưởng lương, nhiệm kỳ 3 năm và có nghĩa vụ bảo mật thông tin.",
     "第34回・地域福祉の理論と方法"
   ],
   [
@@ -469,7 +469,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "行政不服審査法の審査請求期間は原則「処分があったことを知った日の翌日から3か月以内」。簡易迅速・無料で利用でき、弁護士必須ではない。",
-    "Đáp án (1). Thời hạn khiếu nại hành chính (審査請求) về nguyên tắc là trong vòng 3 tháng kể từ ngày tiếp theo ngày biết về quyết định hành chính, thủ tục miễn phí và không bắt buộc có luật sư.",
+    "Thời hạn khiếu nại hành chính (審査請求) về nguyên tắc là trong vòng 3 tháng kể từ ngày tiếp theo ngày biết về quyết định hành chính, thủ tục miễn phí và không bắt buộc có luật sư.",
     "第33回・権利擁護と成年後見制度"
   ],
   [
@@ -488,7 +488,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "リッチモンドは『社会診断』でケースワークを体系化。石井十次は岡山孤児院、留岡幸助は家庭学校（非行少年感化）、トインビー・ホールはバーネット夫妻。",
-    "Đáp án (1). Mary Richmond viết tác phẩm kinh điển 'Social Diagnosis' (社会診断) đặt nền móng cho Casework. Ishii Juji lập Trại trẻ mồ côi Okayama; Tomeoka Kosuke lập 家庭学校.",
+    "Mary Richmond viết tác phẩm kinh điển 'Social Diagnosis' (社会診断) đặt nền móng cho Casework. Ishii Juji lập Trại trẻ mồ côi Okayama; Tomeoka Kosuke lập 家庭学校.",
     "第32回・現代社会と福祉"
   ],
   [
@@ -508,7 +508,7 @@ const RAW_SHAKAI_POOL = [
       1
     ],
     "視覚障害により移動に著しい困難を有する人への外出支援は「同行援護」、一般就労に向けた訓練・支援は「就労移行支援」が適切である。",
-    "Đáp án (1) và (2). Hỗ trợ di chuyển và đọc/viết thay cho người khiếm thị là 同行援護; đào tạo kỹ năng tìm việc làm doanh nghiệp phổ thông là 就労移行支援.",
+    "Hỗ trợ di chuyển và đọc/viết thay cho người khiếm thị là 同行援護; đào tạo kỹ năng tìm việc làm doanh nghiệp phổ thông là 就労移行支援.",
     "第38回・障害者福祉"
   ],
   [
@@ -527,7 +527,7 @@ const RAW_SHAKAI_POOL = [
       0
     ],
     "認知症基本法では「新しい認知症観」に立ち、認知症になっても尊厳を保持しつつ希望を持って暮らせる共生社会の実現と、本人・家族の参画を明記している。",
-    "Đáp án (1). Luật Cơ bản về Sa sút trí tuệ (認知症基本法, hiệu lực 1/2024) hướng tới xã hội cộng sinh nơi người mắc sa sút trí tuệ vẫn giữ phẩm giá, hy vọng và có quyền tham gia ý kiến.",
+    "Luật Cơ bản về Sa sút trí tuệ (認知症基本法, hiệu lực 1/2024) hướng tới xã hội cộng sinh nơi người mắc sa sút trí tuệ vẫn giữ phẩm giá, hy vọng và có quyền tham gia ý kiến.",
     "第38回・高齢者福祉"
   ],
   [
@@ -547,7 +547,7 @@ const RAW_SHAKAI_POOL = [
       1
     ],
     "生活困窮者自立支援法の必須事業は「自立相談支援事業」と「住居確保給付金の支給」（さらに就労準備支援・家計改善支援等は任意・努力義務事業）。",
-    "Đáp án (1) và (2). Hai chương trình bắt buộc của Luật hỗ trợ tự lập người khó khăn (生活困窮者自立支援法) là Tư vấn tự lập (自立相談支援事業) và Trợ cấp đảm bảo chỗ ở (住居確保給付金).",
+    "Hai chương trình bắt buộc của Luật hỗ trợ tự lập người khó khăn (生活困窮者自立支援法) là Tư vấn tự lập (自立相談支援事業) và Trợ cấp đảm bảo chỗ ở (住居確保給付金).",
     "第38回・貧困に対する支援"
   ]
 ];

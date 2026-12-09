@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.29';
+export const APP_VERSION = 'Ver.sw01.30';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Nhắn tin thoải mái, thu hồi tức thì & quản lý tài liệu thông minh hơn!',
+  headline: 'Chuẩn hóa 100% kho câu hỏi Quiz & Luyện đề kèm giải thích chi tiết từng câu!',
   highlights: [
     {
-      icon: '↩️',
-      title: 'Thu hồi tin nhắn tức thì',
-      desc: 'Thu hồi tin nhắn đã gửi và xóa hoàn toàn khỏi hệ thống, có bước xác nhận an toàn.'
+      icon: '✅',
+      title: 'Rà soát & chuẩn hóa 628 câu hỏi',
+      desc: 'Sửa triệt để các câu hỏi sai ngữ pháp, mơ hồ hoặc lệch số đáp án trong Quiz, JLPT, 介護 và 社会福祉士.'
     },
     {
-      icon: '💬',
-      title: 'Khung soạn tin nhắn & mô tả 4 dòng',
-      desc: 'Mở rộng ô nhập tin nhắn và ô mô tả tài liệu giúp viết nội dung dài rõ ràng, dễ dàng.'
+      icon: '💡',
+      title: 'Giải thích rõ ràng & chỉ rõ vì sao sai',
+      desc: '100% câu hỏi đều có lời giải tiếng Việt ngắn gọn, kèm mục phân tích nhanh lý do chọn sai và bộ lọc xem lại câu sai.'
     },
     {
-      icon: '✏️',
-      title: 'Chỉnh sửa & xác nhận tài liệu',
-      desc: 'Chỉnh sửa trực tiếp tên, thư mục, đường dẫn và mô tả tài liệu kèm xác nhận trước khi lưu.'
+      icon: '🔕',
+      title: 'Hết lặp thông báo đã xem khi tải lại trang',
+      desc: 'Khắc phục triệt để lỗi tự bật lại popup tin nhắn và thông báo cũ mỗi khi làm mới ứng dụng.'
     },
     {
-      icon: '⚡',
-      title: 'Tối ưu mượt mà & bảo vệ nội dung',
-      desc: 'Tăng tốc phản hồi cho 100+ thành viên đồng thời và bảo vệ an toàn dữ liệu cộng đồng.'
+      icon: '🚀',
+      title: 'Trải nghiệm học tập tập trung, mượt mà',
+      desc: 'Tối ưu đồng bộ thời gian thực trên điện thoại giúp học viên ôn luyện nhanh và chính xác hơn.'
     }
   ]
 };

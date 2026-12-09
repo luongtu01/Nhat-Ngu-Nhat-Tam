@@ -9,6 +9,122 @@ export const POINTS_PER_CORRECT_ANSWER = 5;
 export const QUESTIONS_PER_COLLECTION = 20;
 export const MAX_COLLECTION_SCORE = POINTS_PER_CORRECT_ANSWER * QUESTIONS_PER_COLLECTION; // 100 điểm
 
+const SPECIFIC_QUIZ_EXPLANATIONS = {
+  // N5 Grammar
+  quiz_study_02_n5_grammar_q01: 'Trợ từ 「で」 chỉ phương tiện giao thông (バスで行きます = đi bằng xe buýt).',
+  quiz_study_02_n5_grammar_q02: 'Trợ từ 「で」 chỉ địa điểm diễn ra hành động (図書館で本を借りました = mượn sách ở thư viện).',
+  quiz_study_02_n5_grammar_q03: 'Trợ từ 「に」 đứng sau mốc thời gian cụ thể có con số (7時に起きます = thức dậy lúc 7 giờ).',
+  quiz_study_02_n5_grammar_q04: 'Trong câu tồn tại 「Địa điểmに + Vậtが + あります」, chủ thể tồn tại đi với trợ từ 「が」.',
+  quiz_study_02_n5_grammar_q05: 'Có trạng từ quá khứ 「きのう」(hôm qua) nên động từ phải chia ở thể quá khứ 「見ました」.',
+  quiz_study_02_n5_grammar_q07: 'Hỏi khoảng thời gian mất bao lâu dùng từ nghi vấn 「どのくらい」(mất khoảng bao lâu).',
+  quiz_study_02_n5_grammar_q08: 'Trợ từ 「と」 chỉ đối tượng cùng thực hiện hành động (友達と話します = nói chuyện cùng bạn).',
+  quiz_study_02_n5_grammar_q09: 'Tính từ đuôi い 「暑い」 → phủ định 「暑くない」 → quá khứ phủ định 「暑くなかったです」.',
+  quiz_study_02_n5_grammar_q10: 'Hai vế mang nghĩa tương phản (phòng chật ↔ nhưng đẹp/sạch) nên dùng từ nối 「でも」(nhưng).',
+  quiz_study_02_n5_grammar_q11: 'Cấu trúc chỉ mục đích di chuyển: 「Vます(bỏ ます) + に + 行きます」 (買いに行きます = đi mua).',
+  quiz_study_02_n5_grammar_q13: 'Cấu trúc cấm đoán 「Vて + はいけません」 (撮ってはいけません = không được chụp ảnh).',
+  quiz_study_02_n5_grammar_q14: 'Câu trả lời là giá tiền (3,000円) nên từ nghi vấn hỏi giá phải là 「いくら」(bao nhiêu tiền).',
+  quiz_study_02_n5_grammar_q15: 'Cấu trúc so sánh giữa 2 đối tượng: 「Aと Bと どちらが〜ですか」.',
+  quiz_study_02_n5_grammar_q16: 'Diễn tả hành động đang diễn ra ở hiện tại dùng 「Vて + います」 (雨が降っています = trời đang mưa).',
+  quiz_study_02_n5_grammar_q18: 'Các tính từ chỉ sở thích/năng lực như 「好きです・上手です」 luôn đi với trợ từ 「が」.',
+  quiz_study_02_n5_grammar_q19: 'Tính từ đuôi な 「静かです」 chuyển sang quá khứ lịch sự là 「静かでした」 (không dùng 静かかったです).',
+  quiz_study_02_n5_grammar_q20: 'Cấu trúc liệt kê hành động tiêu biểu đi theo cặp: 「Vたり、Vたり します」.',
+  // N4 Grammar
+  quiz_study_05_n4_grammar_q01: 'Động từ nhóm I 「行きます」(cột い: き) chuyển sang thể khả năng đổi sang cột え: 「行けます」(có thể đi).',
+  quiz_study_05_n4_grammar_q04: 'Hai vế trái ngược kỳ vọng (đã đến Nhật thế mà vẫn chưa leo núi Phú Sĩ) nên dùng 「のに」.',
+  quiz_study_05_n4_grammar_q06: 'Dự đoán dựa trên dấu hiệu nhìn thấy (trông có vẻ sắp mưa) dùng 「Vます + そうです」 (降りそうです).',
+  quiz_study_05_n4_grammar_q07: 'Cấu trúc bị động 「Ngườiに + Vられる」: được/bị thầy gọi tên → 「呼ばれました」.',
+  quiz_study_05_n4_grammar_q09: 'Đứng sau động từ thể phủ định/không mang ý chí (間違えない) để chỉ mục đích dùng 「ように」(để không nhầm).',
+  quiz_study_05_n4_grammar_q10: 'Tự động từ 「開く」 + ています diễn tả trạng thái đang mở của sự vật: 「窓が開いています」.',
+  quiz_study_05_n4_grammar_q12: 'Nhờ vả lịch sự: 「Vて + いただけませんか」(ngài có thể vui lòng chỉ giúp tôi không?).',
+  quiz_study_05_n4_grammar_q13: 'Phán đoán chắc chắn dựa trên căn cứ (nếu luyện tập mỗi ngày thì chắc chắn sẽ giỏi) dùng 「はず」.',
+  quiz_study_05_n4_grammar_q16: 'Đưa ra lời khuyên dựa trên tình trạng của người nghe (nếu mệt rồi thì nên ngủ sớm) dùng 「なら」.',
+  quiz_study_05_n4_grammar_q17: 'Trong câu bị động sai khiến (bị mẹ bắt ăn rau), người ra lệnh đi với trợ từ 「に」 (母に).',
+  quiz_study_05_n4_grammar_q19: '「Vた + まま」 diễn tả giữ nguyên trạng thái (để nguyên đèn sáng rồi ngủ quên mất).',
+  quiz_study_05_n4_grammar_q20: 'Cấu trúc chỉ sự biến đổi trạng thái/năng lực: 「Vる(khả năng) + ようになりました」 (đã trở nên nói được).',
+  // N3 Grammar
+  quiz_study_08_n3_grammar_q05: '「Nによると」 trích dẫn nguồn thông tin (Theo như anh ấy nói thì bài này có vẻ rất dễ).',
+  quiz_study_08_n3_grammar_q07: '「どんなに + Aくても」 = dù có khó đến mấy đi nữa cũng không bỏ cuộc.',
+  quiz_study_08_n3_grammar_q09: '「Vた + ばかり」 diễn tả thời điểm vừa mới hoàn thành chưa lâu (hồi mới sang Nhật).',
+  quiz_study_08_n3_grammar_q11: '「Vる + はずです」 chỉ kết quả tất yếu theo logic (uống thuốc này chắc chắn sẽ hạ sốt).',
+  quiz_study_08_n3_grammar_q13: '「子供のころ」 = hồi còn nhỏ / thời thơ ấu (chỉ khoảng thời gian dài trong quá khứ).',
+  quiz_study_08_n3_grammar_q15: '「Aところを」 dùng khi cảm ơn/xin lỗi đối phương đang trong hoàn cảnh bận rộn mà vẫn giúp mình.',
+  quiz_study_08_n3_grammar_q17: '「Vた + ものの」 = tuy đã đọc hướng dẫn nhưng vẫn chưa hiểu rõ cách dùng (vế sau trái ngược vế trước).',
+  quiz_study_08_n3_grammar_q19: '「〜かどうか」 = có... hay không (vẫn chưa biết anh ấy có đỗ được hay không).',
+  // N2 Grammar
+  quiz_study_11_n2_grammar_q03: '「〜にもかかわらず」 = mặc dù (đã nỗ lực nhưng vẫn không đỗ) — vế sau trái ngược mạnh với vế trước.',
+  quiz_study_11_n2_grammar_q08: '「〜うえに」 = không những... mà còn... (giải thích khó hiểu, hơn nữa thời gian còn quá dài).',
+  quiz_study_11_n2_grammar_q10: '「Nを問わず」 = không phân biệt/bất kể (không phân biệt có kinh nghiệm hay chưa, ai cũng có thể ứng tuyển).',
+  quiz_study_11_n2_grammar_q12: '「期待にこたえて」 = đáp lại sự kỳ vọng của bố mẹ.',
+  quiz_study_11_n2_grammar_q14: '「年齢を問わず」 = không phân biệt tuổi tác.',
+  quiz_study_11_n2_grammar_q16: 'Cấu trúc cố định 「Nに基づいて」 = dựa trên cơ sở (dựa trên sự thật để viết bài).',
+  quiz_study_11_n2_grammar_q18: '「〜わりに」 = tuy/so với... thì lại... (giao thông bất tiện nhưng bù lại tiền nhà rất rẻ).',
+  quiz_study_11_n2_grammar_q20: 'Cấu trúc cố định 「Nに沿って」 = bám sát theo (tiến hành công việc theo đúng kế hoạch).',
+  // N1 Grammar
+  quiz_study_14_n1_grammar_q03: '「Nを抜きにしては〜ない」 = nếu thiếu/bỏ qua... thì không thể (nếu thiếu nỗ lực của anh ấy thì không thể vô địch).',
+  quiz_study_14_n1_grammar_q05: '「Vる + かたわら」 = vừa làm công việc chính vừa tranh thủ làm thêm hoạt động khác song song.',
+  quiz_study_14_n1_grammar_q07: '「Vます + つつ」 = tuy biết là nguy hiểm nhưng vẫn lao vào cứu hộ (sắc thái tương phản trang trọng).',
+  quiz_study_14_n1_grammar_q11: '「A + あまり」 = vì quá vui sướng đến mức bật khóc (cảm xúc quá độ dẫn đến hành động ngoài kiểm soát).',
+  quiz_study_14_n1_grammar_q17: '「Nを機に」 = nhân dịp/lấy cột mốc tốt nghiệp làm bước ngoặt để mỗi người rẽ sang con đường riêng.',
+  quiz_study_14_n1_grammar_q19: '「Nをよそに」 = phớt lờ, bỏ ngoài tai sự phản đối xung quanh để quyết tâm đi du học.'
+};
+
+function buildDefaultQuizExplanation(qId, questionText, correctOptionText) {
+  if (SPECIFIC_QUIZ_EXPLANATIONS[qId]) {
+    return SPECIFIC_QUIZ_EXPLANATIONS[qId];
+  }
+  const q = String(questionText || '');
+  const ans = String(correctOptionText || '');
+  const quoted = q.match(/「([^」]+)」/);
+  const term = quoted ? quoted[1] : '';
+
+  if (/Cách đọc Hiragana đúng/i.test(q) && term) {
+    return `Từ Kanji 「${term}」 có âm đọc Hiragana chuẩn là 「${ans}」.`;
+  }
+  if (/Chữ Kanji nào mang nghĩa/i.test(q)) {
+    return `Chữ Kanji chuẩn xác tương ứng với nghĩa trong đề bài là 「${ans}」.`;
+  }
+  if (/trái nghĩa với từ nào/i.test(q) && term) {
+    return `Từ trái nghĩa chính xác với 「${term}」 là 「${ans}」.`;
+  }
+  if (/đồng nghĩa gần nhất/i.test(q) && term) {
+    return `Từ đồng nghĩa gần nhất với 「${term}」 là 「${ans}」.`;
+  }
+  if (/^(Từ|Thuật ngữ|Cụm từ)\s+「/.test(q) && term) {
+    return `「${term}」 mang ý nghĩa chính xác là: ${ans}.`;
+  }
+  if (/^Mẫu câu\s+「/.test(q) && term) {
+    return `Mẫu ngữ pháp 「${term}」 được dùng để diễn đạt: ${ans}.`;
+  }
+  if (/Khiêm nhường ngữ|Tôn kính ngữ/i.test(q) && term) {
+    return `Dạng kính ngữ chuẩn xác của 「${term}」 theo yêu cầu đề bài là 「${ans}」.`;
+  }
+  return `Đáp án chính xác theo chuẩn kiến thức/ngữ cảnh đề bài là: ${ans}.`;
+}
+
+export function getQuizWrongChoiceReason(question, pickedIndex) {
+  if (!question || pickedIndex == null || pickedIndex === question.correctIndex) return '';
+  const pickedText = question.options?.[pickedIndex] || '';
+  const correctText = question.options?.[question.correctIndex] || '';
+  const q = String(question.question || '');
+
+  if (/Cách đọc Hiragana đúng/i.test(q)) {
+    return `Bạn chọn 「${pickedText}」 chưa đúng âm đọc chuẩn (dễ nhầm âm đục, trường âm hoặc từ khác). Cách đọc đúng phải là 「${correctText}」.`;
+  }
+  if (/trái nghĩa/i.test(q)) {
+    return `「${pickedText}」 không mang nghĩa đối lập với từ trong đề bài. Từ trái nghĩa đúng là 「${correctText}」.`;
+  }
+  if (/Chọn (đáp án|trợ từ|dạng|từ|động từ)/i.test(q)) {
+    return `Phương án 「${pickedText}」 không khớp cấu trúc ngữ pháp hoặc sắc thái ngữ cảnh của câu. Cần chọn 「${correctText}」.`;
+  }
+  if (/Khiêm nhường ngữ/i.test(q)) {
+    return `「${pickedText}」 không phải dạng Khiêm nhường ngữ (hạ hành động của bản thân) cho động từ này. Dạng đúng là 「${correctText}」.`;
+  }
+  if (/Tôn kính ngữ/i.test(q)) {
+    return `「${pickedText}」 không phải dạng Tôn kính ngữ (nâng hành động của đối phương) cho động từ này. Dạng đúng là 「${correctText}」.`;
+  }
+  return `Phương án 「${pickedText}」 chưa đúng với kiến thức chuẩn của câu hỏi. Đáp án đúng là 「${correctText}」.`;
+}
+
 function buildCollection(id, category, badge, icon, title, subtitle, rawItems) {
   return {
     id,
@@ -17,12 +133,18 @@ function buildCollection(id, category, badge, icon, title, subtitle, rawItems) {
     icon,
     title,
     subtitle,
-    questions: rawItems.map(([q, options, correctIndex], idx) => ({
-      id: `${id}_q${String(idx + 1).padStart(2, '0')}`,
-      question: q,
-      options,
-      correctIndex
-    }))
+    questions: rawItems.map(([q, options, correctIndex, customExplanation], idx) => {
+      const qId = `${id}_q${String(idx + 1).padStart(2, '0')}`;
+      return {
+        id: qId,
+        question: q,
+        options,
+        correctIndex,
+        explanation:
+          (typeof customExplanation === 'string' && customExplanation.trim()) ||
+          buildDefaultQuizExplanation(qId, q, options[correctIndex])
+      };
+    })
   };
 }
 
@@ -313,7 +435,7 @@ const STUDY_COLLECTIONS = [
     [
       ['Chọn dạng thể khả năng đúng của 「行きます」:', ['行けます', '行かれます', '行かせます', '行きたいです'], 0],
       ['Mẫu câu 「〜たことがあります」 diễn đạt điều gì?', ['Đã từng có kinh nghiệm làm gì trong quá khứ', 'Đang chuẩn bị làm gì ngay bây giờ', 'Dự định sẽ làm gì vào tuần sau', 'Bắt buộc phải làm gì hàng ngày'], 0],
-      ['Chọn trợ từ đúng: わたしは 友達に 誕生日プレゼントを（　）。', ['もらいました', 'あげました', 'くれました', 'やりました'], 0],
+      ['Chọn động từ đúng: わたしは 友達から 誕生日プレゼントを（　）。', ['もらいました', 'あげました', 'くれました', 'やりました'], 0, 'Chủ ngữ là 「わたし」(tôi) nhận quà từ bạn 「友達から」 nên phải dùng động từ nhận 「もらいました」 (không dùng あげました — tặng cho người khác).'],
       ['Chọn từ phù hợp: 日本へ 来た（　）、まだ 富士山に 登っていません。', ['のに', 'ので', 'から', 'ながら'], 0],
       ['Mẫu câu 「〜ながら」 dùng để diễn tả điều gì?', ['Hai hành động diễn ra đồng thời bởi cùng một chủ thể', 'Nguyên nhân và kết quả tất yếu', 'Sự đối lập giữa hai sự việc', 'Điều kiện giả định nếu thì'], 0],
       ['Chọn dạng đúng: 雨が 降り（　）ですから、傘を 持って行きましょう。', ['そう', 'よう', 'らしい', 'みたい'], 0],
@@ -324,7 +446,7 @@ const STUDY_COLLECTIONS = [
       ['Mẫu câu 「〜てしまいます」 thường mang sắc thái gì khi nói về việc làm mất đồ?', ['Sự tiếc nuối, lỡ làm điều không mong muốn', 'Sự tự hào về thành tích đạt được', 'Lời mời mọc lịch sự', 'Sự nghi ngờ thông tin'], 0],
       ['Chọn dạng đúng: この 漢字の 読み方を 教えて（　）ませんか。', ['いただけ', 'さしあげ', 'いただき', 'くださり'], 0],
       ['Chọn từ nối đúng: 毎日 練習すれば、上手に なる（　）です。', ['はず', 'わけ', 'つもり', 'まま'], 0],
-      ['Chọn dạng điều kiện đúng: 春に（　）、桜が 咲きます。', ['なると', 'なれば', 'なったら', 'なら'], 0],
+      ['Chọn dạng điều kiện tự nhiên đúng: 春に（　）、桜が 咲きます。', ['なると', 'なるのに', 'なるので', 'なるなら'], 0, 'Diễn tả quy luật tự nhiên tất yếu (cứ đến mùa xuân là hoa anh đào nở) dùng cấu trúc 「Vる＋と」 (春になると).'],
       ['Mẫu câu 「〜予定です」 dùng để nói về điều gì?', ['Kế hoạch, lịch trình đã được định sẵn', 'Ước mơ xa vời khó thực hiện', 'Hồi ức thời thơ ấu', 'Lời cảnh báo nguy hiểm'], 0],
       ['Chọn dạng đúng: 疲れた（　）、早く 寝た ほうが いいですよ。', ['なら', 'と', 'ば', 'のに'], 0],
       ['Chọn trợ từ đúng: 弟は 母（　） 野菜を 食べさせられました。', ['に', 'を', 'が', 'で'], 0],
@@ -353,10 +475,10 @@ const STUDY_COLLECTIONS = [
       ['Cách đọc Hiragana đúng của 「説明する」 là gì?', ['せつめいする', 'せつめする', 'ぜつめいする', 'しつもんする'], 0],
       ['Cách đọc Hiragana đúng của 「図書館」 là gì?', ['としょかん', 'としょうかん', 'どうしょかん', 'ずしょかん'], 0],
       ['Cách đọc Hiragana đúng của 「地理」 là gì?', ['ちり', 'りり', 'ちか', 'じり'], 0],
-      ['Cách đọc Hiragana đúng của 「味」 trong 「意味」 là gì?', ['いみ', 'みい', 'あじ', 'しゅみ'], 0],
+      ['Cách đọc Hiragana đúng của 「意味」 là gì?', ['いみ', 'みい', 'あじ', 'しゅみ'], 0, '「意味」(ý vị — ý nghĩa) đọc theo âm On là 「いみ」; còn 「あじ」 là cách đọc đứng một mình của chữ 「味」(vị giác).'],
       ['Cách đọc Hiragana đúng của 「始まる」 là gì?', ['はじまる', 'はじめる', 'おわる', 'しまる'], 0],
       ['Cách đọc Hiragana đúng của 「寒い」 là gì?', ['さむい', 'すずしい', 'あたたかい', 'あつい'], 0],
-      ['Cách đọc Hiragana đúng của 「工場」 là gì?', ['こうじょう', 'こうば', 'かいじょう', 'うりば'], 0],
+      ['Cách đọc Hiragana đúng của 「工場」 là gì?', ['こうじょう', 'くうじょう', 'かいじょう', 'うりば'], 0, '「工場」(công trường — nhà máy) đọc phổ biến là 「こうじょう」; 「かいじょう」 là 会場 (hội trường), 「うりば」 là 売り場 (quầy bán hàng).'],
       ['Cách đọc Hiragana đúng của 「意見」 là gì?', ['いけん', 'けんい', 'いみ', 'はっけん'], 0],
       ['Cách đọc Hiragana đúng của 「動物」 là gì?', ['どうぶつ', 'しょくぶつ', 'にもつ', 'たべもの'], 0],
       ['Cách đọc Hiragana đúng của 「練習」 là gì?', ['れんしゅう', 'ふくしゅう', 'よしゅう', 'しゅうかん'], 0],
@@ -403,7 +525,7 @@ const STUDY_COLLECTIONS = [
     [
       ['Mẫu câu 「〜おかげで」 mang sắc thái ý nghĩa như thế nào?', ['Nhờ có... mà đạt được kết quả tốt đẹp', 'Tại vì... nên dẫn đến hậu quả xấu', 'Mặc dù... nhưng vẫn không thành công', 'Trong khi... thì xảy ra sự cố'], 0],
       ['Mẫu câu 「〜せいで」 dùng trong trường hợp nào?', ['Đổ lỗi, nêu nguyên nhân dẫn đến kết quả không mong muốn', 'Bày tỏ lòng biết ơn sâu sắc', 'Đưa ra lời khuyên chân thành', 'So sánh hai sự vật tương đồng'], 0],
-      ['Chọn đáp án đúng: 雨が 降っている（　）、出かけたくないです。', ['し', 'から', 'のに', 'ため'], 0],
+      ['Chọn đáp án đúng: 雨が 降っている（　）、風も 強いので 出かけたくないです。', ['し', 'のに', 'ため', 'くせに'], 0, 'Cấu trúc 「〜し、〜も〜」 dùng để liệt kê nhiều lý do cùng chiều (vừa mưa lại vừa gió mạnh nên không muốn ra ngoài).'],
       ['Mẫu câu 「〜に違いない」 diễn đạt mức độ phán đoán nào?', ['Chắc chắn là... (phán đoán có độ tin cậy cao của người nói)', 'Có lẽ là không phải...', 'Nghe người khác đồn rằng...', 'Hoàn toàn không thể nào...'], 0],
       ['Chọn đáp án đúng: 彼に（　）、この 問題は とても 簡単らしい。', ['よると', 'とって', '対して', 'ついて'], 0],
       ['Mẫu câu 「〜にとって」 có nghĩa là gì?', ['Đối với... (đứng trên lập trường, góc nhìn của ai đó)', 'Nhờ vào sự giúp đỡ của...', 'Thay mặt cho ai đó...', 'Bất chấp sự phản đối của...'], 0],
@@ -495,7 +617,7 @@ const STUDY_COLLECTIONS = [
       ['Mẫu câu 「〜を問わず（をとわず）」 có nghĩa là gì?', ['Không phân biệt / Bất kể (tuổi tác, giới tính, kinh nghiệm...)', 'Chỉ giới hạn trong một nhóm nhỏ', 'Phụ thuộc hoàn toàn vào điều kiện', 'Đặt câu hỏi nghi vấn'], 0],
       ['Chọn đáp án đúng: 努力した（　）、合格できなかった。', ['にもかかわらず', 'おかげで', 'に際して', 'をめぐって'], 0],
       ['Mẫu câu 「〜をめぐって」 dùng để diễn đạt điều gì?', ['Xoay quanh một vấn đề đang có nhiều ý kiến tranh luận', 'Đi vòng quanh một địa điểm du lịch', 'Nhờ có sự hỗ trợ của tập thể', 'Sau khi kết thúc một giai đoạn'], 0],
-      ['Chọn đáp án đúng: 雨が 降る（　）、試合は 行われます。', ['と否とにかかわらず', 'おかげで', 'せいで', 'ばかりに'], 0],
+      ['Chọn đáp án đúng: 雨が 降るか 降らないか（　）、試合は 行われます。', ['にかかわらず', 'おかげで', 'せいで', 'ばかりに'], 0, 'Cấu trúc 「〜か〜ないかにかかわらず」 có nghĩa là bất kể có xảy ra hay không (dù trời có mưa hay không thì trận đấu vẫn diễn ra).'],
       ['Mẫu câu 「〜かねない」 mang sắc thái ý nghĩa nào?', ['Có nguy cơ / Rất có thể dẫn đến một kết quả xấu', 'Hoàn toàn không thể làm được vì khó', 'Ngại ngùng không dám mở lời', 'Chắc chắn sẽ thành công rực rỡ'], 0],
       ['Mẫu câu 「〜かねる」 diễn đạt điều gì?', ['Khó lòng mà / Không tiện thực hiện (cách từ chối lịch sự)', 'Rất dễ dàng thực hiện ngay lập tức', 'Có nguy cơ gây tai nạn', 'Đã hoàn thành từ lâu'], 0],
       ['Chọn đáp án đúng: 彼の 説明は わかりにくい（　）、時間も 長すぎた。', ['うえに', 'うちに', 'ために', 'わりに'], 0],
@@ -531,7 +653,7 @@ const STUDY_COLLECTIONS = [
       ['Cách đọc Hiragana đúng của 「促進」 là gì?', ['そくしん', 'ぞくしん', 'そくじん', 'ぜんしん'], 0],
       ['Cách đọc Hiragana đúng của 「供給」 là gì?', ['きょうきゅう', 'きょうぎゅう', 'こうきゅう', 'じゅよう'], 0],
       ['Cách đọc Hiragana đúng của 「需要」 là gì?', ['じゅよう', 'しゅよう', 'じゅうよう', 'ひつよう'], 0],
-      ['Cách đọc Hiragana đúng của 「評価」 là gì?', ['ひょうか', 'ひょうが', 'びょうか', '物価'], 0],
+      ['Cách đọc Hiragana đúng của 「評価」 là gì?', ['ひょうか', 'ひょうが', 'びょうか', 'ぶっか'], 0, '「評価」(bình giá — đánh giá) đọc là 「ひょうか」 (không có âm đục ở か); 「ぶっか」 là 物価 (vật giá).'],
       ['Cách đọc Hiragana đúng của 「傾向」 là gì?', ['けいこう', 'けいごう', 'きょうこう', 'ほうこう'], 0],
       ['Cách đọc Hiragana đúng của 「維持」 là gì?', ['いじ', 'ゆいじ', 'いし', 'じじ'], 0],
       ['Cách đọc Hiragana đúng của 「柔軟」 là gì?', ['じゅうなん', 'しゅうなん', 'じゅうだん', 'なんじゃく'], 0],
@@ -588,14 +710,14 @@ const STUDY_COLLECTIONS = [
       ['Chọn đáp án đúng: 彼は 会社員として 働く（　）、ボランティア活動を 続けている。', ['かたわら', 'あまり', 'ゆえに', 'ながらに'], 0],
       ['Mẫu câu 「〜ずにはおかない」 có nghĩa là gì?', ['Nhất định sẽ làm / Khiến cho ai đó không thể không...', 'Tuyệt đối không bao giờ làm', 'Không cần thiết phải bận tâm', 'Vừa mới kết thúc xong'], 0],
       ['Chọn đáp án đúng: 危険と（　）、救助に向かった。', ['知りつつ', '知りがてら', '知るやいなや', '知らんばかりに'], 0],
-      ['Mẫu câu 「〜禁じ得ない（きんじえない）」 diễn đạt trạng thái cảm xúc nào?', ['Không thể kìm nén được cảm xúc (xúc động, ngạc nhiên, phẫn nộ)', 'Bị pháp luật nghiêm cấm tuyệt đối', 'Hoàn toàn thờ ơ vô cảm', 'Cố tình che giấu suy nghĩ'], 0],
-      ['Chọn đáp án đúng: この 計画は 実行に（　） 値する。', ['足る', '至る', 'よる', '限る'], 0],
+      ['Mẫu câu 「〜を禁じ得ない（をきんじえない）」 diễn đạt trạng thái cảm xúc nào?', ['Không thể kìm nén được cảm xúc (xúc động, ngạc nhiên, phẫn nộ)', 'Bị pháp luật nghiêm cấm tuyệt đối', 'Hoàn toàn thờ ơ vô cảm', 'Cố tình che giấu suy nghĩ'], 0, '「N＋を禁じ得ない」 (văn viết N1) mang nghĩa không thể kìm nén nổi cảm xúc nào đó (VD: 涙を禁じ得ない — không cầm được nước mắt).'],
+      ['Chọn đáp án đúng: この 計画は 実行するに（　）。', ['足る', '至る', 'よる', '限る'], 0, 'Cấu trúc N1 「Vる＋に足る」(xứng đáng để làm gì): 「実行するに足る」 = xứng đáng để thực thi. Lưu ý không ghép trùng 「足る」 với 「値する」.'],
       ['Mẫu câu 「〜と相まって（とあいまって）」 có nghĩa là gì?', ['Kết hợp hài hòa cùng với... tạo nên hiệu quả lớn hơn', 'Đối lập gay gắt với...', 'Tách biệt hoàn toàn khỏi...', 'Thay thế cho...'], 0],
       ['Chọn đáp án đúng: 彼女は 嬉しい（　）、涙を 流した。', ['あまり', 'ばかり', 'かぎり', 'とおり'], 0],
       ['Mẫu câu 「〜ならではの」 mang sắc thái khen ngợi gì?', ['Chỉ riêng... mới có được (nét độc đáo đặc trưng)', 'Ở đâu cũng có thể tìm thấy dễ dàng', 'Hoàn toàn không có gì đặc biệt', 'Gây thất vọng cho người xem'], 0],
-      ['Chọn đáp án đúng: どんな 困難が（　）、最後まで やり抜く 決意だ。', ['あろうと', 'あるまいと', 'あったとて', 'あるべく'], 0],
+      ['Chọn đáp án đúng: どんな 困難が（　）、最後まで やり抜く 決意だ。', ['あろうと', 'あるまいと', 'あるだけに', 'あるべく'], 0, 'Cấu trúc 「どんな N があろうと」 = dù có bất kỳ khó khăn nào đi nữa cũng vẫn... (「あるまいと」 là dù không có; 「あるべく」 là để có).'],
       ['Mẫu câu 「〜に難くない（にかたくない）」 có nghĩa là gì?', ['Không khó để (hiểu, tưởng tượng, đoán biết)', 'Rất khó khăn không thể thực hiện', 'Cấm không được phép đoán', 'Chưa từng nghe nói tới'], 0],
-      ['Chọn đáp án đúng: 悪天候（　）、イベントは 中止となった。', ['のゆえに', 'をよそに', 'をものともせず', 'にあって'], 0],
+      ['Chọn đáp án đúng: 悪天候（　）、イベントは 中止となった。', ['ゆえに', 'をよそに', 'をものともせず', 'にあって'], 0, '「N＋ゆえに」(văn viết trang trọng) chỉ nguyên nhân/lý do: Do thời tiết xấu nên sự kiện đã bị hủy. 「をよそに」 và 「をものともせず」 mang nghĩa bất chấp.'],
       ['Mẫu câu 「〜をものともせず」 diễn đạt tinh thần nào?', ['Bất chấp, không hề nao núng trước khó khăn hay nguy hiểm', 'Sợ hãi rút lui ngay khi gặp trở ngại', 'Dựa dẫm hoàn toàn vào người khác', 'Chỉ làm khi điều kiện thuận lợi'], 0],
       ['Chọn đáp án đúng: 卒業を（　）、それぞれの 道へ 進んだ。', ['機に', '限りに', 'よそに', '皮切りに'], 0],
       ['Mẫu câu 「〜極まりない（きわまりない）」 mang ý nghĩa gì?', ['Vô cùng, cực kỳ (thường đi với tính từ chỉ mức độ cao)', 'Hơi hơi, một chút ít', 'Không hề có chút nào', 'Bình thường, trung bình'], 0],
@@ -618,7 +740,7 @@ const STUDY_COLLECTIONS = [
       ['Khiêm nhường ngữ đúng của động từ 「聞きます・訪問します」 là gì?', ['伺います（うかがいます）', 'お聞きになります', '召し上がります', 'なさいます'], 0],
       ['Tôn kính ngữ đúng của động từ 「します」 là gì?', ['なさいます', 'いたします', 'おります', '参ります'], 0],
       ['Khiêm nhường ngữ đúng của động từ 「します」 là gì?', ['いたします', 'なさいます', 'いらっしゃいます', 'おっしゃいます'], 0],
-      ['Cách nói lịch sự chuẩn khi đưa danh thiếp hoặc nhận tài liệu từ khách hàng là gì?', ['頂戴いたします（ちょうだいいたします）', '召し上がります', 'ご覧になります', 'おっしゃいます'], 0],
+      ['Cách nói lịch sự chuẩn khi nhận danh thiếp hoặc nhận tài liệu từ khách hàng là gì?', ['頂戴いたします（ちょうだいいたします）', '召し上がります', 'ご覧になります', 'おっしゃいます'], 0, '「頂戴いたします」 là khiêm nhường ngữ trang trọng của 「もらいます」 (xin phép nhận lấy), dùng khi nhận danh thiếp/tài liệu bằng hai tay từ khách hàng.'],
       ['Tôn kính ngữ đúng của động từ 「知っています」 là gì?', ['ご存じです（ごぞんじです）', '存じております', '拝見しております', '伺っております'], 0],
       ['Khiêm nhường ngữ đúng của động từ 「知っています」 là gì?', ['存じております（ぞんじております）', 'ご存じです', 'ご覧になります', 'おっしゃいます'], 0],
       ['Cách hỏi tên khách hàng lịch sự nhất trong giao tiếp công sở Nhật Bản là gì?', ['お名前を伺ってもよろしいでしょうか。', '名前は何ですか。', 'お名前を申してください。', '名前を言いなさい。'], 0],

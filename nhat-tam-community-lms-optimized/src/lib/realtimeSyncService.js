@@ -507,6 +507,9 @@ export function subscribeUserChatMessagesFromFirestore(userId, callback) {
   const collRef = collection(db, getEnvCollection('chats'));
   let sentMsgs = [];
   let recvMsgs = [];
+  let sentReady = false;
+  let recvReady = false;
+  let initialHydrated = false;
 
   const emitMerged = () => {
     const byId = new Map();
@@ -515,25 +518,38 @@ export function subscribeUserChatMessagesFromFirestore(userId, callback) {
     const merged = Array.from(byId.values()).sort(
       (a, b) => (getTimeMs(a.ts || a.createdAt) - getTimeMs(b.ts || b.createdAt))
     );
-    callback(merged);
+    // Chỉ coi là tin nhắn mới thời gian thực SAU KHI cả 2 luồng (gửi đi & nhận về) đã tải xong snapshot ban đầu
+    const isInitial = !initialHydrated;
+    if (sentReady && recvReady && !initialHydrated) {
+      initialHydrated = true;
+    }
+    callback(merged, { isInitial });
   };
 
   const unsubSent = onSnapshot(
     query(collRef, where('fromId', '==', userId), limit(150)),
     (snap) => {
+      sentReady = true;
       sentMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
       emitMerged();
     },
-    (err) => console.warn('[Sync] subscribeUserChats (sent):', err?.code || err?.message)
+    (err) => {
+      sentReady = true;
+      console.warn('[Sync] subscribeUserChats (sent):', err?.code || err?.message);
+    }
   );
 
   const unsubRecv = onSnapshot(
     query(collRef, where('toId', '==', userId), limit(150)),
     (snap) => {
+      recvReady = true;
       recvMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
       emitMerged();
     },
-    (err) => console.warn('[Sync] subscribeUserChats (recv):', err?.code || err?.message)
+    (err) => {
+      recvReady = true;
+      console.warn('[Sync] subscribeUserChats (recv):', err?.code || err?.message);
+    }
   );
 
   return () => {
@@ -643,6 +659,9 @@ export function subscribeUserNotificationsFromFirestore(userId, callback) {
   const collRef = collection(db, getEnvCollection('notifications'));
   let broadcastNotis = [];
   let personalNotis = [];
+  let allReady = false;
+  let personalReady = false;
+  let initialHydrated = false;
 
   const emitMerged = () => {
     const byId = new Map();
@@ -651,25 +670,38 @@ export function subscribeUserNotificationsFromFirestore(userId, callback) {
     const sorted = Array.from(byId.values())
       .sort((a, b) => (getTimeMs(b.ts || b.createdAt) - getTimeMs(a.ts || a.createdAt)))
       .slice(0, 60);
-    callback(sorted);
+    // Chỉ kích hoạt popup thông báo mới SAU KHI cả 2 luồng (ALL & riêng tư) đã nạp xong snapshot đầu tiên
+    const isInitial = !initialHydrated;
+    if (allReady && personalReady && !initialHydrated) {
+      initialHydrated = true;
+    }
+    callback(sorted, { isInitial });
   };
 
   const unsubAll = onSnapshot(
     query(collRef, where('targetUserId', '==', 'ALL'), limit(25)),
     (snap) => {
+      allReady = true;
       broadcastNotis = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emitMerged();
     },
-    (err) => console.warn('[Sync] subscribeUserNotis (ALL):', err?.code || err?.message)
+    (err) => {
+      allReady = true;
+      console.warn('[Sync] subscribeUserNotis (ALL):', err?.code || err?.message);
+    }
   );
 
   const unsubMe = onSnapshot(
     query(collRef, where('targetUserId', '==', userId), limit(40)),
     (snap) => {
+      personalReady = true;
       personalNotis = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emitMerged();
     },
-    (err) => console.warn('[Sync] subscribeUserNotis (me):', err?.code || err?.message)
+    (err) => {
+      personalReady = true;
+      console.warn('[Sync] subscribeUserNotis (me):', err?.code || err?.message);
+    }
   );
 
   return () => {

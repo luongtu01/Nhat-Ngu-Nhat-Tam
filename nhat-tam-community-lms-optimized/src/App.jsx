@@ -389,7 +389,15 @@ export default function App() {
     }
   ]);
 
-  const seenPostIdsRef = useRef(new Set());
+  const initialSessionUid = loadAuthSession() || 'guest';
+  const sessionStartedAtRef = useRef(Date.now());
+  const seenPostIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState(`nt_seen_posts_v30_${initialSessionUid}`, []))
+        ? loadLocalState(`nt_seen_posts_v30_${initialSessionUid}`, [])
+        : []
+    )
+  );
   const deletedPostIdsRef = useRef(
     new Set(
       Array.isArray(loadLocalState('nt_deleted_posts_v25', []))
@@ -400,7 +408,13 @@ export default function App() {
   const postsRef = useRef(posts);
   postsRef.current = posts;
   const firstSnapshotRef = useRef(true);
-  const seenChatIdsRef = useRef(new Set());
+  const seenChatIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState(`nt_seen_chats_v30_${initialSessionUid}`, []))
+        ? loadLocalState(`nt_seen_chats_v30_${initialSessionUid}`, [])
+        : []
+    )
+  );
   const recalledChatIdsRef = useRef(
     new Set(
       Array.isArray(loadLocalState('nt_recalled_chats_v29', []))
@@ -409,13 +423,20 @@ export default function App() {
     )
   );
   const firstChatSnapshotRef = useRef(true);
-  const seenNotiIdsRef = useRef(new Set());
+  const seenNotiIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState(`nt_seen_notis_v30_${initialSessionUid}`, []))
+        ? loadLocalState(`nt_seen_notis_v30_${initialSessionUid}`, [])
+        : []
+    )
+  );
   const firstNotiSnapshotRef = useRef(true);
   const latestContextRef = useRef({
     currentUser: null,
     users: [],
     acceptedFriendIds: new Set(),
     acceptedFriendUsernames: new Set(),
+    chatReadMap: {},
     userPrefs: getDefaultUserPrefs(),
     dockPanel: null,
     dockChatPeerId: null,
@@ -479,6 +500,16 @@ export default function App() {
     const loadedVocab = loadLocalState(`nt_vocab_v12_${keySuffix}`, INITIAL_TOPIC_VOCAB);
     setVocabList(Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB);
     setChatReadMap(loadLocalState(`nt_chat_read_v14_${keySuffix}`, {}));
+    sessionStartedAtRef.current = Date.now();
+    firstSnapshotRef.current = true;
+    firstChatSnapshotRef.current = true;
+    firstNotiSnapshotRef.current = true;
+    const savedSeenPosts = loadLocalState(`nt_seen_posts_v30_${keySuffix}`, []);
+    seenPostIdsRef.current = new Set(Array.isArray(savedSeenPosts) ? savedSeenPosts : []);
+    const savedSeenChats = loadLocalState(`nt_seen_chats_v30_${keySuffix}`, []);
+    seenChatIdsRef.current = new Set(Array.isArray(savedSeenChats) ? savedSeenChats : []);
+    const savedSeenNotis = loadLocalState(`nt_seen_notis_v30_${keySuffix}`, []);
+    seenNotiIdsRef.current = new Set(Array.isArray(savedSeenNotis) ? savedSeenNotis : []);
     setExamScores(
       loadLocalState(
         `nt_exam_scores_v21_${keySuffix}`,
@@ -820,17 +851,31 @@ export default function App() {
       setFriendRequests(cloudFr);
     });
 
-    // 5. Lắng nghe tin nhắn chat 1-1 CỦA RIÊNG USER HIỆN TẠI
-    const unsubChats = subscribeUserChatMessagesFromFirestore(currentUserId, (cloudChats) => {
+    // 5. Lắng nghe tin nhắn chat 1-1 CỦA RIÊNG USER HIỆN TẠI (chống tuyệt đối lặp lại thông báo cũ khi tải lại trang)
+    const unsubChats = subscribeUserChatMessagesFromFirestore(currentUserId, (cloudChats, meta = {}) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
-      if (!firstChatSnapshotRef.current && me) {
-        cloudChats.forEach((m) => {
+      const isInitialLoad = Boolean(meta.isInitial) || firstChatSnapshotRef.current;
+
+      const visibleChats = cloudChats.filter(
+        (m) => m?.id && m.recalled !== true && !recalledChatIdsRef.current.has(m.id)
+      );
+
+      if (!isInitialLoad && me) {
+        visibleChats.forEach((m) => {
           if (!m?.id || seenChatIdsRef.current.has(m.id)) return;
           if (m.toId !== me.id || m.fromId === me.id) return;
+          // Bỏ qua mọi tin nhắn đã đọc hoặc tin nhắn cũ tồn tại trước khi mở/tải lại trang
+          if (m.readByReceiver === true) return;
+          const msgTs = typeof m.ts === 'number' ? m.ts : new Date(m.createdAt || 0).getTime();
+          const lastReadTs = ctx.chatReadMap?.[m.fromId] || 0;
+          if (msgTs > 0 && lastReadTs > 0 && msgTs <= lastReadTs) return;
+          if (msgTs > 0 && msgTs < sessionStartedAtRef.current - 5000) return;
+
           const viewingSamePeer = ctx.dockPanel === 'chat' && ctx.dockChatPeerId === m.fromId;
           if (viewingSamePeer) return;
 
+          seenChatIdsRef.current.add(m.id);
           const sender = ctx.users.find((u) => u.id === m.fromId);
           const senderName = sender?.name || 'Bạn bè';
           const preview = String(m.text || '').slice(0, 80);
@@ -852,21 +897,33 @@ export default function App() {
           }
         });
       }
-      const visibleChats = cloudChats.filter(
-        (m) => m?.id && m.recalled !== true && !recalledChatIdsRef.current.has(m.id)
-      );
+
+      let seenChatChanged = false;
       visibleChats.forEach((m) => {
-        if (m?.id) seenChatIdsRef.current.add(m.id);
+        if (m?.id && !seenChatIdsRef.current.has(m.id)) {
+          seenChatIdsRef.current.add(m.id);
+          seenChatChanged = true;
+        }
       });
-      firstChatSnapshotRef.current = false;
+      if (seenChatChanged) {
+        saveLocalState(
+          `nt_seen_chats_v30_${currentUserId}`,
+          Array.from(seenChatIdsRef.current).slice(-300)
+        );
+      }
+      if (!meta.isInitial) {
+        firstChatSnapshotRef.current = false;
+      }
       setChatMessages(visibleChats);
     });
 
-    // 6. Lắng nghe thông báo chung ('ALL') & thông báo riêng CỦA USER HIỆN TẠI
-    const unsubNotis = subscribeUserNotificationsFromFirestore(currentUserId, (cloudNotis) => {
+    // 6. Lắng nghe thông báo chung ('ALL') & thông báo riêng CỦA USER HIỆN TẠI (chống lặp lại thông báo cũ khi reload)
+    const unsubNotis = subscribeUserNotificationsFromFirestore(currentUserId, (cloudNotis, meta = {}) => {
       const ctx = latestContextRef.current;
       const me = ctx.currentUser;
-      if (!firstNotiSnapshotRef.current && me) {
+      const isInitialLoad = Boolean(meta.isInitial) || firstNotiSnapshotRef.current;
+
+      if (!isInitialLoad && me) {
         cloudNotis.forEach((n) => {
           if (!n?.id || seenNotiIdsRef.current.has(n.id)) return;
           if (n.type === 'friend_chat') return;
@@ -875,9 +932,13 @@ export default function App() {
           const alreadyRead = Array.isArray(n.readBy) && n.readBy.includes(me.id);
           if (alreadyRead) return;
 
+          const notiTs = typeof n.ts === 'number' ? n.ts : new Date(n.createdAt || 0).getTime();
+          if (notiTs > 0 && notiTs < sessionStartedAtRef.current - 5000) return;
+
           const canShow = n.isAdminBroadcast || !ctx.userPrefs?.notificationsMuted;
           if (!canShow) return;
 
+          seenNotiIdsRef.current.add(n.id);
           pushLiveScreenAlert({
             kind: 'system',
             headline: n.headline || ctx.newHeadline,
@@ -896,10 +957,23 @@ export default function App() {
           }
         });
       }
+
+      let seenNotiChanged = false;
       cloudNotis.forEach((n) => {
-        if (n?.id) seenNotiIdsRef.current.add(n.id);
+        if (n?.id && !seenNotiIdsRef.current.has(n.id)) {
+          seenNotiIdsRef.current.add(n.id);
+          seenNotiChanged = true;
+        }
       });
-      firstNotiSnapshotRef.current = false;
+      if (seenNotiChanged) {
+        saveLocalState(
+          `nt_seen_notis_v30_${currentUserId}`,
+          Array.from(seenNotiIdsRef.current).slice(-200)
+        );
+      }
+      if (!meta.isInitial) {
+        firstNotiSnapshotRef.current = false;
+      }
       setNotifications(cloudNotis);
     });
 
@@ -1064,6 +1138,7 @@ export default function App() {
     users,
     acceptedFriendIds,
     acceptedFriendUsernames,
+    chatReadMap,
     userPrefs,
     dockPanel,
     dockChatPeerId,
@@ -1135,7 +1210,9 @@ export default function App() {
         const me = ctx.currentUser;
         if (!firstSnapshotRef.current && me) {
           cloudPosts.forEach((p) => {
-            if (seenPostIdsRef.current.has(p.id)) return;
+            if (!p?.id || seenPostIdsRef.current.has(p.id)) return;
+            const postTs = typeof p.createdAtMs === 'number' ? p.createdAtMs : 0;
+            if (postTs > 0 && postTs < sessionStartedAtRef.current - 5000) return;
             const isOwn =
               p.authorId === me.id ||
               (p.authorUsername && p.authorUsername === me.username);
@@ -1206,7 +1283,19 @@ export default function App() {
         });
 
         const visibleCloudPosts = Array.from(mergedById.values());
-        visibleCloudPosts.forEach((p) => seenPostIdsRef.current.add(p.id));
+        let seenPostsChanged = false;
+        visibleCloudPosts.forEach((p) => {
+          if (p?.id && !seenPostIdsRef.current.has(p.id)) {
+            seenPostIdsRef.current.add(p.id);
+            seenPostsChanged = true;
+          }
+        });
+        if (seenPostsChanged && currentUserId) {
+          saveLocalState(
+            `nt_seen_posts_v30_${currentUserId}`,
+            Array.from(seenPostIdsRef.current).slice(-200)
+          );
+        }
         firstSnapshotRef.current = false;
 
         setPosts(visibleCloudPosts);

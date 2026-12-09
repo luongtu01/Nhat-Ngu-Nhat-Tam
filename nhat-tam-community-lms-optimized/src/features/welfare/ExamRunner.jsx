@@ -360,32 +360,58 @@ export function ExamRunner({
               </div>
             )}
 
-            {isChecked && (
-              <div className={`p-4 rounded-xl border space-y-2.5 text-xs sm:text-sm ${
-                isRight ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
-              }`}>
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className={`font-bold flex items-center gap-1.5 ${
-                    isRight ? 'text-emerald-800' : 'text-rose-800'
-                  }`}>
-                    {isRight ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-                    {isRight
-                      ? 'Chính xác!'
-                      : `Chưa đúng — Đáp án đúng: ${q.correctIndices.map((i) => `(${i + 1})`).join(', ')}`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onAskAiExplain(q.questionJa)}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800"
-                  >
-                    <Sparkles className="w-3 h-3" />
-                    <span>Tra từ/ngữ pháp với Gia sư Ngọc Lâm</span>
-                  </button>
+            {isChecked && (() => {
+              const correctNums = q.correctIndices.map((i) => `(${i + 1})`).join(', ');
+              const chosenNums = chosen.length > 0 ? chosen.map((i) => `(${i + 1})`).join(', ') : 'Chưa chọn';
+              const chosenSummary = chosen.map((i) => q.optionsJa[i]).filter(Boolean).join(' / ');
+              const correctSummary = q.correctIndices.map((i) => q.optionsJa[i]).filter(Boolean).join(' / ');
+              return (
+                <div className={`p-4 rounded-xl border space-y-2.5 text-xs sm:text-sm ${
+                  isRight ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+                }`}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className={`font-bold flex items-center gap-1.5 ${
+                      isRight ? 'text-emerald-800' : 'text-rose-800'
+                    }`}>
+                      {isRight ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                      {isRight
+                        ? `Chính xác! (Đáp án ${correctNums})`
+                        : `Chưa đúng — Bạn chọn ${chosenNums} • Đáp án đúng: ${correctNums}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onAskAiExplain(q.questionJa)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>Tra từ/ngữ pháp với Gia sư Ngọc Lâm</span>
+                    </button>
+                  </div>
+
+                  {!isRight && (
+                    <div className="p-3 rounded-xl bg-rose-100/75 border border-rose-200 text-rose-950 text-xs leading-relaxed">
+                      <p className="font-extrabold mb-0.5">❌ Vì sao chưa đúng:</p>
+                      <p>
+                        {chosenSummary
+                          ? `Lựa chọn ${chosenNums} (“${chosenSummary}”) chưa đúng với ngữ cảnh, ngữ pháp hoặc kiến thức chuẩn của câu hỏi. Đáp án chính xác phải là ${correctNums} (“${correctSummary}”).`
+                          : `Bạn chưa chọn đủ ${q.selectCount} đáp án đúng. Đáp án chính xác là ${correctNums} (“${correctSummary}”).`}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="p-3 rounded-xl bg-white/85 border border-slate-200/80 space-y-1.5">
+                    <p className="text-slate-800 leading-relaxed">
+                      <strong className="text-indigo-800">💡 Giải thích (VI):</strong> {q.explanationVi}
+                    </p>
+                    {q.explanationJa && (
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        <strong>📘 解説 (JP):</strong> {q.explanationJa}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <p className="text-slate-800 leading-relaxed"><strong>解説 (JP):</strong> {q.explanationJa}</p>
-                <p className="text-slate-700 leading-relaxed"><strong>Giải thích (VI):</strong> {q.explanationVi}</p>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Thanh chuyển câu Trước / Sau */}
             {focusView && questions.length > 1 && (

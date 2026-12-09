@@ -85,7 +85,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "アドボカシー（権利擁護）とは、自ら意思を表明することが困難な人の権利や思いを代弁し擁護することである。",
-    "Đáp án (1). Advocacy (権利擁護) là lắng nghe cẩn trọng và đại diện bảo vệ/truyền đạt mong muốn, quyền lợi của người khó tự bày tỏ ý kiến.",
+    "Advocacy (権利擁護) là lắng nghe cẩn trọng và đại diện bảo vệ/truyền đạt mong muốn, quyền lợi của người khó tự bày tỏ ý kiến.",
     "第37回・人間の尊厳と自立 問1"
   ],
   [
@@ -104,7 +104,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "相手の目線の高さに合わせ、受容的態度で非言語コミュニケーション（うなずき・表情）を活かして傾聴することが基本である。",
-    "Đáp án (1). Ngồi ngang tầm mắt, gật đầu lắng nghe hết câu chuyện bằng thái độ đồng cảm (傾聴・受容).",
+    "Ngồi ngang tầm mắt, gật đầu lắng nghe hết câu chuyện bằng thái độ đồng cảm (傾聴・受容).",
     "第37回・人間関係とコミュニケーション"
   ],
   [
@@ -123,7 +123,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "定期巡回・随時対応型訪問介護看護は、重度者をふくむ在宅要介護者に対し24時間体制で定期巡回・随時対応・訪問看護を連携提供する地域密着型サービス。",
-    "Đáp án (1). Đây là dịch vụ cộng đồng 24/7 kết hợp thăm nom định kỳ, ứng phó khẩn cấp và điều dưỡng y tế tại nhà.",
+    "Đây là dịch vụ cộng đồng 24/7 kết hợp thăm nom định kỳ, ứng phó khẩn cấp và điều dưỡng y tế tại nhà.",
     "第37回・社会の理解 問2"
   ],
   [
@@ -142,7 +142,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "地域包括支援センターは市町村が設置主体となり、保健師・社会福祉士・主任ケアマネジャーの3職種が協働して介護予防ケアマネジメント・総合相談・権利擁護等を担う。",
-    "Đáp án (1). Trung tâm Hỗ trợ Toàn diện Cộng đồng (地域包括支援センター) có 3 chức danh cốt lõi: 保健師 (Y tế công cộng), 社会福祉士 và 主任ケアマネジャー.",
+    "Trung tâm Hỗ trợ Toàn diện Cộng đồng (地域包括支援センター) có 3 chức danh cốt lõi: 保健師 (Y tế công cộng), 社会福祉士 và 主任ケアマネジャー.",
     "第37回・社会の理解 問5"
   ],
   [
@@ -161,7 +161,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "ヒヤリハットは『1件の重大事故の背後には29件の軽微な事故と300件のヒヤリハットがある（ハインリッヒの法則）』に基づき、個人の責任追及ではなく組織的な再発防止に活かす。",
-    "Đáp án (1). Báo cáo Hiyari-Hatto (suýt xảy ra tai nạn) nhằm phân tích hệ thống và phòng ngừa tai nạn tái diễn theo Định luật Heinrich (1:29:300), KHÔNG nhằm trừng phạt cá nhân.",
+    "Báo cáo Hiyari-Hatto (suýt xảy ra tai nạn) nhằm phân tích hệ thống và phòng ngừa tai nạn tái diễn theo Định luật Heinrich (1:29:300), KHÔNG nhằm trừng phạt cá nhân.",
     "第36回・介護の基本"
   ],
   [
@@ -180,7 +180,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "暖かい居室から寒い脱衣所・トイレへ移動する際の急激な血圧変動（ヒートショック）を防ぐため、部屋間の温度差を小さくすることが重要である。",
-    "Đáp án (1). Giữ nhiệt độ phòng thay đồ và nhà vệ sinh gần với phòng sinh hoạt vào mùa đông giúp phòng ngừa sốc nhiệt (ヒートショック) gây đột quỵ/nhồi máu cơ tim.",
+    "Giữ nhiệt độ phòng thay đồ và nhà vệ sinh gần với phòng sinh hoạt vào mùa đông giúp phòng ngừa sốc nhiệt (ヒートショック) gây đột quỵ/nhồi máu cơ tim.",
     "第37回・生活支援技術 問1"
   ],
   [
@@ -199,7 +199,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "更衣は「脱健着患（だっけんちゃっかん）」。階段は「上りは健側から、下りは患側から」。移乗時の車いすは健側に20〜30度で配置する。",
-    "Đáp án (1). Liệt phải → bên lành là TRÁI, bên liệt là PHẢI. Cởi bên lành trước, mặc bên liệt trước (脱健着患). Cầu thang: lên chân lành, xuống chân liệt.",
+    "Liệt phải → bên lành là TRÁI, bên liệt là PHẢI. Cởi bên lành trước, mặc bên liệt trước (脱健着患). Cầu thang: lên chân lành, xuống chân liệt.",
     "第36回・生活支援技術"
   ],
   [
@@ -218,7 +218,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "ボディメカニクスは①支持基底面を広く②重心を低く③対象に近づく④利用者の体を小さくまとめる⑤大きな筋群・水平移動の活用が基本原則。",
-    "Đáp án (1). Mở rộng mặt chân đế, hạ thấp trọng tâm, đứng sát người sử dụng và ưu tiên dịch chuyển ngang để bảo vệ cột sống nhân viên.",
+    "Mở rộng mặt chân đế, hạ thấp trọng tâm, đứng sát người sử dụng và ưu tiên dịch chuyển ngang để bảo vệ cột sống nhân viên.",
     "第35回・こころとからだのしくみ"
   ],
   [
@@ -237,7 +237,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "呼吸中枢は延髄。栄養素の大部分は小腸で吸収され、レム睡眠は身体は休んでいるが脳は活動していて夢を見やすい。円座は周囲の血流を阻害するため褥瘡予防に不適切。",
-    "Đáp án (1). Trung khu hô hấp nằm ở hành não (延髄). Hấp thu dinh dưỡng chủ yếu ở ruột non (小腸); giấc ngủ REM dễ mơ; đệm vòng (円座) làm cản trở tuần hoàn máu nên không dùng phòng loét.",
+    "Trung khu hô hấp nằm ở hành não (延髄). Hấp thu dinh dưỡng chủ yếu ở ruột non (小腸); giấc ngủ REM dễ mơ; đệm vòng (円座) làm cản trở tuần hoàn máu nên không dùng phòng loét.",
     "第37回・こころとからだのしくみ"
   ],
   [
@@ -256,7 +256,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "結晶性知能（語彙・判断力等）は高齢期も維持されやすい。老人性難聴は高音域から低下し、高齢者は口渇感が鈍くなるため脱水に注意が必要。サルコペニアは筋肉量・筋力の低下。",
-    "Đáp án (1). Trí tuệ kết tinh (結晶性知能 — kinh nghiệm, vốn từ) vẫn duy trì tốt ở tuổi già. Lão thính giảm âm cao trước; người già giảm cảm giác khát nên dễ mất nước.",
+    "Trí tuệ kết tinh (結晶性知能 — kinh nghiệm, vốn từ) vẫn duy trì tốt ở tuổi già. Lão thính giảm âm cao trước; người già giảm cảm giác khát nên dễ mất nước.",
     "第37回・発達と老化の理解"
   ],
   [
@@ -275,7 +275,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "レビー小体型認知症に特徴的な「幻視」は薄暗い環境や影で誘発されやすい。不安を受容しつつ照明を明るくするなどの環境調整を行う。",
-    "Đáp án (1). Ảo giác thị giác (幻視) đặc trưng ở sa sút trí tuệ thể Lewy thường xuất hiện khi tối/có bóng mờ. Cần đồng cảm cảm xúc lo lắng và bật đèn sáng hơn.",
+    "Ảo giác thị giác (幻視) đặc trưng ở sa sút trí tuệ thể Lewy thường xuất hiện khi tối/có bóng mờ. Cần đồng cảm cảm xúc lo lắng và bật đèn sáng hơn.",
     "第36回・認知症の理解"
   ],
   [
@@ -294,7 +294,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "アルツハイマー型は近時記憶障害・もの盗られ妄想が特徴。記憶障害・見当識障害は「中核症状」であり、そこに環境・心理要因が加わってBPSDが生じる。",
-    "Đáp án (1). Alzheimer đặc trưng bởi suy giảm trí nhớ gần và hoang tưởng mất cắp. Suy giảm trí nhớ/định hướng là triệu chứng cốt lõi (中核症状); BPSD bị ảnh hưởng mạnh bởi môi trường và cách chăm sóc.",
+    "Alzheimer đặc trưng bởi suy giảm trí nhớ gần và hoang tưởng mất cắp. Suy giảm trí nhớ/định hướng là triệu chứng cốt lõi (中核症状); BPSD bị ảnh hưởng mạnh bởi môi trường và cách chăm sóc.",
     "第37回・認知症の理解"
   ],
   [
@@ -313,7 +313,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "視覚障害者の移動・情報提供支援は「同行援護」。聴覚障害者には正面から口元が見えるようゆっくり話す・筆談・手話等を活用する。内部障害は外見から分かりにくい点に配慮が必要。",
-    "Đáp án (1). 同行援護 hỗ trợ di chuyển và đọc/viết cho người khiếm thị. Với người khiếm thính phải đứng phía trước mặt để thấy khẩu hình/viết giấy/ngôn ngữ ký hiệu.",
+    "同行援護 hỗ trợ di chuyển và đọc/viết cho người khiếm thị. Với người khiếm thính phải đứng phía trước mặt để thấy khẩu hình/viết giấy/ngôn ngữ ký hiệu.",
     "第38回・障害の理解 問6"
   ],
   [
@@ -332,7 +332,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "喀痰吸引は低酸素や粘膜損傷を防ぐため1回10〜15秒以内、実施範囲は口腔内・鼻腔内・気管カニューレ内部（咽頭の手前まで）であり、医師の指示書と同意が必須。",
-    "Đáp án (1). Hút đờm mỗi lần tối đa 10–15 giây để tránh thiếu oxy/tổn thương niêm mạc, luôn theo dõi sinh hiệu và bắt buộc có chỉ thị bác sĩ.",
+    "Hút đờm mỗi lần tối đa 10–15 giây để tránh thiếu oxy/tổn thương niêm mạc, luôn theo dõi sinh hiệu và bắt buộc có chỉ thị bác sĩ.",
     "第36回・医療的ケア 問2"
   ],
   [
@@ -351,7 +351,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "経管栄養では胃食道逆流・誤嚥性肺炎を防ぐためファウラー位を保持し、人肌程度の温度で指示どおりの速度で滴下する。",
-    "Đáp án (1). Giữ tư thế nửa ngồi Fowler 30–60 độ trong và sau khi bơm 30–60 phút để phòng trào ngược và viêm phổi do sặc; dung dịch ấm ngang nhiệt độ cơ thể.",
+    "Giữ tư thế nửa ngồi Fowler 30–60 độ trong và sau khi bơm 30–60 phút để phòng trào ngược và viêm phổi do sặc; dung dịch ấm ngang nhiệt độ cơ thể.",
     "第35回・医療的ケア"
   ],
   [
@@ -370,7 +370,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "介護過程は①アセスメント（情報収集・分析・課題明確化）→②介護計画立案→③実施→④評価のPDCAサイクルで継続的に見直す。",
-    "Đáp án (1). Quy trình 4 bước: Assessment (thu thập, phân tích, xác định nhu cầu) → Lập kế hoạch → Thực hiện → Đánh giá & điều chỉnh liên tục.",
+    "Quy trình 4 bước: Assessment (thu thập, phân tích, xác định nhu cầu) → Lập kế hoạch → Thực hiện → Đánh giá & điều chỉnh liên tục.",
     "第34回・介護過程"
   ],
   [
@@ -389,7 +389,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "頸部後屈は気道が開き誤嚥リスクが高まるため、顎を軽く引く姿勢が基本。義歯は乾燥による変形を防ぐため水または洗浄液に浸して保管する。",
-    "Đáp án (1). Tư thế cằm hơi cúi (頸部前屈位) giúp đóng đường thở, giảm sặc. Ngửa cổ ra sau làm tăng nguy cơ sặc; răng giả cần ngâm nước/dung dịch tránh biến dạng.",
+    "Tư thế cằm hơi cúi (頸部前屈位) giúp đóng đường thở, giảm sặc. Ngửa cổ ra sau làm tăng nguy cơ sặc; răng giả cần ngâm nước/dung dịch tránh biến dạng.",
     "第35回・生活支援技術"
   ],
   [
@@ -408,7 +408,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "食事中のむせ＋食後の微熱は誤嚥性肺炎（不顕性誤嚥を含む）の重要なサイン。速やかに医療職へ報告・連携し、姿勢・食形態・口腔ケアをチームで見直す。",
-    "Đáp án (1). Sặc khi ăn kèm sốt nhẹ sau ăn là dấu hiệu cảnh báo viêm phổi do sặc (誤嚥性肺炎). Cần báo ngay cho điều dưỡng/bác sĩ và phối hợp liên ngành điều chỉnh tư thế, dạng thức ăn và chăm sóc răng miệng.",
+    "Sặc khi ăn kèm sốt nhẹ sau ăn là dấu hiệu cảnh báo viêm phổi do sặc (誤嚥性肺炎). Cần báo ngay cho điều dưỡng/bác sĩ và phối hợp liên ngành điều chỉnh tư thế, dạng thức ăn và chăm sóc răng miệng.",
     "第37回・総合問題"
   ],
   [
@@ -427,7 +427,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "リロケーションダメージ（環境変化による心身の負担）に配慮し、不安な気持ちを受容・共感して安心感を与える声かけが最も適切である。",
-    "Đáp án (1). Cần lưu tâm 'Relocation Damage' (căng thẳng do thay đổi môi trường sống), đồng cảm với sự lo lắng và tạo cảm giác an toàn cho cụ.",
+    "Cần lưu tâm 'Relocation Damage' (căng thẳng do thay đổi môi trường sống), đồng cảm với sự lo lắng và tạo cảm giác an toàn cho cụ.",
     "第37回・人間関係とコミュニケーション 問2"
   ],
   [
@@ -446,7 +446,7 @@ const RAW_KAIGO_POOL = [
       0
     ],
     "入浴前の体調確認、湯温（38〜41度程度）、食直後を避けること、入浴後の水分補給と皮膚保湿・異常の早期発見が基本である。",
-    "Đáp án (1). Luôn kiểm tra sinh hiệu trước khi tắm, quan sát tình trạng da (đỏ, loét, phù nề, khô), giữ nhiệt độ nước vừa phải (~38–41°C), tránh tắm ngay sau ăn và bù nước sau tắm.",
+    "Luôn kiểm tra sinh hiệu trước khi tắm, quan sát tình trạng da (đỏ, loét, phù nề, khô), giữ nhiệt độ nước vừa phải (~38–41°C), tránh tắm ngay sau ăn và bù nước sau tắm.",
     "第33回・生活支援技術"
   ]
 ];

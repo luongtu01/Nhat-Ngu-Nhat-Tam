@@ -9,6 +9,7 @@ import {
   POINTS_PER_CORRECT_ANSWER,
   QUESTIONS_PER_COLLECTION,
   getQuizCollectionById,
+  getQuizWrongChoiceReason,
   shuffleQuizQuestions
 } from '../../data/nhatTamQuizCollections';
 import { MEMBER_TYPE_LABELS, ROLE_META, isAnyAdminRole } from '../../lib/constants';
@@ -73,6 +74,7 @@ export function WelfareLeaderboardView({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [lastAttemptSummary, setLastAttemptSummary] = useState(null);
+  const [resultFilter, setResultFilter] = useState('all'); // 'all' | 'wrong' | 'correct'
 
   // Hộp thoại xác nhận chung cho:
   // 1. "Làm Quiz chủ đề này (20 câu)"
@@ -124,6 +126,7 @@ export function WelfareLeaderboardView({
     setCurrentIndex(0);
     setSelectedAnswers({});
     setLastAttemptSummary(null);
+    setResultFilter('all');
     setMode('quiz');
   };
 
@@ -507,41 +510,88 @@ export function WelfareLeaderboardView({
           </div>
 
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
-            <h4 className="font-extrabold text-slate-900 text-sm">
-              Chi tiết đáp án 20 câu hỏi vừa hoàn thành
-            </h4>
-            <div className="space-y-2.5">
-              {runQuestions.map((q, idx) => {
-                const picked = selectedAnswers[q.id];
-                const isRight = picked === q.correctIndex;
-                return (
-                  <div
-                    key={q.id}
-                    className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
-                      isRight ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-extrabold text-slate-900 text-sm">
+                Chi tiết đáp án & Giải thích ({runQuestions.length} câu hỏi)
+              </h4>
+              <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+                {[
+                  { id: 'all', label: `Tất cả (${runQuestions.length})` },
+                  { id: 'wrong', label: `Câu sai (${runQuestions.length - lastAttemptSummary.correctCountInRun})` },
+                  { id: 'correct', label: `Câu đúng (${lastAttemptSummary.correctCountInRun})` }
+                ].map((tabItem) => (
+                  <button
+                    key={tabItem.id}
+                    type="button"
+                    onClick={() => setResultFilter(tabItem.id)}
+                    className={`px-2.5 py-1 rounded-lg transition ${
+                      resultFilter === tabItem.id
+                        ? 'bg-slate-900 text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <div className="flex items-start gap-2">
-                      {isRight ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                      ) : (
-                        <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                      )}
-                      <p className="font-bold text-slate-900 leading-relaxed">
-                        Câu {idx + 1}: {q.question}
-                      </p>
+                    {tabItem.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {runQuestions
+                .map((q, idx) => ({ q, idx }))
+                .filter(({ q }) => {
+                  const isRight = selectedAnswers[q.id] === q.correctIndex;
+                  if (resultFilter === 'wrong') return !isRight;
+                  if (resultFilter === 'correct') return isRight;
+                  return true;
+                })
+                .map(({ q, idx }) => {
+                  const picked = selectedAnswers[q.id];
+                  const isRight = picked === q.correctIndex;
+                  const wrongReason = !isRight ? getQuizWrongChoiceReason(q, picked) : '';
+                  return (
+                    <div
+                      key={q.id}
+                      className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                        isRight ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {isRight ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                        )}
+                        <p className="font-bold text-slate-900 leading-relaxed">
+                          Câu {idx + 1}: {q.question}
+                        </p>
+                      </div>
+
+                      <div className="pl-6 space-y-1.5">
+                        <p className="text-slate-700">
+                          Bạn chọn: <strong className={isRight ? 'text-emerald-800' : 'text-rose-700'}>{q.options[picked] || 'Chưa chọn'}</strong>
+                          {!isRight && (
+                            <span className="block text-emerald-800 font-bold mt-0.5">
+                              Đáp án đúng: {q.options[q.correctIndex]}
+                            </span>
+                          )}
+                        </p>
+
+                        {!isRight && wrongReason && (
+                          <div className="p-2.5 rounded-lg bg-rose-100/70 border border-rose-200 text-rose-950 leading-relaxed">
+                            <span className="font-extrabold">❌ Vì sao chưa đúng: </span>
+                            <span>{wrongReason}</span>
+                          </div>
+                        )}
+
+                        <div className="p-2.5 rounded-lg bg-white/90 border border-slate-200/80 text-slate-700 leading-relaxed">
+                          <span className="font-extrabold text-indigo-800">💡 Giải thích: </span>
+                          <span>{q.explanation || `Đáp án đúng là: ${q.options[q.correctIndex]}.`}</span>
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-slate-700 pl-6">
-                      Bạn chọn: <strong>{q.options[picked] || 'Chưa chọn'}</strong>
-                      {!isRight && (
-                        <span className="block text-emerald-800 font-bold mt-0.5">
-                          Đáp án đúng: {q.options[q.correctIndex]}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
           </div>
         </div>
