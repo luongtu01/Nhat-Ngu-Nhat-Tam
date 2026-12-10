@@ -2,14 +2,16 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Folder, FolderPlus, Upload, Download, Trash2, Share2,
   Lock, Shield, Search, Link2, ExternalLink, X, Check,
-  ChevronRight, ChevronDown, ArrowLeft, LayoutGrid, List, Loader2, Clock, Edit3
+  ChevronRight, ChevronDown, ArrowLeft, LayoutGrid, List, Loader2, Clock, Edit3, Image as ImageIcon
 } from 'lucide-react';
 import {
   MEMBER_TYPE_LABELS,
   SYSTEM_ROLES,
   canUserAccessDocumentVault,
   canUserTransferVaultFiles,
-  isAnyAdminRole
+  getEffectiveSystemRole,
+  isAnyAdminRole,
+  isSuperOrDeputy
 } from '../lib/constants';
 import {
   DEFAULT_VAULT_FOLDERS,
@@ -38,6 +40,39 @@ const FILE_TYPE_META = {
   other: { label: 'Tệp', badge: 'bg-slate-100 text-slate-700' }
 };
 
+function compressVaultThumbnailFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) {
+      reject(new Error('Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 240;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        } catch {
+          reject(new Error('Không thể xử lý hình ảnh.'));
+        }
+      };
+      img.onerror = () => reject(new Error('Không thể đọc hình ảnh này.'));
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => reject(new Error('Không thể đọc tệp từ thiết bị.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function DocumentVaultSection({
   t,
   currentUser,
@@ -60,13 +95,16 @@ export function DocumentVaultSection({
 }) {
   const canAccess = canUserAccessDocumentVault(currentUser);
   const canTransfer = canUserTransferVaultFiles(currentUser);
-  // Từ Admin trở lên (Admin, Phó Super Admin, Super Admin) mới có quyền duyệt / hủy cấp quyền Kho tài liệu & chia sẻ sang Phúc lợi
+  const effectiveRole = getEffectiveSystemRole(currentUser);
+  const isSuperOrDeputyViewer = isSuperOrDeputy(effectiveRole);
+  // Từ Admin trở lên mới có quyền duyệt / hủy cấp quyền Kho tài liệu
   const canApproveRequests =
     currentUser.systemRole === SYSTEM_ROLES.ADMIN ||
-    currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
-    currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+    isSuperOrDeputyViewer;
   const canDeleteAdmin = isAnyAdminRole(currentUser.systemRole);
-  const canShareToWelfare = canApproveRequests;
+  // CHỈ Phó Super Admin & Super Admin mới được phép Chia sẻ, Huỷ chia sẻ hoặc Chỉnh sửa tài liệu
+  const canShareToWelfare = isSuperOrDeputyViewer;
+  const canEditVaultDocs = isSuperOrDeputyViewer;
 
   const [currentFolderId, setCurrentFolderId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -83,6 +121,7 @@ export function DocumentVaultSection({
   const [linkTitle, setLinkTitle] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [linkNote, setLinkNote] = useState('');
+  const [linkThumbnailUrl, setLinkThumbnailUrl] = useState('');
 
   const [showPermModal, setShowPermModal] = useState(false);
   const [permQuery, setPermQuery] = useState('');
@@ -96,7 +135,8 @@ export function DocumentVaultSection({
     name: '',
     folderId: 'folder_general',
     externalUrl: '',
-    note: ''
+    note: '',
+    thumbnailUrl: ''
   });
   const [pendingConfirmEditDoc, setPendingConfirmEditDoc] = useState(null);
   const [pendingVaultPermConfirm, setPendingVaultPermConfirm] = useState(null);
@@ -229,6 +269,30 @@ export function DocumentVaultSection({
     }
   };
 
+  const handlePickLinkThumbnail = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const compactUrl = await compressVaultThumbnailFile(file);
+      setLinkThumbnailUrl(compactUrl);
+    } catch (err) {
+      if (showToast) showToast(err?.message || 'Không thể chọn ảnh cho tệp.');
+    }
+  };
+
+  const handlePickEditThumbnail = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const compactUrl = await compressVaultThumbnailFile(file);
+      setEditDocForm((prev) => ({ ...prev, thumbnailUrl: compactUrl }));
+    } catch (err) {
+      if (showToast) showToast(err?.message || 'Không thể chọn ảnh cho tệp.');
+    }
+  };
+
   const handleAddExternalLink = (e) => {
     e.preventDefault();
     if (!canTransfer || !linkTitle.trim() || !linkUrl.trim()) return;
@@ -242,6 +306,7 @@ export function DocumentVaultSection({
       dataUrl: '',
       externalUrl: linkUrl.trim(),
       note: linkNote.trim(),
+      thumbnailUrl: linkThumbnailUrl || '',
       uploaderId: currentUser.id,
       uploaderName: currentUser.name,
       createdAt: new Date().toISOString(),
@@ -260,6 +325,7 @@ export function DocumentVaultSection({
       setLinkTitle('');
       setLinkUrl('');
       setLinkNote('');
+      setLinkThumbnailUrl('');
       setShowLinkModal(false);
     } finally {
       setUploading(false);
@@ -267,19 +333,20 @@ export function DocumentVaultSection({
   };
 
   const handleOpenEditDoc = (docItem) => {
-    if (!docItem) return;
+    if (!docItem || !canEditVaultDocs) return;
     setEditingDoc(docItem);
     setEditDocForm({
       name: docItem.name || '',
       folderId: docItem.folderId || 'folder_general',
       externalUrl: docItem.externalUrl || '',
-      note: docItem.note || ''
+      note: docItem.note || '',
+      thumbnailUrl: docItem.thumbnailUrl || ''
     });
   };
 
   const handleSubmitEditDocForm = (e) => {
     e.preventDefault();
-    if (!editingDoc || !editDocForm.name.trim()) return;
+    if (!editingDoc || !canEditVaultDocs || !editDocForm.name.trim()) return;
     const cleanName = editDocForm.name.trim().slice(0, 180);
     const updatedDoc = {
       ...editingDoc,
@@ -287,6 +354,7 @@ export function DocumentVaultSection({
       folderId: editDocForm.folderId || 'folder_general',
       externalUrl: editingDoc.externalUrl ? editDocForm.externalUrl.trim() : (editDocForm.externalUrl.trim() || ''),
       note: editDocForm.note.trim(),
+      thumbnailUrl: editDocForm.thumbnailUrl || '',
       category: detectFileCategory(cleanName, editingDoc.mimeType || ''),
       editedAt: Date.now(),
       editedBy: currentUser.name
@@ -388,7 +456,7 @@ export function DocumentVaultSection({
               <button
                 type="button"
                 onClick={() => setShowPermModal(true)}
-                className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition"
               >
                 <Shield className="w-3.5 h-3.5 text-amber-300" />
                 <span>Duyệt quyền truy cập</span>
@@ -514,7 +582,7 @@ export function DocumentVaultSection({
               <option value="sky">Xanh da trời</option>
             </select>
             <div className="flex gap-1.5">
-              <button type="submit" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+              <button type="submit" className="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition">
                 Tạo
               </button>
               <button
@@ -561,10 +629,56 @@ export function DocumentVaultSection({
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm leading-relaxed resize-y min-h-[112px] focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
+            <div className="sm:col-span-2 flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-white/90 border border-emerald-200">
+              {linkThumbnailUrl ? (
+                <img
+                  src={linkThumbnailUrl}
+                  alt="Ảnh đại diện tệp"
+                  className="w-12 h-12 rounded-xl object-cover border border-emerald-200 shrink-0"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                  <ImageIcon className="w-5 h-5" />
+                </div>
+              )}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-[11px] font-bold text-emerald-950">
+                  Ảnh đại diện cho Tệp (tùy chọn)
+                </p>
+                <p className="text-[10px] text-slate-500">
+                  Hiển thị trực quan thay cho biểu tượng Tệp mặc định
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <label className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold transition">
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>{linkThumbnailUrl ? 'Đổi ảnh' : 'Chọn ảnh'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePickLinkThumbnail}
+                    className="hidden"
+                  />
+                </label>
+                {linkThumbnailUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setLinkThumbnailUrl('')}
+                    className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition"
+                  >
+                    Xoá ảnh
+                  </button>
+                )}
+              </div>
+            </div>
+
             <div className="sm:col-span-2 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setShowLinkModal(false)}
+                onClick={() => {
+                  setShowLinkModal(false);
+                  setLinkThumbnailUrl('');
+                }}
                 className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold"
               >
                 Hủy
@@ -732,11 +846,19 @@ export function DocumentVaultSection({
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[11px] ${meta.badge}`}>
-                      {meta.label}
-                    </div>
+                    {item.thumbnailUrl ? (
+                      <img
+                        src={item.thumbnailUrl}
+                        alt={item.name}
+                        className="w-11 h-11 rounded-xl object-cover border border-slate-200 shadow-2xs shrink-0"
+                      />
+                    ) : (
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[11px] ${meta.badge}`}>
+                        {meta.label}
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-sm text-slate-900 break-words leading-snug">
+                      <p data-no-auto-translate="true" className="font-bold text-sm text-slate-900 break-words leading-snug">
                         {item.name}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-500">
@@ -751,7 +873,7 @@ export function DocumentVaultSection({
                         )}
                       </div>
                       {item.note && (
-                        <p className="text-xs text-slate-600 mt-1 whitespace-pre-line break-words line-clamp-4">{item.note}</p>
+                        <p data-no-auto-translate="true" className="text-xs text-slate-600 mt-1 whitespace-pre-line break-words line-clamp-4">{item.note}</p>
                       )}
                     </div>
                   </div>
@@ -763,12 +885,12 @@ export function DocumentVaultSection({
                         onClick={() => setPendingShareDoc(item)}
                         className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
                           item.sharedToWelfare
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
+                            ? 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
                             : 'bg-amber-500 hover:bg-amber-600 text-white shadow-2xs'
                         }`}
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                        <span>{item.sharedToWelfare ? 'Đã chia sẻ (Phúc lợi)' : 'Chia sẻ'}</span>
+                        <span>{item.sharedToWelfare ? 'Huỷ chia sẻ' : 'Chia sẻ'}</span>
                       </button>
                     )}
 
@@ -786,10 +908,10 @@ export function DocumentVaultSection({
                       ) : (
                         <Lock className="w-3.5 h-3.5" />
                       )}
-                      <span>{item.externalUrl ? 'Mở / Tải về' : 'Tải về'}</span>
+                      <span>{item.externalUrl ? 'Mở' : 'Tải về'}</span>
                     </button>
 
-                    {canDeleteThis && onUpdateVaultFile && (
+                    {canEditVaultDocs && onUpdateVaultFile && (
                       <button
                         type="button"
                         onClick={() => handleOpenEditDoc(item)}
@@ -881,7 +1003,7 @@ export function DocumentVaultSection({
           className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4"
         >
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[82dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+            <div className="px-4 py-3.5 bg-blue-900 text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-amber-300" />
                 <div>
@@ -1001,7 +1123,16 @@ export function DocumentVaultSection({
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-              <p className="font-bold text-slate-900 text-sm break-words">{pendingSaveLinkDoc.name}</p>
+              <div className="flex items-center gap-2.5">
+                {pendingSaveLinkDoc.thumbnailUrl && (
+                  <img
+                    src={pendingSaveLinkDoc.thumbnailUrl}
+                    alt={pendingSaveLinkDoc.name}
+                    className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
+                  />
+                )}
+                <p className="font-bold text-slate-900 text-sm break-words">{pendingSaveLinkDoc.name}</p>
+              </div>
               <p className="text-slate-600">
                 Thư mục:{' '}
                 <strong>
@@ -1125,6 +1256,54 @@ export function DocumentVaultSection({
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Ảnh đại diện cho Tệp
+                </label>
+                <div className="flex flex-wrap items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  {editDocForm.thumbnailUrl ? (
+                    <img
+                      src={editDocForm.thumbnailUrl}
+                      alt="Ảnh đại diện tệp"
+                      className="w-12 h-12 rounded-xl object-cover border border-slate-300 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center shrink-0">
+                      <ImageIcon className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold text-slate-700">
+                      {editDocForm.thumbnailUrl ? 'Đã gắn ảnh đại diện cho tệp' : 'Chưa có ảnh đại diện'}
+                    </p>
+                    <p className="text-[10px] text-slate-500">
+                      Tự động nén gọn để tải nhanh trên điện thoại
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <label className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold transition">
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      <span>{editDocForm.thumbnailUrl ? 'Đổi ảnh' : 'Chọn ảnh'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePickEditThumbnail}
+                        className="hidden"
+                      />
+                    </label>
+                    {editDocForm.thumbnailUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditDocForm((prev) => ({ ...prev, thumbnailUrl: '' }))}
+                        className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition"
+                      >
+                        Xoá ảnh
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
                   Mô tả chi tiết tài liệu
                 </label>
                 <textarea
@@ -1189,7 +1368,16 @@ export function DocumentVaultSection({
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-              <p className="font-bold text-slate-900 text-sm break-words">{pendingConfirmEditDoc.name}</p>
+              <div className="flex items-center gap-2.5">
+                {pendingConfirmEditDoc.thumbnailUrl && (
+                  <img
+                    src={pendingConfirmEditDoc.thumbnailUrl}
+                    alt={pendingConfirmEditDoc.name}
+                    className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
+                  />
+                )}
+                <p className="font-bold text-slate-900 text-sm break-words">{pendingConfirmEditDoc.name}</p>
+              </div>
               <p className="text-slate-600">
                 Thư mục:{' '}
                 <strong>
@@ -1232,69 +1420,84 @@ export function DocumentVaultSection({
         </div>
       )}
 
-      {/* Hộp thoại xác nhận trước khi Admin chia sẻ tài liệu sang thư mục 📒 của tab Phúc lợi */}
-      {pendingShareDoc && canShareToWelfare && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-emerald-200 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <Share2 className="w-5 h-5" />
+      {/* Hộp thoại xác nhận Chia sẻ hoặc Huỷ chia sẻ tài liệu với tab Phúc lợi (Chỉ Phó Super Admin & Super Admin) */}
+      {pendingShareDoc && canShareToWelfare && (() => {
+        const isUnsharing = Boolean(pendingShareDoc.sharedToWelfare);
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[92] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className={`bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border space-y-4 ${
+              isUnsharing ? 'border-rose-200' : 'border-emerald-200'
+            }`}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                    isUnsharing ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+                  }`}>
+                    <Share2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                      {isUnsharing
+                        ? 'Xác nhận huỷ chia sẻ tài liệu'
+                        : 'Xác nhận chia sẻ tài liệu vào Phúc lợi'}
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      {isUnsharing
+                        ? 'Tài liệu sẽ được gỡ khỏi thư mục 📒 Tài liệu học tập của tab Phúc lợi (vẫn giữ nguyên trong Kho tài liệu)'
+                        : 'Tài liệu sẽ hiển thị trong thư mục 📒 Tài liệu học tập để tất cả thành viên cùng xem'}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                    Xác nhận chia sẻ tài liệu vào Phúc lợi
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    Tài liệu sẽ hiển thị trong thư mục 📒 Tài liệu học tập để tất cả thành viên cùng xem
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingShareDoc(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPendingShareDoc(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm">
-              <p className="font-bold text-slate-900 break-words">{pendingShareDoc.name}</p>
-              {pendingShareDoc.note && (
-                <p className="text-xs text-slate-600">{pendingShareDoc.note}</p>
-              )}
-            </div>
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm">
+                <p className="font-bold text-slate-900 break-words">{pendingShareDoc.name}</p>
+                {pendingShareDoc.note && (
+                  <p className="text-xs text-slate-600 whitespace-pre-line">{pendingShareDoc.note}</p>
+                )}
+              </div>
 
-            <div className="flex gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setPendingShareDoc(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const targetDoc = pendingShareDoc;
-                  setPendingShareDoc(null);
-                  if (onShareVaultFileToWelfare) {
-                    await onShareVaultFileToWelfare(targetDoc.id);
-                  }
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition"
-              >
-                Xác nhận chia sẻ
-              </button>
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingShareDoc(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const targetDoc = pendingShareDoc;
+                    setPendingShareDoc(null);
+                    if (onShareVaultFileToWelfare) {
+                      await onShareVaultFileToWelfare(targetDoc.id);
+                    }
+                  }}
+                  className={`flex-1 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold transition ${
+                    isUnsharing
+                      ? 'bg-rose-600 hover:bg-rose-700'
+                      : 'bg-emerald-600 hover:bg-emerald-700'
+                  }`}
+                >
+                  {isUnsharing ? 'Xác nhận huỷ chia sẻ' : 'Xác nhận chia sẻ'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
       {/* Hộp thoại xác nhận khi Admin nhấn "Duyệt quyền" hoặc "⛔️ Huỷ cấp quyền" trong mục Duyệt quyền truy cập */}
       {pendingVaultPermConfirm && canApproveRequests && (
         <div

@@ -3,7 +3,7 @@ import {
   Eye, FileText, BookOpen, Lock,
   Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
 } from 'lucide-react';
-import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab } from '../lib/constants';
+import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab, getEffectiveSystemRole, isSuperOrDeputy } from '../lib/constants';
 import { DocumentVaultSection } from './DocumentVaultSection';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
@@ -43,10 +43,12 @@ export function LessonsTab({
   const canSeeLessons = canUserSeeLessons(currentUser);
   const canAccessVault = canUserAccessDocumentVault(currentUser);
   const canSeeMaterials = canUserSeeMaterialsTab(currentUser);
+  const canCopyLessonContent = isSuperOrDeputy(getEffectiveSystemRole(currentUser));
 
   const [section, setSection] = useState(canSeeMaterials ? 'lessons' : 'vocab');
   // Bên trong mục "Giáo án": chuyển đổi giữa "Kho tài liệu" (giống Google Drive) và "Bài giảng"
-  const [lessonsSubTab, setLessonsSubTab] = useState(canAccessVault && !canSeeLessons ? 'vault' : 'plans');
+  const hasLessonPlans = Array.isArray(lessons) && lessons.length > 0;
+  const [lessonsSubTab, setLessonsSubTab] = useState(canAccessVault && (!canSeeLessons || !hasLessonPlans) ? 'vault' : 'plans');
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [lessonLevel, setLessonLevel] = useState('Tất cả');
   const [lessonQuery, setLessonQuery] = useState('');
@@ -81,10 +83,10 @@ export function LessonsTab({
       setSection('vocab');
       setSelectedLesson(null);
     }
-    if (!canSeeLessons && canAccessVault && lessonsSubTab === 'plans') {
+    if ((!canSeeLessons || !hasLessonPlans) && canAccessVault && lessonsSubTab === 'plans') {
       setLessonsSubTab('vault');
     }
-  }, [canSeeMaterials, canSeeLessons, canAccessVault, section, lessonsSubTab]);
+  }, [canSeeMaterials, canSeeLessons, hasLessonPlans, canAccessVault, section, lessonsSubTab]);
 
   const activeTopic = useMemo(
     () => vocabTopics.find((tp) => tp.id === selectedTopicId) || null,
@@ -166,7 +168,7 @@ export function LessonsTab({
             onClick={() => setSection('lessons')}
             className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition ${
               section === 'lessons'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-blue-900 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
@@ -191,7 +193,8 @@ export function LessonsTab({
       {/* MỤC 1: GIÁO ÁN (BÊN TRONG GỒM "BÀI GIẢNG" VÀ "KHO TÀI LIỆU") */}
       {canSeeMaterials && section === 'lessons' && (
         <div className="space-y-4">
-          {/* Sub-tab chọn Bài giảng / Kho tài liệu ngay bên trong mục Giáo án */}
+          {/* Sub-tab chọn Bài giảng / Kho tài liệu ngay bên trong mục Giáo án (ẩn tab bài giảng khi đã xoá giáo án mẫu) */}
+          {canSeeLessons && hasLessonPlans && (
           <div className="bg-white/95 rounded-2xl p-1.5 border border-slate-200 shadow-xs flex items-center gap-1.5">
             {canSeeLessons && (
               <button
@@ -199,7 +202,7 @@ export function LessonsTab({
                 onClick={() => setLessonsSubTab('plans')}
                 className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
                   lessonsSubTab === 'plans'
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-blue-900 text-white shadow-xs'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -225,6 +228,7 @@ export function LessonsTab({
               </button>
             )}
           </div>
+          )}
 
           {lessonsSubTab === 'vault' && canAccessVault ? (
             <DocumentVaultSection
@@ -261,7 +265,7 @@ export function LessonsTab({
                         onClick={() => setLessonLevel(lv)}
                         className={`px-3 py-1 rounded-full text-xs font-bold transition ${
                           active
-                            ? 'bg-slate-900 text-white'
+                            ? 'bg-blue-900 text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -323,7 +327,7 @@ export function LessonsTab({
                         <button
                           type="button"
                           onClick={() => setSelectedLesson(ls)}
-                          className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"
+                          className="inline-flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>{t.lessons.openLesson}</span>
@@ -336,11 +340,16 @@ export function LessonsTab({
             </>
           ) : (
             <div
-              onContextMenu={(e) => {
-                e.preventDefault();
-                showToast('Tính năng sao chép bị vô hiệu hóa để bảo vệ bản quyền giáo án!');
-              }}
-              className="relative bg-white rounded-2xl p-5 sm:p-7 border border-slate-300 shadow-md overflow-hidden no-select no-print"
+              onContextMenu={
+                canCopyLessonContent
+                  ? undefined
+                  : (e) => {
+                      e.preventDefault();
+                    }
+              }
+              className={`relative bg-white rounded-2xl p-5 sm:p-7 border border-slate-300 shadow-md overflow-hidden no-print ${
+                canCopyLessonContent ? '' : 'no-select'
+              }`}
             >
               <div
                 aria-hidden="true"
@@ -522,7 +531,7 @@ export function LessonsTab({
                 />
                 <button
                   type="submit"
-                  className="sm:col-span-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+                  className="sm:col-span-2 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold"
                 >
                   Lưu từ mới vào kho cá nhân
                 </button>
@@ -611,7 +620,7 @@ export function LessonsTab({
                       setShowAddTopic((v) => !v);
                       setShowAddVocab(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
                     <span>{t.lessons.createTopicBtn}</span>
@@ -686,7 +695,7 @@ export function LessonsTab({
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+                    className="w-full py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold"
                   >
                     Tạo chủ đề mới
                   </button>

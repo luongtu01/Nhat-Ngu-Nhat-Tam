@@ -299,6 +299,8 @@ const EXACT_TRANSLATIONS = {
   'Duyệt quyền': { jp: '権限を承認', en: 'Grant Access', zh: '批准权限' },
   '⛔️ Huỷ cấp quyền': { jp: '⛔️ 権限を取り消す', en: '⛔️ Revoke Access', zh: '⛔️ 取消授权' },
   'Chia sẻ': { jp: '共有する', en: 'Share', zh: '分享' },
+  'Huỷ chia sẻ': { jp: '共有を解除', en: 'Unshare', zh: '取消分享' },
+  'Mở': { jp: '開く', en: 'Open', zh: '打开' },
   'Đã chia sẻ (Phúc lợi)': { jp: '共有済み（福祉タブ）', en: 'Shared (Welfare)', zh: '已分享（福祉）' },
   'Mở / Tải về': { jp: '開く / ダウンロード', en: 'Open / Download', zh: '打开 / 下载' },
   'Tải về': { jp: 'ダウンロード', en: 'Download', zh: '下载' },
@@ -538,82 +540,125 @@ export function translateUiString(lang, rawText) {
 // =============================================================================
 // BỘ ĐỒNG BỘ DỊCH THUẬT GIAO DIỆN TỰ ĐỘNG CHO TOÀN BỘ HỆ THỐNG (TRỪ BÀI ĐĂNG CỘNG ĐỒNG)
 // =============================================================================
+const persistentOriginalTextMap = new WeakMap();
+const persistentLastTranslatedTextMap = new WeakMap();
+const persistentOriginalAttrMap = new WeakMap();
+const persistentLastTranslatedAttrMap = new WeakMap();
+
 export function UiDomTranslator({ lang }) {
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
 
-    const originalTextMap = new WeakMap();
-    const originalAttrMap = new WeakMap();
-
-    const isInsideCommunityPost = (node) => {
+    const isInsideProtectedContent = (node) => {
       const el = node.nodeType === 1 ? node : node.parentElement;
       if (!el || typeof el.closest !== 'function') return false;
       return Boolean(el.closest('[data-no-auto-translate="true"]'));
     };
 
-    const translateTextNode = (textNode) => {
-      if (!textNode || isInsideCommunityPost(textNode)) return;
-      const currentVal = textNode.nodeValue;
-      if (!currentVal || !currentVal.trim()) return;
-
-      if (!originalTextMap.has(textNode)) {
-        originalTextMap.set(textNode, currentVal);
-      }
-      const sourceVi = originalTextMap.get(textNode);
-
-      if (lang === 'vi') {
-        if (textNode.nodeValue !== sourceVi) {
-          textNode.nodeValue = sourceVi;
+    const restoreTextNodeToVi = (textNode) => {
+      if (!textNode) return;
+      const lastTranslated = persistentLastTranslatedTextMap.get(textNode);
+      const originalVi = persistentOriginalTextMap.get(textNode);
+      if (lastTranslated !== undefined && originalVi !== undefined) {
+        // Chỉ khôi phục lại bản gốc tiếng Việt nếu textNode vẫn đang giữ đúng chuỗi do UiDomTranslator ghi ra
+        // (nếu React đã cập nhật văn bản mới do user chỉnh sửa thì tuyệt đối giữ nguyên văn bản mới!)
+        if (textNode.nodeValue === lastTranslated && textNode.nodeValue !== originalVi) {
+          textNode.nodeValue = originalVi;
         }
-        return;
-      }
-
-      const translated = translateUiString(lang, sourceVi);
-      if (translated !== sourceVi) {
-        if (textNode.nodeValue !== translated) {
-          textNode.nodeValue = translated;
-        }
-      } else {
-        // Nếu văn bản đã được React cập nhật sang nội dung động mới
-        const dynamicTranslated = translateUiString(lang, currentVal);
-        if (dynamicTranslated !== currentVal) {
-          originalTextMap.set(textNode, currentVal);
-          textNode.nodeValue = dynamicTranslated;
-        }
+        persistentLastTranslatedTextMap.delete(textNode);
+        persistentOriginalTextMap.delete(textNode);
       }
     };
 
-    const translateElementAttrs = (el) => {
-      if (!el || el.nodeType !== 1 || isInsideCommunityPost(el)) return;
+    const restoreAttrsToVi = (el) => {
+      if (!el || el.nodeType !== 1) return;
+      const origMap = persistentOriginalAttrMap.get(el);
+      const lastMap = persistentLastTranslatedAttrMap.get(el);
+      if (!origMap || !lastMap) return;
       ['placeholder', 'title', 'aria-label'].forEach((attr) => {
-        if (!el.hasAttribute(attr)) return;
-        const val = el.getAttribute(attr);
-        if (!val) return;
-        let saved = originalAttrMap.get(el);
-        if (!saved) {
-          saved = {};
-          originalAttrMap.set(el, saved);
-        }
-        if (!(attr in saved)) {
-          saved[attr] = val;
-        }
-        const sourceVi = saved[attr];
-        const nextVal = lang === 'vi' ? sourceVi : translateUiString(lang, sourceVi);
-        if (nextVal && el.getAttribute(attr) !== nextVal) {
-          el.setAttribute(attr, nextVal);
+        if (attr in lastMap && attr in origMap) {
+          const cur = el.getAttribute(attr);
+          if (cur === lastMap[attr] && cur !== origMap[attr]) {
+            el.setAttribute(attr, origMap[attr]);
+          }
+          delete lastMap[attr];
+          delete origMap[attr];
         }
       });
     };
 
-    const walkTree = (rootNode) => {
+    const translateTextNode = (textNode) => {
+      if (!textNode || isInsideProtectedContent(textNode)) return;
+      const currentVal = textNode.nodeValue;
+      if (!currentVal || !currentVal.trim()) return;
+
+      // Nếu textNode đang giữ chính chuỗi chúng ta vừa dịch cho ngôn ngữ hiện tại -> bỏ qua
+      if (persistentLastTranslatedTextMap.get(textNode) === currentVal) {
+        return;
+      }
+
+      // Nếu React vừa cập nhật sang nội dung động mới (ví dụ sau khi Chỉnh sửa tài liệu / lớp học / bài đăng)
+      // thì luôn cập nhật sourceVi theo giá trị mới nhất thay vì ghi đè về giá trị cũ!
+      let sourceVi = currentVal;
+      const prevTranslated = persistentLastTranslatedTextMap.get(textNode);
+      if (prevTranslated !== undefined && currentVal === prevTranslated && persistentOriginalTextMap.has(textNode)) {
+        sourceVi = persistentOriginalTextMap.get(textNode);
+      } else {
+        persistentOriginalTextMap.set(textNode, currentVal);
+      }
+
+      const translated = translateUiString(lang, sourceVi);
+      if (translated !== sourceVi) {
+        persistentLastTranslatedTextMap.set(textNode, translated);
+        if (textNode.nodeValue !== translated) {
+          textNode.nodeValue = translated;
+        }
+      } else {
+        persistentLastTranslatedTextMap.delete(textNode);
+      }
+    };
+
+    const translateElementAttrs = (el) => {
+      if (!el || el.nodeType !== 1 || isInsideProtectedContent(el)) return;
+      ['placeholder', 'title', 'aria-label'].forEach((attr) => {
+        if (!el.hasAttribute(attr)) return;
+        const val = el.getAttribute(attr);
+        if (!val) return;
+        let origMap = persistentOriginalAttrMap.get(el);
+        if (!origMap) {
+          origMap = {};
+          persistentOriginalAttrMap.set(el, origMap);
+        }
+        let lastMap = persistentLastTranslatedAttrMap.get(el);
+        if (!lastMap) {
+          lastMap = {};
+          persistentLastTranslatedAttrMap.set(el, lastMap);
+        }
+        if (lastMap[attr] === val) return;
+
+        const sourceVi = val;
+        origMap[attr] = sourceVi;
+        const nextVal = translateUiString(lang, sourceVi);
+        if (nextVal && nextVal !== sourceVi) {
+          lastMap[attr] = nextVal;
+          el.setAttribute(attr, nextVal);
+        } else {
+          delete lastMap[attr];
+        }
+      });
+    };
+
+    const walkTree = (rootNode, restoreOnly = false) => {
       if (!rootNode) return;
       if (rootNode.nodeType === 3) {
-        translateTextNode(rootNode);
+        if (restoreOnly) restoreTextNodeToVi(rootNode);
+        else translateTextNode(rootNode);
         return;
       }
       if (rootNode.nodeType === 1) {
-        if (isInsideCommunityPost(rootNode)) return;
-        translateElementAttrs(rootNode);
+        if (!restoreOnly && isInsideProtectedContent(rootNode)) return;
+        if (restoreOnly) restoreAttrsToVi(rootNode);
+        else translateElementAttrs(rootNode);
       }
       const walker = document.createTreeWalker(
         rootNode,
@@ -623,22 +668,31 @@ export function UiDomTranslator({ lang }) {
       let current = walker.nextNode();
       while (current) {
         if (current.nodeType === 3) {
-          translateTextNode(current);
+          if (restoreOnly) restoreTextNodeToVi(current);
+          else translateTextNode(current);
         } else if (current.nodeType === 1) {
-          translateElementAttrs(current);
+          if (restoreOnly) restoreAttrsToVi(current);
+          else translateElementAttrs(current);
         }
         current = walker.nextNode();
       }
     };
 
-    walkTree(document.body);
+    // Khi ngôn ngữ là tiếng Việt: khôi phục mọi nút đã dịch trước đó (nếu vừa chuyển từ JP/EN/ZH về VI)
+    // và KHÔNG gắn MutationObserver để đảm bảo mọi cập nhật React hiển thị tức thì 0ms!
+    if (lang === 'vi') {
+      walkTree(document.body, true);
+      return undefined;
+    }
+
+    walkTree(document.body, false);
 
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
         if (m.type === 'characterData') {
           translateTextNode(m.target);
         } else if (m.type === 'childList') {
-          m.addedNodes.forEach((node) => walkTree(node));
+          m.addedNodes.forEach((node) => walkTree(node, false));
         }
       }
     });

@@ -63,7 +63,7 @@ const SPECIFIC_QUIZ_EXPLANATIONS = {
   quiz_study_14_n1_grammar_q03: '「Nを抜きにしては〜ない」 = nếu thiếu/bỏ qua... thì không thể (nếu thiếu nỗ lực của anh ấy thì không thể vô địch).',
   quiz_study_14_n1_grammar_q05: '「Vる + かたわら」 = vừa làm công việc chính vừa tranh thủ làm thêm hoạt động khác song song.',
   quiz_study_14_n1_grammar_q07: '「Vます + つつ」 = tuy biết là nguy hiểm nhưng vẫn lao vào cứu hộ (sắc thái tương phản trang trọng).',
-  quiz_study_14_n1_grammar_q11: '「A + あまり」 = vì quá vui sướng đến mức bật khóc (cảm xúc quá độ dẫn đến hành động ngoài kiểm soát).',
+  quiz_study_14_n1_grammar_q11: '「Nの＋あまり」 = vì quá vui sướng đến mức bật khóc (cảm xúc quá độ). Tính từ đuôi い phải danh từ hóa thành さ (嬉しい → 嬉しさのあまり).',
   quiz_study_14_n1_grammar_q17: '「Nを機に」 = nhân dịp/lấy cột mốc tốt nghiệp làm bước ngoặt để mỗi người rẽ sang con đường riêng.',
   quiz_study_14_n1_grammar_q19: '「Nをよそに」 = phớt lờ, bỏ ngoài tai sự phản đối xung quanh để quyết tâm đi du học.'
 };
@@ -445,7 +445,7 @@ const STUDY_COLLECTIONS = [
       ['Chọn dạng đúng: 窓が（　）いますから、閉めてください。', ['開いて', '開けて', '開かれて', '開かせて'], 0],
       ['Mẫu câu 「〜てしまいます」 thường mang sắc thái gì khi nói về việc làm mất đồ?', ['Sự tiếc nuối, lỡ làm điều không mong muốn', 'Sự tự hào về thành tích đạt được', 'Lời mời mọc lịch sự', 'Sự nghi ngờ thông tin'], 0],
       ['Chọn dạng đúng: この 漢字の 読み方を 教えて（　）ませんか。', ['いただけ', 'さしあげ', 'いただき', 'くださり'], 0],
-      ['Chọn từ nối đúng: 毎日 練習すれば、上手に なる（　）です。', ['はず', 'わけ', 'つもり', 'まま'], 0],
+      ['Chọn đáp án đúng: 毎日 練習すれば、上手に なる（　）です。', ['はず', 'わけ', 'つもり', 'まま'], 0],
       ['Chọn dạng điều kiện tự nhiên đúng: 春に（　）、桜が 咲きます。', ['なると', 'なるのに', 'なるので', 'なるなら'], 0, 'Diễn tả quy luật tự nhiên tất yếu (cứ đến mùa xuân là hoa anh đào nở) dùng cấu trúc 「Vる＋と」 (春になると).'],
       ['Mẫu câu 「〜予定です」 dùng để nói về điều gì?', ['Kế hoạch, lịch trình đã được định sẵn', 'Ước mơ xa vời khó thực hiện', 'Hồi ức thời thơ ấu', 'Lời cảnh báo nguy hiểm'], 0],
       ['Chọn dạng đúng: 疲れた（　）、早く 寝た ほうが いいですよ。', ['なら', 'と', 'ば', 'のに'], 0],
@@ -711,9 +711,9 @@ const STUDY_COLLECTIONS = [
       ['Mẫu câu 「〜ずにはおかない」 có nghĩa là gì?', ['Nhất định sẽ làm / Khiến cho ai đó không thể không...', 'Tuyệt đối không bao giờ làm', 'Không cần thiết phải bận tâm', 'Vừa mới kết thúc xong'], 0],
       ['Chọn đáp án đúng: 危険と（　）、救助に向かった。', ['知りつつ', '知りがてら', '知るやいなや', '知らんばかりに'], 0],
       ['Mẫu câu 「〜を禁じ得ない（をきんじえない）」 diễn đạt trạng thái cảm xúc nào?', ['Không thể kìm nén được cảm xúc (xúc động, ngạc nhiên, phẫn nộ)', 'Bị pháp luật nghiêm cấm tuyệt đối', 'Hoàn toàn thờ ơ vô cảm', 'Cố tình che giấu suy nghĩ'], 0, '「N＋を禁じ得ない」 (văn viết N1) mang nghĩa không thể kìm nén nổi cảm xúc nào đó (VD: 涙を禁じ得ない — không cầm được nước mắt).'],
-      ['Chọn đáp án đúng: この 計画は 実行するに（　）。', ['足る', '至る', 'よる', '限る'], 0, 'Cấu trúc N1 「Vる＋に足る」(xứng đáng để làm gì): 「実行するに足る」 = xứng đáng để thực thi. Lưu ý không ghép trùng 「足る」 với 「値する」.'],
+      ['Chọn đáp án đúng: 彼は 信頼するに（　）人物だ。', ['足る', '至る', 'よる', '限る'], 0, 'Cấu trúc N1 「Vる＋に足る」(xứng đáng để...): 「信頼するに足る人物」 = con người xứng đáng để tin cậy.'],
       ['Mẫu câu 「〜と相まって（とあいまって）」 có nghĩa là gì?', ['Kết hợp hài hòa cùng với... tạo nên hiệu quả lớn hơn', 'Đối lập gay gắt với...', 'Tách biệt hoàn toàn khỏi...', 'Thay thế cho...'], 0],
-      ['Chọn đáp án đúng: 彼女は 嬉しい（　）、涙を 流した。', ['あまり', 'ばかり', 'かぎり', 'とおり'], 0],
+      ['Chọn đáp án đúng: 彼女は 嬉しさの（　）、涙を 流した。', ['あまり', 'ばかり', 'かぎり', 'とおり'], 0],
       ['Mẫu câu 「〜ならではの」 mang sắc thái khen ngợi gì?', ['Chỉ riêng... mới có được (nét độc đáo đặc trưng)', 'Ở đâu cũng có thể tìm thấy dễ dàng', 'Hoàn toàn không có gì đặc biệt', 'Gây thất vọng cho người xem'], 0],
       ['Chọn đáp án đúng: どんな 困難が（　）、最後まで やり抜く 決意だ。', ['あろうと', 'あるまいと', 'あるだけに', 'あるべく'], 0, 'Cấu trúc 「どんな N があろうと」 = dù có bất kỳ khó khăn nào đi nữa cũng vẫn... (「あるまいと」 là dù không có; 「あるべく」 là để có).'],
       ['Mẫu câu 「〜に難くない（にかたくない）」 có nghĩa là gì?', ['Không khó để (hiểu, tưởng tượng, đoán biết)', 'Rất khó khăn không thể thực hiện', 'Cấm không được phép đoán', 'Chưa từng nghe nói tới'], 0],
@@ -1215,7 +1215,7 @@ const STUDY_COLLECTIONS = [
         'Cởi giày nhưng vẫn đi dép lê lên chiếu Tatami'
       ], 0],
       ['Trong văn hóa ăn uống của người Nhật, hành động nào bị coi là cấm kỵ (マナー違反) với đôi đũa?', [
-        'Cắm thẳng đôi đũa vào bát cơm (突き箸) hoặc truyền thức ăn từ đũa sang đũa (拾い箸)',
+        'Cắm thẳng đôi đũa vào bát cơm (立て箸) hoặc truyền thức ăn từ đũa sang đũa (拾い箸)',
         'Nói 「いただきます」 trước khi bắt đầu bữa ăn',
         'Nâng bát cơm lên bằng một tay khi ăn',
         'Đặt đũa ngay ngắn lên gác đũa (箸置き) sau khi ăn xong'
@@ -1312,7 +1312,7 @@ const STUDY_COLLECTIONS = [
         '今すぐ案内しなさい。',
         'ありがとう、さようなら。'
       ], 0],
-      ['Ngày lễ 「成人の日（せいじんのひ）」 (Lễ Thành nhân) vào thứ Hai tuần thứ hai của tháng 1 chúc mừng thanh niên Nhật Bản tròn bao nhiêu tuổi?', [
+      ['Ngày lễ 「成人の日（せいじんのひ）」 (Lễ Thành nhân / 二十歳のつどい) vào thứ Hai tuần thứ hai của tháng 1 tại đa số địa phương Nhật Bản tổ chức chúc mừng thanh niên tròn bao nhiêu tuổi?', [
         '20 tuổi (trưởng thành)',
         '15 tuổi',
         '25 tuổi',

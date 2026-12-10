@@ -198,11 +198,19 @@ export function WelfareTab({
                   className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[11px] ${meta.badge}`}>
-                      {meta.label}
-                    </div>
+                    {item.thumbnailUrl ? (
+                      <img
+                        src={item.thumbnailUrl}
+                        alt={item.name}
+                        className="w-11 h-11 rounded-xl object-cover border border-slate-200 shadow-2xs shrink-0"
+                      />
+                    ) : (
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[11px] ${meta.badge}`}>
+                        {meta.label}
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-sm text-slate-900 break-words leading-snug">
+                      <p data-no-auto-translate="true" className="font-bold text-sm text-slate-900 break-words leading-snug">
                         {item.name}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-slate-500">
@@ -211,7 +219,7 @@ export function WelfareTab({
                         <span>Chia sẻ bởi {item.sharedToWelfareBy || item.uploaderName}</span>
                       </div>
                       {item.note && (
-                        <p className="text-xs text-slate-600 mt-1">{item.note}</p>
+                        <p data-no-auto-translate="true" className="text-xs text-slate-600 mt-1 whitespace-pre-line break-words">{item.note}</p>
                       )}
                     </div>
                   </div>
@@ -229,12 +237,12 @@ export function WelfareTab({
                     {item.externalUrl ? (
                       <>
                         <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Mở & Xem tài liệu</span>
+                        <span>Mở</span>
                       </>
                     ) : (
                       <>
                         <Download className="w-3.5 h-3.5" />
-                        <span>Tải về & Xem</span>
+                        <span>Tải về</span>
                       </>
                     )}
                   </button>

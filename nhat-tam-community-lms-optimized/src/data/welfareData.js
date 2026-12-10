@@ -178,7 +178,7 @@ export const KAIGO_KNOWLEDGE = [
     subject: '医療的ケア',
     titleJa: '喀痰吸引（かくたんきゅういん）と経管栄養の安全管理',
     titleVi: 'Hút đờm & Nuôi ăn qua ống thông an toàn',
-    summaryJa: '介護福祉士（実地研修修了者）が実施可能な喀痰吸引は、口腔内・鼻腔内・気管カニューレ内部（咽頭の手前まで）。吸引時間は1回10〜15秒以内が目安。経管栄養は半座位（ファウラー位：30〜60度）を保ち、食後も逆流防止のため30分〜1時間程度姿勢を維持する。',
+    summaryJa: '介護福祉士（実地研修修了者）が実施可能な喀痰吸引は、口腔内・鼻腔内（咽頭の手前まで）および気管カニューレ内部。吸引時間は1回10〜15秒以内が目安。経管栄養は半座位（ファウラー位：30〜60度）を保ち、食後も逆流防止のため30分〜1時間程度姿勢を維持する。',
     summaryVi: 'Hút đờm chỉ thực hiện tối đa trong 10–15 giây/lần để tránh thiếu oxy và tổn thương niêm mạc. Khi nuôi ăn qua ống (胃ろう/経鼻), giữ tư thế nửa ngồi (Fowler 30–60 độ) trong lúc bơm và duy trì 30–60 phút sau khi kết thúc để tránh trào ngược gây viêm phổi do sặc.',
     reviewCheck: 'Trước khi thực hiện luôn kiểm tra dấu hiệu sinh tồn (バイタルサイン) và xác nhận chỉ thị của bác sĩ.'
   },

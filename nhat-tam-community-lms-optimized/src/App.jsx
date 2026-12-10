@@ -99,6 +99,7 @@ import {
   subscribeUserSupportRequestsFromFirestore,
   saveClassToFirestore,
   deleteClassFromFirestore,
+  saveAttendanceFormsToFirestore,
   subscribeClassesFromFirestore,
   saveReportToFirestore,
   subscribeUserReportsFromFirestore
@@ -133,6 +134,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { SnowfallPresencePulse } from './components/SnowfallPresencePulse';
 import { UiDomTranslator } from './lib/uiTranslator';
 import { UserProfileModal } from './components/UserProfileModal';
+import { UserGuideModal } from './components/UserGuideModal';
 
 // Code-splitting (React.lazy) tối ưu tốc độ tải ban đầu & hiệu suất trên iOS / Android
 const AboutTab = lazy(() => import('./features/AboutTab').then((m) => ({ default: m.AboutTab })));
@@ -260,6 +262,11 @@ export default function App() {
   const usersLastDocRef = useRef(null);
   const usersDirFetchedAtRef = useRef(0);
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
+  const [attendanceForms, setAttendanceForms] = useState(() =>
+    loadLocalState('nt_attendance_forms_v34', [])
+  );
+  const attendanceFormsRef = useRef(attendanceForms);
+  attendanceFormsRef.current = attendanceForms;
   const [posts, setPosts] = useState(() =>
     isFirebaseConfigured ? [] : loadLocalState('nt_posts_v8', INITIAL_POSTS)
   );
@@ -282,6 +289,8 @@ export default function App() {
   const [loadingMoreVaultFiles, setLoadingMoreVaultFiles] = useState(false);
   const vaultLastDocRef = useRef(null);
   const olderVaultFilesRef = useRef([]);
+  const vaultFilesRef = useRef(vaultFiles);
+  vaultFilesRef.current = vaultFiles;
   const [reports, setReports] = useState(() => loadLocalState('nt_reports_v8', INITIAL_REPORTS));
   const [violationLogs, setViolationLogs] = useState(() =>
     loadLocalState('nt_violations_v12', [])
@@ -370,6 +379,7 @@ export default function App() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
   const [showShareAppModal, setShowShareAppModal] = useState(false);
+  const [showUserGuideModal, setShowUserGuideModal] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [settingsModalState, setSettingsModalState] = useState({ open: false, section: 'theme' });
   const [friendsModalState, setFriendsModalState] = useState({ open: false, chatUserId: null });
@@ -658,6 +668,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [users]);
   useEffect(() => saveLocalState('nt_classes_v8', classes), [classes]);
+  useEffect(() => saveLocalState('nt_attendance_forms_v34', attendanceForms), [attendanceForms]);
   useEffect(() => {
     if (!isFirebaseConfigured) saveLocalState('nt_posts_v8', posts);
   }, [posts]);
@@ -1022,6 +1033,8 @@ export default function App() {
         String(b.id || '').localeCompare(String(a.id || ''))
       );
       setClasses(mergedList);
+    }, (cloudForms) => {
+      setAttendanceForms(Array.isArray(cloudForms) ? cloudForms : []);
     });
     return () => unsubClasses();
   }, [needClassesSync]);
@@ -2795,6 +2808,20 @@ export default function App() {
     [currentUser, showToast, t.common.delete]
   );
 
+  const handleSaveAttendanceForms = useCallback(
+    async (nextForms, toastText = '✓ Đã cập nhật mục Điểm danh!') => {
+      if (!currentUser) return false;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return false;
+      const safeList = Array.isArray(nextForms) ? nextForms : [];
+      setAttendanceForms(safeList);
+      await saveAttendanceFormsToFirestore(safeList);
+      showToast(toastText);
+      return true;
+    },
+    [currentUser, showToast]
+  );
+
   // Giáo viên thiện nguyện xin "Cấp quyền vào phòng học" (tối đa 1 lớp trên toàn hệ thống)
   const handleRequestClassroomAccess = useCallback(
     async (targetClass = null, previousClass = null) => {
@@ -3087,15 +3114,15 @@ export default function App() {
     [currentUser, showToast]
   );
 
+  // Chỉnh sửa tài liệu trong Kho tài liệu (CHỈ Phó Super Admin & Super Admin)
   const handleUpdateVaultFile = useCallback(
     async (updatedDoc) => {
       if (!currentUser || !updatedDoc?.id) return false;
-      const existing = vaultFiles.find((f) => f.id === updatedDoc.id);
-      if (!existing) return false;
-      if (!isAnyAdminRole(currentUser.systemRole) && existing.uploaderId !== currentUser.id) {
-        showToast('Bạn không có quyền chỉnh sửa tài liệu này.');
+      if (!isSuperOrDeputy(getEffectiveSystemRole(currentUser))) {
+        showToast('Chỉ Phó Super Admin và Super Admin mới có quyền chỉnh sửa tài liệu.');
         return false;
       }
+      const existing = (vaultFilesRef.current || []).find((f) => f.id === updatedDoc.id) || updatedDoc;
       const mergedDoc = { ...existing, ...updatedDoc };
       olderVaultFilesRef.current = olderVaultFilesRef.current.map((f) =>
         f.id === mergedDoc.id ? mergedDoc : f
@@ -3105,13 +3132,13 @@ export default function App() {
       showToast(ok ? `✓ Đã cập nhật tài liệu "${mergedDoc.name}"!` : `✓ Đã lưu chỉnh sửa "${mergedDoc.name}" trên thiết bị.`);
       return ok;
     },
-    [currentUser, vaultFiles, showToast]
+    [currentUser, showToast]
   );
 
   const handleDeleteVaultFile = useCallback(
     async (fileId) => {
-      if (!currentUser) return;
-      const target = vaultFiles.find((f) => f.id === fileId);
+      if (!currentUser || !fileId) return;
+      const target = (vaultFilesRef.current || []).find((f) => f.id === fileId);
       if (!target) return;
       if (!isAnyAdminRole(currentUser.systemRole) && target.uploaderId !== currentUser.id) return;
       olderVaultFilesRef.current = olderVaultFilesRef.current.filter((f) => f.id !== fileId);
@@ -3119,37 +3146,38 @@ export default function App() {
       await deleteVaultFileFromFirestore(fileId);
       showToast('Đã xóa tài liệu khỏi Kho tài liệu.');
     },
-    [currentUser, vaultFiles, showToast]
+    [currentUser, showToast]
   );
 
-  // Chia sẻ tài liệu từ Kho tài liệu sang thư mục 📒 Tài liệu học tập của tab Phúc lợi (chỉ Admin trở lên)
+  // Chia sẻ / Huỷ chia sẻ tài liệu giữa Kho tài liệu và thư mục 📒 Tài liệu học tập của tab Phúc lợi (CHỈ Phó Super Admin & Super Admin)
   const handleShareVaultFileToWelfare = useCallback(
     async (fileId) => {
-      if (!currentUser) return;
-      const canShare =
-        currentUser.systemRole === SYSTEM_ROLES.ADMIN ||
-        currentUser.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
-        currentUser.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
-      if (!canShare) {
-        showToast('Chỉ tài khoản từ Admin trở lên mới có quyền chia sẻ tài liệu vào Phúc lợi.');
+      if (!currentUser || !fileId) return;
+      if (!isSuperOrDeputy(getEffectiveSystemRole(currentUser))) {
+        showToast('Chỉ Phó Super Admin và Super Admin mới có quyền chia sẻ hoặc huỷ chia sẻ tài liệu.');
         return;
       }
-      const target = vaultFiles.find((f) => f.id === fileId);
+      const target = (vaultFilesRef.current || []).find((f) => f.id === fileId);
       if (!target) return;
+      const nextShared = !Boolean(target.sharedToWelfare);
       const updatedDoc = {
         ...target,
-        sharedToWelfare: true,
-        sharedToWelfareAt: Date.now(),
-        sharedToWelfareBy: currentUser.name
+        sharedToWelfare: nextShared,
+        sharedToWelfareAt: nextShared ? Date.now() : 0,
+        sharedToWelfareBy: nextShared ? currentUser.name : ''
       };
       olderVaultFilesRef.current = olderVaultFilesRef.current.map((f) =>
         f.id === fileId ? updatedDoc : f
       );
       setVaultFiles((prev) => prev.map((f) => (f.id === fileId ? updatedDoc : f)));
       await saveVaultFileToFirestore(updatedDoc);
-      showToast(`📒 Đã chia sẻ "${target.name}" vào mục Tài liệu học tập của tab Phúc lợi!`);
+      showToast(
+        nextShared
+          ? `📒 Đã chia sẻ "${target.name}" vào mục Tài liệu học tập của tab Phúc lợi!`
+          : `✓ Đã huỷ chia sẻ "${target.name}" khỏi tab Phúc lợi.`
+      );
     },
-    [currentUser, vaultFiles, showToast]
+    [currentUser, showToast]
   );
 
   // Cập nhật điểm tích lũy Quiz theo chủ đề & đồng bộ Bảng xếp hạng 👑
@@ -3771,7 +3799,7 @@ export default function App() {
               onNavigatePractice={handleNavigatePractice}
               onOpenSettings={(sec) => setSettingsModalState({ open: true, section: sec || 'theme' })}
               onOpenReport={setReportContext}
-              onCheckUpdate={() => updater.checkForUpdate({ manual: true })}
+              onOpenUserGuide={() => setShowUserGuideModal(true)}
               onOpenPolicy={() => setShowPolicyReadOnly(true)}
               onOpenInstall={() => setShowInstallModal(true)}
               onOpenShareApp={() => setShowShareAppModal(true)}
@@ -3884,6 +3912,8 @@ export default function App() {
             <ClassesTab
               t={t}
               classes={classes}
+              attendanceForms={attendanceForms}
+              onSaveAttendanceForms={handleSaveAttendanceForms}
               users={users}
               currentUser={currentUser}
               focusTarget={classesFocusTarget}
@@ -4290,6 +4320,15 @@ export default function App() {
         activeTheme={activeTheme}
         t={t}
         showToast={showToast}
+      />
+
+      <UserGuideModal
+        open={showUserGuideModal}
+        onClose={() => setShowUserGuideModal(false)}
+        onNavigateTab={(tabId) => setActiveTab(tabId)}
+        onOpenContactAdmin={() => setDockPanel('support')}
+        activeTheme={activeTheme}
+        t={t}
       />
 
       {!isAppInstalled && showInstallModal && (

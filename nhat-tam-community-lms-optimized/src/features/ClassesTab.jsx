@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Video, Clock, Lock, Users, Calendar, Edit3, X, Check,
-  ShieldAlert, GraduationCap, Search, Sparkles
+  ShieldAlert, GraduationCap, Search, Sparkles, ClipboardCheck, ExternalLink, Plus, Trash2
 } from 'lucide-react';
 import {
   CLASS_CATEGORIES,
@@ -13,16 +13,18 @@ import {
 import { CLASS_SCHEDULES, getJstTimeInfo, isScheduleOpenNow } from '../lib/schedule';
 
 const JLPT_SUBFOLDERS = [
-  { id: 'N5', icon: '5⃣', label: 'N5', subLabel: 'Sơ cấp 1', activeCls: 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs' },
-  { id: 'N4', icon: '4⃣', label: 'N4', subLabel: 'Sơ cấp 2', activeCls: 'border-teal-600 bg-teal-50 text-teal-950 shadow-xs' },
-  { id: 'N3', icon: '3⃣', label: 'N3', subLabel: 'Trung cấp', activeCls: 'border-indigo-600 bg-indigo-50 text-indigo-950 shadow-xs' },
-  { id: 'N2', icon: '2⃣', label: 'N2', subLabel: 'Trung thượng cấp', activeCls: 'border-blue-600 bg-blue-50 text-blue-950 shadow-xs' },
-  { id: 'N1', icon: '1⃣', label: 'N1', subLabel: 'Cao cấp', activeCls: 'border-purple-600 bg-purple-50 text-purple-950 shadow-xs' }
+  { id: 'N5', label: 'N5', activeCls: 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs' },
+  { id: 'N4', label: 'N4', activeCls: 'border-teal-600 bg-teal-50 text-teal-950 shadow-xs' },
+  { id: 'N3', label: 'N3', activeCls: 'border-indigo-600 bg-indigo-50 text-indigo-950 shadow-xs' },
+  { id: 'N2', label: 'N2', activeCls: 'border-blue-600 bg-blue-50 text-blue-950 shadow-xs' },
+  { id: 'N1', label: 'N1', activeCls: 'border-purple-600 bg-purple-50 text-purple-950 shadow-xs' }
 ];
 
 export function ClassesTab({
   t,
   classes,
+  attendanceForms = [],
+  onSaveAttendanceForms,
   users,
   currentUser,
   focusTarget = null,
@@ -36,7 +38,7 @@ export function ClassesTab({
 
   // 3 mục chính: 'japanese' (Lớp tiếng Nhật) | 'kaigo' (Lớp 介護) | 'self_study' (Lớp Tự học)
   const [mainCategory, setMainCategory] = useState('japanese');
-  // 5 thư mục con trong "Lớp tiếng Nhật": 'N5' (5⃣), 'N4' (4⃣), 'N3' (3⃣), 'N2' (2⃣), 'N1' (1⃣)
+  // 5 thư mục con trong "Lớp tiếng Nhật": N5, N4, N3, N2, N1
   const [jlptLevelFolder, setJlptLevelFolder] = useState('N5');
   const [classSearch, setClassSearch] = useState('');
 
@@ -58,6 +60,12 @@ export function ClassesTab({
     note: ''
   });
   const [pendingConfirmEditClass, setPendingConfirmEditClass] = useState(null);
+
+  // Quản lý mục "Điểm danh" (Link Google Form — hiển thị dưới "Lịch Lớp Học Trực Tuyến", trên "Lớp tiếng Nhật")
+  const [showAttendanceFormEditor, setShowAttendanceFormEditor] = useState(false);
+  const [editingAttendanceId, setEditingAttendanceId] = useState(null);
+  const [attendanceDraft, setAttendanceDraft] = useState({ title: '', url: '', note: '' });
+  const [pendingDeleteAttendance, setPendingDeleteAttendance] = useState(null);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -324,6 +332,64 @@ export function ClassesTab({
     setEditingClass(null);
   };
 
+  const safeAttendanceForms = Array.isArray(attendanceForms) ? attendanceForms : [];
+
+  const handleOpenAddAttendanceForm = () => {
+    setEditingAttendanceId(null);
+    setAttendanceDraft({ title: '', url: '', note: '' });
+    setShowAttendanceFormEditor(true);
+  };
+
+  const handleOpenEditAttendanceForm = (formItem) => {
+    if (!formItem) return;
+    setEditingAttendanceId(formItem.id);
+    setAttendanceDraft({
+      title: formItem.title || '',
+      url: formItem.url || '',
+      note: formItem.note || ''
+    });
+    setShowAttendanceFormEditor(true);
+  };
+
+  const handleSubmitAttendanceForm = async (e) => {
+    e.preventDefault();
+    if (!canEditClasses || !onSaveAttendanceForms) return;
+    const cleanTitle = attendanceDraft.title.trim();
+    const cleanUrl = attendanceDraft.url.trim();
+    const cleanNote = attendanceDraft.note.trim();
+    if (!cleanTitle || !cleanUrl) return;
+
+    if (editingAttendanceId) {
+      const nextList = safeAttendanceForms.map((item) =>
+        item.id === editingAttendanceId
+          ? { ...item, title: cleanTitle, url: cleanUrl, note: cleanNote, updatedAtMs: Date.now() }
+          : item
+      );
+      await onSaveAttendanceForms(nextList, '✓ Đã cập nhật link điểm danh!');
+    } else {
+      const newForm = {
+        id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: cleanTitle,
+        url: cleanUrl,
+        note: cleanNote,
+        createdBy: currentUser?.name || 'Admin',
+        updatedAtMs: Date.now()
+      };
+      await onSaveAttendanceForms([newForm, ...safeAttendanceForms], '✓ Đã thêm link Google Form điểm danh!');
+    }
+
+    setShowAttendanceFormEditor(false);
+    setEditingAttendanceId(null);
+    setAttendanceDraft({ title: '', url: '', note: '' });
+  };
+
+  const handleConfirmDeleteAttendance = async () => {
+    if (!pendingDeleteAttendance || !onSaveAttendanceForms) return;
+    const nextList = safeAttendanceForms.filter((f) => f.id !== pendingDeleteAttendance.id);
+    setPendingDeleteAttendance(null);
+    await onSaveAttendanceForms(nextList, '✓ Đã xoá link điểm danh.');
+  };
+
   const mainSections = [
     {
       id: 'japanese',
@@ -378,6 +444,173 @@ export function ClassesTab({
         </div>
       </div>
 
+      {/* MỤC ĐIỂM DANH (NẰM DƯỚI "LỊCH LỚP HỌC TRỰC TUYẾN", TRÊN "LỚP TIẾNG NHẬT") */}
+      <section className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-teal-50/90 via-sky-50/75 to-emerald-50/85 border border-teal-200/90 shadow-xs space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-teal-600/15 border border-teal-300/80 text-teal-800 flex items-center justify-center shrink-0">
+              <ClipboardCheck className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-extrabold text-sm sm:text-base text-teal-950">
+                  Điểm danh
+                </h3>
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/90 text-teal-800 border border-teal-200">
+                  Google Form
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 mt-0.5 leading-snug">
+                Chọn biểu mẫu bên dưới để thực hiện điểm danh tham gia lớp học
+              </p>
+            </div>
+          </div>
+
+          {canEditClasses && onSaveAttendanceForms && (
+            <button
+              type="button"
+              onClick={handleOpenAddAttendanceForm}
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shadow-2xs transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Thêm link Google Form</span>
+            </button>
+          )}
+        </div>
+
+        {canEditClasses && showAttendanceFormEditor && (
+          <form
+            onSubmit={handleSubmitAttendanceForm}
+            className="p-3.5 rounded-xl bg-white border border-teal-200 shadow-2xs space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-extrabold text-teal-950">
+                {editingAttendanceId ? 'Chỉnh sửa link Google Form điểm danh' : 'Thêm link Google Form điểm danh mới'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAttendanceFormEditor(false);
+                  setEditingAttendanceId(null);
+                }}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                required
+                maxLength={120}
+                value={attendanceDraft.title}
+                onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, title: e.target.value }))}
+                placeholder="Tên phiếu điểm danh (VD: Điểm danh lớp tiếng Nhật Khóa 20) *"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <input
+                type="url"
+                required
+                value={attendanceDraft.url}
+                onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, url: e.target.value }))}
+                placeholder="Link Google Form (https://docs.google.com/forms/...) *"
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <input
+                type="text"
+                maxLength={180}
+                value={attendanceDraft.note}
+                onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, note: e.target.value }))}
+                placeholder="Ghi chú ngắn (tùy chọn — VD: Điểm danh trong giờ học 21:00 ~ 22:30 JST)"
+                className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAttendanceFormEditor(false);
+                  setEditingAttendanceId(null);
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold inline-flex items-center gap-1 transition"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{editingAttendanceId ? 'Lưu thay đổi' : 'Lưu link điểm danh'}</span>
+              </button>
+            </div>
+          </form>
+        )}
+
+        {safeAttendanceForms.length === 0 ? (
+          <div className="rounded-xl bg-white/80 border border-dashed border-teal-200 px-3.5 py-3 text-xs text-slate-600 flex items-center justify-between gap-2">
+            <span>
+              Chưa có link Google Form điểm danh nào. {canEditClasses ? 'Nhấn "Thêm link Google Form" ở góc trên để tạo ngay.' : 'Admin sẽ cập nhật link điểm danh tại đây khi đến buổi học.'}
+            </span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {safeAttendanceForms.map((formItem) => (
+              <div
+                key={formItem.id}
+                className="rounded-xl bg-white/95 border border-teal-200/90 hover:border-teal-400 p-3 flex items-center justify-between gap-2.5 shadow-2xs transition"
+              >
+                <div className="min-w-0 flex-1">
+                  <p data-no-auto-translate="true" className="font-bold text-xs sm:text-sm text-slate-900 break-words leading-snug">
+                    {formItem.title}
+                  </p>
+                  {formItem.note && (
+                    <p data-no-auto-translate="true" className="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-snug">
+                      {formItem.note}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <a
+                    href={formItem.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition whitespace-nowrap"
+                  >
+                    <span>Điểm danh</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+
+                  {canEditClasses && onSaveAttendanceForms && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditAttendanceForm(formItem)}
+                        title="Chỉnh sửa link điểm danh"
+                        className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteAttendance(formItem)}
+                        title="Xoá link điểm danh"
+                        className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* 3 MỤC CHÍNH: LỚP TIẾNG NHẬT | LỚP 介護 | LỚP TỰ HỌC */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {mainSections.map((sec) => {
@@ -418,7 +651,7 @@ export function ClassesTab({
         })}
       </div>
 
-      {/* 5 THƯ MỤC CON TRONG "LỚP TIẾNG NHẬT": 5⃣ (N5), 4⃣ (N4), 3⃣ (N3), 2⃣ (N2), 1⃣ (N1) */}
+      {/* 5 THƯ MỤC CON TRONG "LỚP TIẾNG NHẬT": N5, N4, N3, N2, N1 (Tối giản, không dùng ký tự đặc biệt) */}
       {mainCategory === 'japanese' && (
         <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-indigo-200/80 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between gap-2">
@@ -440,21 +673,18 @@ export function ClassesTab({
                   key={sub.id}
                   type="button"
                   onClick={() => setJlptLevelFolder(sub.id)}
-                  className={`p-2.5 sm:p-3 rounded-2xl border-2 text-center transition flex flex-col items-center justify-center gap-1 ${
+                  className={`py-3 px-2 sm:py-3.5 sm:px-3 rounded-2xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5 ${
                     isSelected
                       ? sub.activeCls
                       : 'border-slate-200 bg-slate-50/60 hover:bg-white hover:border-slate-300 text-slate-700'
                   }`}
                 >
-                  <span className="text-xl sm:text-2xl leading-none select-none" aria-hidden="true">
-                    {sub.icon}
-                  </span>
-                  <span className="font-extrabold text-xs sm:text-sm text-slate-900">
+                  <span className="font-black text-base sm:text-lg tracking-tight text-slate-900 leading-none">
                     {sub.label}
                   </span>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      isSelected ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                      isSelected ? 'bg-blue-900 text-white' : 'bg-white text-slate-600 border border-slate-200'
                     }`}
                   >
                     {cnt} lớp
@@ -1111,6 +1341,61 @@ export function ClassesTab({
                 className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
               >
                 Xác nhận cấp quyền
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận xoá link Google Form điểm danh */}
+      {pendingDeleteAttendance && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận xoá link điểm danh
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Biểu mẫu này sẽ được gỡ khỏi mục Điểm danh
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteAttendance(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+              Bạn có chắc chắn muốn xoá phiếu điểm danh <strong>{pendingDeleteAttendance.title}</strong> không?
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteAttendance(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteAttendance}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận xoá
               </button>
             </div>
           </div>

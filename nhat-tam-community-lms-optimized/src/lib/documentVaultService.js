@@ -140,12 +140,21 @@ export function subscribeVaultFoldersFromFirestore(callback) {
 }
 
 // --- FIRESTORE SYNC: FILES ---
+function stripUndefinedFields(obj) {
+  const clean = {};
+  Object.entries(obj || {}).forEach(([k, v]) => {
+    if (v !== undefined) clean[k] = v;
+  });
+  return clean;
+}
+
 export async function saveVaultFileToFirestore(fileDoc) {
   if (!isFirebaseConfigured || !db || !fileDoc?.id) return false;
   try {
+    const cleanPayload = stripUndefinedFields(fileDoc);
     await setDoc(
       doc(db, getEnvCollection('documentVault'), fileDoc.id),
-      { ...fileDoc, ts: fileDoc.ts || Date.now(), updatedAt: serverTimestamp() },
+      { ...cleanPayload, ts: cleanPayload.ts || Date.now(), updatedAt: serverTimestamp() },
       { merge: true }
     );
     return true;

@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Menu, ChevronDown, User, BookOpen, HeartHandshake,
-  GraduationCap, Flag, RefreshCw, ShieldCheck, Smartphone,
+  GraduationCap, Flag, Compass, ShieldCheck, Smartphone,
   LogOut, ChevronRight, Bell, Settings, Trash2, Share2
 } from 'lucide-react';
-import { APP_VERSION, MEMBER_TYPE_BADGE_CLASS, ROLE_META, formatAppVersion, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
+import { MEMBER_TYPE_BADGE_CLASS, ROLE_META, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
 
 export function HeaderMenuDropdown({
   t,
@@ -22,7 +22,7 @@ export function HeaderMenuDropdown({
   onNavigatePractice,
   onOpenSettings,
   onOpenReport,
-  onCheckUpdate,
+  onOpenUserGuide,
   onOpenPolicy,
   onOpenInstall,
   onOpenShareApp,
@@ -59,7 +59,7 @@ export function HeaderMenuDropdown({
     fn();
   };
 
-  const hasBadge = hasUpdateAvailable || unreadNotificationCount > 0;
+  const hasBadge = unreadNotificationCount > 0;
 
   return (
     <div ref={menuRef} className="relative">
@@ -246,26 +246,23 @@ export function HeaderMenuDropdown({
             <button
               type="button"
               role="menuitem"
-              disabled={checkingUpdate}
-              onClick={runAndClose(onCheckUpdate)}
-              className="w-full px-3 py-2 rounded-xl hover:bg-emerald-50/70 flex items-center justify-between gap-2 text-left transition"
+              onClick={runAndClose(onOpenUserGuide)}
+              className="w-full px-3 py-2 rounded-xl hover:bg-sky-50/80 flex items-center justify-between gap-2 text-left transition"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                  <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`} />
+                <div className="w-7 h-7 rounded-lg bg-sky-100 text-blue-800 flex items-center justify-center shrink-0">
+                  <Compass className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-semibold text-xs text-slate-800 truncate">{m.updateTitle}</p>
-                  <p className="text-[10px] text-slate-400">
-                    {hasUpdateAvailable ? m.updateReady : `${m.updateCurrent} ${formatAppVersion(APP_VERSION)}`}
+                  <p className="font-bold text-xs text-slate-900 truncate">
+                    {m.userGuideTitle || 'Hướng dẫn sử dụng Cộng đồng'}
+                  </p>
+                  <p className="text-[10px] text-slate-500 truncate">
+                    {m.userGuideSub || 'Khám phá nhanh các tính năng hỗ trợ học tập'}
                   </p>
                 </div>
               </div>
-              {hasUpdateAvailable && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white shrink-0">
-                  NEW
-                </span>
-              )}
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </button>
 
             {onOpenShareApp && (

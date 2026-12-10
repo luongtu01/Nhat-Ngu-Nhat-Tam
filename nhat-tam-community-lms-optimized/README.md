@@ -1,15 +1,15 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.32`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.34`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật & Vá lỗi hệ thống trong phiên bản `Ver.sw01.32`
-1. **Khắc phục lỗi chặn build trên Vercel (`src/lib/i18n.js`):** Xoá khóa `welfare.hubSubtitle` bị rỗng ở cả 4 ngôn ngữ (`vi`, `jp`, `en`, `zh`) để lệnh kiểm tra `node scripts/check-i18n.mjs && vite build` luôn vượt qua 100%.
-2. **Bật đồng bộ dịch giao diện sau khi đăng nhập (`src/App.jsx`):** Gắn `<UiDomTranslator lang={lang} />` vào nhánh giao diện chính sau khi đăng nhập giúp toàn bộ giao diện chuyển đổi chuẩn sang Tiếng Nhật / Tiếng Anh / Tiếng Trung.
-3. **Sửa số liệu Quiz trong báo cáo Excel / CSV (`src/lib/excelExport.js`):** Đọc đúng trường `masteredQuestionIds` (kèm dự phòng `masteredIds`) để cột *Số câu nắm vững (Quiz)* hiển thị chính xác.
-4. **Sửa lỗi nút Copy link mời bạn bè trên iOS / WebView (`src/lib/deviceNotifications.js`, `src/App.jsx`):** Gắn cờ `data-allow-system-copy="true"` cho bộ sao chép hệ thống để không bị chặn bởi cơ chế bảo vệ nội dung im lặng.
-5. **Chống hoàn tác dữ liệu đã phân trang (`src/App.jsx`):** Cập nhật đồng bộ lạc quan vào cả state và `olderPostsRef` / `olderVaultFilesRef` khi sửa bài, bình luận, ghim/thả cảm xúc, sửa/xoá/chia sẻ tài liệu cũ.
-6. **Miễn trừ sao chép hồ sơ cho Phó Super Admin & Super Admin (`src/components/UserProfileModal.jsx`).**
-7. **Sửa vòng đời đồng hồ đếm ngược thi bấm giờ (`src/features/welfare/ExamRunner.jsx`):** Tách logic nộp bài tự động khi hết giờ sang `useEffect` độc lập chuẩn React StrictMode.
-8. **Đồng bộ điều hướng từ Menu → Luyện đề nhanh (`src/features/WelfareTab.jsx`).**
-9. **Tối ưu bảo mật & tương thích khóa Gemini API (`api/ai-tutor.js`, `api/moderate-image.js`, `api/translate.js`):** Chuyển sang gửi khóa qua header chuẩn `x-goog-api-key` (đã `trim()`).
-10. **Đồng bộ giao diện popup thông báo tin nhắn mới (`src/App.jsx`):** Chuyển sang tông xanh nhạt dịu mắt (`emerald-100`) khớp với nút nổi `💬`.
+## Cập nhật trong phiên bản `Ver.sw01.34`
+1. **Xoá toàn bộ “giáo án bài giảng” mẫu (`lessonsArchive.js`, `initialData.js`, `LessonsTab.jsx`):**
+   - Dọn sạch dữ liệu giáo án mẫu và tự động mở thẳng **📚 Kho tài liệu** trong mục Giáo án.
+2. **Tinh gọn văn bản “Hướng dẫn sử dụng Cộng đồng” & khung đăng bài (`UserGuideModal.jsx`, `HeaderMenuDropdown.jsx`, `i18n.js`):**
+   - Đổi tên mục thành **“Hướng dẫn sử dụng Cộng đồng”**, rút gọn toàn bộ mô tả ngắn gọn, rõ ràng và tối giản placeholder đăng bài Cộng đồng.
+3. **Tối giản bộ chọn trình độ tiếng Nhật (`ClassesTab.jsx`):**
+   - Gỡ bỏ các ký tự đặc biệt `5⃣ 4⃣ 3⃣ 2⃣ 1⃣`, chỉ giữ lại chữ **N5, N4, N3, N2, N1** sắc nét, dễ nhìn.
+4. **Rà soát & chuẩn hóa 100% nội dung tiếng Nhật trên toàn hệ thống (`nhatTamQuizCollections.js`, `jlptExamBank.js`, `welfareData.js`):**
+   - Sửa chuẩn ngữ pháp N1 (`嬉しさのあまり`, `信頼するに足る人物`), sửa chuẩn ngữ pháp N4 (`テーブルの上に資料が並べてあります`), sửa thuật ngữ văn hóa (`立て箸`), cập nhật độ chính xác câu `成人の日 / 二十歳のつどい` và làm rõ phạm vi y tế `喀痰吸引`.
+5. **Thêm mục “Điểm danh” kèm link Google Form (`ClassesTab.jsx`, `realtimeSyncService.js`, `App.jsx`):**
+   - Chèn mục **Điểm danh** với giao diện xanh ngọc dịu mắt ngay dưới **Lịch Lớp Học Trực Tuyến** và trên **Lớp tiếng Nhật**, cho phép Phó Super Admin / Super Admin thêm, sửa, xoá link Google Form đồng bộ thời gian thực cho tất cả người dùng cùng sử dụng.

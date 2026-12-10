@@ -874,14 +874,57 @@ export async function deleteClassFromFirestore(classId) {
   }
 }
 
-export function subscribeClassesFromFirestore(callback) {
+export const ATTENDANCE_FORMS_DOC_ID = '__nt_attendance_forms_v1__';
+
+export async function saveAttendanceFormsToFirestore(formsList) {
+  if (!isFirebaseConfigured || !db) return false;
+  try {
+    const cleanItems = (Array.isArray(formsList) ? formsList : []).map((f) => ({
+      id: String(f.id || ''),
+      title: String(f.title || '').trim(),
+      url: String(f.url || '').trim(),
+      note: String(f.note || '').trim(),
+      createdBy: String(f.createdBy || ''),
+      updatedAtMs: typeof f.updatedAtMs === 'number' ? f.updatedAtMs : Date.now()
+    })).filter((f) => f.id && f.title && f.url);
+
+    await setDoc(
+      doc(db, getEnvCollection('classes'), ATTENDANCE_FORMS_DOC_ID),
+      {
+        id: ATTENDANCE_FORMS_DOC_ID,
+        recordType: 'attendance_forms_config',
+        forms: cleanItems,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] saveAttendanceFormsToFirestore:', err);
+    return false;
+  }
+}
+
+export function subscribeClassesFromFirestore(callback, onAttendanceFormsCallback = null) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, getEnvCollection('classes')), limit(200));
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      callback(list);
+      const classList = [];
+      let foundAttendanceForms = null;
+      snap.docs.forEach((d) => {
+        const data = d.data() || {};
+        if (d.id === ATTENDANCE_FORMS_DOC_ID || data.recordType === 'attendance_forms_config') {
+          foundAttendanceForms = Array.isArray(data.forms) ? data.forms : [];
+        } else {
+          classList.push({ id: d.id, ...data });
+        }
+      });
+      callback(classList);
+      if (typeof onAttendanceFormsCallback === 'function' && foundAttendanceForms !== null) {
+        onAttendanceFormsCallback(foundAttendanceForms);
+      }
     },
     (err) => console.error('[Sync] subscribeClasses:', err)
   );

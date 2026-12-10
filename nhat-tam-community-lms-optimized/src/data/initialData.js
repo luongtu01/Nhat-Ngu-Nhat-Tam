@@ -162,39 +162,7 @@ export const INITIAL_CLASSES = [
   }
 ];
 
-export const INITIAL_LESSONS = [
-  {
-    id: 'ls1',
-    classId: 'cl1',
-    level: 'N3',
-    title: 'Giáo án N3 - Bài 12: Kính ngữ trong môi trường công sở Nhật Bản',
-    pdfFilename: 'NhatTam_N3_Bai12_Keigo_v2.pdf',
-    updatedAt: 'Cập nhật bởi Lương Tú',
-    duration: '90 phút',
-    objectives: 'Giúp học viên phân biệt chính xác 尊敬語 (Tôn kính ngữ), 謙譲語 (Khiêm nhường ngữ) và 丁寧語 (Lịch sự ngữ) trong giao tiếp qua điện thoại và tiếp khách.',
-    slides: [
-      '1. Khởi động (10 phút): Tình huống nghe hội thoại lễ tân công ty Nhật và nhận diện lỗi dùng kính ngữ.',
-      '2. Trọng tâm ngữ pháp (30 phút): Quy tắc biến đổi お＋Vます＋になる và ご＋Danh từ＋する.',
-      '3. Thực hành đóng vai (35 phút): Chia nhóm 2 người luyện tập gọi điện hẹn lịch.',
-      '4. Tổng kết & Bài tập về nhà (15 phút): Giao phiếu luyện tập và giải đáp thắc mắc.'
-    ]
-  },
-  {
-    id: 'ls2',
-    classId: 'cl2',
-    level: 'N2',
-    title: 'Giáo án N2 - Chuyên đề Đọc hiểu Trung văn & Chủ trương tác giả',
-    pdfFilename: 'NhatTam_N2_Dokkai_Chubun.pdf',
-    updatedAt: 'Cập nhật bởi Đội ngũ Giáo viên Nhất Tâm',
-    duration: '90 phút',
-    objectives: 'Nắm vững kỹ thuật tìm từ khóa nối câu (指示語・接続詞) và xác định câu chủ đề ở đoạn mở đầu/kết thúc.',
-    slides: [
-      '1. Phân tích cấu trúc đoạn văn nghị luận tiếng Nhật (起承転結).',
-      '2. Nhận diện bẫy diễn đạt tương đương (言い換え) trong đề thi JLPT N2.',
-      '3. Luyện giải trực tiếp 2 bài đọc trung văn có bấm giờ.'
-    ]
-  }
-];
+export const INITIAL_LESSONS = [];
 
 export const INITIAL_VOCAB = [
   { id: 'v1', word: '思いやり', reading: 'おもいやり', meaning: 'Sự quan tâm, thấu hiểu, lòng trắc ẩn', level: 'N3', example: 'お年寄りに対する思いやりが大切です。' },
