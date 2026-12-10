@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-  CheckCircle2, X, RotateCcw, Sparkles, Clock,
-  AlertCircle, ChevronLeft, ChevronRight, ArrowLeft, ExternalLink, Award
+  CheckCircle2, X, RotateCcw, Clock,
+  AlertCircle, ChevronLeft, ChevronRight, ArrowLeft, Award
 } from 'lucide-react';
 import { TranslatableText } from '../../components/TranslatableText';
 
@@ -15,7 +15,8 @@ export function ExamRunner({
   onAskAiExplain,
   onOpenReport
 }) {
-  const [focusView, setFocusView] = useState(true);
+  const [focusView] = useState(true);
+  const [showConfirmBackToSets, setShowConfirmBackToSets] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [checkedMap, setCheckedMap] = useState({});
@@ -35,23 +36,24 @@ export function ExamRunner({
   }, [examSet.id, examSet.durationSec]);
 
   useEffect(() => {
-    if (!mockRunning || mockSubmitted) return;
+    if (!mockRunning || mockSubmitted) return undefined;
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setMockSubmitted(true);
-          setMockRunning(false);
-          const allChecked = {};
-          questions.forEach((q) => { allChecked[q.id] = true; });
-          setCheckedMap(allChecked);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => clearInterval(timer);
-  }, [mockRunning, mockSubmitted, questions]);
+  }, [mockRunning, mockSubmitted]);
+
+  // Tự động nộp bài & chấm điểm an toàn khi đồng hồ về 0
+  useEffect(() => {
+    if (!mockRunning || mockSubmitted || secondsLeft > 0) return;
+    setMockSubmitted(true);
+    setMockRunning(false);
+    const allChecked = {};
+    questions.forEach((q) => {
+      allChecked[q.id] = true;
+    });
+    setCheckedMap(allChecked);
+  }, [mockRunning, mockSubmitted, secondsLeft, questions]);
 
   const isQuestionCorrect = (q, ansMap = selectedAnswers) => {
     const chosen = [...(ansMap[q.id] || [])].sort((a, b) => a - b);
@@ -146,37 +148,12 @@ export function ExamRunner({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={onBackToSets}
+            onClick={() => setShowConfirmBackToSets(true)}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Danh sách bộ đề</span>
           </button>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            {examSet.refUrl && (
-              <a
-                href={examSet.refUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"
-              >
-                <span>Đối chiếu đề gốc</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => setFocusView((v) => !v)}
-              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${
-                focusView
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              {focusView ? '1 câu / màn hình' : 'Xem toàn bộ đề'}
-            </button>
-          </div>
         </div>
 
         <div>
@@ -198,9 +175,6 @@ export function ExamRunner({
         <div className="pt-2 border-t border-slate-100 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-3">
-              <span className="font-semibold text-slate-700">
-                Đúng <strong className="text-emerald-600">{correctTotal}</strong> / {attemptedTotal} câu đã chấm (Tổng {questions.length} câu)
-              </span>
               {mockRunning && (
                 <span className="inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
                   <Clock className="w-3.5 h-3.5" />
@@ -303,6 +277,7 @@ export function ExamRunner({
               text={q.questionJa}
               t={t}
               defaultTarget="vi"
+              hideTranslateControls
               className="text-[15px] font-semibold text-slate-900 leading-relaxed whitespace-pre-line"
             />
 
@@ -378,14 +353,7 @@ export function ExamRunner({
                         ? `Chính xác! (Đáp án ${correctNums})`
                         : `Chưa đúng — Bạn chọn ${chosenNums} • Đáp án đúng: ${correctNums}`}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onAskAiExplain(q.questionJa)}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      <span>Tra từ/ngữ pháp với Gia sư Ngọc Lâm</span>
-                    </button>
+
                   </div>
 
                   {!isRight && (
@@ -460,6 +428,65 @@ export function ExamRunner({
           </div>
         );
       })}
+
+      {/* Hộp thoại xác nhận khi bấm "⇦ Danh sách bộ đề" */}
+      {showConfirmBackToSets && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận quay lại Danh sách bộ đề"
+          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <ArrowLeft className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận quay lại Danh sách bộ đề
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {examSet.code} — {examSet.title}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConfirmBackToSets(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              Bạn có chắc chắn muốn thoát bài làm hiện tại và quay lại <strong>Danh sách bộ đề</strong> không? Các câu trả lời chưa hoàn thành sẽ không được lưu.
+            </p>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowConfirmBackToSets(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowConfirmBackToSets(false);
+                  onBackToSets();
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

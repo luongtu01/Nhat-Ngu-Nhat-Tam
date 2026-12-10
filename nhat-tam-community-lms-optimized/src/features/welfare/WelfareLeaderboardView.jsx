@@ -617,7 +617,7 @@ export function WelfareLeaderboardView({
               className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Quay lại 3 thư mục Phúc lợi</span>
+              <span>Quay lại</span>
             </button>
           </div>
 

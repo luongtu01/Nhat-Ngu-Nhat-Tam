@@ -1,12 +1,15 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.30`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.32`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.30`
-1. **Rà soát & chuẩn hóa toàn bộ 420 câu Quiz + 208 câu Luyện đề (JLPT N5–N1, 介護福祉士, 社会福祉士):**
-   - Sửa triệt để toàn bộ câu hỏi sai ngữ pháp, dễ gây hiểu nhầm hoặc có nhiều đáp án đúng trong `src/data/nhatTamQuizCollections.js` và `src/data/jlptExamBank.js`.
-   - Loại bỏ toàn bộ số đáp án ghi cứng gây lệch sau khi xáo trộn trong `src/data/kaigoExamBank.js` và `src/data/shakaiExamBank.js`.
-   - Bổ sung phần **Giải thích bắt buộc** cho 100% câu hỏi và khối **Vì sao chưa đúng** ngắn gọn, dễ hiểu kèm bộ lọc xem lại câu sai trong `WelfareLeaderboardView.jsx` và `ExamRunner.jsx`.
-2. **Khắc phục triệt để lỗi lặp lại thông báo & tin nhắn đã xem khi tải lại trang:**
-   - Đồng bộ cờ khởi tạo hoàn chỉnh cho cả 2 luồng `onSnapshot` trong `subscribeUserChatMessagesFromFirestore` và `subscribeUserNotificationsFromFirestore` (`src/lib/realtimeSyncService.js`).
-   - Lưu bền vững danh sách ID đã thông báo theo từng tài khoản, lọc bỏ tin nhắn đã đọc (`readByReceiver` / `chatReadMap`) và các sự kiện cũ trước thời điểm tải trang (`sessionStartedAtRef`) trong `src/App.jsx`.
+## Cập nhật & Vá lỗi hệ thống trong phiên bản `Ver.sw01.32`
+1. **Khắc phục lỗi chặn build trên Vercel (`src/lib/i18n.js`):** Xoá khóa `welfare.hubSubtitle` bị rỗng ở cả 4 ngôn ngữ (`vi`, `jp`, `en`, `zh`) để lệnh kiểm tra `node scripts/check-i18n.mjs && vite build` luôn vượt qua 100%.
+2. **Bật đồng bộ dịch giao diện sau khi đăng nhập (`src/App.jsx`):** Gắn `<UiDomTranslator lang={lang} />` vào nhánh giao diện chính sau khi đăng nhập giúp toàn bộ giao diện chuyển đổi chuẩn sang Tiếng Nhật / Tiếng Anh / Tiếng Trung.
+3. **Sửa số liệu Quiz trong báo cáo Excel / CSV (`src/lib/excelExport.js`):** Đọc đúng trường `masteredQuestionIds` (kèm dự phòng `masteredIds`) để cột *Số câu nắm vững (Quiz)* hiển thị chính xác.
+4. **Sửa lỗi nút Copy link mời bạn bè trên iOS / WebView (`src/lib/deviceNotifications.js`, `src/App.jsx`):** Gắn cờ `data-allow-system-copy="true"` cho bộ sao chép hệ thống để không bị chặn bởi cơ chế bảo vệ nội dung im lặng.
+5. **Chống hoàn tác dữ liệu đã phân trang (`src/App.jsx`):** Cập nhật đồng bộ lạc quan vào cả state và `olderPostsRef` / `olderVaultFilesRef` khi sửa bài, bình luận, ghim/thả cảm xúc, sửa/xoá/chia sẻ tài liệu cũ.
+6. **Miễn trừ sao chép hồ sơ cho Phó Super Admin & Super Admin (`src/components/UserProfileModal.jsx`).**
+7. **Sửa vòng đời đồng hồ đếm ngược thi bấm giờ (`src/features/welfare/ExamRunner.jsx`):** Tách logic nộp bài tự động khi hết giờ sang `useEffect` độc lập chuẩn React StrictMode.
+8. **Đồng bộ điều hướng từ Menu → Luyện đề nhanh (`src/features/WelfareTab.jsx`).**
+9. **Tối ưu bảo mật & tương thích khóa Gemini API (`api/ai-tutor.js`, `api/moderate-image.js`, `api/translate.js`):** Chuyển sang gửi khóa qua header chuẩn `x-goog-api-key` (đã `trim()`).
+10. **Đồng bộ giao diện popup thông báo tin nhắn mới (`src/App.jsx`):** Chuyển sang tông xanh nhạt dịu mắt (`emerald-100`) khớp với nút nổi `💬`.

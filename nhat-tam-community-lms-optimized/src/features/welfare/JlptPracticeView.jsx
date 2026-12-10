@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2
+  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2, Play, X
 } from 'lucide-react';
 import { JLPT_LEVELS, JLPT_LEVEL_META, getJlptExamSets } from '../../data/jlptExamBank';
 import { JLPT_KNOWLEDGE } from '../../data/welfareData';
@@ -18,6 +18,7 @@ export function JlptPracticeView({
   const [level, setLevel] = useState('N3');
   const [viewMode, setViewMode] = useState('sets'); // 'sets' | 'knowledge'
   const [activeSetId, setActiveSetId] = useState(null);
+  const [pendingStartSet, setPendingStartSet] = useState(null);
 
   const sets = useMemo(() => getJlptExamSets(level), [level]);
   const levelMeta = JLPT_LEVEL_META[level] || JLPT_LEVEL_META.N3;
@@ -137,7 +138,7 @@ export function JlptPracticeView({
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setActiveSetId(s.id)}
+                onClick={() => setPendingStartSet(s)}
                 className="bg-white hover:border-indigo-400 hover:shadow-md border border-slate-200 rounded-2xl p-4 text-left transition flex flex-col justify-between gap-3 group"
               >
                 <div className="space-y-1.5">
@@ -182,7 +183,7 @@ export function JlptPracticeView({
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <TranslatableText text={item.summaryJa} t={t} defaultTarget="vi" className="text-sm text-slate-800" />
+                <TranslatableText text={item.summaryJa} t={t} defaultTarget="vi" hideTranslateControls className="text-sm text-slate-800" />
               </div>
               <p className="text-xs sm:text-sm text-slate-700"><strong>Tóm tắt:</strong> {item.summaryVi}</p>
               <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
@@ -191,6 +192,70 @@ export function JlptPracticeView({
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận khi bấm "Bắt đầu làm đề" */}
+      {pendingStartSet && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận bắt đầu làm đề"
+          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-indigo-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <Play className="w-5 h-5 fill-current" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận bắt đầu làm đề
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingStartSet.code} • {pendingStartSet.questions.length} câu hỏi
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingStartSet(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="font-bold text-slate-900">{pendingStartSet.title}</p>
+              <p className="text-xs text-slate-500">{pendingStartSet.focus}</p>
+              <p className="pt-1">
+                Bạn có chắc chắn muốn bắt đầu làm bộ đề này không?
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingStartSet(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const chosenId = pendingStartSet.id;
+                  setPendingStartSet(null);
+                  setActiveSetId(chosenId);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận bắt đầu
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -161,7 +161,7 @@ const EXACT_TRANSLATIONS = {
     en: 'Master 21 Quiz Collections (1 Nhat Tam History + 20 Study Collections) to climb the leaderboard!',
     zh: '挑战 21 套主题问答（1 套一心历史 + 20 套学习专题），提升您的荣誉排名！'
   },
-  'Quay lại 3 thư mục Phúc lợi': { jp: '3つのフォルダ一覧へ戻る', en: 'Back to 3 Welfare Folders', zh: '返回三大福祉文件夹' },
+  'Quay lại': { jp: '戻る', en: 'Back', zh: '返回' },
   'Thành tích của bạn ở chủ đề này': { jp: 'このテーマのあなたの成績', en: 'Your Progress in This Topic', zh: '您在本专题的成绩' },
   'Chọn chủ đề xếp hạng (21 Bộ sưu tập)': { jp: 'ランキングテーマを選択（全21コレクション）', en: 'Select Ranking Topic (21 Collections)', zh: '选择排行榜专题（共 21 套）' },
   'Làm Quiz chủ đề này (20 câu)': { jp: 'このテーマのクイズに挑戦（全20問）', en: 'Start Topic Quiz (20 Questions)', zh: '开始本专题测验（20 题）' },

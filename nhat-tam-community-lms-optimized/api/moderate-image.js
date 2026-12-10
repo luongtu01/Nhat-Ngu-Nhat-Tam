@@ -14,7 +14,7 @@ export default async function handler(req, res) {
       return res.status(413).json({ safe: false, reason: 'Hình ảnh vượt quá dung lượng cho phép.' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
     if (!apiKey) {
       return res.status(200).json({ safe: true, mode: 'local_fallback' });
     }
@@ -22,10 +22,13 @@ export default async function handler(req, res) {
     const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           contents: [
             {

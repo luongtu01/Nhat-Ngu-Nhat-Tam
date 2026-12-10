@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(503).json({
       fallback: true,
@@ -33,10 +33,13 @@ export default async function handler(req, res) {
     const systemInstruction = `Bạn là biên dịch viên chuyên nghiệp cho cộng đồng học tiếng Nhật, 社会福祉士 (Công tác xã hội) và 介護福祉士 (Chăm sóc phúc lợi). Hãy dịch chính xác, tự nhiên văn bản người dùng gửi sang ${targetName}. Giữ nguyên cấu trúc xuống dòng và thuật ngữ chuyên ngành quan trọng (có thể ghi chú thuật ngữ gốc trong ngoặc nếu cần). Chỉ trả về nội dung bản dịch, không thêm lời chào hay mở đầu thừa.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
           contents: [{ role: 'user', parts: [{ text: cleanText }] }],

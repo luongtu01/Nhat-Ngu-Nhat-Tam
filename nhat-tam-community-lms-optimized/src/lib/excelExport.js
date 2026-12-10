@@ -325,9 +325,17 @@ export function buildAccountMasterRecords({
 
     const userQuizMap = quizProgressByUser?.[u.id] || {};
     const quizEntries = Object.values(userQuizMap);
-    const quizTopicsCount = quizEntries.filter((rec) => (rec?.score || 0) > 0 || (rec?.masteredIds?.length || 0) > 0).length;
+    const getMasteredList = (rec) =>
+      Array.isArray(rec?.masteredQuestionIds)
+        ? rec.masteredQuestionIds
+        : Array.isArray(rec?.masteredIds)
+          ? rec.masteredIds
+          : [];
+    const quizTopicsCount = quizEntries.filter(
+      (rec) => (rec?.score || 0) > 0 || getMasteredList(rec).length > 0
+    ).length;
     const quizMasteredCount = quizEntries.reduce(
-      (sum, rec) => sum + (Array.isArray(rec?.masteredIds) ? rec.masteredIds.length : 0),
+      (sum, rec) => sum + getMasteredList(rec).length,
       0
     );
     const totalQuizScore = quizEntries.reduce(

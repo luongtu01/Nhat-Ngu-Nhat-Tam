@@ -1,4 +1,4 @@
-import React, { useState, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import {
   BookOpen, HeartHandshake, GraduationCap, ChevronRight,
   Loader2, ExternalLink, ArrowLeft, Download, Search
@@ -53,6 +53,12 @@ export function WelfareTab({
 }) {
   const [activeFolder, setActiveFolder] = useState(() => (selectedTrack ? 'exams' : null));
   const [materialQuery, setMaterialQuery] = useState('');
+
+  useEffect(() => {
+    if (selectedTrack) {
+      setActiveFolder('exams');
+    }
+  }, [selectedTrack]);
 
   const sharedStudyMaterials = useMemo(() => {
     const q = materialQuery.trim().toLowerCase();
@@ -263,9 +269,8 @@ export function WelfareTab({
         id: 'kaigo_fukushishi',
         title: t.welfare.kaigoTitle,
         badge: '10 Bộ đề (第29回〜第38回)',
-        desc: '10 bộ đề chuẩn Quốc gia đối chiếu trực tiếp kaigofukushi.kakomonn.com — phủ đủ 4 lĩnh vực, 医療的ケア, 認知症 và 総合問題.',
+        desc: '10 bộ đề chuẩn Quốc gia — phủ đủ 4 lĩnh vực, 医療的ケア, 認知症 và 総合問題.',
         progress: `${kaigoDone}/10 bộ đề đã làm`,
-        refLabel: 'kaigofukushi.kakomonn.com',
         icon: HeartHandshake,
         cardClass: 'border-emerald-200 hover:border-emerald-400',
         iconWrap: 'bg-emerald-600 text-white',
@@ -276,9 +281,8 @@ export function WelfareTab({
         id: 'shakai_fukushishi',
         title: t.welfare.shakaiTitle,
         badge: '10 Bộ đề (第29回〜第38回)',
-        desc: '10 bộ đề chuẩn Quốc gia theo 新カリキュラム 19 môn đối chiếu shakaifukushi.kakomonn.com — hỗ trợ câu 1–2 đáp án và 事例問題.',
+        desc: '10 bộ đề chuẩn Quốc gia theo 新カリキュラム 19 môn — hỗ trợ câu 1–2 đáp án và 事例問題.',
         progress: `${shakaiDone}/10 bộ đề đã làm`,
-        refLabel: 'shakaifukushi.kakomonn.com',
         icon: GraduationCap,
         cardClass: 'border-rose-200 hover:border-rose-400',
         iconWrap: 'bg-rose-600 text-white',
@@ -303,9 +307,6 @@ export function WelfareTab({
             <span>🈴</span>
             <span>{t.welfare.hubTitle}</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
-            {t.welfare.hubSubtitle}
-          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -331,12 +332,7 @@ export function WelfareTab({
                     <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{hub.desc}</p>
                   </div>
 
-                  {hub.refLabel && (
-                    <div className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70">
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{hub.refLabel}</span>
-                    </div>
-                  )}
+
                 </div>
 
                 <div className="space-y-2.5 pt-2 border-t border-slate-100">

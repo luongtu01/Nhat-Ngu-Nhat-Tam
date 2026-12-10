@@ -337,7 +337,7 @@ export function FloatingActionDock({
           aria-label={cd.title}
           className="nt-fly-up mb-3 w-[345px] sm:w-[410px] max-w-[calc(100vw-20px)] h-[72dvh] max-h-[640px] bg-white rounded-2xl shadow-2xl border border-slate-200/95 flex flex-col overflow-hidden"
         >
-          <div className="px-3.5 py-3 bg-gradient-to-r from-emerald-700 to-green-700 text-white flex items-center justify-between gap-2">
+          <div className="px-3.5 py-3 bg-gradient-to-r from-emerald-100 via-teal-50 to-green-100 border-b border-emerald-200 text-emerald-950 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               {chatPeer ? (
                 <button
@@ -346,7 +346,7 @@ export function FloatingActionDock({
                     onSelectChatPeer(null);
                     setShowEmojiBar(false);
                   }}
-                  className="p-1 hover:bg-white/15 rounded-lg"
+                  className="p-1.5 hover:bg-emerald-200/70 text-emerald-900 rounded-lg transition"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
@@ -354,20 +354,20 @@ export function FloatingActionDock({
                 <span className="text-base leading-none" aria-hidden="true">💬</span>
               )}
               <div className="min-w-0">
-                <h3 className="font-bold text-sm sm:text-base truncate">
+                <h3 className="font-extrabold text-sm sm:text-base text-emerald-950 truncate tracking-tight">
                   {chatPeer ? chatPeer.name : cd.title}
                 </h3>
                 {chatPeer ? (
-                  <p className="text-xs text-emerald-100 flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        isUserOnlineNow(chatPeer) ? 'bg-emerald-300' : 'bg-white/40'
+                        isUserOnlineNow(chatPeer) ? 'bg-emerald-600' : 'bg-slate-400'
                       }`}
                     />
                     <span>{isUserOnlineNow(chatPeer) ? t.common.online : t.common.offline}</span>
                   </p>
                 ) : (
-                  <p className="text-xs text-emerald-50">
+                  <p className="text-xs font-medium text-emerald-800">
                     {unreadChatCount > 0
                       ? `${unreadChatCount} tin nhắn chưa đọc`
                       : incomingRequests.length > 0
@@ -383,7 +383,7 @@ export function FloatingActionDock({
               type="button"
               onClick={() => onChangeOpenPanel(null)}
               aria-label={t.common.close}
-              className="p-1 hover:bg-white/15 rounded-lg text-white/90"
+              className="p-1.5 hover:bg-emerald-200/70 rounded-lg text-emerald-900 transition"
             >
               <X className="w-4 h-4" />
             </button>
@@ -402,10 +402,10 @@ export function FloatingActionDock({
                     return (
                       <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                         <div
-                          className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-[13.5px] sm:text-sm leading-relaxed whitespace-pre-line break-words shadow-2xs ${
+                          className={`max-w-[86%] px-3.5 py-2.5 rounded-2xl text-[14px] sm:text-[14.5px] leading-[1.6] tracking-[0.005em] whitespace-pre-line break-words shadow-2xs ${
                             mine
-                              ? 'bg-emerald-600 text-white rounded-br-sm'
-                              : 'bg-white border border-slate-200 text-slate-900 rounded-bl-sm'
+                              ? 'bg-emerald-100/95 border border-emerald-300 text-slate-900 font-medium rounded-br-sm'
+                              : 'bg-white border border-slate-200/95 text-slate-900 font-normal rounded-bl-sm'
                           }`}
                         >
                           <span>{m.text}</span>
@@ -487,7 +487,7 @@ export function FloatingActionDock({
                 <button
                   type="submit"
                   disabled={!msgText.trim()}
-                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white shrink-0 transition"
+                  className="p-2.5 rounded-xl bg-emerald-200 hover:bg-emerald-300 border border-emerald-300 disabled:opacity-50 text-emerald-950 font-bold shrink-0 transition"
                   title="Gửi tin nhắn"
                 >
                   <Send className="w-4 h-4" />
@@ -639,7 +639,7 @@ export function FloatingActionDock({
                       <button
                         type="button"
                         onClick={() => setChatListTab('online')}
-                        className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+                        className="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 font-bold text-xs transition"
                       >
                         Xem người đang online
                       </button>
@@ -707,7 +707,7 @@ export function FloatingActionDock({
                                 onSelectChatPeer(friend.id);
                                 if (onMarkChatRead) onMarkChatRead(friend.id);
                               }}
-                              className="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white"
+                              className="p-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 transition"
                               title="Chat"
                             >
                               <MessageSquare className="w-4 h-4" />
@@ -761,7 +761,7 @@ export function FloatingActionDock({
                               <button
                                 type="button"
                                 onClick={() => onSelectChatPeer(u.id)}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                                className="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 text-xs font-bold transition"
                               >
                                 Chat
                               </button>
@@ -773,7 +773,7 @@ export function FloatingActionDock({
                               <button
                                 type="button"
                                 onClick={() => onRespondFriendRequest(rel.requestId, 'accepted')}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                                className="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 text-xs font-bold transition"
                               >
                                 Đồng ý
                               </button>
@@ -873,11 +873,11 @@ export function FloatingActionDock({
           title="Chat"
           className={`relative w-12 h-12 rounded-full border backdrop-blur-xs shadow-lg flex items-center justify-center active:scale-95 transition ${
             openPanel === 'chat'
-              ? 'bg-green-600 border-green-300 ring-4 ring-green-300/40'
-              : 'bg-green-600/50 hover:bg-green-600/80 border-green-400/50'
+              ? 'bg-emerald-200 border-emerald-400 text-emerald-950 ring-4 ring-emerald-200/80'
+              : 'bg-emerald-100/95 hover:bg-emerald-200 border-emerald-300 text-emerald-950'
           }`}
         >
-          <span className="text-xl leading-none select-none opacity-90" aria-hidden="true">💬</span>
+          <span className="text-xl leading-none select-none" aria-hidden="true">💬</span>
           {totalChatDockBadge > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
               {totalChatDockBadge > 99 ? '99+' : totalChatDockBadge}

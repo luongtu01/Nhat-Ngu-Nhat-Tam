@@ -44,7 +44,8 @@ export function TranslatableText({
   t,
   defaultTarget = 'vi',
   className = 'text-sm text-slate-800 leading-relaxed whitespace-pre-line',
-  compact = false
+  compact = false,
+  hideTranslateControls = false
 }) {
   const [targetLang, setTargetLang] = useState(defaultTarget);
   const [translated, setTranslated] = useState('');
@@ -98,6 +99,10 @@ export function TranslatableText({
       setTimeout(() => setCopied(false), 1800);
     }
   };
+
+  if (hideTranslateControls) {
+    return <div className={className}>{text}</div>;
+  }
 
   return (
     <div className="space-y-1.5">

@@ -426,10 +426,10 @@ export function FriendsChatModal({
                   return (
                     <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                       <div
-                        className={`max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words ${
+                        className={`max-w-[84%] px-3.5 py-2.5 rounded-2xl text-[13.5px] sm:text-sm leading-[1.6] tracking-[0.005em] whitespace-pre-line break-words ${
                           mine
-                            ? 'bg-rose-600 text-white rounded-br-sm'
-                            : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
+                            ? 'bg-emerald-100/95 border border-emerald-300 text-slate-900 font-medium rounded-br-sm'
+                            : 'bg-white border border-slate-200 text-slate-900 rounded-bl-sm'
                         }`}
                       >
                         <span>{m.text}</span>

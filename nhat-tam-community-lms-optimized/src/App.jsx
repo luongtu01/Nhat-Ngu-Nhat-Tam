@@ -2408,27 +2408,44 @@ export default function App() {
   const handleEditPost = useCallback(
     async (postId, content, tag) => {
       if (!currentUser) return;
-      const target = posts.find((p) => p.id === postId);
+      const target = (postsRef.current || []).find((p) => p.id === postId);
       if (!target) return;
       const isOwner =
         target.authorId === currentUser.id ||
-        (target.authorUsername && target.authorUsername === currentUser.username);
+        (Boolean(target.authorUsername) &&
+          Boolean(currentUser.username) &&
+          target.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
       if (!isOwner && !isSuperOrDeputy(currentUser.systemRole)) return;
+
+      const cleanContent = String(content || '').trim();
+      const cleanTag = String(tag || target.tag || 'Hỏi & đáp').trim();
+
+      // Cập nhật lạc quan cả trên state hiện tại và danh sách bài cũ đã phân trang
+      olderPostsRef.current = olderPostsRef.current.map((p) =>
+        p.id === postId ? { ...p, content: cleanContent, tag: cleanTag } : p
+      );
+      setPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, content: cleanContent, tag: cleanTag } : p))
+      );
 
       if (isFirebaseConfigured) {
         try {
-          await updatePostInFirestore(postId, { content, tag });
+          await updatePostInFirestore(postId, { content: cleanContent, tag: cleanTag });
           showToast('✓ ' + t.common.save);
         } catch (err) {
           console.error('[Firestore] updatePost:', err);
+          olderPostsRef.current = olderPostsRef.current.map((p) =>
+            p.id === postId ? target : p
+          );
+          setPosts((prev) => prev.map((p) => (p.id === postId ? target : p)));
+          showToast('Lỗi kết nối khi lưu chỉnh sửa bài đăng. Vui lòng thử lại.');
         }
         return;
       }
 
-      setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, content, tag } : p)));
       showToast('✓ ' + t.common.save);
     },
-    [currentUser, posts, showToast, t.common.save]
+    [currentUser, showToast, t.common.save]
   );
 
   const handleDeletePost = useCallback(
@@ -2494,6 +2511,9 @@ export default function App() {
       const nextPinned = !target.pinned;
       const nextPinnedAt = nextPinned ? Date.now() : 0;
 
+      olderPostsRef.current = olderPostsRef.current.map((p) =>
+        p.id === postId ? { ...p, pinned: nextPinned, pinnedAt: nextPinnedAt } : p
+      );
       setPosts((prev) =>
         prev.map((p) =>
           p.id === postId ? { ...p, pinned: nextPinned, pinnedAt: nextPinnedAt } : p
@@ -2522,7 +2542,10 @@ export default function App() {
       const userKeys = [currentUser.username || currentUser.id, currentUser.id];
       const nextReactions = computeSingleUserReactionMap(target.reactions || {}, emojiId, userKeys);
 
-      // Cập nhật lạc quan (optimistic UI) để mượt tức thì trên iOS & Android
+      // Cập nhật lạc quan (optimistic UI) và đồng bộ danh sách bài cũ đã phân trang
+      olderPostsRef.current = olderPostsRef.current.map((p) =>
+        p.id === postId ? { ...p, reactions: nextReactions } : p
+      );
       setPosts((prev) =>
         prev.map((p) => (p.id === postId ? { ...p, reactions: nextReactions } : p))
       );
@@ -2550,21 +2573,40 @@ export default function App() {
         text
       };
 
+      // Cập nhật lạc quan cả trên state hiện tại và các bài cũ đã tải phân trang
+      olderPostsRef.current = olderPostsRef.current.map((p) =>
+        p.id === postId
+          ? { ...p, comments: [...(p.comments || []), newComment] }
+          : p
+      );
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? { ...p, comments: [...(p.comments || []), newComment] }
+            : p
+        )
+      );
+
       if (isFirebaseConfigured) {
         try {
           await addCommentToFirestore(postId, newComment);
         } catch (err) {
           console.error('[Firestore] addComment:', err);
+          olderPostsRef.current = olderPostsRef.current.map((p) =>
+            p.id === postId
+              ? { ...p, comments: (p.comments || []).filter((c) => c.id !== newComment.id) }
+              : p
+          );
+          setPosts((prev) =>
+            prev.map((p) =>
+              p.id === postId
+                ? { ...p, comments: (p.comments || []).filter((c) => c.id !== newComment.id) }
+                : p
+            )
+          );
+          showToast('Không thể gửi bình luận lúc này. Vui lòng thử lại.');
           return;
         }
-      } else {
-        setPosts((prev) =>
-          prev.map((p) =>
-            p.id === postId
-              ? { ...p, comments: [...(p.comments || []), newComment] }
-              : p
-          )
-        );
       }
 
       if (targetPost && targetPost.authorId && targetPost.authorId !== currentUser.id) {
@@ -3055,6 +3097,9 @@ export default function App() {
         return false;
       }
       const mergedDoc = { ...existing, ...updatedDoc };
+      olderVaultFilesRef.current = olderVaultFilesRef.current.map((f) =>
+        f.id === mergedDoc.id ? mergedDoc : f
+      );
       setVaultFiles((prev) => prev.map((f) => (f.id === mergedDoc.id ? mergedDoc : f)));
       const ok = await saveVaultFileToFirestore(mergedDoc);
       showToast(ok ? `✓ Đã cập nhật tài liệu "${mergedDoc.name}"!` : `✓ Đã lưu chỉnh sửa "${mergedDoc.name}" trên thiết bị.`);
@@ -3069,6 +3114,7 @@ export default function App() {
       const target = vaultFiles.find((f) => f.id === fileId);
       if (!target) return;
       if (!isAnyAdminRole(currentUser.systemRole) && target.uploaderId !== currentUser.id) return;
+      olderVaultFilesRef.current = olderVaultFilesRef.current.filter((f) => f.id !== fileId);
       setVaultFiles((prev) => prev.filter((f) => f.id !== fileId));
       await deleteVaultFileFromFirestore(fileId);
       showToast('Đã xóa tài liệu khỏi Kho tài liệu.');
@@ -3096,6 +3142,9 @@ export default function App() {
         sharedToWelfareAt: Date.now(),
         sharedToWelfareBy: currentUser.name
       };
+      olderVaultFilesRef.current = olderVaultFilesRef.current.map((f) =>
+        f.id === fileId ? updatedDoc : f
+      );
       setVaultFiles((prev) => prev.map((f) => (f.id === fileId ? updatedDoc : f)));
       await saveVaultFileToFirestore(updatedDoc);
       showToast(`📒 Đã chia sẻ "${target.name}" vào mục Tài liệu học tập của tab Phúc lợi!`);
@@ -3475,6 +3524,9 @@ export default function App() {
     };
 
     const blockCopyCut = (e) => {
+      if (e.target && e.target.dataset && e.target.dataset.allowSystemCopy === 'true') {
+        return;
+      }
       e.preventDefault();
     };
 
@@ -3574,6 +3626,7 @@ export default function App() {
 
   return (
     <div className={`min-h-dvh pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
+      <UiDomTranslator lang={lang} />
       <PullToRefresh />
       <SnowfallPresencePulse />
       <InAppBrowserBanner t={t} />
@@ -3600,7 +3653,7 @@ export default function App() {
                 key={alert.id}
                 className={`nt-toast-in-br pointer-events-auto rounded-2xl shadow-2xl border p-3 flex items-start gap-2.5 transition ${
                   isChat
-                    ? 'bg-emerald-700 text-white border-emerald-500'
+                    ? 'bg-emerald-100 text-emerald-950 border-emerald-300'
                     : alert.isAdminBroadcast
                       ? 'bg-rose-700 text-white border-rose-500'
                       : 'bg-slate-900 text-white border-slate-700'
@@ -3637,7 +3690,11 @@ export default function App() {
                   type="button"
                   onClick={() => dismissLiveAlert(alert.id)}
                   aria-label={t.common.close}
-                  className="p-0.5 rounded-lg hover:bg-white/15 text-white/80 shrink-0"
+                  className={`p-0.5 rounded-lg shrink-0 transition ${
+                    isChat
+                      ? 'hover:bg-emerald-200/80 text-emerald-900'
+                      : 'hover:bg-white/15 text-white/80'
+                  }`}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

@@ -180,6 +180,7 @@ export async function copyTextSafely(text) {
   try {
     const textarea = document.createElement('textarea');
     textarea.value = text;
+    textarea.dataset.allowSystemCopy = 'true';
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
     textarea.style.top = '-9999px';
