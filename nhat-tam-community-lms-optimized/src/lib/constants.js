@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.35';
+export const APP_VERSION = 'Ver.sw01.37';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Ra mắt Bảng Tin Lớp Học sinh động, xác nhận an toàn toàn diện & Xoá/Thu hồi tin nhắn 48h linh hoạt!',
+  headline: 'Đồng bộ thời gian thực 100% Mục Điểm danh & Bảng Tin Lớp Học trên toàn hệ thống!',
   highlights: [
     {
-      icon: '📣',
-      title: 'Bảng Tin Lớp Học bắt mắt & Mục Điểm danh ở dòng đầu',
-      desc: 'Tập hợp Điểm danh Google Form và Thông báo các lớp học trong giao diện mới dễ nhìn, dễ thao tác.'
+      icon: '📋',
+      title: 'Khắc phục triệt để đồng bộ Điểm danh & Bảng Tin Lớp Học',
+      desc: 'Mọi link Google Form điểm danh và bản tin lớp học đồng bộ tức thì tới toàn bộ thiết bị Web, iOS & Android.'
     },
     {
       icon: '💬',
-      title: 'Thu hồi trong 48h & Chỉ xoá với tôi không để lại dấu vết',
-      desc: 'Mọi user có thể xoá tin nhắn có xác nhận (2 tuỳ chọn Thu hồi với mọi người hoặc Chỉ xoá với tôi trong 48h).'
+      title: 'Ổn định bộ lọc xoá & thu hồi tin nhắn 48h',
+      desc: 'Tin nhắn đã xoá không còn nháy lại khi tải lại trang và chuẩn hóa mốc thời gian 48h tức thì.'
+    },
+    {
+      icon: '✨',
+      title: 'Tinh gọn thông tin phiên bản & thông điệp cộng đồng',
+      desc: 'Gỡ bỏ các dòng thông số kỹ thuật thừa và làm nổi bật thông điệp Giảng dạy và Học tập hoàn toàn miễn phí.'
     },
     {
       icon: '🛡️',
-      title: 'Xác nhận an toàn trong Quản lý lớp, Lớp học & Kho tài liệu',
-      desc: 'Bổ sung đầy đủ hộp thoại xác nhận cho thao tác xoá lớp, chỉnh sửa lớp/điểm danh và mọi thao tác Kho tài liệu.'
-    },
-    {
-      icon: '⚡',
-      title: 'Đồng bộ thời gian thực mượt mà',
-      desc: 'Cập nhật tức thì bản tin lớp, điểm danh và trạng thái tin nhắn trên Web, iOS & Android.'
+      title: 'Cảnh báo kết nối rõ ràng khi lưu dữ liệu',
+      desc: 'Kiểm tra kết quả đồng bộ đám mây trực tiếp để Ban quản trị luôn nắm chắc trạng thái lưu.'
     }
   ]
 };

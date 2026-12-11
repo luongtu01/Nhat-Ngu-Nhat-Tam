@@ -888,8 +888,9 @@ export async function deleteClassFromFirestore(classId) {
   }
 }
 
-export const ATTENDANCE_FORMS_DOC_ID = '__nt_attendance_forms_v1__';
-export const CLASS_BULLETINS_DOC_ID = '__nt_class_bulletins_v1__';
+// Lưu ý: Firestore cấm Document ID khớp mẫu __.*__, nên sử dụng ID hợp lệ không có dấu gạch dưới kép đầu/cuối
+export const ATTENDANCE_FORMS_DOC_ID = 'nt_config_attendance_forms_v1';
+export const CLASS_BULLETINS_DOC_ID = 'nt_config_class_bulletins_v1';
 
 export async function saveAttendanceFormsToFirestore(formsList) {
   if (!isFirebaseConfigured || !db) return false;
@@ -918,6 +919,22 @@ export async function saveAttendanceFormsToFirestore(formsList) {
     console.error('[Sync] saveAttendanceFormsToFirestore:', err);
     return false;
   }
+}
+
+export function subscribeAttendanceFormsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  return onSnapshot(
+    doc(db, getEnvCollection('classes'), ATTENDANCE_FORMS_DOC_ID),
+    (snap) => {
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        callback(Array.isArray(data.forms) ? data.forms : [], { exists: true });
+      } else {
+        callback([], { exists: false });
+      }
+    },
+    (err) => console.error('[Sync] subscribeAttendanceForms:', err)
+  );
 }
 
 export async function saveClassBulletinsToFirestore(bulletinsList) {
@@ -950,6 +967,22 @@ export async function saveClassBulletinsToFirestore(bulletinsList) {
     console.error('[Sync] saveClassBulletinsToFirestore:', err);
     return false;
   }
+}
+
+export function subscribeClassBulletinsFromFirestore(callback) {
+  if (!isFirebaseConfigured || !db) return () => {};
+  return onSnapshot(
+    doc(db, getEnvCollection('classes'), CLASS_BULLETINS_DOC_ID),
+    (snap) => {
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        callback(Array.isArray(data.items) ? data.items : [], { exists: true });
+      } else {
+        callback([], { exists: false });
+      }
+    },
+    (err) => console.error('[Sync] subscribeClassBulletins:', err)
+  );
 }
 
 export function subscribeClassesFromFirestore(

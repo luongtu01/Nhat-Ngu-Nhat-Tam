@@ -5,12 +5,26 @@ import {
   Smartphone, Users, Video, GraduationCap, Sparkles, Rocket
 } from 'lucide-react';
 import { APP_RELEASE_NOTES, APP_VERSION, formatAppVersion, isAnyAdminRole } from '../lib/constants';
-import { activeFirebaseProjectId, firebaseIsolationWarning } from '../lib/firebase';
+import { firebaseIsolationWarning } from '../lib/firebase';
 import { APP_THEMES, FONT_SIZE_OPTIONS, getThemeById } from '../lib/themes';
 import {
   getOsNotificationSupport, isIosDevice, requestOsNotificationPermission,
   showOsScreenNotification
 } from '../lib/deviceNotifications';
+
+function renderHighlightedFreeNotice(text) {
+  const str = String(text || '');
+  const parts = str.split(/(Giảng dạy|Học tập)/g);
+  return parts.map((part, idx) =>
+    part === 'Giảng dạy' || part === 'Học tập' ? (
+      <strong key={idx} className="font-extrabold">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
 
 export function SettingsModal({
   t,
@@ -274,7 +288,7 @@ export function SettingsModal({
                           #{t.feed.tags.qa}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600">{t.freeNoticeBody}</p>
+                      <p className="text-[11px] text-slate-600">{renderHighlightedFreeNotice(t.freeNoticeBody)}</p>
                       <div className="flex justify-end">
                         <span className={`text-[11px] font-bold px-3 py-1 rounded-lg ${previewTheme.primaryBtnClass}`}>
                           {t.feed.postBtn}
@@ -752,13 +766,10 @@ export function SettingsModal({
                   </div>
                 </div>
 
-                {/* Thông tin kỹ thuật gọn nhẹ */}
+                {/* Thông tin phiên bản */}
                 <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                   <span>
-                    Phiên bản đang chạy: <strong className="text-slate-900">{formatAppVersion(APP_VERSION)}</strong>
-                  </span>
-                  <span className="font-mono">
-                    Máy chủ: <strong>{typeof window !== 'undefined' ? window.location.hostname : '-'}</strong> • DB: <strong>{activeFirebaseProjectId}</strong>
+                    Phiên bản: <strong className="text-slate-900">{formatAppVersion(APP_VERSION)}</strong>
                   </span>
                 </div>
 

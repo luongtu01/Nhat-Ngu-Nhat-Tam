@@ -27,6 +27,20 @@ function FacebookIcon({ className = 'w-6 h-6' }) {
   );
 }
 
+function renderHighlightedFreeNotice(text) {
+  const str = String(text || '');
+  const parts = str.split(/(Giảng dạy|Học tập)/g);
+  return parts.map((part, idx) =>
+    part === 'Giảng dạy' || part === 'Học tập' ? (
+      <strong key={idx} className="font-extrabold">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
 export function AuthModal({
   t,
   lang,
@@ -391,7 +405,7 @@ export function AuthModal({
           <>
             <div className="mx-4 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 flex items-start gap-2 leading-relaxed">
               <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <p>{a.freeBanner}</p>
+              <p>{renderHighlightedFreeNotice(a.freeBanner)}</p>
             </div>
 
             <div className="flex border-b border-slate-200 text-xs font-bold mt-3">

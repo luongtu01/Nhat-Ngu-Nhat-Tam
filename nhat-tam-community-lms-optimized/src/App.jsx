@@ -101,7 +101,9 @@ import {
   saveClassToFirestore,
   deleteClassFromFirestore,
   saveAttendanceFormsToFirestore,
+  subscribeAttendanceFormsFromFirestore,
   saveClassBulletinsToFirestore,
+  subscribeClassBulletinsFromFirestore,
   subscribeClassesFromFirestore,
   saveReportToFirestore,
   subscribeUserReportsFromFirestore
@@ -272,6 +274,8 @@ export default function App() {
   const [classBulletins, setClassBulletins] = useState(() =>
     loadLocalState('nt_class_bulletins_v35', [])
   );
+  const classBulletinsRef = useRef(classBulletins);
+  classBulletinsRef.current = classBulletins;
   const [posts, setPosts] = useState(() =>
     isFirebaseConfigured ? [] : loadLocalState('nt_posts_v8', INITIAL_POSTS)
   );
@@ -303,9 +307,27 @@ export default function App() {
   const [friendRequests, setFriendRequests] = useState(() =>
     loadLocalState('nt_friends_v8', INITIAL_FRIEND_REQUESTS)
   );
-  const [chatMessages, setChatMessages] = useState(() =>
-    loadLocalState('nt_chats_v8', INITIAL_CHAT_MESSAGES)
-  );
+  const [chatMessages, setChatMessages] = useState(() => {
+    const uid = loadAuthSession() || 'guest';
+    const hiddenSet = new Set(
+      Array.isArray(loadLocalState(`nt_hidden_chats_v35_${uid}`, []))
+        ? loadLocalState(`nt_hidden_chats_v35_${uid}`, [])
+        : []
+    );
+    const recalledSet = new Set(
+      Array.isArray(loadLocalState('nt_recalled_chats_v29', []))
+        ? loadLocalState('nt_recalled_chats_v29', [])
+        : []
+    );
+    return loadLocalState('nt_chats_v8', INITIAL_CHAT_MESSAGES).filter(
+      (m) =>
+        m?.id &&
+        m.recalled !== true &&
+        !recalledSet.has(m.id) &&
+        !hiddenSet.has(m.id) &&
+        !(Array.isArray(m.deletedForUserIds) && m.deletedForUserIds.includes(uid))
+    );
+  });
   const [chatReadMap, setChatReadMap] = useState(() => {
     const uid = loadAuthSession();
     return loadLocalState(`nt_chat_read_v14_${uid || 'guest'}`, {});
@@ -1034,6 +1056,9 @@ export default function App() {
   useEffect(() => {
     if (!isFirebaseConfigured || !needClassesSync) return undefined;
     let didCheckInitialClassSeed = false;
+    let didAttemptAttMigration = false;
+    let didAttemptBulMigration = false;
+
     const unsubClasses = subscribeClassesFromFirestore((cloudClasses) => {
       if (!didCheckInitialClassSeed) {
         didCheckInitialClassSeed = true;
@@ -1062,12 +1087,45 @@ export default function App() {
         String(b.id || '').localeCompare(String(a.id || ''))
       );
       setClasses(mergedList);
-    }, (cloudForms) => {
-      setAttendanceForms(Array.isArray(cloudForms) ? cloudForms : []);
-    }, (cloudBulletins) => {
-      setClassBulletins(Array.isArray(cloudBulletins) ? cloudBulletins : []);
     });
-    return () => unsubClasses();
+
+    // Đồng bộ trực tiếp thời gian thực tài liệu Điểm danh (Google Form) trên toàn hệ thống
+    const unsubAttendanceForms = subscribeAttendanceFormsFromFirestore((cloudForms, meta = {}) => {
+      if (meta.exists) {
+        setAttendanceForms(Array.isArray(cloudForms) ? cloudForms : []);
+      } else if (!didAttemptAttMigration) {
+        didAttemptAttMigration = true;
+        const me = latestContextRef.current.currentUser;
+        const localForms = Array.isArray(attendanceFormsRef.current) ? attendanceFormsRef.current : [];
+        if (me && isSuperOrDeputy(getEffectiveSystemRole(me)) && localForms.length > 0) {
+          saveAttendanceFormsToFirestore(localForms);
+        } else {
+          setAttendanceForms([]);
+        }
+      }
+    });
+
+    // Đồng bộ trực tiếp thời gian thực Bảng Tin Lớp Học trên toàn hệ thống
+    const unsubClassBulletins = subscribeClassBulletinsFromFirestore((cloudBulletins, meta = {}) => {
+      if (meta.exists) {
+        setClassBulletins(Array.isArray(cloudBulletins) ? cloudBulletins : []);
+      } else if (!didAttemptBulMigration) {
+        didAttemptBulMigration = true;
+        const me = latestContextRef.current.currentUser;
+        const localBulletins = Array.isArray(classBulletinsRef.current) ? classBulletinsRef.current : [];
+        if (me && isSuperOrDeputy(getEffectiveSystemRole(me)) && localBulletins.length > 0) {
+          saveClassBulletinsToFirestore(localBulletins);
+        } else {
+          setClassBulletins([]);
+        }
+      }
+    });
+
+    return () => {
+      unsubClasses();
+      unsubAttendanceForms();
+      unsubClassBulletins();
+    };
   }, [needClassesSync]);
 
   const needGroupsSync = Boolean(currentUserId) && activeTab === 'groups';
@@ -2128,13 +2186,15 @@ export default function App() {
   const handleSendChatMessage = useCallback(
     (toUserId, text) => {
       if (!currentUser || !acceptedFriendIds.has(toUserId)) return;
+      const nowMs = Date.now();
       const msg = {
-        id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        id: 'chat_' + nowMs + '_' + Math.random().toString(36).slice(2, 5),
         fromId: currentUser.id,
         toId: toUserId,
         text,
         readByReceiver: false,
-        createdAt: new Date().toISOString()
+        ts: nowMs,
+        createdAt: new Date(nowMs).toISOString()
       };
       seenChatIdsRef.current.add(msg.id);
       setChatMessages((prev) => [...prev, msg]);
@@ -2316,12 +2376,14 @@ export default function App() {
       if (!currentUser) return;
       const targetGroup = groups.find((g) => g.id === groupId);
       if (!targetGroup || !(targetGroup.memberIds || []).includes(currentUser.id)) return;
+      const nowMs = Date.now();
       const msg = {
-        id: 'gmsg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        id: 'gmsg_' + nowMs + '_' + Math.random().toString(36).slice(2, 5),
         senderId: currentUser.id,
         senderName: currentUser.name,
         text,
-        createdAt: new Date().toISOString()
+        ts: nowMs,
+        createdAt: new Date(nowMs).toISOString()
       };
       setGroups((prev) =>
         prev.map((g) =>
@@ -2907,7 +2969,11 @@ export default function App() {
       if (!isSuperOrDeputy(effectiveRole)) return false;
       const safeList = Array.isArray(nextForms) ? nextForms : [];
       setAttendanceForms(safeList);
-      await saveAttendanceFormsToFirestore(safeList);
+      if (isFirebaseConfigured) {
+        const ok = await saveAttendanceFormsToFirestore(safeList);
+        showToast(ok ? toastText : 'Đã lưu tạm trên máy (chưa đồng bộ được lên đám mây — hãy kiểm tra mạng).');
+        return ok;
+      }
       showToast(toastText);
       return true;
     },
@@ -2921,7 +2987,11 @@ export default function App() {
       if (!isSuperOrDeputy(effectiveRole)) return false;
       const safeList = Array.isArray(nextBulletins) ? nextBulletins : [];
       setClassBulletins(safeList);
-      await saveClassBulletinsToFirestore(safeList);
+      if (isFirebaseConfigured) {
+        const ok = await saveClassBulletinsToFirestore(safeList);
+        showToast(ok ? toastText : 'Đã lưu tạm trên máy (chưa đồng bộ được lên đám mây — hãy kiểm tra mạng).');
+        return ok;
+      }
       showToast(toastText);
       return true;
     },

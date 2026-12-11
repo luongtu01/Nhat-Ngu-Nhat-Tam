@@ -10,7 +10,7 @@ export const TRANSLATIONS = {
     orgFullName: 'Thiện Nguyện Nhật Ngữ Nhất Tâm',
     slogan: 'Chia sẻ yêu thương - nâng tầm tri thức',
     freeNoticeTitle: 'Hoàn toàn miễn phí',
-    freeNoticeBody: 'Mọi hoạt động dạy học và học tập trên Nhật Ngữ Nhất Tâm đều hoàn toàn miễn phí và phi lợi nhuận vì cộng đồng.',
+    freeNoticeBody: 'Tất cả hoạt động Giảng dạy và Học tập trên Nhật Ngữ Nhất Tâm đều hoàn toàn miễn phí và phi lợi nhuận vì cộng đồng.',
     tabs: {
       about: 'Giới thiệu Nhất Tâm',
       aboutShort: 'Giới thiệu',
@@ -58,7 +58,7 @@ export const TRANSLATIONS = {
     auth: {
       loginTab: 'Đăng nhập',
       registerTab: 'Tạo tài khoản mới',
-      freeBanner: 'Các hoạt động dạy học và học tập trên Nhất Tâm đều hoàn toàn miễn phí và phi lợi nhuận vì cộng đồng.',
+      freeBanner: 'Tất cả hoạt động Giảng dạy và Học tập trên Nhật Ngữ Nhất Tâm đều hoàn toàn miễn phí và phi lợi nhuận vì cộng đồng.',
       idLabel: 'ID',
       idPlaceholder: 'Nhập ID của bạn (VD: ngoclam01)',
       passwordLabel: 'Mật khẩu',

@@ -411,6 +411,20 @@ const PostCard = memo(function PostCard({
 
 const CREATE_NEW_TOPIC_VALUE = '__CREATE_NEW_TOPIC__';
 
+function renderHighlightedFreeNotice(text) {
+  const str = String(text || '');
+  const parts = str.split(/(Giảng dạy|Học tập)/g);
+  return parts.map((part, idx) =>
+    part === 'Giảng dạy' || part === 'Học tập' ? (
+      <strong key={idx} className="font-extrabold">
+        {part}
+      </strong>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
+}
+
 export const FeedTab = memo(function FeedTab({
   t,
   activeTheme,
@@ -674,7 +688,7 @@ export const FeedTab = memo(function FeedTab({
         </div>
 
         <p className="rounded-xl bg-white/12 border border-white/20 p-3 text-xs leading-relaxed text-white/95">
-          {t.freeNoticeBody}
+          {renderHighlightedFreeNotice(t.freeNoticeBody)}
         </p>
       </section>
 
