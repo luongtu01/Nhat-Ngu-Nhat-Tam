@@ -502,6 +502,20 @@ export async function recallChatMessageInFirestore(msgId) {
   }
 }
 
+// Chỉ xoá tin nhắn ở phía tài khoản hiện tại (người kia vẫn thấy bình thường)
+export async function hideChatMessageForUserInFirestore(msgId, userId) {
+  if (!isFirebaseConfigured || !db || !msgId || !userId) return false;
+  try {
+    await updateDoc(doc(db, getEnvCollection('chats'), String(msgId)), {
+      deletedForUserIds: arrayUnion(String(userId))
+    });
+    return true;
+  } catch (err) {
+    console.warn('[Sync] hideChatMessageForUserInFirestore:', err?.code || err?.message);
+    return false;
+  }
+}
+
 export function subscribeUserChatMessagesFromFirestore(userId, callback) {
   if (!isFirebaseConfigured || !db || !userId) return () => {};
   const collRef = collection(db, getEnvCollection('chats'));
@@ -530,7 +544,7 @@ export function subscribeUserChatMessagesFromFirestore(userId, callback) {
     query(collRef, where('fromId', '==', userId), limit(150)),
     (snap) => {
       sentReady = true;
-      sentMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
+      sentMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true && !(Array.isArray(m.deletedForUserIds) && m.deletedForUserIds.includes(userId)));
       emitMerged();
     },
     (err) => {
@@ -543,7 +557,7 @@ export function subscribeUserChatMessagesFromFirestore(userId, callback) {
     query(collRef, where('toId', '==', userId), limit(150)),
     (snap) => {
       recvReady = true;
-      recvMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true);
+      recvMsgs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.recalled !== true && !(Array.isArray(m.deletedForUserIds) && m.deletedForUserIds.includes(userId)));
       emitMerged();
     },
     (err) => {
@@ -875,6 +889,7 @@ export async function deleteClassFromFirestore(classId) {
 }
 
 export const ATTENDANCE_FORMS_DOC_ID = '__nt_attendance_forms_v1__';
+export const CLASS_BULLETINS_DOC_ID = '__nt_class_bulletins_v1__';
 
 export async function saveAttendanceFormsToFirestore(formsList) {
   if (!isFirebaseConfigured || !db) return false;
@@ -905,7 +920,43 @@ export async function saveAttendanceFormsToFirestore(formsList) {
   }
 }
 
-export function subscribeClassesFromFirestore(callback, onAttendanceFormsCallback = null) {
+export async function saveClassBulletinsToFirestore(bulletinsList) {
+  if (!isFirebaseConfigured || !db) return false;
+  try {
+    const cleanItems = (Array.isArray(bulletinsList) ? bulletinsList : []).map((b) => ({
+      id: String(b.id || ''),
+      title: String(b.title || '').trim(),
+      content: String(b.content || '').trim(),
+      tag: String(b.tag || 'Thông báo chung').trim(),
+      linkUrl: String(b.linkUrl || '').trim(),
+      pinned: Boolean(b.pinned),
+      authorName: String(b.authorName || 'Ban quản trị'),
+      createdAt: String(b.createdAt || new Date().toISOString()),
+      updatedAtMs: typeof b.updatedAtMs === 'number' ? b.updatedAtMs : Date.now()
+    })).filter((b) => b.id && b.title);
+
+    await setDoc(
+      doc(db, getEnvCollection('classes'), CLASS_BULLETINS_DOC_ID),
+      {
+        id: CLASS_BULLETINS_DOC_ID,
+        recordType: 'class_bulletins_config',
+        items: cleanItems,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.error('[Sync] saveClassBulletinsToFirestore:', err);
+    return false;
+  }
+}
+
+export function subscribeClassesFromFirestore(
+  callback,
+  onAttendanceFormsCallback = null,
+  onClassBulletinsCallback = null
+) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(collection(db, getEnvCollection('classes')), limit(200));
   return onSnapshot(
@@ -913,10 +964,13 @@ export function subscribeClassesFromFirestore(callback, onAttendanceFormsCallbac
     (snap) => {
       const classList = [];
       let foundAttendanceForms = null;
+      let foundClassBulletins = null;
       snap.docs.forEach((d) => {
         const data = d.data() || {};
         if (d.id === ATTENDANCE_FORMS_DOC_ID || data.recordType === 'attendance_forms_config') {
           foundAttendanceForms = Array.isArray(data.forms) ? data.forms : [];
+        } else if (d.id === CLASS_BULLETINS_DOC_ID || data.recordType === 'class_bulletins_config') {
+          foundClassBulletins = Array.isArray(data.items) ? data.items : [];
         } else {
           classList.push({ id: d.id, ...data });
         }
@@ -924,6 +978,9 @@ export function subscribeClassesFromFirestore(callback, onAttendanceFormsCallbac
       callback(classList);
       if (typeof onAttendanceFormsCallback === 'function' && foundAttendanceForms !== null) {
         onAttendanceFormsCallback(foundAttendanceForms);
+      }
+      if (typeof onClassBulletinsCallback === 'function' && foundClassBulletins !== null) {
+        onClassBulletinsCallback(foundClassBulletins);
       }
     },
     (err) => console.error('[Sync] subscribeClasses:', err)

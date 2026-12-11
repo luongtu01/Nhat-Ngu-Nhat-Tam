@@ -106,7 +106,7 @@ export function AdminTab({
   const [activeClassCategory, setActiveClassCategory] = useState('N5');
   const [showNewClass, setShowNewClass] = useState(false);
   const [classMemberSearch, setClassMemberSearch] = useState({});
-  const [confirmDeleteClassId, setConfirmDeleteClassId] = useState(null);
+  const [pendingDeleteClass, setPendingDeleteClass] = useState(null);
   const [classForm, setClassForm] = useState({
     category: 'N5',
     code: '',
@@ -2200,37 +2200,15 @@ export function AdminTab({
                     </div>
 
                     {canManageAccounts && onDeleteClass && (
-                      confirmDeleteClassId === cls.id ? (
-                        <div className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onDeleteClass(cls.id);
-                              setConfirmDeleteClassId(null);
-                            }}
-                            className="font-bold text-rose-700"
-                          >
-                            Xóa lớp
-                          </button>
-                          <span className="text-slate-300">|</span>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteClassId(null)}
-                            className="text-slate-500"
-                          >
-                            Hủy
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteClassId(cls.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                          title="Xóa lớp học"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteClass(cls)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition shrink-0"
+                        title="Xoá lớp học"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Xoá lớp</span>
+                      </button>
                     )}
                   </div>
 
@@ -2972,6 +2950,76 @@ export function AdminTab({
                 className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${pendingClassMemberAction.btnClass}`}
               >
                 {pendingClassMemberAction.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận xoá lớp học trong Quản lý lớp học */}
+      {pendingDeleteClass && onDeleteClass && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận xoá lớp học"
+          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận xoá lớp học
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng kiểm tra kỹ trước khi xoá lớp khỏi hệ thống
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteClass(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <p className="font-extrabold text-slate-900">
+                {pendingDeleteClass.code} — {pendingDeleteClass.title}
+              </p>
+              <p className="text-xs text-slate-600">
+                {pendingDeleteClass.schedule} •{' '}
+                <strong>{(pendingDeleteClass.teacherIds || []).length} GV</strong> •{' '}
+                <strong>{(pendingDeleteClass.studentIds || []).length} HV</strong>
+              </p>
+              <p className="text-xs text-rose-800 font-semibold pt-1">
+                Bạn có chắc chắn muốn xoá lớp học này vĩnh viễn khỏi hệ thống không? Thao tác này không thể hoàn tác.
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteClass(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const cid = pendingDeleteClass.id;
+                  setPendingDeleteClass(null);
+                  onDeleteClass(cid);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận xoá lớp
               </button>
             </div>
           </div>

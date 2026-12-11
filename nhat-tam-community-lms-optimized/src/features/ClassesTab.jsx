@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Video, Clock, Lock, Users, Calendar, Edit3, X, Check,
-  ShieldAlert, GraduationCap, Search, Sparkles, ClipboardCheck, ExternalLink, Plus, Trash2
+  ShieldAlert, GraduationCap, Search, Sparkles, ClipboardCheck, ExternalLink, Plus, Trash2, ArrowLeft, ChevronRight, Megaphone
 } from 'lucide-react';
 import {
   CLASS_CATEGORIES,
@@ -25,6 +25,8 @@ export function ClassesTab({
   classes,
   attendanceForms = [],
   onSaveAttendanceForms,
+  classBulletins = [],
+  onSaveClassBulletins,
   users,
   currentUser,
   focusTarget = null,
@@ -59,13 +61,33 @@ export function ClassesTab({
     teamsUrl: '',
     note: ''
   });
+  const [pendingOpenEditClass, setPendingOpenEditClass] = useState(null);
   const [pendingConfirmEditClass, setPendingConfirmEditClass] = useState(null);
 
-  // Quản lý mục "Điểm danh" (Link Google Form — hiển thị dưới "Lịch Lớp Học Trực Tuyến", trên "Lớp tiếng Nhật")
+  // Chuyển đổi giữa giao diện danh sách Lớp học và giao diện "Bảng Tin Lớp Học"
+  const [classesViewMode, setClassesViewMode] = useState('classes'); // 'classes' | 'bulletin'
+
+  // Quản lý mục "Điểm danh" (nằm ở dòng đầu tiên trong "Bảng Tin Lớp Học")
   const [showAttendanceFormEditor, setShowAttendanceFormEditor] = useState(false);
   const [editingAttendanceId, setEditingAttendanceId] = useState(null);
   const [attendanceDraft, setAttendanceDraft] = useState({ title: '', url: '', note: '' });
+  const [pendingOpenEditAttendance, setPendingOpenEditAttendance] = useState(null);
+  const [pendingConfirmSaveAttendance, setPendingConfirmSaveAttendance] = useState(null);
   const [pendingDeleteAttendance, setPendingDeleteAttendance] = useState(null);
+  const [pendingOpenAttendanceLink, setPendingOpenAttendanceLink] = useState(null);
+
+  // Quản lý Bản tin các lớp học trong "Bảng Tin Lớp Học"
+  const [showBulletinEditor, setShowBulletinEditor] = useState(false);
+  const [editingBulletinId, setEditingBulletinId] = useState(null);
+  const [bulletinDraft, setBulletinDraft] = useState({
+    title: '',
+    tag: 'Thông báo lớp học',
+    content: '',
+    linkUrl: '',
+    pinned: false
+  });
+  const [pendingConfirmSaveBulletin, setPendingConfirmSaveBulletin] = useState(null);
+  const [pendingDeleteBulletin, setPendingDeleteBulletin] = useState(null);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -75,6 +97,7 @@ export function ClassesTab({
   // Tự động mở đúng thư mục & cuộn tới lớp học gốc khi bấm vào thông báo yêu cầu/duyệt quyền phòng học
   useEffect(() => {
     if (!focusTarget?.nonce) return undefined;
+    setClassesViewMode('classes');
     setClassSearch('');
 
     let targetCls = focusTarget.classId
@@ -333,6 +356,13 @@ export function ClassesTab({
   };
 
   const safeAttendanceForms = Array.isArray(attendanceForms) ? attendanceForms : [];
+  const safeClassBulletins = useMemo(() => {
+    const arr = Array.isArray(classBulletins) ? [...classBulletins] : [];
+    return arr.sort((a, b) => {
+      if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+      return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
+    });
+  }, [classBulletins]);
 
   const handleOpenAddAttendanceForm = () => {
     setEditingAttendanceId(null);
@@ -351,7 +381,7 @@ export function ClassesTab({
     setShowAttendanceFormEditor(true);
   };
 
-  const handleSubmitAttendanceForm = async (e) => {
+  const handleSubmitAttendanceForm = (e) => {
     e.preventDefault();
     if (!canEditClasses || !onSaveAttendanceForms) return;
     const cleanTitle = attendanceDraft.title.trim();
@@ -359,19 +389,39 @@ export function ClassesTab({
     const cleanNote = attendanceDraft.note.trim();
     if (!cleanTitle || !cleanUrl) return;
 
-    if (editingAttendanceId) {
+    setPendingConfirmSaveAttendance({
+      isEdit: Boolean(editingAttendanceId),
+      id: editingAttendanceId || 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title: cleanTitle,
+      url: cleanUrl,
+      note: cleanNote
+    });
+  };
+
+  const handleConfirmSaveAttendance = async () => {
+    if (!pendingConfirmSaveAttendance || !onSaveAttendanceForms) return;
+    const payload = pendingConfirmSaveAttendance;
+    setPendingConfirmSaveAttendance(null);
+
+    if (payload.isEdit) {
       const nextList = safeAttendanceForms.map((item) =>
-        item.id === editingAttendanceId
-          ? { ...item, title: cleanTitle, url: cleanUrl, note: cleanNote, updatedAtMs: Date.now() }
+        item.id === payload.id
+          ? {
+              ...item,
+              title: payload.title,
+              url: payload.url,
+              note: payload.note,
+              updatedAtMs: Date.now()
+            }
           : item
       );
-      await onSaveAttendanceForms(nextList, '✓ Đã cập nhật link điểm danh!');
+      await onSaveAttendanceForms(nextList, '✓ Đã lưu chỉnh sửa link điểm danh!');
     } else {
       const newForm = {
-        id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        title: cleanTitle,
-        url: cleanUrl,
-        note: cleanNote,
+        id: payload.id,
+        title: payload.title,
+        url: payload.url,
+        note: payload.note,
         createdBy: currentUser?.name || 'Admin',
         updatedAtMs: Date.now()
       };
@@ -388,6 +438,90 @@ export function ClassesTab({
     const nextList = safeAttendanceForms.filter((f) => f.id !== pendingDeleteAttendance.id);
     setPendingDeleteAttendance(null);
     await onSaveAttendanceForms(nextList, '✓ Đã xoá link điểm danh.');
+  };
+
+  const handleOpenAddBulletin = () => {
+    setEditingBulletinId(null);
+    setBulletinDraft({ title: '', tag: 'Thông báo lớp học', content: '', linkUrl: '', pinned: false });
+    setShowBulletinEditor(true);
+  };
+
+  const handleOpenEditBulletin = (item) => {
+    if (!item) return;
+    setEditingBulletinId(item.id);
+    setBulletinDraft({
+      title: item.title || '',
+      tag: item.tag || 'Thông báo lớp học',
+      content: item.content || '',
+      linkUrl: item.linkUrl || '',
+      pinned: Boolean(item.pinned)
+    });
+    setShowBulletinEditor(true);
+  };
+
+  const handleSubmitBulletinForm = (e) => {
+    e.preventDefault();
+    if (!canEditClasses || !onSaveClassBulletins) return;
+    const cleanTitle = bulletinDraft.title.trim();
+    const cleanContent = bulletinDraft.content.trim();
+    if (!cleanTitle || !cleanContent) return;
+
+    setPendingConfirmSaveBulletin({
+      isEdit: Boolean(editingBulletinId),
+      id: editingBulletinId || 'bul_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title: cleanTitle,
+      tag: bulletinDraft.tag.trim() || 'Thông báo lớp học',
+      content: cleanContent,
+      linkUrl: bulletinDraft.linkUrl.trim(),
+      pinned: Boolean(bulletinDraft.pinned)
+    });
+  };
+
+  const handleConfirmSaveBulletin = async () => {
+    if (!pendingConfirmSaveBulletin || !onSaveClassBulletins) return;
+    const payload = pendingConfirmSaveBulletin;
+    setPendingConfirmSaveBulletin(null);
+
+    if (payload.isEdit) {
+      const nextList = safeClassBulletins.map((b) =>
+        b.id === payload.id
+          ? {
+              ...b,
+              title: payload.title,
+              tag: payload.tag,
+              content: payload.content,
+              linkUrl: payload.linkUrl,
+              pinned: payload.pinned,
+              updatedAtMs: Date.now()
+            }
+          : b
+      );
+      await onSaveClassBulletins(nextList, '✓ Đã cập nhật bản tin lớp học!');
+    } else {
+      const newItem = {
+        id: payload.id,
+        title: payload.title,
+        tag: payload.tag,
+        content: payload.content,
+        linkUrl: payload.linkUrl,
+        pinned: payload.pinned,
+        authorName: currentUser?.name || 'Ban quản trị',
+        createdAt: new Date().toISOString(),
+        updatedAtMs: Date.now()
+      };
+      await onSaveClassBulletins([newItem, ...safeClassBulletins], '✓ Đã đăng bản tin lên Bảng Tin Lớp Học!');
+    }
+
+    setShowBulletinEditor(false);
+    setEditingBulletinId(null);
+    setBulletinDraft({ title: '', tag: 'Thông báo lớp học', content: '', linkUrl: '', pinned: false });
+  };
+
+  const handleConfirmDeleteBulletin = async () => {
+    if (!pendingDeleteBulletin || !onSaveClassBulletins) return;
+    const nextList = safeClassBulletins.filter((b) => b.id !== pendingDeleteBulletin.id);
+    setPendingDeleteBulletin(null);
+    await onSaveClassBulletins(nextList, '✓ Đã xoá bản tin lớp học.');
   };
 
   const mainSections = [
@@ -420,6 +554,753 @@ export function ClassesTab({
     }
   ];
 
+  // =========================================================================
+  // GIAO DIỆN RIÊNG: BẢNG TIN LỚP HỌC (MỤC "ĐIỂM DANH" NẰM Ở DÒNG ĐẦU TIÊN)
+  // =========================================================================
+  const attendanceAndBulletinModals = (
+    <>
+      {/* Xác nhận mở Google Form Điểm danh cho tất cả User */}
+      {pendingOpenAttendanceLink && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận mở Điểm danh"
+          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-teal-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận mở phiếu Điểm danh
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Biểu mẫu Google Form sẽ mở trong tab mới
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingOpenAttendanceLink(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 space-y-1 text-xs sm:text-sm text-slate-700">
+              <p className="font-bold text-slate-900 break-words">{pendingOpenAttendanceLink.title}</p>
+              {pendingOpenAttendanceLink.note && (
+                <p className="text-xs text-slate-600">{pendingOpenAttendanceLink.note}</p>
+              )}
+              <p className="text-xs text-teal-900 pt-1">
+                Bạn có chắc chắn muốn mở biểu mẫu điểm danh này ngay bây giờ không?
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingOpenAttendanceLink(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const url = pendingOpenAttendanceLink.url;
+                  setPendingOpenAttendanceLink(null);
+                  if (url) {
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                  }
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                <span>Xác nhận điểm danh</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Xác nhận mở chỉnh sửa link Điểm danh (Chỉ Phó Super Admin & Super Admin) */}
+      {pendingOpenEditAttendance && canEditClasses && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận chỉnh sửa link Điểm danh"
+          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <Edit3 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận chỉnh sửa phiếu Điểm danh
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingOpenEditAttendance.title}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingOpenEditAttendance(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Bạn có chắc chắn muốn chỉnh sửa link Google Form <strong>“{pendingOpenEditAttendance.title}”</strong> không?
+            </p>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingOpenEditAttendance(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = pendingOpenEditAttendance;
+                  setPendingOpenEditAttendance(null);
+                  handleOpenEditAttendanceForm(target);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Mở chỉnh sửa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Xác nhận Lưu chỉnh sửa / Lưu mới link Điểm danh */}
+      {pendingConfirmSaveAttendance && canEditClasses && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận lưu link Điểm danh"
+          className="fixed inset-0 z-[106] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-teal-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                  <Check className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    {pendingConfirmSaveAttendance.isEdit
+                      ? 'Xác nhận lưu chỉnh sửa Điểm danh'
+                      : 'Xác nhận thêm link Điểm danh mới'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Kiểm tra lại thông tin trước khi lưu cho tất cả thành viên
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingConfirmSaveAttendance(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs text-slate-700">
+              <p className="font-bold text-slate-900 text-sm break-words">{pendingConfirmSaveAttendance.title}</p>
+              <p className="text-indigo-700 break-all">{pendingConfirmSaveAttendance.url}</p>
+              {pendingConfirmSaveAttendance.note && (
+                <p className="text-slate-600 pt-1">{pendingConfirmSaveAttendance.note}</p>
+              )}
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingConfirmSaveAttendance(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSaveAttendance}
+                className="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận lưu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận xoá link Google Form điểm danh */}
+      {pendingDeleteAttendance && canEditClasses && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[106] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Xác nhận xoá link điểm danh
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Biểu mẫu này sẽ được gỡ khỏi mục Điểm danh
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteAttendance(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+              Bạn có chắc chắn muốn xoá phiếu điểm danh <strong>{pendingDeleteAttendance.title}</strong> không?
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteAttendance(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteAttendance}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                Xác nhận xoá
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Xác nhận lưu bản tin lớp học */}
+      {pendingConfirmSaveBulletin && canEditClasses && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[106] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-indigo-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                {pendingConfirmSaveBulletin.isEdit ? 'Xác nhận lưu chỉnh sửa bản tin' : 'Xác nhận đăng bản tin lớp học'}
+              </h4>
+              <button
+                type="button"
+                onClick={() => setPendingConfirmSaveBulletin(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs text-slate-700">
+              <p className="font-bold text-slate-900 text-sm">{pendingConfirmSaveBulletin.title}</p>
+              <p className="whitespace-pre-line line-clamp-4">{pendingConfirmSaveBulletin.content}</p>
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingConfirmSaveBulletin(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSaveBulletin}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận lưu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Xác nhận xoá bản tin lớp học */}
+      {pendingDeleteBulletin && canEditClasses && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[106] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                Xác nhận xoá bản tin lớp học
+              </h4>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteBulletin(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm text-slate-700">
+              Bạn có chắc chắn muốn xoá bản tin <strong>“{pendingDeleteBulletin.title}”</strong> khỏi Bảng Tin Lớp Học không?
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteBulletin(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteBulletin}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận xoá
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  if (classesViewMode === 'bulletin') {
+    return (
+      <div className="space-y-5">
+        {/* Header Bảng Tin Lớp Học */}
+        <div className="bg-gradient-to-r from-indigo-900 via-blue-900 to-teal-900 text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setClassesViewMode('classes')}
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3.5 py-2 rounded-xl transition"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Quay lại Lớp học</span>
+            </button>
+
+            <span className="inline-flex items-center gap-1.5 text-xs bg-white/15 border border-white/20 px-3 py-1.5 rounded-xl font-bold">
+              <Clock className="w-3.5 h-3.5 text-amber-300" />
+              <span>{t.classes.jstNow}: {jst.dayLabelVi}, {jst.formattedTime}</span>
+            </span>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <Megaphone className="w-6 h-6 text-amber-300" />
+            </div>
+            <div>
+              <h2 className="font-extrabold text-lg sm:text-xl leading-snug">
+                Bảng Tin Lớp Học
+              </h2>
+              <p className="text-xs sm:text-sm text-sky-100 mt-0.5 leading-relaxed">
+                Tập trung đầy đủ biểu mẫu Điểm danh và các thông báo quan trọng dành cho tất cả các lớp học Nhất Tâm.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* DÒNG ĐẦU TIÊN: MỤC ĐIỂM DANH */}
+        <section className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-teal-50/95 via-sky-50/80 to-emerald-50/90 border border-teal-200 shadow-xs space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <ClipboardCheck className="w-6 h-6" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-extrabold text-base text-teal-950">
+                    Điểm danh
+                  </h3>
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200">
+                    Google Form
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-0.5 leading-snug">
+                  Nhấn vào nút Điểm danh bên dưới để mở biểu mẫu điểm danh tham gia buổi học
+                </p>
+              </div>
+            </div>
+
+            {canEditClasses && onSaveAttendanceForms && (
+              <button
+                type="button"
+                onClick={handleOpenAddAttendanceForm}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shadow-2xs transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm link Google Form</span>
+              </button>
+            )}
+          </div>
+
+          {canEditClasses && showAttendanceFormEditor && (
+            <form
+              onSubmit={handleSubmitAttendanceForm}
+              className="p-3.5 rounded-xl bg-white border border-teal-200 shadow-2xs space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-extrabold text-teal-950">
+                  {editingAttendanceId ? 'Chỉnh sửa link Google Form điểm danh' : 'Thêm link Google Form điểm danh mới'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAttendanceFormEditor(false);
+                    setEditingAttendanceId(null);
+                  }}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  maxLength={120}
+                  value={attendanceDraft.title}
+                  onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, title: e.target.value }))}
+                  placeholder="Tên phiếu điểm danh (VD: Điểm danh lớp tiếng Nhật Khóa 20) *"
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+                <input
+                  type="url"
+                  required
+                  value={attendanceDraft.url}
+                  onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, url: e.target.value }))}
+                  placeholder="Link Google Form (https://docs.google.com/forms/...) *"
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+                <input
+                  type="text"
+                  maxLength={180}
+                  value={attendanceDraft.note}
+                  onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, note: e.target.value }))}
+                  placeholder="Ghi chú ngắn (tùy chọn — VD: Điểm danh trong giờ học 21:00 ~ 22:30 JST)"
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAttendanceFormEditor(false);
+                    setEditingAttendanceId(null);
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                >
+                  {t.common.cancel}
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold inline-flex items-center gap-1 transition"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{editingAttendanceId ? 'Lưu chỉnh sửa' : 'Lưu link điểm danh'}</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {safeAttendanceForms.length === 0 ? (
+            <div className="rounded-xl bg-white/85 border border-dashed border-teal-200 px-4 py-4 text-xs text-slate-600">
+              Chưa có link Google Form điểm danh nào. {canEditClasses ? 'Nhấn "Thêm link Google Form" ở góc trên để tạo ngay.' : 'Admin sẽ cập nhật link điểm danh tại đây khi đến buổi học.'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {safeAttendanceForms.map((formItem) => (
+                <div
+                  key={formItem.id}
+                  className="rounded-2xl bg-white border border-teal-200 hover:border-teal-400 p-3.5 flex items-center justify-between gap-3 shadow-2xs transition"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p data-no-auto-translate="true" className="font-bold text-xs sm:text-sm text-slate-900 break-words leading-snug">
+                      {formItem.title}
+                    </p>
+                    {formItem.note && (
+                      <p data-no-auto-translate="true" className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-snug">
+                        {formItem.note}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPendingOpenAttendanceLink(formItem)}
+                      className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition whitespace-nowrap"
+                    >
+                      <span>Điểm danh</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+
+                    {canEditClasses && onSaveAttendanceForms && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setPendingOpenEditAttendance(formItem)}
+                          title="Chỉnh sửa link điểm danh"
+                          className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteAttendance(formItem)}
+                          title="Xoá link điểm danh"
+                          className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* DÒNG THỨ HAI: BẢN TIN & THÔNG BÁO CÁC LỚP HỌC */}
+        <section className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <Megaphone className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-sm sm:text-base text-slate-900">
+                  Thông báo &amp; Bản tin các lớp học ({safeClassBulletins.length})
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Lịch khai giảng, thông báo nghỉ lễ, học bù và lưu ý chung cho các lớp
+                </p>
+              </div>
+            </div>
+
+            {canEditClasses && onSaveClassBulletins && (
+              <button
+                type="button"
+                onClick={handleOpenAddBulletin}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Đăng bản tin lớp</span>
+              </button>
+            )}
+          </div>
+
+          {canEditClasses && showBulletinEditor && (
+            <form
+              onSubmit={handleSubmitBulletinForm}
+              className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-extrabold text-indigo-950">
+                  {editingBulletinId ? 'Chỉnh sửa bản tin lớp học' : 'Tạo bản tin lớp học mới'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowBulletinEditor(false);
+                    setEditingBulletinId(null);
+                  }}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  maxLength={140}
+                  value={bulletinDraft.title}
+                  onChange={(e) => setBulletinDraft((prev) => ({ ...prev, title: e.target.value }))}
+                  placeholder="Tiêu đề bản tin (VD: Lịch học bù lớp N3A tuần này) *"
+                  className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <input
+                  type="text"
+                  maxLength={50}
+                  value={bulletinDraft.tag}
+                  onChange={(e) => setBulletinDraft((prev) => ({ ...prev, tag: e.target.value }))}
+                  placeholder="Nhãn phân loại (VD: Lịch học, N3, 介護...)"
+                  className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <textarea
+                  rows={4}
+                  required
+                  value={bulletinDraft.content}
+                  onChange={(e) => setBulletinDraft((prev) => ({ ...prev, content: e.target.value }))}
+                  placeholder="Nhập nội dung thông báo chi tiết cho học viên và giáo viên..."
+                  className="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <input
+                  type="url"
+                  value={bulletinDraft.linkUrl}
+                  onChange={(e) => setBulletinDraft((prev) => ({ ...prev, linkUrl: e.target.value }))}
+                  placeholder="Đường dẫn đính kèm (tùy chọn — https://...)"
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={bulletinDraft.pinned}
+                    onChange={(e) => setBulletinDraft((prev) => ({ ...prev, pinned: e.target.checked }))}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  <span>📌 Ghim lên đầu Bảng Tin Lớp Học</span>
+                </label>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowBulletinEditor(false);
+                      setEditingBulletinId(null);
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold"
+                  >
+                    {t.common.cancel}
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{editingBulletinId ? 'Lưu chỉnh sửa' : 'Đăng bản tin'}</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
+
+          {safeClassBulletins.length === 0 ? (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center space-y-1.5">
+              <p className="font-bold text-sm text-slate-800">Chưa có bản tin lớp học nào</p>
+              <p className="text-xs text-slate-500">
+                {canEditClasses
+                  ? 'Nhấn "Đăng bản tin lớp" để chia sẻ thông báo lịch học, bài tập hoặc lưu ý quan trọng tới các lớp.'
+                  : 'Các thông báo mới nhất từ Ban quản trị và Giáo viên sẽ xuất hiện ngay tại đây.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {safeClassBulletins.map((item) => (
+                <article
+                  key={item.id}
+                  className={`rounded-2xl p-4 border space-y-2 transition ${
+                    item.pinned
+                      ? 'bg-amber-50/60 border-amber-300 ring-1 ring-amber-200'
+                      : 'bg-slate-50/70 border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {item.pinned && (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">
+                            📌 Ghim
+                          </span>
+                        )}
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                          {item.tag || 'Thông báo lớp học'}
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          Bởi {item.authorName || 'Ban quản trị'} • {new Date(item.createdAt || item.updatedAtMs || Date.now()).toLocaleDateString('vi-VN')}
+                        </span>
+                      </div>
+                      <h4 data-no-auto-translate="true" className="font-extrabold text-sm sm:text-base text-slate-900 break-words">
+                        {item.title}
+                      </h4>
+                    </div>
+
+                    {canEditClasses && onSaveClassBulletins && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditBulletin(item)}
+                          title="Chỉnh sửa bản tin"
+                          className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteBulletin(item)}
+                          title="Xoá bản tin"
+                          className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <p data-no-auto-translate="true" className="text-xs sm:text-sm text-slate-700 whitespace-pre-line break-words leading-relaxed">
+                    {item.content}
+                  </p>
+
+                  {item.linkUrl && (
+                    <a
+                      href={item.linkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+                    >
+                      <span>Mở liên kết đính kèm</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {attendanceAndBulletinModals}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       {/* Header Lớp học + Giờ Nhật Bản hiện tại */}
@@ -444,172 +1325,49 @@ export function ClassesTab({
         </div>
       </div>
 
-      {/* MỤC ĐIỂM DANH (NẰM DƯỚI "LỊCH LỚP HỌC TRỰC TUYẾN", TRÊN "LỚP TIẾNG NHẬT") */}
-      <section className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-teal-50/90 via-sky-50/75 to-emerald-50/85 border border-teal-200/90 shadow-xs space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-teal-600/15 border border-teal-300/80 text-teal-800 flex items-center justify-center shrink-0">
-              <ClipboardCheck className="w-5 h-5" />
+      {/* BẢNG TIN CÁC LỚP HỌC (THAY THẾ VỊ TRÍ ĐIỂM DANH — DƯỚI "LỊCH LỚP HỌC TRỰC TUYẾN", TRÊN "LỚP TIẾNG NHẬT") */}
+      <button
+        type="button"
+        onClick={() => setClassesViewMode('bulletin')}
+        className="w-full text-left group relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-amber-50 via-rose-50/70 to-indigo-50 border-2 border-amber-300/90 hover:border-rose-400 shadow-sm hover:shadow-md transition"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-orange-500 text-white shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <Megaphone className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-extrabold text-sm sm:text-base text-teal-950">
-                  Điểm danh
+                <h3 className="font-black text-base sm:text-lg text-slate-900 group-hover:text-rose-700 transition">
+                  Bảng Tin Lớp Học
                 </h3>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/90 text-teal-800 border border-teal-200">
-                  Google Form
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-2xs">
+                  <Sparkles className="w-3 h-3 text-amber-200" />
+                  <span>Xem ngay</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-600 mt-0.5 leading-snug">
-                Chọn biểu mẫu bên dưới để thực hiện điểm danh tham gia lớp học
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                Cập nhật nhanh <strong>Điểm danh lớp học (Google Form)</strong>, thông báo lịch học mới nhất và tin tức quan trọng từ Ban quản trị &amp; Giáo viên.
               </p>
-            </div>
-          </div>
-
-          {canEditClasses && onSaveAttendanceForms && (
-            <button
-              type="button"
-              onClick={handleOpenAddAttendanceForm}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold shadow-2xs transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Thêm link Google Form</span>
-            </button>
-          )}
-        </div>
-
-        {canEditClasses && showAttendanceFormEditor && (
-          <form
-            onSubmit={handleSubmitAttendanceForm}
-            className="p-3.5 rounded-xl bg-white border border-teal-200 shadow-2xs space-y-2.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-extrabold text-teal-950">
-                {editingAttendanceId ? 'Chỉnh sửa link Google Form điểm danh' : 'Thêm link Google Form điểm danh mới'}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAttendanceFormEditor(false);
-                  setEditingAttendanceId(null);
-                }}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                required
-                maxLength={120}
-                value={attendanceDraft.title}
-                onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder="Tên phiếu điểm danh (VD: Điểm danh lớp tiếng Nhật Khóa 20) *"
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-              <input
-                type="url"
-                required
-                value={attendanceDraft.url}
-                onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, url: e.target.value }))}
-                placeholder="Link Google Form (https://docs.google.com/forms/...) *"
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-              <input
-                type="text"
-                maxLength={180}
-                value={attendanceDraft.note}
-                onChange={(e) => setAttendanceDraft((prev) => ({ ...prev, note: e.target.value }))}
-                placeholder="Ghi chú ngắn (tùy chọn — VD: Điểm danh trong giờ học 21:00 ~ 22:30 JST)"
-                className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAttendanceFormEditor(false);
-                  setEditingAttendanceId(null);
-                }}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
-              >
-                Hủy
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold inline-flex items-center gap-1 transition"
-              >
-                <Check className="w-3.5 h-3.5" />
-                <span>{editingAttendanceId ? 'Lưu thay đổi' : 'Lưu link điểm danh'}</span>
-              </button>
-            </div>
-          </form>
-        )}
-
-        {safeAttendanceForms.length === 0 ? (
-          <div className="rounded-xl bg-white/80 border border-dashed border-teal-200 px-3.5 py-3 text-xs text-slate-600 flex items-center justify-between gap-2">
-            <span>
-              Chưa có link Google Form điểm danh nào. {canEditClasses ? 'Nhấn "Thêm link Google Form" ở góc trên để tạo ngay.' : 'Admin sẽ cập nhật link điểm danh tại đây khi đến buổi học.'}
-            </span>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {safeAttendanceForms.map((formItem) => (
-              <div
-                key={formItem.id}
-                className="rounded-xl bg-white/95 border border-teal-200/90 hover:border-teal-400 p-3 flex items-center justify-between gap-2.5 shadow-2xs transition"
-              >
-                <div className="min-w-0 flex-1">
-                  <p data-no-auto-translate="true" className="font-bold text-xs sm:text-sm text-slate-900 break-words leading-snug">
-                    {formItem.title}
-                  </p>
-                  {formItem.note && (
-                    <p data-no-auto-translate="true" className="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-snug">
-                      {formItem.note}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <a
-                    href={formItem.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition whitespace-nowrap"
-                  >
-                    <span>Điểm danh</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                  </a>
-
-                  {canEditClasses && onSaveAttendanceForms && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditAttendanceForm(formItem)}
-                        title="Chỉnh sửa link điểm danh"
-                        className="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPendingDeleteAttendance(formItem)}
-                        title="Xoá link điểm danh"
-                        className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </>
-                  )}
-                </div>
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-100/90 text-teal-900 border border-teal-200">
+                  <ClipboardCheck className="w-3 h-3" />
+                  <span>Điểm danh ({safeAttendanceForms.length})</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-100/90 text-indigo-900 border border-indigo-200">
+                  <Megaphone className="w-3 h-3" />
+                  <span>Bản tin lớp ({safeClassBulletins.length})</span>
+                </span>
               </div>
-            ))}
+            </div>
           </div>
-        )}
-      </section>
+
+          <div className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 group-hover:from-rose-700 group-hover:to-amber-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <span>Mở Bảng Tin</span>
+            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </div>
+      </button>
 
       {/* 3 MỤC CHÍNH: LỚP TIẾNG NHẬT | LỚP 介護 | LỚP TỰ HỌC */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -838,7 +1596,7 @@ export function ClassesTab({
                               {canEditClasses && (
                                 <button
                                   type="button"
-                                  onClick={() => handleOpenEditClass(cls)}
+                                  onClick={() => setPendingOpenEditClass(cls)}
                                   className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition"
                                 >
                                   <Edit3 className="w-3 h-3" />
@@ -1347,55 +2105,60 @@ export function ClassesTab({
         </div>
       )}
 
-      {/* Hộp thoại xác nhận xoá link Google Form điểm danh */}
-      {pendingDeleteAttendance && (
+      {/* Hộp thoại xác nhận trước khi mở giao diện chỉnh sửa lớp học (Phó Super Admin & Super Admin) */}
+      {pendingOpenEditClass && canEditClasses && (
         <div
           role="dialog"
           aria-modal="true"
+          aria-label="Xác nhận chỉnh sửa lớp học"
           className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                  <Trash2 className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                  <Edit3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                    Xác nhận xoá link điểm danh
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận chỉnh sửa lớp học
                   </h4>
                   <p className="text-xs text-slate-500">
-                    Biểu mẫu này sẽ được gỡ khỏi mục Điểm danh
+                    {pendingOpenEditClass.code} — {pendingOpenEditClass.title}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setPendingDeleteAttendance(null)}
+                onClick={() => setPendingOpenEditClass(null)}
                 className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
-              Bạn có chắc chắn muốn xoá phiếu điểm danh <strong>{pendingDeleteAttendance.title}</strong> không?
-            </div>
+            <p className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Bạn có chắc chắn muốn mở giao diện chỉnh sửa thông tin cho lớp <strong>{pendingOpenEditClass.code} — {pendingOpenEditClass.title}</strong> không?
+            </p>
 
             <div className="flex gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setPendingDeleteAttendance(null)}
+                onClick={() => setPendingOpenEditClass(null)}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
               >
-                Hủy
+                {t.common.cancel}
               </button>
               <button
                 type="button"
-                onClick={handleConfirmDeleteAttendance}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+                onClick={() => {
+                  const clsToEdit = pendingOpenEditClass;
+                  setPendingOpenEditClass(null);
+                  handleOpenEditClass(clsToEdit);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-extrabold transition"
               >
-                Xác nhận xoá
+                Mở chỉnh sửa
               </button>
             </div>
           </div>

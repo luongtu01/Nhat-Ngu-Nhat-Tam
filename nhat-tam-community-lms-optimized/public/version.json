@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.34",
-  "releasedAt": "2026-12-11T02:15:00.000Z",
-  "headline": "Thêm mục Điểm danh Google Form trực quan, tối giản N5–N1 & chuẩn hóa 100% tiếng Nhật!",
+  "version": "Ver.sw01.35",
+  "releasedAt": "2026-12-11T03:05:00.000Z",
+  "headline": "Ra mắt Bảng Tin Lớp Học sinh động, xác nhận an toàn toàn diện & Xoá/Thu hồi tin nhắn 48h linh hoạt!",
   "highlights": [
     {
-      "icon": "📋",
-      "title": "Mục Điểm danh Google Form ngay trong Lớp học",
-      "desc": "Đặt ngay dưới Lịch Lớp Học Trực Tuyến để Admin gắn link Google Form và tất cả thành viên điểm danh nhanh chóng."
+      "icon": "📣",
+      "title": "Bảng Tin Lớp Học bắt mắt & Mục Điểm danh ở dòng đầu",
+      "desc": "Tập hợp Điểm danh Google Form và Thông báo các lớp học trong giao diện mới dễ nhìn, dễ thao tác."
     },
     {
-      "icon": "✨",
-      "title": "Giao diện chọn trình độ N5 – N1 tối giản, gọn đẹp",
-      "desc": "Gỡ bỏ các ký tự đặc biệt thừa, chỉ giữ nhãn N5, N4, N3, N2, N1 rõ ràng và dễ nhìn trên mọi thiết bị."
+      "icon": "💬",
+      "title": "Thu hồi trong 48h & Chỉ xoá với tôi không để lại dấu vết",
+      "desc": "Mọi user có thể xoá tin nhắn có xác nhận (2 tuỳ chọn Thu hồi với mọi người hoặc Chỉ xoá với tôi trong 48h)."
     },
     {
-      "icon": "🇯🇵",
-      "title": "Rà soát chuẩn xác 100% nội dung tiếng Nhật",
-      "desc": "Chỉnh sửa các điểm ngữ pháp, thuật ngữ văn hóa & y tế tiếng Nhật trong Quiz, JLPT và 介護福祉士."
+      "icon": "🛡️",
+      "title": "Xác nhận an toàn trong Quản lý lớp, Lớp học & Kho tài liệu",
+      "desc": "Bổ sung đầy đủ hộp thoại xác nhận cho thao tác xoá lớp, chỉnh sửa lớp/điểm danh và mọi thao tác Kho tài liệu."
     },
     {
-      "icon": "🧭",
-      "title": "Gọn nhẹ hơn với Hướng dẫn sử dụng Cộng đồng",
-      "desc": "Xoá toàn bộ giáo án bài giảng mẫu và tinh gọn văn bản hướng dẫn, khung đăng bài dễ hiểu."
+      "icon": "⚡",
+      "title": "Đồng bộ thời gian thực mượt mà",
+      "desc": "Cập nhật tức thì bản tin lớp, điểm danh và trạng thái tin nhắn trên Web, iOS & Android."
     }
   ]
 }

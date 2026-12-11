@@ -1,9 +1,18 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
-  Users, UserPlus, Check, X, MessageSquare, Send, ArrowLeft, Smile, RotateCcw
+  Users, UserPlus, Check, X, MessageSquare, Send, ArrowLeft, Smile, RotateCcw, Trash2
 } from 'lucide-react';
 import { YELLOW_SMILEY_ICONS } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
+
+const RECALL_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+function isWithin48Hours(msg) {
+  if (!msg) return false;
+  const ts = typeof msg.ts === 'number' ? msg.ts : new Date(msg.createdAt || 0).getTime();
+  if (!ts || Number.isNaN(ts)) return false;
+  return Date.now() - ts <= RECALL_WINDOW_MS;
+}
 
 export function FriendsChatModal({
   currentUser,
@@ -18,6 +27,7 @@ export function FriendsChatModal({
   onRemoveFriend,
   onSendMessage,
   onRecallMessage,
+  onDeleteMessageForMe,
   onViewProfile,
   onClose
 }) {
@@ -447,15 +457,15 @@ export function FriendsChatModal({
                         <span className="text-[10px] text-slate-400">
                           {new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
                         </span>
-                        {mine && onRecallMessage && (
+                        {(onDeleteMessageForMe || (mine && onRecallMessage)) && (
                           <button
                             type="button"
                             onClick={() => setPendingRecallMsg(m)}
                             className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition"
-                            title="Thu hồi tin nhắn"
+                            title={mine && isWithin48Hours(m) ? 'Thu hồi / Xoá tin nhắn' : 'Xoá tin nhắn'}
                           >
-                            <RotateCcw className="w-3 h-3" />
-                            <span>Thu hồi</span>
+                            <Trash2 className="w-3 h-3" />
+                            <span>Xoá</span>
                           </button>
                         )}
                       </div>
@@ -521,69 +531,101 @@ export function FriendsChatModal({
         )}
       </div>
 
-      {/* Hộp thoại xác nhận thu hồi tin nhắn */}
-      {pendingRecallMsg && onRecallMessage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[98] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-rose-200 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                  <RotateCcw className="w-5 h-5" />
+      {/* Hộp thoại xác nhận Xoá / Thu hồi tin nhắn */}
+      {pendingRecallMsg && (() => {
+        const isMineMsg = pendingRecallMsg.fromId === currentUser.id;
+        const canRecallNow = isMineMsg && isWithin48Hours(pendingRecallMsg) && Boolean(onRecallMessage);
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận xoá tin nhắn"
+            className="fixed inset-0 z-[98] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    {canRecallNow ? <RotateCcw className="w-5 h-5" /> : <Trash2 className="w-5 h-5" />}
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                      {canRecallNow ? 'Thu hồi hoặc xoá tin nhắn' : 'Xác nhận xoá tin nhắn'}
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      {canRecallNow
+                        ? 'Trong vòng 48 giờ, bạn có thể thu hồi với tất cả mọi người hoặc chỉ xoá ở phía mình'
+                        : 'Tin nhắn sẽ biến mất hoàn toàn trên giao diện của bạn'}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                    Xác nhận thu hồi tin nhắn
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    Tin nhắn sẽ biến mất hoàn toàn trên hệ thống
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingRecallMsg(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPendingRecallMsg(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
-              <p className="line-clamp-3 whitespace-pre-line break-words font-medium text-slate-900">
-                “{pendingRecallMsg.text}”
-              </p>
-              <p className="text-[11px] text-rose-700">
-                Thao tác này không thể khôi phục và tin nhắn sẽ bị xóa với cả người nhận.
-              </p>
-            </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+                <p className="line-clamp-3 whitespace-pre-line break-words font-medium text-slate-900">
+                  “{pendingRecallMsg.text}”
+                </p>
+                {isMineMsg && !canRecallNow && (
+                  <p className="text-[11px] text-slate-500">
+                    Tin nhắn đã gửi quá 48 giờ nên chỉ có thể xoá ở phía bạn.
+                  </p>
+                )}
+              </div>
 
-            <div className="flex gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setPendingRecallMsg(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const targetId = pendingRecallMsg.id;
-                  setPendingRecallMsg(null);
-                  onRecallMessage(targetId);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
-              >
-                Xác nhận thu hồi
-              </button>
+              <div className="flex flex-col gap-2 pt-1">
+                {canRecallNow && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = pendingRecallMsg.id;
+                      setPendingRecallMsg(null);
+                      onRecallMessage(targetId);
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Thu hồi (với tất cả mọi người)</span>
+                  </button>
+                )}
+
+                {onDeleteMessageForMe && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = pendingRecallMsg.id;
+                      setPendingRecallMsg(null);
+                      onDeleteMessageForMe(targetId);
+                    }}
+                    className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition ${
+                      canRecallNow
+                        ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300'
+                        : 'bg-rose-600 hover:bg-rose-700 text-white'
+                    }`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>Chỉ xoá với tôi</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setPendingRecallMsg(null)}
+                  className="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  Hủy
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

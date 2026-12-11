@@ -1,15 +1,19 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.34`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.35`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật trong phiên bản `Ver.sw01.34`
-1. **Xoá toàn bộ “giáo án bài giảng” mẫu (`lessonsArchive.js`, `initialData.js`, `LessonsTab.jsx`):**
-   - Dọn sạch dữ liệu giáo án mẫu và tự động mở thẳng **📚 Kho tài liệu** trong mục Giáo án.
-2. **Tinh gọn văn bản “Hướng dẫn sử dụng Cộng đồng” & khung đăng bài (`UserGuideModal.jsx`, `HeaderMenuDropdown.jsx`, `i18n.js`):**
-   - Đổi tên mục thành **“Hướng dẫn sử dụng Cộng đồng”**, rút gọn toàn bộ mô tả ngắn gọn, rõ ràng và tối giản placeholder đăng bài Cộng đồng.
-3. **Tối giản bộ chọn trình độ tiếng Nhật (`ClassesTab.jsx`):**
-   - Gỡ bỏ các ký tự đặc biệt `5⃣ 4⃣ 3⃣ 2⃣ 1⃣`, chỉ giữ lại chữ **N5, N4, N3, N2, N1** sắc nét, dễ nhìn.
-4. **Rà soát & chuẩn hóa 100% nội dung tiếng Nhật trên toàn hệ thống (`nhatTamQuizCollections.js`, `jlptExamBank.js`, `welfareData.js`):**
-   - Sửa chuẩn ngữ pháp N1 (`嬉しさのあまり`, `信頼するに足る人物`), sửa chuẩn ngữ pháp N4 (`テーブルの上に資料が並べてあります`), sửa thuật ngữ văn hóa (`立て箸`), cập nhật độ chính xác câu `成人の日 / 二十歳のつどい` và làm rõ phạm vi y tế `喀痰吸引`.
-5. **Thêm mục “Điểm danh” kèm link Google Form (`ClassesTab.jsx`, `realtimeSyncService.js`, `App.jsx`):**
-   - Chèn mục **Điểm danh** với giao diện xanh ngọc dịu mắt ngay dưới **Lịch Lớp Học Trực Tuyến** và trên **Lớp tiếng Nhật**, cho phép Phó Super Admin / Super Admin thêm, sửa, xoá link Google Form đồng bộ thời gian thực cho tất cả người dùng cùng sử dụng.
+## Cập nhật trong phiên bản `Ver.sw01.35`
+1. **Xác nhận xoá lớp học trong “Quản lý lớp học” (`AdminTab.jsx`):**
+   - Hiển thị hộp thoại xác nhận chi tiết (mã lớp, tên lớp, lịch học, số lượng GV/HV) mỗi khi xoá lớp học.
+2. **Xác nhận toàn diện trong Tab “Lớp học” & Mục “Điểm danh” (`ClassesTab.jsx`):**
+   - Hiển thị hộp thoại xác nhận trước khi mở chỉnh sửa lớp học (và trước khi lưu thay đổi).
+   - Chỉ **Phó Super Admin & Super Admin** thấy và có quyền chỉnh sửa / xoá mục Điểm danh, kèm hộp thoại xác nhận khi nhấn **Chỉnh sửa**, khi bấm **Lưu chỉnh sửa** và khi bấm **Xoá**.
+   - Tất cả user khi nhấn nút **Điểm danh** đều thấy hộp thoại xác nhận lại trước khi mở Google Form.
+3. **Xác nhận toàn diện trong “Kho tài liệu” (`DocumentVaultSection.jsx`):**
+   - Bổ sung hộp thoại xác nhận cho toàn bộ các thao tác: **Chia sẻ tài liệu**, **Thư mục mới**, **Tạo**, **Chỉnh sửa**, **Lưu chỉnh sửa**, **Mở** và **Xoá** (cả tệp lẫn thư mục).
+4. **Ra mắt “Bảng Tin Lớp Học” trong Tab “Lớp học” (`ClassesTab.jsx`, `realtimeSyncService.js`, `App.jsx`):**
+   - Đặt thẻ **Bảng Tin Lớp Học** bắt mắt ngay vị trí cũ của mục Điểm danh (dưới Lịch Lớp Học Trực Tuyến, trên Lớp tiếng Nhật).
+   - Bấm vào chuyển sang giao diện mới trực quan: dòng đầu tiên là mục **Điểm danh**, bên dưới là **Thông báo & Bản tin các lớp học** đồng bộ thời gian thực.
+5. **Nâng cấp Thu hồi tin nhắn (48h) & Xoá tin nhắn không dấu vết (`FloatingActionDock.jsx`, `FriendsChatModal.jsx`, `GroupsTab.jsx`, `App.jsx`, `realtimeSyncService.js`):**
+   - Mọi user đều có chức năng xoá tin nhắn kèm hộp thoại xác nhận; sau khi xoá tin nhắn biến mất hoàn toàn và không hiển thị bất kỳ thông báo đã xoá nào trên giao diện tin nhắn.
+   - Tin nhắn của mình trong **48 giờ** hiển thị 2 lựa chọn: **Thu hồi (với tất cả mọi người)** và **Chỉ xoá với tôi**; quá 48 giờ hoặc tin nhắn của người khác chỉ hiện **Chỉ xoá với tôi**.

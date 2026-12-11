@@ -81,6 +81,7 @@ import {
   saveChatMessageToFirestore,
   markChatMessagesReadInFirestore,
   recallChatMessageInFirestore,
+  hideChatMessageForUserInFirestore,
   subscribeUserChatMessagesFromFirestore,
   saveGroupToFirestore,
   deleteGroupFromFirestore,
@@ -100,6 +101,7 @@ import {
   saveClassToFirestore,
   deleteClassFromFirestore,
   saveAttendanceFormsToFirestore,
+  saveClassBulletinsToFirestore,
   subscribeClassesFromFirestore,
   saveReportToFirestore,
   subscribeUserReportsFromFirestore
@@ -267,6 +269,9 @@ export default function App() {
   );
   const attendanceFormsRef = useRef(attendanceForms);
   attendanceFormsRef.current = attendanceForms;
+  const [classBulletins, setClassBulletins] = useState(() =>
+    loadLocalState('nt_class_bulletins_v35', [])
+  );
   const [posts, setPosts] = useState(() =>
     isFirebaseConfigured ? [] : loadLocalState('nt_posts_v8', INITIAL_POSTS)
   );
@@ -432,6 +437,20 @@ export default function App() {
         : []
     )
   );
+  const hiddenChatIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState(`nt_hidden_chats_v35_${initialSessionUid}`, []))
+        ? loadLocalState(`nt_hidden_chats_v35_${initialSessionUid}`, [])
+        : []
+    )
+  );
+  const hiddenGroupMsgIdsRef = useRef(
+    new Set(
+      Array.isArray(loadLocalState(`nt_hidden_gmsgs_v35_${initialSessionUid}`, []))
+        ? loadLocalState(`nt_hidden_gmsgs_v35_${initialSessionUid}`, [])
+        : []
+    )
+  );
   const firstChatSnapshotRef = useRef(true);
   const seenNotiIdsRef = useRef(
     new Set(
@@ -518,6 +537,10 @@ export default function App() {
     seenPostIdsRef.current = new Set(Array.isArray(savedSeenPosts) ? savedSeenPosts : []);
     const savedSeenChats = loadLocalState(`nt_seen_chats_v30_${keySuffix}`, []);
     seenChatIdsRef.current = new Set(Array.isArray(savedSeenChats) ? savedSeenChats : []);
+    const savedHiddenChats = loadLocalState(`nt_hidden_chats_v35_${keySuffix}`, []);
+    hiddenChatIdsRef.current = new Set(Array.isArray(savedHiddenChats) ? savedHiddenChats : []);
+    const savedHiddenGmsgs = loadLocalState(`nt_hidden_gmsgs_v35_${keySuffix}`, []);
+    hiddenGroupMsgIdsRef.current = new Set(Array.isArray(savedHiddenGmsgs) ? savedHiddenGmsgs : []);
     const savedSeenNotis = loadLocalState(`nt_seen_notis_v30_${keySuffix}`, []);
     seenNotiIdsRef.current = new Set(Array.isArray(savedSeenNotis) ? savedSeenNotis : []);
     setExamScores(
@@ -669,6 +692,7 @@ export default function App() {
   }, [users]);
   useEffect(() => saveLocalState('nt_classes_v8', classes), [classes]);
   useEffect(() => saveLocalState('nt_attendance_forms_v34', attendanceForms), [attendanceForms]);
+  useEffect(() => saveLocalState('nt_class_bulletins_v35', classBulletins), [classBulletins]);
   useEffect(() => {
     if (!isFirebaseConfigured) saveLocalState('nt_posts_v8', posts);
   }, [posts]);
@@ -869,7 +893,12 @@ export default function App() {
       const isInitialLoad = Boolean(meta.isInitial) || firstChatSnapshotRef.current;
 
       const visibleChats = cloudChats.filter(
-        (m) => m?.id && m.recalled !== true && !recalledChatIdsRef.current.has(m.id)
+        (m) =>
+          m?.id &&
+          m.recalled !== true &&
+          !recalledChatIdsRef.current.has(m.id) &&
+          !hiddenChatIdsRef.current.has(m.id) &&
+          !(Array.isArray(m.deletedForUserIds) && m.deletedForUserIds.includes(currentUserId))
       );
 
       if (!isInitialLoad && me) {
@@ -1035,6 +1064,8 @@ export default function App() {
       setClasses(mergedList);
     }, (cloudForms) => {
       setAttendanceForms(Array.isArray(cloudForms) ? cloudForms : []);
+    }, (cloudBulletins) => {
+      setClassBulletins(Array.isArray(cloudBulletins) ? cloudBulletins : []);
     });
     return () => unsubClasses();
   }, [needClassesSync]);
@@ -1043,7 +1074,16 @@ export default function App() {
   useEffect(() => {
     if (!isFirebaseConfigured || !needGroupsSync) return undefined;
     const unsubGroups = subscribeGroupsFromFirestore((cloudGroups) => {
-      setGroups(cloudGroups);
+      const cleaned = (Array.isArray(cloudGroups) ? cloudGroups : []).map((g) => ({
+        ...g,
+        messages: (g.messages || []).filter(
+          (m) =>
+            m?.id &&
+            !hiddenGroupMsgIdsRef.current.has(m.id) &&
+            !(Array.isArray(m.deletedForUserIds) && m.deletedForUserIds.includes(currentUserId))
+        )
+      }));
+      setGroups(cleaned);
     });
     return () => unsubGroups();
   }, [needGroupsSync]);
@@ -2108,6 +2148,10 @@ export default function App() {
       if (!currentUser || !msgId) return;
       const target = chatMessages.find((m) => m.id === msgId);
       if (!target || target.fromId !== currentUser.id) return;
+      const msgTs = typeof target.ts === 'number' ? target.ts : new Date(target.createdAt || 0).getTime();
+      if (msgTs && !Number.isNaN(msgTs) && Date.now() - msgTs > 48 * 60 * 60 * 1000) {
+        return;
+      }
 
       recalledChatIdsRef.current.add(msgId);
       saveLocalState('nt_recalled_chats_v29', Array.from(recalledChatIdsRef.current).slice(-150));
@@ -2119,13 +2163,28 @@ export default function App() {
           recalledChatIdsRef.current.delete(msgId);
           saveLocalState('nt_recalled_chats_v29', Array.from(recalledChatIdsRef.current).slice(-150));
           setChatMessages((prev) => (prev.some((m) => m.id === msgId) ? prev : [...prev, target]));
-          showToast('Không thể thu hồi tin nhắn lúc này. Vui lòng thử lại.');
-          return;
         }
       }
-      showToast('✓ Đã thu hồi tin nhắn.');
     },
-    [currentUser, chatMessages, showToast]
+    [currentUser, chatMessages]
+  );
+
+  // Chỉ xoá tin nhắn ở phía user hiện tại (biến mất vĩnh viễn trên giao diện, không hiện thông báo đã xoá)
+  const handleDeleteChatMessageForMe = useCallback(
+    async (msgId) => {
+      if (!currentUser || !msgId) return;
+      hiddenChatIdsRef.current.add(msgId);
+      saveLocalState(
+        `nt_hidden_chats_v35_${currentUser.id}`,
+        Array.from(hiddenChatIdsRef.current).slice(-300)
+      );
+      setChatMessages((prev) => prev.filter((m) => m.id !== msgId));
+
+      if (isFirebaseConfigured) {
+        await hideChatMessageForUserInFirestore(msgId, currentUser.id);
+      }
+    },
+    [currentUser]
   );
 
   // --- STUDY GROUPS HANDLERS (Requirement 4 — Synced to Firestore) ---
@@ -2281,15 +2340,48 @@ export default function App() {
       if (!targetGroup) return;
       const targetMsg = (targetGroup.messages || []).find((m) => m.id === msgId);
       if (!targetMsg || targetMsg.senderId !== currentUser.id) return;
+      const msgTs = typeof targetMsg.ts === 'number' ? targetMsg.ts : new Date(targetMsg.createdAt || 0).getTime();
+      if (msgTs && !Number.isNaN(msgTs) && Date.now() - msgTs > 48 * 60 * 60 * 1000) {
+        return;
+      }
 
       const nextMessages = (targetGroup.messages || []).filter((m) => m.id !== msgId);
       setGroups((prev) =>
         prev.map((g) => (g.id === groupId ? { ...g, messages: nextMessages } : g))
       );
       await recallGroupMessageInFirestore(groupId, nextMessages);
-      showToast('✓ Đã thu hồi tin nhắn.');
     },
-    [currentUser, groups, showToast]
+    [currentUser, groups]
+  );
+
+  // Chỉ xoá tin nhắn nhóm ở phía user hiện tại (không hiện thông báo đã xoá)
+  const handleDeleteGroupMessageForMe = useCallback(
+    async (groupId, msgId) => {
+      if (!currentUser || !groupId || !msgId) return;
+      const targetGroup = groups.find((g) => g.id === groupId);
+      if (!targetGroup) return;
+
+      hiddenGroupMsgIdsRef.current.add(msgId);
+      saveLocalState(
+        `nt_hidden_gmsgs_v35_${currentUser.id}`,
+        Array.from(hiddenGroupMsgIdsRef.current).slice(-300)
+      );
+
+      const nextMessagesForCloud = (targetGroup.messages || []).map((m) => {
+        if (m.id !== msgId) return m;
+        const prevDeleted = Array.isArray(m.deletedForUserIds) ? m.deletedForUserIds : [];
+        return prevDeleted.includes(currentUser.id)
+          ? m
+          : { ...m, deletedForUserIds: [...prevDeleted, currentUser.id] };
+      });
+      const nextMessagesForLocal = (targetGroup.messages || []).filter((m) => m.id !== msgId);
+
+      setGroups((prev) =>
+        prev.map((g) => (g.id === groupId ? { ...g, messages: nextMessagesForLocal } : g))
+      );
+      await recallGroupMessageInFirestore(groupId, nextMessagesForCloud);
+    },
+    [currentUser, groups]
   );
 
   const handleLeaveGroup = useCallback(
@@ -2816,6 +2908,20 @@ export default function App() {
       const safeList = Array.isArray(nextForms) ? nextForms : [];
       setAttendanceForms(safeList);
       await saveAttendanceFormsToFirestore(safeList);
+      showToast(toastText);
+      return true;
+    },
+    [currentUser, showToast]
+  );
+
+  const handleSaveClassBulletins = useCallback(
+    async (nextBulletins, toastText = '✓ Đã cập nhật Bảng Tin Lớp Học!') => {
+      if (!currentUser) return false;
+      const effectiveRole = getEffectiveSystemRole(currentUser);
+      if (!isSuperOrDeputy(effectiveRole)) return false;
+      const safeList = Array.isArray(nextBulletins) ? nextBulletins : [];
+      setClassBulletins(safeList);
+      await saveClassBulletinsToFirestore(safeList);
       showToast(toastText);
       return true;
     },
@@ -3914,6 +4020,8 @@ export default function App() {
               classes={classes}
               attendanceForms={attendanceForms}
               onSaveAttendanceForms={handleSaveAttendanceForms}
+              classBulletins={classBulletins}
+              onSaveClassBulletins={handleSaveClassBulletins}
               users={users}
               currentUser={currentUser}
               focusTarget={classesFocusTarget}
@@ -3959,6 +4067,7 @@ export default function App() {
               onRespondJoinRequest={handleRespondJoinRequest}
               onSendGroupMessage={handleSendGroupMessage}
               onRecallGroupMessage={handleRecallGroupMessage}
+              onDeleteGroupMessageForMe={handleDeleteGroupMessageForMe}
               onLeaveGroup={handleLeaveGroup}
               onDeleteGroup={handleDeleteGroup}
               onViewProfile={setProfileUser}
@@ -4106,6 +4215,7 @@ export default function App() {
         onRemoveFriend={handleRemoveFriend}
         onSendChatMessage={handleSendChatMessage}
         onRecallChatMessage={handleRecallChatMessage}
+        onDeleteChatMessageForMe={handleDeleteChatMessageForMe}
         onViewProfile={setProfileUser}
       />
 
@@ -4250,6 +4360,7 @@ export default function App() {
           onRemoveFriend={handleRemoveFriend}
           onSendMessage={handleSendChatMessage}
           onRecallMessage={handleRecallChatMessage}
+          onDeleteMessageForMe={handleDeleteChatMessageForMe}
           onViewProfile={setProfileUser}
           onClose={() => setFriendsModalState({ open: false, chatUserId: null })}
         />

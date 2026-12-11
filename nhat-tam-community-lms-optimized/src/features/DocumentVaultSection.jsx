@@ -127,7 +127,10 @@ export function DocumentVaultSection({
   const [permQuery, setPermQuery] = useState('');
 
   const [uploading, setUploading] = useState(false);
-  const [confirmDeleteFileId, setConfirmDeleteFileId] = useState(null);
+  const [pendingDeleteDoc, setPendingDeleteDoc] = useState(null);
+  const [pendingDeleteFolder, setPendingDeleteFolder] = useState(null);
+  const [pendingOpenAction, setPendingOpenAction] = useState(null); // { type: 'share_form' | 'new_folder' | 'edit_doc' | 'open_doc', doc?: object }
+  const [pendingCreateFolder, setPendingCreateFolder] = useState(null);
   const [pendingShareDoc, setPendingShareDoc] = useState(null);
   const [pendingSaveLinkDoc, setPendingSaveLinkDoc] = useState(null);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -377,10 +380,10 @@ export function DocumentVaultSection({
     }
   };
 
-  const handleCreateFolderSubmit = async (e) => {
+  const handleCreateFolderSubmit = (e) => {
     e.preventDefault();
     if (!canTransfer || !newFolderName.trim()) return;
-    await onCreateVaultFolder({
+    setPendingCreateFolder({
       id: 'vdir_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
       name: newFolderName.trim(),
       color: newFolderColor,
@@ -388,6 +391,13 @@ export function DocumentVaultSection({
       createdBy: currentUser.name,
       createdAt: new Date().toISOString()
     });
+  };
+
+  const handleConfirmCreateFolder = async () => {
+    if (!pendingCreateFolder) return;
+    const folderToCreate = pendingCreateFolder;
+    setPendingCreateFolder(null);
+    await onCreateVaultFolder(folderToCreate);
     setNewFolderName('');
     setShowNewFolder(false);
   };
@@ -395,13 +405,28 @@ export function DocumentVaultSection({
   const handleDownloadClick = (docItem) => {
     if (!canTransfer) {
       if (showToast) {
-        showToast('Vui lòng gửi yêu cầu quyền truy cập đầy đủ để tải tài liệu về.');
+        showToast('Vui lòng gửi yêu cầu quyền truy cập đầy đủ để mở hoặc tải tài liệu.');
       }
       return;
     }
-    const ok = triggerVaultFileDownload(docItem);
-    if (!ok && showToast) {
-      showToast('Không thể tải xuống tệp này trên thiết bị hiện tại.');
+    setPendingOpenAction({ type: 'open_doc', doc: docItem });
+  };
+
+  const handleProceedPendingOpenAction = () => {
+    if (!pendingOpenAction) return;
+    const act = pendingOpenAction;
+    setPendingOpenAction(null);
+    if (act.type === 'share_form') {
+      setShowLinkModal(true);
+    } else if (act.type === 'new_folder') {
+      setShowNewFolder(true);
+    } else if (act.type === 'edit_doc' && act.doc) {
+      handleOpenEditDoc(act.doc);
+    } else if (act.type === 'open_doc' && act.doc) {
+      const ok = triggerVaultFileDownload(act.doc);
+      if (!ok && showToast) {
+        showToast('Không thể mở hoặc tải xuống tệp này trên thiết bị hiện tại.');
+      }
     }
   };
 
@@ -493,7 +518,13 @@ export function DocumentVaultSection({
 
                 <button
                   type="button"
-                  onClick={() => setShowLinkModal((v) => !v)}
+                  onClick={() => {
+                    if (showLinkModal) {
+                      setShowLinkModal(false);
+                    } else {
+                      setPendingOpenAction({ type: 'share_form' });
+                    }
+                  }}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs"
                 >
                   <Link2 className="w-3.5 h-3.5" />
@@ -502,7 +533,13 @@ export function DocumentVaultSection({
 
                 <button
                   type="button"
-                  onClick={() => setShowNewFolder((v) => !v)}
+                  onClick={() => {
+                    if (showNewFolder) {
+                      setShowNewFolder(false);
+                    } else {
+                      setPendingOpenAction({ type: 'new_folder' });
+                    }
+                  }}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
@@ -790,7 +827,7 @@ export function DocumentVaultSection({
                   {!folder.isDefault && canDeleteAdmin && (
                     <button
                       type="button"
-                      onClick={() => onDeleteVaultFolder(folder.id)}
+                      onClick={() => setPendingDeleteFolder(folder)}
                       title="Xóa thư mục"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0"
                     >
@@ -914,7 +951,7 @@ export function DocumentVaultSection({
                     {canEditVaultDocs && onUpdateVaultFile && (
                       <button
                         type="button"
-                        onClick={() => handleOpenEditDoc(item)}
+                        onClick={() => setPendingOpenAction({ type: 'edit_doc', doc: item })}
                         title="Chỉnh sửa tài liệu"
                         className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition"
                       >
@@ -924,37 +961,14 @@ export function DocumentVaultSection({
                     )}
 
                     {canDeleteThis && (
-                      confirmDeleteFileId === item.id ? (
-                        <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onDeleteVaultFile(item.id);
-                              setConfirmDeleteFileId(null);
-                            }}
-                            className="font-bold text-rose-700"
-                          >
-                            Xóa
-                          </button>
-                          <span className="text-slate-300">|</span>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteFileId(null)}
-                            className="text-slate-500"
-                          >
-                            Hủy
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteFileId(item.id)}
-                          title="Xóa tài liệu"
-                          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteDoc(item)}
+                        title="Xóa tài liệu"
+                        className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     )}
                   </div>
                 </div>
@@ -1587,6 +1601,254 @@ export function DocumentVaultSection({
                 {pendingVaultPermConfirm.action === 'revoke'
                   ? 'Xác nhận huỷ cấp quyền'
                   : 'Xác nhận duyệt quyền'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận chung cho: Chia sẻ tài liệu, Thư mục mới, Chỉnh sửa, Mở tài liệu */}
+      {pendingOpenAction && (() => {
+        const metaMap = {
+          share_form: {
+            title: 'Xác nhận mở mục Chia sẻ tài liệu',
+            desc: 'Bạn có muốn mở biểu mẫu chia sẻ đường dẫn tài liệu mới vào Kho tài liệu không?',
+            confirmLabel: 'Tiếp tục',
+            btnCls: 'bg-emerald-600 hover:bg-emerald-700 text-white'
+          },
+          new_folder: {
+            title: 'Xác nhận tạo Thư mục mới',
+            desc: 'Bạn có muốn mở khung tạo thư mục mới để sắp xếp tài liệu trong Kho tài liệu không?',
+            confirmLabel: 'Tiếp tục',
+            btnCls: 'bg-blue-900 hover:bg-blue-800 text-white'
+          },
+          edit_doc: {
+            title: 'Xác nhận chỉnh sửa tài liệu',
+            desc: `Bạn có muốn mở giao diện chỉnh sửa tài liệu “${pendingOpenAction.doc?.name || ''}” không?`,
+            confirmLabel: 'Mở chỉnh sửa',
+            btnCls: 'bg-amber-600 hover:bg-amber-700 text-white'
+          },
+          open_doc: {
+            title: pendingOpenAction.doc?.externalUrl ? 'Xác nhận mở tài liệu' : 'Xác nhận tải về tài liệu',
+            desc: pendingOpenAction.doc?.externalUrl
+              ? `Bạn có muốn mở đường dẫn tài liệu “${pendingOpenAction.doc?.name || ''}” ngay bây giờ không?`
+              : `Bạn có muốn tải về tệp “${pendingOpenAction.doc?.name || ''}” về thiết bị không?`,
+            confirmLabel: pendingOpenAction.doc?.externalUrl ? 'Xác nhận mở' : 'Xác nhận tải về',
+            btnCls: 'bg-indigo-600 hover:bg-indigo-700 text-white'
+          }
+        };
+        const cfg = metaMap[pendingOpenAction.type] || metaMap.open_doc;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={cfg.title}
+            className="fixed inset-0 z-[96] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                  {cfg.title}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setPendingOpenAction(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed break-words">
+                {cfg.desc}
+              </p>
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingOpenAction(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={handleProceedPendingOpenAction}
+                  className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${cfg.btnCls}`}
+                >
+                  {cfg.confirmLabel}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Hộp thoại xác nhận trước khi bấm "Tạo" thư mục mới */}
+      {pendingCreateFolder && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận tạo thư mục"
+          className="fixed inset-0 z-[97] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-blue-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center shrink-0">
+                  <FolderPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận tạo thư mục mới
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Kiểm tra lại tên thư mục trước khi tạo
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingCreateFolder(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+              Bạn có chắc chắn muốn tạo thư mục <strong className="text-slate-900">“{pendingCreateFolder.name}”</strong> trong Kho tài liệu không?
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingCreateFolder(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCreateFolder}
+                className="flex-1 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận tạo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận xoá tài liệu */}
+      {pendingDeleteDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận xoá tài liệu"
+          className="fixed inset-0 z-[97] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận xoá tài liệu
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Tài liệu sẽ bị xoá hoàn toàn khỏi Kho tài liệu
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteDoc(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1 text-xs sm:text-sm text-slate-700">
+              <p className="font-bold text-slate-900 break-words">{pendingDeleteDoc.name}</p>
+              <p className="text-xs text-rose-800">
+                Bạn có chắc chắn muốn xoá tài liệu này không? Thao tác này không thể khôi phục.
+              </p>
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteDoc(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const delId = pendingDeleteDoc.id;
+                  setPendingDeleteDoc(null);
+                  onDeleteVaultFile(delId);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận xoá
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận xoá thư mục */}
+      {pendingDeleteFolder && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xác nhận xoá thư mục"
+          className="fixed inset-0 z-[97] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Xác nhận xoá thư mục
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Vui lòng xác nhận trước khi xoá thư mục
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteFolder(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm text-slate-700">
+              Bạn có chắc chắn muốn xoá thư mục <strong className="text-slate-900">“{pendingDeleteFolder.name}”</strong> không?
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteFolder(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const fid = pendingDeleteFolder.id;
+                  setPendingDeleteFolder(null);
+                  onDeleteVaultFolder(fid);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                Xác nhận xoá
               </button>
             </div>
           </div>
