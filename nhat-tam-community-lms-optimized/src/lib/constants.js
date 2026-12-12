@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.39';
+export const APP_VERSION = 'Ver.sw01.40';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Nâng cấp 100 bộ đề JLPT (20 câu/đề, random mỗi lượt) & rà soát vá lỗi toàn hệ thống!',
+  headline: 'Sửa lỗi mở 💬 🌐 trên máy tính, phóng to nút xoay ⭐️ & bảo vệ tài khoản khi chuyển thiết bị!',
   highlights: [
     {
+      icon: '🛡️',
+      title: 'Bảo vệ tài khoản an toàn khi đăng nhập thiết bị khác',
+      desc: 'Tự động đồng bộ & giữ vẹn nguyên dữ liệu tài khoản trên Firestore và bộ nhớ đệm khi đăng xuất và chuyển sang thiết bị mới.'
+    },
+    {
+      icon: '💬',
+      title: 'Mở mượt khung 💬 Chat & 🌐 Thông báo trên máy tính',
+      desc: 'Khắc phục hoàn toàn lỗi xung đột transform nút xoay khiến khung 💬 và 🌐 không bật lên trên trình duyệt PC.'
+    },
+    {
+      icon: '⭐️',
+      title: 'Phóng to cân đối 4 nút 💬 🌐 ☎️ ❤️ & chống biến mất khi bấm lệch',
+      desc: 'Nâng kích thước nút ⭐️ (48px) và 4 nút con (44px) kèm vùng đệm đón chạm bán nguyệt giúp bấm chính xác, không bị thu gọn nhầm.'
+    },
+    {
       icon: '📚',
-      title: 'Nâng cấp 100 bộ đề JLPT (N5–N1) lên 20 câu/đề',
-      desc: 'Thêm 10 câu hỏi học thuật chuyên sâu cho tất cả 100 bộ đề JLPT (tổng 310 câu chuẩn JEES), đầy đủ 文字・語彙・文法・★・読解.'
-    },
-    {
-      icon: '🎲',
-      title: 'Hiển thị ngẫu nhiên (Random) mỗi lượt làm bài',
-      desc: 'Ngay khi xác nhận bắt đầu làm đề hoặc bấm Làm lại, thứ tự câu hỏi và 4 đáp án được xáo trộn ngẫu nhiên hoàn toàn.'
-    },
-    {
-      icon: '🛠️',
-      title: 'Rà soát & vá lỗi đồng bộ trên toàn hệ thống',
-      desc: 'Khôi phục tông xanh nhạt dịu mắt cho Chat 💬, tối ưu khoảng cách vòng xoay ⭐️ trên PC/di động và chuẩn hóa reset lượt thi.'
-    },
-    {
-      icon: '💡',
-      title: 'Giải thích chuyên sâu & lọc nhanh Câu sai',
-      desc: '100% câu hỏi có lời giải chi tiết tiếng Nhật – Việt, phân tích vì sao chưa đúng và bộ lọc ôn lại câu làm sai.'
+      title: 'Giữ trọn 100 bộ đề JLPT (20 câu/đề, random mỗi lượt)',
+      desc: 'Bao gồm đầy đủ nâng cấp 310 câu hỏi JLPT học thuật (N5–N1) xáo trộn ngẫu nhiên ở từng lượt làm bài.'
     }
   ]
 };

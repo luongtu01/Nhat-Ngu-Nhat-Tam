@@ -57,7 +57,9 @@ export function FloatingActionDock({
 
   useEffect(() => {
     if (openPanel !== 'notifications' && openPanel !== 'chat') return undefined;
+    const openedAt = Date.now();
     const handleOutside = (e) => {
+      if (Date.now() - openedAt < 220) return;
       if (e.target?.closest?.('[data-nt-star-hub="true"]')) return;
       if (dockRef.current && !dockRef.current.contains(e.target)) {
         onChangeOpenPanel(null);
@@ -236,9 +238,21 @@ export function FloatingActionDock({
     const handleDockOpenEvent = (evt) => {
       const targetPanel = evt?.detail?.panel;
       if (targetPanel === 'notifications') {
-        handleToggleNotifications();
+        onChangeOpenPanel('notifications');
       } else if (targetPanel === 'chat') {
-        handleToggleChat();
+        const unreadPeers = Object.keys(unreadByPeer || {}).filter((pid) => unreadByPeer[pid] > 0);
+        if (unreadPeers.length === 1) {
+          onSelectChatPeer(unreadPeers[0]);
+          if (onMarkChatRead) onMarkChatRead(unreadPeers[0]);
+        } else if (!activeChatPeerId) {
+          onSelectChatPeer(null);
+          if (incomingRequests.length > 0 && unreadChatCount === 0 && unreadAdminCount === 0) {
+            setChatListTab('requests');
+          } else if (unreadAdminCount > 0 && unreadChatCount === 0) {
+            setChatListTab('admin');
+          }
+        }
+        onChangeOpenPanel('chat');
       } else if (targetPanel === null) {
         onChangeOpenPanel(null);
       }
@@ -274,7 +288,10 @@ export function FloatingActionDock({
   return (
     <div
       ref={dockRef}
-      className="fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(4.45rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[45] flex flex-col items-start"
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      className="fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(4.45rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[55] flex flex-col items-start"
     >
       {/* POPOVER THẢ BAY LÊN: 🌐 THÔNG BÁO (Từ bạn bè & Cộng đồng) */}
       {openPanel === 'notifications' && (

@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { X, Send, CheckCircle2, Clock, User, Trash2 } from 'lucide-react';
 import { SYSTEM_ROLES, isAnyAdminRole } from '../lib/constants';
+import { saveUserToFirestore } from '../lib/realtimeSyncService';
 import { SponsorAdsModal } from './SponsorAdsModal';
 
-const STAR_ORBIT_RADIUS = 68;
+const STAR_ORBIT_RADIUS = 76;
 
 function readFloatingDockCounts() {
   if (typeof window === 'undefined' || !window.__ntDockCounts) {
@@ -21,11 +22,33 @@ function dispatchFloatingDockOpen(panelName) {
   window.dispatchEvent(new CustomEvent('nt:dock-open', { detail: { panel: panelName } }));
 }
 
+function purgeUsernameFromLocalDeletedCaches(username) {
+  if (typeof localStorage === 'undefined' || !username) return;
+  const cleanUname = String(username).trim().toLowerCase();
+  if (!cleanUname) return;
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (!k || !k.includes('nt_deleted_users_v1')) continue;
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.some((x) => String(x || '').toLowerCase() === cleanUname)) {
+        const cleaned = parsed.filter((x) => String(x || '').toLowerCase() !== cleanUname);
+        localStorage.setItem(k, JSON.stringify(cleaned));
+      }
+    }
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn storage
+  }
+}
+
 export function ContactAdminDock({
   t,
   currentUser,
   users = [],
   open,
+  onOpenDockPanel,
   onToggleOpen,
   onClose,
   supportRequests = [],
@@ -36,6 +59,7 @@ export function ContactAdminDock({
 }) {
   const textareaRef = useRef(null);
   const starHubRef = useRef(null);
+  const safeguardedUidRef = useRef('');
 
   const [starMenuOpen, setStarMenuOpen] = useState(false);
   const [dockCounts, setDockCounts] = useState(() => readFloatingDockCounts());
@@ -53,6 +77,30 @@ export function ContactAdminDock({
     currentUser?.systemRole === SYSTEM_ROLES.ADMIN ||
     currentUser?.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
     currentUser?.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
+
+  // Lớp bảo vệ tài khoản đa thiết bị: đảm bảo tài khoản đang đăng nhập không bị lọc nhầm bởi bộ nhớ cũ
+  // và luôn giữ bản ghi đầy đủ (kèm usernameLower) trên Firestore khi chuyển thiết bị.
+  useEffect(() => {
+    if (!currentUser?.id || currentUser.accessStatus === 'revoked') return;
+    if (safeguardedUidRef.current === currentUser.id) return;
+    safeguardedUidRef.current = currentUser.id;
+
+    const cleanUname = String(currentUser.username || '').trim().toLowerCase();
+    if (cleanUname) {
+      purgeUsernameFromLocalDeletedCaches(cleanUname);
+    }
+    try {
+      saveUserToFirestore({
+        ...currentUser,
+        usernameLower: cleanUname || currentUser.usernameLower || '',
+        accessStatus: currentUser.accessStatus || 'active',
+        isOnline: true,
+        lastSeenAt: Date.now()
+      });
+    } catch {
+      // Giữ an toàn không làm gián đoạn giao diện
+    }
+  }, [currentUser]);
 
   // Đồng bộ số lượng thông báo từ 💬 Chat & 🌐 Thông báo về nút ⭐️
   useEffect(() => {
@@ -81,7 +129,7 @@ export function ContactAdminDock({
     }
   }, [open]);
 
-  // Đóng vòng xoay ⭐️ khi bấm ra ngoài hoặc nhấn phím Escape
+  // Chỉ đóng vòng xoay ⭐️ khi bấm hẳn ra ngoài cụm ⭐️ (vùng đệm bán nguyệt giữ menu không tắt khi bấm lệch nhẹ)
   useEffect(() => {
     if (!starMenuOpen) return undefined;
     const handleOutside = (e) => {
@@ -200,11 +248,26 @@ export function ContactAdminDock({
   const anySubPanelOpen =
     open || dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications';
 
-  const handleStarHubClick = () => {
+  const openTargetFloatingPanel = (panelName) => {
+    setStarMenuOpen(false);
+    if (open) onClose();
+    if (typeof onOpenDockPanel === 'function') {
+      onOpenDockPanel(panelName);
+    } else {
+      dispatchFloatingDockOpen(panelName);
+    }
+  };
+
+  const handleStarHubClick = (e) => {
+    e.stopPropagation();
     if (anySubPanelOpen) {
       if (open) onClose();
       if (dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications') {
-        dispatchFloatingDockOpen(null);
+        if (typeof onOpenDockPanel === 'function') {
+          onOpenDockPanel(null);
+        } else {
+          dispatchFloatingDockOpen(null);
+        }
       }
       setStarMenuOpen(true);
       return;
@@ -226,10 +289,9 @@ export function ContactAdminDock({
         dockCounts.openPanel === 'chat'
           ? 'bg-emerald-200 border-emerald-400 ring-2 ring-emerald-300 text-emerald-950'
           : 'bg-emerald-100/95 hover:bg-emerald-200 border-emerald-300 text-emerald-950',
-      onClick: () => {
-        setStarMenuOpen(false);
-        if (open) onClose();
-        dispatchFloatingDockOpen('chat');
+      onClick: (e) => {
+        e.stopPropagation();
+        openTargetFloatingPanel('chat');
       }
     },
     {
@@ -237,16 +299,15 @@ export function ContactAdminDock({
       emoji: '🌐',
       label: t.notifications?.fullTitle || 'Thông báo',
       angle: -30,
-      delayMs: 45,
+      delayMs: 40,
       badge: dockCounts.notiBadge || 0,
       btnClass:
         dockCounts.openPanel === 'notifications'
           ? 'bg-sky-600 border-sky-200 ring-2 ring-sky-300'
-          : 'bg-sky-600/90 hover:bg-sky-600 border-sky-200/90',
-      onClick: () => {
-        setStarMenuOpen(false);
-        if (open) onClose();
-        dispatchFloatingDockOpen('notifications');
+          : 'bg-sky-600/95 hover:bg-sky-600 border-sky-200/90',
+      onClick: (e) => {
+        e.stopPropagation();
+        openTargetFloatingPanel('notifications');
       }
     },
     {
@@ -254,16 +315,21 @@ export function ContactAdminDock({
       emoji: '☎️',
       label: sd.buttonTitle,
       angle: 30,
-      delayMs: 90,
+      delayMs: 80,
       badge: adminSupportBadge,
       shake: shouldShakeAdminSupport,
       btnClass: open
         ? 'bg-amber-600 border-amber-200 ring-2 ring-amber-300'
         : 'bg-amber-500/95 hover:bg-amber-500 border-amber-200/90',
-      onClick: () => {
+      onClick: (e) => {
+        e.stopPropagation();
         setStarMenuOpen(false);
         if (dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications') {
-          dispatchFloatingDockOpen(null);
+          if (typeof onOpenDockPanel === 'function') {
+            onOpenDockPanel(null);
+          } else {
+            dispatchFloatingDockOpen(null);
+          }
         }
         onToggleOpen();
       }
@@ -273,14 +339,19 @@ export function ContactAdminDock({
       emoji: '❤️',
       label: t.sponsorAds?.buttonLabel || 'Xem quảng cáo ủng hộ Nhất Tâm',
       angle: 90,
-      delayMs: 135,
+      delayMs: 120,
       badge: 0,
-      btnClass: 'bg-rose-500/90 hover:bg-rose-600 border-rose-200/90',
-      onClick: () => {
+      btnClass: 'bg-rose-500/95 hover:bg-rose-600 border-rose-200/90',
+      onClick: (e) => {
+        e.stopPropagation();
         setStarMenuOpen(false);
         if (open) onClose();
         if (dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications') {
-          dispatchFloatingDockOpen(null);
+          if (typeof onOpenDockPanel === 'function') {
+            onOpenDockPanel(null);
+          } else {
+            dispatchFloatingDockOpen(null);
+          }
         }
         setShowAdsModal(true);
       }
@@ -299,7 +370,7 @@ export function ContactAdminDock({
           onTouchStart={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="nt-fly-up-left fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(4.45rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[45] w-[325px] sm:w-[375px] max-w-[calc(100vw-20px)] max-h-[66dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+          className="nt-fly-up-left fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(4.45rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[55] w-[325px] sm:w-[375px] max-w-[calc(100vw-20px)] max-h-[66dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
         >
           {/* Header gọn đẹp, dễ đọc */}
           <div className="px-3.5 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between gap-2 shrink-0">
@@ -501,19 +572,25 @@ export function ContactAdminDock({
       <div
         ref={starHubRef}
         data-nt-star-hub="true"
-        className="fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(8.6rem+env(safe-area-inset-bottom,0px))] md:bottom-28 z-40"
+        onMouseDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        className="fixed left-3 sm:left-4 md:left-6 bottom-[calc(8.8rem+env(safe-area-inset-bottom,0px))] md:bottom-28 z-50"
       >
-        <div className="relative w-11 h-11 flex items-center justify-center">
-          {/* Vòng cung bán nguyệt mờ định hướng trực quan khi mở ⭐️ */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[136px] h-[136px] rounded-full border-2 border-dashed border-amber-400/50 transition-all duration-300 ${
-              starMenuOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-            }`}
-            style={{ clipPath: 'inset(0 0 0 50%)' }}
-          />
+        <div className="relative w-12 h-12 flex items-center justify-center">
+          {/* Đĩa bán nguyệt đón chạm: chống đóng nhầm vòng xoay khi người dùng chạm lệch nhẹ giữa các nút */}
+          {starMenuOpen && (
+            <div
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              aria-hidden="true"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[212px] h-[212px] rounded-full bg-amber-400/5 border-2 border-dashed border-amber-400/55 transition-all duration-300"
+              style={{ clipPath: 'inset(0 0 0 38%)' }}
+            />
+          )}
 
           {/* 4 MỤC XOAY TRÒN QUANH ⭐️: 💬 (-90°) → 🌐 (-30°) → ☎️ (+30°) → ❤️ (+90°) */}
+          {/* QUAN TRỌNG: Không dùng active:scale-95 trên nút này vì Tailwind sẽ ghi đè transform làm nút nhảy về tâm trên máy tính */}
           {orbitalItems.map((item) => (
             <button
               key={item.id}
@@ -523,16 +600,18 @@ export function ContactAdminDock({
               aria-label={item.label}
               title={item.label}
               data-open={starMenuOpen ? 'true' : 'false'}
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
               onClick={item.onClick}
               style={{
                 '--nt-orbit-angle': `${item.angle}deg`,
                 '--nt-orbit-radius': `${STAR_ORBIT_RADIUS}px`,
                 transitionDelay: starMenuOpen ? `${item.delayMs}ms` : '0ms'
               }}
-              className={`nt-star-orbit-item w-10 h-10 rounded-full border shadow-lg backdrop-blur-xs flex items-center justify-center active:scale-95 ${item.btnClass}`}
+              className={`nt-star-orbit-item before:content-[''] before:absolute before:-inset-2 before:rounded-full w-11 h-11 rounded-full border-2 shadow-lg backdrop-blur-xs flex items-center justify-center cursor-pointer ${item.btnClass}`}
             >
               <span
-                className={`text-base leading-none select-none ${
+                className={`nt-star-orbit-emoji text-lg leading-none select-none transition-transform duration-150 ${
                   item.shake && starMenuOpen ? 'nt-gentle-shake' : ''
                 }`}
                 aria-hidden="true"
@@ -540,7 +619,7 @@ export function ContactAdminDock({
                 {item.emoji}
               </span>
               {item.badge > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">
                   {item.badge > 99 ? '99+' : item.badge}
                 </span>
               )}
@@ -550,19 +629,21 @@ export function ContactAdminDock({
           {/* NÚT TRUNG TÂM ⭐️ HIỂN THỊ TỔNG TẤT CẢ THÔNG BÁO */}
           <button
             type="button"
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
             onClick={handleStarHubClick}
             aria-expanded={starMenuOpen}
             aria-haspopup="menu"
             aria-label="Tiện ích & Thông báo Nhất Tâm"
             title="Tiện ích & Thông báo Nhất Tâm"
-            className={`relative z-10 w-11 h-11 rounded-full border shadow-lg backdrop-blur-xs flex items-center justify-center active:scale-95 transition-all duration-300 ${
+            className={`relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-12 h-12 rounded-full border-2 shadow-lg backdrop-blur-xs flex items-center justify-center cursor-pointer active:scale-95 transition-all duration-300 ${
               starMenuOpen || anySubPanelOpen
                 ? 'opacity-100 bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 border-amber-200 ring-4 ring-amber-300/50'
-                : 'opacity-80 hover:opacity-100 bg-gradient-to-br from-amber-400/90 via-yellow-400/90 to-orange-400/90 border-amber-200/80'
+                : 'opacity-85 hover:opacity-100 bg-gradient-to-br from-amber-400/95 via-yellow-400/95 to-orange-400/95 border-amber-200/80'
             } ${shouldShakeAdminSupport && !starMenuOpen ? 'nt-gentle-shake' : ''}`}
           >
             <span
-              className={`text-xl leading-none select-none transition-transform duration-300 ${
+              className={`text-2xl leading-none select-none transition-transform duration-300 ${
                 starMenuOpen ? 'rotate-[144deg] scale-110' : 'rotate-0'
               }`}
               aria-hidden="true"
