@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.37",
-  "releasedAt": "2026-12-11T05:35:00.000Z",
-  "headline": "Đồng bộ thời gian thực 100% Mục Điểm danh & Bảng Tin Lớp Học trên toàn hệ thống!",
+  "version": "Ver.sw01.39",
+  "releasedAt": "2026-12-12T11:30:00.000Z",
+  "headline": "Nâng cấp 100 bộ đề JLPT (20 câu/đề, random mỗi lượt) & rà soát vá lỗi toàn hệ thống!",
   "highlights": [
     {
-      "icon": "📋",
-      "title": "Khắc phục triệt để đồng bộ Điểm danh & Bảng Tin Lớp Học",
-      "desc": "Mọi link Google Form điểm danh và bản tin lớp học đồng bộ tức thì tới toàn bộ thiết bị Web, iOS & Android."
+      "icon": "📚",
+      "title": "Nâng cấp 100 bộ đề JLPT (N5–N1) lên 20 câu/đề",
+      "desc": "Thêm 10 câu hỏi học thuật chuyên sâu cho tất cả 100 bộ đề JLPT (tổng 310 câu chuẩn JEES), đầy đủ 文字・語彙・文法・★・読解."
     },
     {
-      "icon": "💬",
-      "title": "Ổn định bộ lọc xoá & thu hồi tin nhắn 48h",
-      "desc": "Tin nhắn đã xoá không còn nháy lại khi tải lại trang và chuẩn hóa mốc thời gian 48h tức thì."
+      "icon": "🎲",
+      "title": "Hiển thị ngẫu nhiên (Random) mỗi lượt làm bài",
+      "desc": "Ngay khi xác nhận bắt đầu làm đề hoặc bấm Làm lại, thứ tự câu hỏi và 4 đáp án được xáo trộn ngẫu nhiên hoàn toàn."
     },
     {
-      "icon": "✨",
-      "title": "Tinh gọn thông tin phiên bản & thông điệp cộng đồng",
-      "desc": "Gỡ bỏ các dòng thông số kỹ thuật thừa và làm nổi bật thông điệp Giảng dạy và Học tập hoàn toàn miễn phí."
+      "icon": "🛠️",
+      "title": "Rà soát & vá lỗi đồng bộ trên toàn hệ thống",
+      "desc": "Khôi phục tông xanh nhạt dịu mắt cho Chat 💬, tối ưu khoảng cách vòng xoay ⭐️ trên PC/di động và chuẩn hóa reset lượt thi."
     },
     {
-      "icon": "🛡️",
-      "title": "Cảnh báo kết nối rõ ràng khi lưu dữ liệu",
-      "desc": "Kiểm tra kết quả đồng bộ đám mây trực tiếp để Ban quản trị luôn nắm chắc trạng thái lưu."
+      "icon": "💡",
+      "title": "Giải thích chuyên sâu & lọc nhanh Câu sai",
+      "desc": "100% câu hỏi có lời giải chi tiết tiếng Nhật – Việt, phân tích vì sao chưa đúng và bộ lọc ôn lại câu làm sai."
     }
   ]
 }

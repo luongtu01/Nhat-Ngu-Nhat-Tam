@@ -3,6 +3,24 @@ import { X, Send, CheckCircle2, Clock, User, Trash2 } from 'lucide-react';
 import { SYSTEM_ROLES, isAnyAdminRole } from '../lib/constants';
 import { SponsorAdsModal } from './SponsorAdsModal';
 
+const STAR_ORBIT_RADIUS = 68;
+
+function readFloatingDockCounts() {
+  if (typeof window === 'undefined' || !window.__ntDockCounts) {
+    return { notiBadge: 0, chatBadge: 0, openPanel: null };
+  }
+  return {
+    notiBadge: Number(window.__ntDockCounts.notiBadge) || 0,
+    chatBadge: Number(window.__ntDockCounts.chatBadge) || 0,
+    openPanel: window.__ntDockCounts.openPanel || null
+  };
+}
+
+function dispatchFloatingDockOpen(panelName) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('nt:dock-open', { detail: { panel: panelName } }));
+}
+
 export function ContactAdminDock({
   t,
   currentUser,
@@ -17,6 +35,11 @@ export function ContactAdminDock({
   onViewProfile
 }) {
   const textareaRef = useRef(null);
+  const starHubRef = useRef(null);
+
+  const [starMenuOpen, setStarMenuOpen] = useState(false);
+  const [dockCounts, setDockCounts] = useState(() => readFloatingDockCounts());
+
   const [content, setContent] = useState('');
   const [sending, setSending] = useState(false);
   const [replyDrafts, setReplyDrafts] = useState({});
@@ -31,7 +54,55 @@ export function ContactAdminDock({
     currentUser?.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
     currentUser?.systemRole === SYSTEM_ROLES.SUPER_ADMIN;
 
-  // Chỉ đóng bằng phím Escape, nút X hoặc bấm lại nút ☎️ — không tự đóng khi chạm vào ô nhập trên điện thoại
+  // Đồng bộ số lượng thông báo từ 💬 Chat & 🌐 Thông báo về nút ⭐️
+  useEffect(() => {
+    const syncCounts = (evt) => {
+      const detail = evt?.detail || readFloatingDockCounts();
+      setDockCounts({
+        notiBadge: Number(detail.notiBadge) || 0,
+        chatBadge: Number(detail.chatBadge) || 0,
+        openPanel: detail.openPanel || null
+      });
+      if (detail.openPanel === 'chat' || detail.openPanel === 'notifications') {
+        setStarMenuOpen(false);
+      }
+    };
+    syncCounts();
+    window.addEventListener('nt:dock-counts-changed', syncCounts);
+    return () => {
+      window.removeEventListener('nt:dock-counts-changed', syncCounts);
+    };
+  }, []);
+
+  // Tự thu gọn vòng xoay ⭐️ khi mở bảng ☎️ Liên hệ Admin
+  useEffect(() => {
+    if (open) {
+      setStarMenuOpen(false);
+    }
+  }, [open]);
+
+  // Đóng vòng xoay ⭐️ khi bấm ra ngoài hoặc nhấn phím Escape
+  useEffect(() => {
+    if (!starMenuOpen) return undefined;
+    const handleOutside = (e) => {
+      if (starHubRef.current && !starHubRef.current.contains(e.target)) {
+        setStarMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setStarMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside, { passive: true });
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [starMenuOpen]);
+
+  // Chỉ đóng khung ☎️ bằng phím Escape, nút X hoặc bấm từ ⭐️ — không tự đóng khi chạm vào ô nhập trên điện thoại
   useEffect(() => {
     if (!open) return undefined;
     const handleEsc = (e) => {
@@ -122,251 +193,385 @@ export function ContactAdminDock({
     }
   };
 
-  const shouldShakeForAdmin = isAdmin && unresolvedCount > 0;
+  const adminSupportBadge = isAdmin ? unresolvedCount : 0;
+  const totalStarBadge =
+    (dockCounts.notiBadge || 0) + (dockCounts.chatBadge || 0) + adminSupportBadge;
+  const shouldShakeAdminSupport = isAdmin && unresolvedCount > 0;
+  const anySubPanelOpen =
+    open || dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications';
+
+  const handleStarHubClick = () => {
+    if (anySubPanelOpen) {
+      if (open) onClose();
+      if (dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications') {
+        dispatchFloatingDockOpen(null);
+      }
+      setStarMenuOpen(true);
+      return;
+    }
+    setStarMenuOpen((prev) => !prev);
+  };
+
+  // 4 mục xoay tròn nửa vòng bên phải từ trên xuống dưới quanh nút ⭐️:
+  // 💬 (-90°: trên) -> 🌐 (-30°: trên-phải) -> ☎️ (+30°: dưới-phải) -> ❤️ (+90°: dưới)
+  const orbitalItems = [
+    {
+      id: 'chat',
+      emoji: '💬',
+      label: t.chatDock?.title || 'Chat & Bạn bè',
+      angle: -90,
+      delayMs: 0,
+      badge: dockCounts.chatBadge || 0,
+      btnClass:
+        dockCounts.openPanel === 'chat'
+          ? 'bg-emerald-200 border-emerald-400 ring-2 ring-emerald-300 text-emerald-950'
+          : 'bg-emerald-100/95 hover:bg-emerald-200 border-emerald-300 text-emerald-950',
+      onClick: () => {
+        setStarMenuOpen(false);
+        if (open) onClose();
+        dispatchFloatingDockOpen('chat');
+      }
+    },
+    {
+      id: 'notifications',
+      emoji: '🌐',
+      label: t.notifications?.fullTitle || 'Thông báo',
+      angle: -30,
+      delayMs: 45,
+      badge: dockCounts.notiBadge || 0,
+      btnClass:
+        dockCounts.openPanel === 'notifications'
+          ? 'bg-sky-600 border-sky-200 ring-2 ring-sky-300'
+          : 'bg-sky-600/90 hover:bg-sky-600 border-sky-200/90',
+      onClick: () => {
+        setStarMenuOpen(false);
+        if (open) onClose();
+        dispatchFloatingDockOpen('notifications');
+      }
+    },
+    {
+      id: 'support',
+      emoji: '☎️',
+      label: sd.buttonTitle,
+      angle: 30,
+      delayMs: 90,
+      badge: adminSupportBadge,
+      shake: shouldShakeAdminSupport,
+      btnClass: open
+        ? 'bg-amber-600 border-amber-200 ring-2 ring-amber-300'
+        : 'bg-amber-500/95 hover:bg-amber-500 border-amber-200/90',
+      onClick: () => {
+        setStarMenuOpen(false);
+        if (dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications') {
+          dispatchFloatingDockOpen(null);
+        }
+        onToggleOpen();
+      }
+    },
+    {
+      id: 'sponsor',
+      emoji: '❤️',
+      label: t.sponsorAds?.buttonLabel || 'Xem quảng cáo ủng hộ Nhất Tâm',
+      angle: 90,
+      delayMs: 135,
+      badge: 0,
+      btnClass: 'bg-rose-500/90 hover:bg-rose-600 border-rose-200/90',
+      onClick: () => {
+        setStarMenuOpen(false);
+        if (open) onClose();
+        if (dockCounts.openPanel === 'chat' || dockCounts.openPanel === 'notifications') {
+          dispatchFloatingDockOpen(null);
+        }
+        setShowAdsModal(true);
+      }
+    }
+  ];
 
   return (
     <>
-      <div className="fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(4.45rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 flex flex-col items-start">
-        {/* GIAO DIỆN THẢ NỔI LÊN KHI NHẤN NÚT ☎️ */}
-        {open && (
-          <div
-            role="dialog"
-            aria-modal="false"
-            aria-label={sd.title}
-            onMouseDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            className="nt-fly-up-left mb-2.5 w-[325px] sm:w-[375px] max-w-[calc(100vw-20px)] max-h-[65dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
-          >
-            {/* Header gọn đẹp, dễ đọc */}
-            <div className="px-3.5 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-base leading-none shrink-0" aria-hidden="true">☎️</span>
-                <div className="min-w-0">
-                  <h3 className="font-extrabold text-sm truncate">{sd.title}</h3>
-                  <p className="text-[11px] text-amber-100 truncate">
-                    {isAdmin
-                      ? unresolvedCount > 0
-                        ? `${unresolvedCount} ${sd.adminSubtitlePending}`
-                        : sd.adminSubtitleClear
-                      : sd.userSubtitle}
-                  </p>
-                </div>
+      {/* GIAO DIỆN THẢ NỔI LÊN KHI CHỌN ☎️ LIÊN HỆ ADMIN */}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label={sd.title}
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="nt-fly-up-left fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(4.45rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[45] w-[325px] sm:w-[375px] max-w-[calc(100vw-20px)] max-h-[66dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+        >
+          {/* Header gọn đẹp, dễ đọc */}
+          <div className="px-3.5 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-base leading-none shrink-0" aria-hidden="true">☎️</span>
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-sm truncate">{sd.title}</h3>
+                <p className="text-[11px] text-amber-100 truncate">
+                  {isAdmin
+                    ? unresolvedCount > 0
+                      ? `${unresolvedCount} ${sd.adminSubtitlePending}`
+                      : sd.adminSubtitleClear
+                    : sd.userSubtitle}
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t.common.close}
-                className="p-1 rounded-lg hover:bg-white/15 text-white/90 shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
-
-            {/* Ô nhập "Nội dung cần hỗ trợ" + nút Gửi */}
-            <form
-              onSubmit={handleSubmit}
-              className="p-3 bg-amber-50/60 border-b border-slate-200 space-y-2 shrink-0"
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.common.close}
+              className="p-1 rounded-lg hover:bg-white/15 text-white/90 shrink-0"
             >
-              <label
-                htmlFor="nt-support-content-input"
-                className="block text-xs font-extrabold text-slate-800"
-              >
-                {sd.inputLabel}
-              </label>
-              <textarea
-                id="nt-support-content-input"
-                ref={textareaRef}
-                rows={2}
-                required
-                maxLength={1500}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                onMouseDown={(e) => e.stopPropagation()}
-                onTouchStart={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                placeholder={sd.inputPlaceholder}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
-              />
-              <button
-                type="submit"
-                disabled={sending || !content.trim()}
-                className="w-full py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-45 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs transition"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>{sending ? sd.sendingBtn : sd.sendBtn}</span>
-              </button>
-            </form>
+              <X className="w-4 h-4" />
+            </button>
+          </div>
 
-            {/* Danh sách hiển thị Tên user + ID + Nội dung cần hỗ trợ */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50/70">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-0.5">
-                {isAdmin ? sd.listHeadingAdmin : sd.listHeadingUser} ({visibleRequests.length})
-              </p>
+          {/* Ô nhập "Nội dung cần hỗ trợ" + nút Gửi */}
+          <form
+            onSubmit={handleSubmit}
+            className="p-3 bg-amber-50/60 border-b border-slate-200 space-y-2 shrink-0"
+          >
+            <label
+              htmlFor="nt-support-content-input"
+              className="block text-xs font-extrabold text-slate-800"
+            >
+              {sd.inputLabel}
+            </label>
+            <textarea
+              id="nt-support-content-input"
+              ref={textareaRef}
+              rows={2}
+              required
+              maxLength={1500}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              placeholder={sd.inputPlaceholder}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+            />
+            <button
+              type="submit"
+              disabled={sending || !content.trim()}
+              className="w-full py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-45 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>{sending ? sd.sendingBtn : sd.sendBtn}</span>
+            </button>
+          </form>
 
-              {visibleRequests.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-500">
-                  {isAdmin ? sd.emptyAdmin : sd.emptyUser}
-                </div>
-              ) : (
-                visibleRequests.map((item) => {
-                  const isResolved = item.status === 'resolved';
-                  const targetUserObj = users.find(
-                    (u) =>
-                      (item.userId && u.id === item.userId) ||
-                      (item.username && u.username === item.username)
-                  );
+          {/* Danh sách hiển thị Tên user + ID + Nội dung cần hỗ trợ */}
+          <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50/70">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 px-0.5">
+              {isAdmin ? sd.listHeadingAdmin : sd.listHeadingUser} ({visibleRequests.length})
+            </p>
 
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-3 rounded-xl border space-y-2 transition ${
-                        isResolved
-                          ? 'bg-white border-slate-200'
-                          : 'bg-amber-50/80 border-amber-300 shadow-2xs'
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <User className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                            {targetUserObj && onViewProfile ? (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onClose();
-                                  onViewProfile(targetUserObj);
-                                }}
-                                className="font-extrabold text-xs sm:text-sm text-slate-900 hover:text-rose-600 hover:underline truncate text-left"
-                              >
-                                {item.userName}
-                              </button>
-                            ) : (
-                              <span className="font-extrabold text-xs sm:text-sm text-slate-900 truncate">
-                                {item.userName}
-                              </span>
-                            )}
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">
-                              ID: @{item.username}
+            {visibleRequests.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500">
+                {isAdmin ? sd.emptyAdmin : sd.emptyUser}
+              </div>
+            ) : (
+              visibleRequests.map((item) => {
+                const isResolved = item.status === 'resolved';
+                const targetUserObj = users.find(
+                  (u) =>
+                    (item.userId && u.id === item.userId) ||
+                    (item.username && u.username === item.username)
+                );
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`p-3 rounded-xl border space-y-2 transition ${
+                      isResolved
+                        ? 'bg-white border-slate-200'
+                        : 'bg-amber-50/80 border-amber-300 shadow-2xs'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <User className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                          {targetUserObj && onViewProfile ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onViewProfile(targetUserObj);
+                              }}
+                              className="font-extrabold text-xs sm:text-sm text-slate-900 hover:text-rose-600 hover:underline truncate text-left"
+                            >
+                              {item.userName}
+                            </button>
+                          ) : (
+                            <span className="font-extrabold text-xs sm:text-sm text-slate-900 truncate">
+                              {item.userName}
                             </span>
-                          </div>
-                          <p className="text-[10px] text-slate-500 mt-0.5 inline-flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            <span>{new Date(item.createdAt).toLocaleString('vi-VN')}</span>
-                          </p>
+                          )}
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">
+                            ID: @{item.username}
+                          </span>
                         </div>
-
-                        <span
-                          className={`shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                            isResolved
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-600 text-white'
-                          }`}
-                        >
-                          {isResolved ? `✓ ${sd.statusResolved}` : sd.statusPending}
-                        </span>
+                        <p className="text-[10px] text-slate-500 mt-0.5 inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          <span>{new Date(item.createdAt).toLocaleString('vi-VN')}</span>
+                        </p>
                       </div>
 
-                      <p className="text-[13px] sm:text-sm text-slate-900 leading-relaxed whitespace-pre-line break-words bg-white/90 p-2.5 rounded-lg border border-slate-200/80">
-                        {item.content}
-                      </p>
-
-                      {item.adminReply && (
-                        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-0.5">
-                          <p className="font-bold text-emerald-800">
-                            ✓ Phản hồi từ {item.resolvedBy || 'Admin'}:
-                          </p>
-                          <p className="whitespace-pre-line break-words">{item.adminReply}</p>
-                        </div>
-                      )}
-
-                      {/* Nút "Đã hỗ trợ" khi yêu cầu đang chờ hỗ trợ */}
-                      {isAdmin && !isResolved && (
-                        <div className="pt-1 space-y-1.5">
-                          <input
-                            type="text"
-                            value={replyDrafts[item.id] || ''}
-                            onChange={(e) =>
-                              setReplyDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
-                            }
-                            placeholder={sd.replyPlaceholder}
-                            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const note = (replyDrafts[item.id] || '').trim();
-                              if (onResolveSupportRequest) {
-                                onResolveSupportRequest(item.id, note);
-                              }
-                              setReplyDrafts((prev) => {
-                                const next = { ...prev };
-                                delete next[item.id];
-                                return next;
-                              });
-                            }}
-                            className="w-full py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1 transition"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{sd.markResolvedBtn}</span>
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Nút xoá nội dung đã hỗ trợ (chỉ hiển thị cho Admin, Phó Super Admin, Super Admin sau khi đã hỗ trợ xong) */}
-                      {canDeleteResolvedSupport && isResolved && (
-                        <div className="pt-1 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => setPendingDeleteSupport(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>{sd.deleteBtn}</span>
-                          </button>
-                        </div>
-                      )}
+                      <span
+                        className={`shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                          isResolved
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-rose-600 text-white'
+                        }`}
+                      >
+                        {isResolved ? `✓ ${sd.statusResolved}` : sd.statusPending}
+                      </span>
                     </div>
-                  );
-                })
-              )}
-            </div>
+
+                    <p className="text-[13px] sm:text-sm text-slate-900 leading-relaxed whitespace-pre-line break-words bg-white/90 p-2.5 rounded-lg border border-slate-200/80">
+                      {item.content}
+                    </p>
+
+                    {item.adminReply && (
+                      <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-0.5">
+                        <p className="font-bold text-emerald-800">
+                          ✓ Phản hồi từ {item.resolvedBy || 'Admin'}:
+                        </p>
+                        <p className="whitespace-pre-line break-words">{item.adminReply}</p>
+                      </div>
+                    )}
+
+                    {/* Nút "Đã hỗ trợ" khi yêu cầu đang chờ hỗ trợ */}
+                    {isAdmin && !isResolved && (
+                      <div className="pt-1 space-y-1.5">
+                        <input
+                          type="text"
+                          value={replyDrafts[item.id] || ''}
+                          onChange={(e) =>
+                            setReplyDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
+                          }
+                          placeholder={sd.replyPlaceholder}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const note = (replyDrafts[item.id] || '').trim();
+                            if (onResolveSupportRequest) {
+                              onResolveSupportRequest(item.id, note);
+                            }
+                            setReplyDrafts((prev) => {
+                              const next = { ...prev };
+                              delete next[item.id];
+                              return next;
+                            });
+                          }}
+                          className="w-full py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1 transition"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{sd.markResolvedBtn}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Nút xoá nội dung đã hỗ trợ (chỉ hiển thị cho Admin, Phó Super Admin, Super Admin sau khi đã hỗ trợ xong) */}
+                    {canDeleteResolvedSupport && isResolved && (
+                      <div className="pt-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteSupport(item)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{sd.deleteBtn}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* CỤM 2 NÚT NỔI GÓC DƯỚI BÊN TRÁI: ♥️ (NGAY PHÍA TRÊN ☎️) & ☎️ (LIÊN HỆ ADMIN) */}
-        <div className="flex flex-col items-center gap-2">
+      {/* NÚT ⭐️ THAY THẾ VỊ TRÍ CỦA ❤️ — GOM 4 MỤC 💬 🌐 ☎️ ❤️ XOAY BÁN NGUYỆT QUANH ⭐️ */}
+      <div
+        ref={starHubRef}
+        data-nt-star-hub="true"
+        className="fixed left-2.5 sm:left-4 md:left-6 bottom-[calc(8.6rem+env(safe-area-inset-bottom,0px))] md:bottom-28 z-40"
+      >
+        <div className="relative w-11 h-11 flex items-center justify-center">
+          {/* Vòng cung bán nguyệt mờ định hướng trực quan khi mở ⭐️ */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[136px] h-[136px] rounded-full border-2 border-dashed border-amber-400/50 transition-all duration-300 ${
+              starMenuOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+            }`}
+            style={{ clipPath: 'inset(0 0 0 50%)' }}
+          />
+
+          {/* 4 MỤC XOAY TRÒN QUANH ⭐️: 💬 (-90°) → 🌐 (-30°) → ☎️ (+30°) → ❤️ (+90°) */}
+          {orbitalItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              tabIndex={starMenuOpen ? 0 : -1}
+              aria-hidden={!starMenuOpen}
+              aria-label={item.label}
+              title={item.label}
+              data-open={starMenuOpen ? 'true' : 'false'}
+              onClick={item.onClick}
+              style={{
+                '--nt-orbit-angle': `${item.angle}deg`,
+                '--nt-orbit-radius': `${STAR_ORBIT_RADIUS}px`,
+                transitionDelay: starMenuOpen ? `${item.delayMs}ms` : '0ms'
+              }}
+              className={`nt-star-orbit-item w-10 h-10 rounded-full border shadow-lg backdrop-blur-xs flex items-center justify-center active:scale-95 ${item.btnClass}`}
+            >
+              <span
+                className={`text-base leading-none select-none ${
+                  item.shake && starMenuOpen ? 'nt-gentle-shake' : ''
+                }`}
+                aria-hidden="true"
+              >
+                {item.emoji}
+              </span>
+              {item.badge > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">
+                  {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+
+          {/* NÚT TRUNG TÂM ⭐️ HIỂN THỊ TỔNG TẤT CẢ THÔNG BÁO */}
           <button
             type="button"
-            onClick={() => {
-              if (open) onClose();
-              setShowAdsModal(true);
-            }}
-            aria-label={t.sponsorAds?.buttonLabel || 'Xem quảng cáo ủng hộ Nhất Tâm'}
-            title={t.sponsorAds?.buttonLabel || 'Xem quảng cáo ủng hộ Nhất Tâm'}
-            className="relative w-10 h-10 rounded-full border backdrop-blur-xs shadow-md flex items-center justify-center active:scale-95 transition bg-rose-600/50 hover:bg-rose-600/80 border-rose-400/50"
+            onClick={handleStarHubClick}
+            aria-expanded={starMenuOpen}
+            aria-haspopup="menu"
+            aria-label="Tiện ích & Thông báo Nhất Tâm"
+            title="Tiện ích & Thông báo Nhất Tâm"
+            className={`relative z-10 w-11 h-11 rounded-full border shadow-lg backdrop-blur-xs flex items-center justify-center active:scale-95 transition-all duration-300 ${
+              starMenuOpen || anySubPanelOpen
+                ? 'opacity-100 bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 border-amber-200 ring-4 ring-amber-300/50'
+                : 'opacity-80 hover:opacity-100 bg-gradient-to-br from-amber-400/90 via-yellow-400/90 to-orange-400/90 border-amber-200/80'
+            } ${shouldShakeAdminSupport && !starMenuOpen ? 'nt-gentle-shake' : ''}`}
           >
-            <span className="text-base leading-none select-none" aria-hidden="true">♥️</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleOpen}
-            aria-expanded={open}
-            aria-haspopup="dialog"
-            aria-label={sd.buttonTitle}
-            title={sd.buttonTitle}
-            className={`relative w-10 h-10 rounded-full border shadow-md flex items-center justify-center active:scale-95 transition ${
-              open
-                ? 'opacity-100 bg-amber-600 border-amber-300 ring-4 ring-amber-300/40'
-                : 'opacity-70 hover:opacity-100 bg-amber-500 border-amber-300'
-            } ${shouldShakeForAdmin ? 'nt-gentle-shake' : ''}`}
-          >
-            <span className="text-base leading-none select-none" aria-hidden="true">☎️</span>
-            {shouldShakeForAdmin && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">
-                {unresolvedCount > 99 ? '99+' : unresolvedCount}
+            <span
+              className={`text-xl leading-none select-none transition-transform duration-300 ${
+                starMenuOpen ? 'rotate-[144deg] scale-110' : 'rotate-0'
+              }`}
+              aria-hidden="true"
+            >
+              ⭐️
+            </span>
+            {totalStarBadge > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
+                {totalStarBadge > 99 ? '99+' : totalStarBadge}
               </span>
             )}
           </button>

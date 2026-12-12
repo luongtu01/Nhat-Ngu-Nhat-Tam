@@ -134,7 +134,7 @@
   }
 }
 
-/* Hiệu ứng bật thả bay lên từ nút 🌐 Thông báo & 💬 Chat (giống Menu thả lên) */
+/* Hiệu ứng bật thả bay lên từ nút 🌐 Thông báo & 💬 Chat */
 @keyframes nt-fly-up {
   0% {
     opacity: 0;
@@ -170,7 +170,7 @@
   animation: nt-toast-in-br 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Hiệu ứng bật thả bay lên từ nút ☎️ Liên hệ Admin ở góc dưới bên trái */
+/* Hiệu ứng bật thả bay lên từ góc dưới bên trái (nút ⭐️ / ☎️ / 🌐 / 💬) */
 @keyframes nt-fly-up-left {
   0% {
     opacity: 0;
@@ -191,7 +191,7 @@
   animation: nt-fly-up-left 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-/* Hiệu ứng lắc nhẹ nhàng ngay tại chỗ cho nút ☎️ của Admin khi có user cần hỗ trợ */
+/* Hiệu ứng lắc nhẹ nhàng ngay tại chỗ khi có thông báo hỗ trợ cho Admin */
 @keyframes nt-gentle-shake {
   0%, 100% {
     transform: rotate(0deg) scale(1);
@@ -219,6 +219,28 @@
 .nt-gentle-shake {
   transform-origin: center center;
   animation: nt-gentle-shake 1.8s ease-in-out infinite;
+}
+
+/* Hiệu ứng xoay tròn bán nguyệt quanh nút ⭐️ (từ phía trên -> bên phải -> xuống dưới) */
+.nt-star-orbit-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -20px;
+  margin-left: -20px;
+  transform: rotate(-150deg) translateX(0px) rotate(150deg) scale(0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+.nt-star-orbit-item[data-open='true'] {
+  transform: rotate(var(--nt-orbit-angle, 0deg)) translateX(var(--nt-orbit-radius, 68px)) rotate(calc(-1 * var(--nt-orbit-angle, 0deg))) scale(1);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Chặn sao chép văn bản im lặng cho User thường (Phó Super Admin & Super Admin được miễn trừ) */

@@ -1,10 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2, Play, X
+  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2, X, Shuffle
 } from 'lucide-react';
-import { JLPT_LEVELS, JLPT_LEVEL_META, getJlptExamSets } from '../../data/jlptExamBank';
+import {
+  JLPT_LEVELS,
+  JLPT_LEVEL_META,
+  getJlptExamSets,
+  createRandomizedExamSet
+} from '../../data/jlptExamBank';
 import { JLPT_KNOWLEDGE } from '../../data/welfareData';
-import { TranslatableText } from '../../components/TranslatableText';
 import { ExamRunner } from './ExamRunner';
 
 export function JlptPracticeView({
@@ -17,27 +21,39 @@ export function JlptPracticeView({
 }) {
   const [level, setLevel] = useState('N3');
   const [viewMode, setViewMode] = useState('sets'); // 'sets' | 'knowledge'
-  const [activeSetId, setActiveSetId] = useState(null);
   const [pendingStartSet, setPendingStartSet] = useState(null);
+  const [activeExamSet, setActiveExamSet] = useState(null);
 
   const sets = useMemo(() => getJlptExamSets(level), [level]);
   const levelMeta = JLPT_LEVEL_META[level] || JLPT_LEVEL_META.N3;
-  const activeSet = useMemo(
-    () => sets.find((s) => s.id === activeSetId) || null,
-    [sets, activeSetId]
-  );
-
   const completedInLevel = sets.filter((s) => examScores[s.id]).length;
 
-  if (activeSet) {
+  const handleConfirmStartExam = () => {
+    if (!pendingStartSet) return;
+    // Xáo trộn ngẫu nhiên toàn bộ 20 câu hỏi & 4 đáp án ngay khi xác nhận bắt đầu lượt làm bài
+    const randomizedSet = createRandomizedExamSet(pendingStartSet);
+    setActiveExamSet(randomizedSet);
+    setPendingStartSet(null);
+  };
+
+  const handleReshuffleCurrentExam = () => {
+    setActiveExamSet((prev) => {
+      if (!prev) return prev;
+      const baseSet = sets.find((s) => s.id === prev.id) || prev;
+      return createRandomizedExamSet(baseSet);
+    });
+  };
+
+  if (activeExamSet) {
     return (
       <div className="max-w-3xl mx-auto">
         <ExamRunner
           t={t}
-          examSet={activeSet}
+          examSet={activeExamSet}
           trackLabel={`Luyện đề JLPT ${level}`}
           accentColor="indigo"
-          onBackToSets={() => setActiveSetId(null)}
+          onBackToSets={() => setActiveExamSet(null)}
+          onReshuffleAttempt={handleReshuffleCurrentExam}
           onSaveScore={onSaveScore}
           onAskAiExplain={onAskAiExplain}
           onOpenReport={onOpenReport}
@@ -60,7 +76,7 @@ export function JlptPracticeView({
             <span>Chọn kỳ thi khác</span>
           </button>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-indigo-100">
-            100 bộ đề (20 đề / cấp độ N5–N1)
+            100 bộ đề • 20 câu / đề (N5–N1)
           </span>
         </div>
 
@@ -86,7 +102,8 @@ export function JlptPracticeView({
                 type="button"
                 onClick={() => {
                   setLevel(lv);
-                  setActiveSetId(null);
+                  setActiveExamSet(null);
+                  setPendingStartSet(null);
                 }}
                 className={`py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition ${
                   active
@@ -152,7 +169,7 @@ export function JlptPracticeView({
                         <span>{record.best}/{record.total}</span>
                       </span>
                     ) : (
-                      <span className="text-[11px] text-slate-400">{s.questions.length} câu</span>
+                      <span className="text-[11px] font-semibold text-slate-500">{s.questions.length} câu</span>
                     )}
                   </div>
                   <h3 className="font-bold text-slate-900 text-sm group-hover:text-indigo-700 transition">
@@ -183,7 +200,7 @@ export function JlptPracticeView({
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <TranslatableText text={item.summaryJa} t={t} defaultTarget="vi" hideTranslateControls className="text-sm text-slate-800" />
+                <p className="text-sm text-slate-800 whitespace-pre-line leading-relaxed">{item.summaryJa}</p>
               </div>
               <p className="text-xs sm:text-sm text-slate-700"><strong>Tóm tắt:</strong> {item.summaryVi}</p>
               <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
@@ -195,25 +212,25 @@ export function JlptPracticeView({
         </div>
       )}
 
-      {/* Hộp thoại xác nhận khi bấm "Bắt đầu làm đề" */}
+      {/* Hộp thoại xác nhận bắt đầu làm đề (xáo trộn ngẫu nhiên 20 câu cho mỗi lượt thi) */}
       {pendingStartSet && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Xác nhận bắt đầu làm đề"
-          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[95] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-indigo-200 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-                  <Play className="w-5 h-5 fill-current" />
+                  <BookOpen className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
                     Xác nhận bắt đầu làm đề
                   </h4>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs font-semibold text-indigo-700">
                     {pendingStartSet.code} • {pendingStartSet.questions.length} câu hỏi
                   </p>
                 </div>
@@ -221,17 +238,19 @@ export function JlptPracticeView({
               <button
                 type="button"
                 onClick={() => setPendingStartSet(null)}
+                aria-label={t?.common?.close || 'Đóng'}
                 className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
               <p className="font-bold text-slate-900">{pendingStartSet.title}</p>
-              <p className="text-xs text-slate-500">{pendingStartSet.focus}</p>
-              <p className="pt-1">
-                Bạn có chắc chắn muốn bắt đầu làm bộ đề này không?
+              <p className="text-xs text-slate-600">{pendingStartSet.focus}</p>
+              <p className="text-xs text-indigo-700 font-medium inline-flex items-center gap-1.5 pt-1">
+                <Shuffle className="w-3.5 h-3.5 shrink-0" />
+                <span>Thứ tự câu hỏi và 4 đáp án sẽ được xáo trộn ngẫu nhiên cho lượt làm bài này.</span>
               </p>
             </div>
 
@@ -241,18 +260,14 @@ export function JlptPracticeView({
                 onClick={() => setPendingStartSet(null)}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
               >
-                Hủy
+                {t?.common?.cancel || 'Hủy'}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const chosenId = pendingStartSet.id;
-                  setPendingStartSet(null);
-                  setActiveSetId(chosenId);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
+                onClick={handleConfirmStartExam}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition shadow-sm"
               >
-                Xác nhận bắt đầu
+                Bắt đầu làm đề
               </button>
             </div>
           </div>
