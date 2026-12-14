@@ -2,37 +2,14 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
+import { GuestLearnEntryGate } from './components/GuestLearnEntryGate.jsx';
 import './index.css';
 
-try {
-  const currentUrl = new URL(window.location.href);
-  if (currentUrl.searchParams.has('_refresh')) {
-    currentUrl.searchParams.delete('_refresh');
-    window.history.replaceState({}, '', currentUrl.toString());
-  }
-} catch {
-  // Bỏ qua
-}
-
-window.addEventListener('vite:preloadError', async (event) => {
+window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
-  if (!sessionStorage.getItem('nt_preload_reloaded_v23')) {
-    sessionStorage.setItem('nt_preload_reloaded_v23', '1');
-    try {
-      if ('caches' in window) {
-        const names = await caches.keys();
-        await Promise.all(names.map((n) => caches.delete(n)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      }
-    } catch {
-      // Bỏ qua
-    }
-    const url = new URL(window.location.href);
-    url.searchParams.set('_refresh', String(Date.now()));
-    window.location.replace(url.toString());
+  if (!sessionStorage.getItem('nt_preload_reloaded')) {
+    sessionStorage.setItem('nt_preload_reloaded', '1');
+    window.location.reload();
   }
 });
 
@@ -45,7 +22,9 @@ if ('serviceWorker' in navigator) {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <GuestLearnEntryGate>
+        <App />
+      </GuestLearnEntryGate>
     </ErrorBoundary>
   </React.StrictMode>
 );

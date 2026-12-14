@@ -1,28 +1,37 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Eye, FileText, BookOpen, Lock,
+  Eye, FileText, BookOpen, Lock, Sparkles,
   Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
 } from 'lucide-react';
-import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab, getEffectiveSystemRole, isSuperOrDeputy } from '../lib/constants';
+import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab } from '../lib/constants';
 import { DocumentVaultSection } from './DocumentVaultSection';
+import { LearnWithNhatTamSection } from './LearnWithNhatTamSection';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
+import { getLearnFolderById, getLearnFolderParamFromUrl, getLearnLessonById, getLearnLessonParamFromUrl } from '../data/learnWithNhatTamData';
+import { loadLocalState } from '../lib/storage';
 import { TranslatableText } from '../components/TranslatableText';
+import {
+  ReorderConfirmModals,
+  ReorderItemButtons,
+  ReorderToolbar,
+  useReorderController
+} from '../components/ReorderControls';
 
 const COLOR_OPTIONS = ['rose', 'emerald', 'indigo', 'teal', 'amber', 'purple'];
 const EMOJI_OPTIONS = ['📌', '🌸', '📘', '🩺', '⚖️', '🗣️', '🇯🇵', '⭐'];
 
 export function LessonsTab({
   t,
-  lessons,
-  users,
-  vaultFolders,
-  vaultFiles,
+  lessons = [],
+  users = [],
+  vaultFolders = [],
+  vaultFiles = [],
   hasMoreVaultFiles = false,
   loadingMoreVaultFiles = false,
   onLoadMoreVaultFiles,
-  vocabTopics,
-  vocabList,
+  vocabTopics = [],
+  vocabList = [],
   currentUser,
   onCreateVaultFolder,
   onDeleteVaultFolder,
@@ -34,6 +43,7 @@ export function LessonsTab({
   onRequestVaultAccess,
   onRespondVaultRequest,
   onShareVaultFileToWelfare,
+  onUnshareVaultFileToWelfare,
   onAddVocabTopic,
   onDeleteVocabTopic,
   onAddVocab,
@@ -43,17 +53,27 @@ export function LessonsTab({
   const canSeeLessons = canUserSeeLessons(currentUser);
   const canAccessVault = canUserAccessDocumentVault(currentUser);
   const canSeeMaterials = canUserSeeMaterialsTab(currentUser);
-  const canCopyLessonContent = isSuperOrDeputy(getEffectiveSystemRole(currentUser));
 
-  const [section, setSection] = useState(canSeeMaterials ? 'lessons' : 'vocab');
-  // Bên trong mục "Giáo án": chuyển đổi giữa "Kho tài liệu" (giống Google Drive) và "Bài giảng"
-  const hasLessonPlans = Array.isArray(lessons) && lessons.length > 0;
-  const [lessonsSubTab, setLessonsSubTab] = useState(canAccessVault && (!canSeeLessons || !hasLessonPlans) ? 'vault' : 'plans');
+  const urlLearnLessonId = useMemo(() => {
+    const param = getLearnLessonParamFromUrl();
+    return getLearnLessonById(param) ? param : '';
+  }, []);
+  const urlLearnFolderId = useMemo(() => {
+    const param = getLearnFolderParamFromUrl();
+    return getLearnFolderById(param) ? param : '';
+  }, []);
+  const hasUrlLearnEntry = Boolean(urlLearnLessonId || urlLearnFolderId);
+
+  const [section, setSection] = useState(() =>
+    hasUrlLearnEntry ? 'vocab' : (canSeeMaterials ? 'lessons' : 'vocab')
+  );
+  const [lessonsSubTab, setLessonsSubTab] = useState(canAccessVault && !canSeeLessons ? 'vault' : 'plans');
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [lessonLevel, setLessonLevel] = useState('Tất cả');
   const [lessonQuery, setLessonQuery] = useState('');
 
-  // State Từ vựng theo chủ đề (mỗi chủ đề 1 giao diện riêng + chủ đề tùy chỉnh cá nhân)
+  const [openLearnWithNhatTam, setOpenLearnWithNhatTam] = useState(() => Boolean(hasUrlLearnEntry));
+
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [vocabQuery, setVocabQuery] = useState('');
   const [showAddTopic, setShowAddTopic] = useState(false);
@@ -70,11 +90,14 @@ export function LessonsTab({
   const [example, setExample] = useState('');
   const [targetTopicId, setTargetTopicId] = useState('');
 
+  const activeLang = loadLocalState('nt_lang_v14', 'vi');
+
   useEffect(() => {
     if (forcedSubTab === 'vault' && canAccessVault) {
       setSection('lessons');
       setLessonsSubTab('vault');
       setSelectedLesson(null);
+      setOpenLearnWithNhatTam(false);
     }
   }, [forcedSubTab, canAccessVault]);
 
@@ -83,17 +106,17 @@ export function LessonsTab({
       setSection('vocab');
       setSelectedLesson(null);
     }
-    if ((!canSeeLessons || !hasLessonPlans) && canAccessVault && lessonsSubTab === 'plans') {
+    if (!canSeeLessons && canAccessVault && lessonsSubTab === 'plans') {
       setLessonsSubTab('vault');
     }
-  }, [canSeeMaterials, canSeeLessons, hasLessonPlans, canAccessVault, section, lessonsSubTab]);
+  }, [canSeeMaterials, canSeeLessons, canAccessVault, section, lessonsSubTab]);
 
   const activeTopic = useMemo(
     () => vocabTopics.find((tp) => tp.id === selectedTopicId) || null,
     [vocabTopics, selectedTopicId]
   );
 
-  const filteredLessons = useMemo(() => {
+  const filteredLessonsRaw = useMemo(() => {
     const q = lessonQuery.trim().toLowerCase();
     return lessons.filter((ls) => {
       if (lessonLevel !== 'Tất cả' && ls.level !== lessonLevel) return false;
@@ -106,6 +129,25 @@ export function LessonsTab({
     });
   }, [lessons, lessonLevel, lessonQuery]);
 
+  const lessonsReorderCtrl = useReorderController({
+    scopeKey: 'lessons_plans_list',
+    items: filteredLessonsRaw,
+    currentUser,
+    t,
+    showToast
+  });
+
+  const vocabTopicsReorderCtrl = useReorderController({
+    scopeKey: 'vocab_topics_list',
+    items: vocabTopics,
+    currentUser,
+    t,
+    showToast
+  });
+
+  const filteredLessons = lessonsReorderCtrl.orderedItems;
+  const orderedVocabTopics = vocabTopicsReorderCtrl.orderedItems;
+
   const wordsInActiveTopic = useMemo(() => {
     if (!selectedTopicId) return [];
     const q = vocabQuery.trim().toLowerCase();
@@ -114,15 +156,14 @@ export function LessonsTab({
       .filter((v) => {
         if (!q) return true;
         return (
-          v.word.toLowerCase().includes(q) ||
+          (v.word || '').toLowerCase().includes(q) ||
           (v.reading || '').toLowerCase().includes(q) ||
-          v.meaning.toLowerCase().includes(q) ||
-          (v.level || '').toLowerCase().includes(q)
+          (v.meaning || '').toLowerCase().includes(q)
         );
       });
   }, [vocabList, selectedTopicId, vocabQuery]);
 
-  const handleCreateTopic = (e) => {
+  const handleCreateTopicSubmit = (e) => {
     e.preventDefault();
     if (!newTopicName.trim()) return;
     const createdId = onAddVocabTopic({
@@ -134,22 +175,20 @@ export function LessonsTab({
     setNewTopicName('');
     setNewTopicDesc('');
     setShowAddTopic(false);
-    if (createdId) {
-      setSelectedTopicId(createdId);
-    }
+    if (createdId) setSelectedTopicId(createdId);
   };
 
-  const handleSubmitVocab = (e) => {
+  const handleAddVocabSubmit = (e) => {
     e.preventDefault();
     if (!word.trim() || !meaning.trim()) return;
-    const chosenTopic = selectedTopicId || targetTopicId || vocabTopics[0]?.id || 'topic_daily';
+    const finalTopicId = selectedTopicId || targetTopicId || vocabTopics[0]?.id || 'topic_daily';
     onAddVocab({
-      topicId: chosenTopic,
       word: word.trim(),
       reading: reading.trim(),
       meaning: meaning.trim(),
       level,
-      example: example.trim()
+      example: example.trim(),
+      topicId: finalTopicId
     });
     setWord('');
     setReading('');
@@ -158,79 +197,81 @@ export function LessonsTab({
     setShowAddVocab(false);
   };
 
+  const lt = t?.learnTogether || {};
+
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      {/* Thanh chuyển đổi Giáo án (gồm Bài giảng & Kho tài liệu) và Từ vựng theo chủ đề */}
+    <div className="space-y-4">
       {canSeeMaterials && (
-        <div className="bg-white/95 rounded-2xl p-2 border border-slate-200/90 shadow-xs grid grid-cols-2 gap-1.5">
+        <div className="bg-white/95 p-1.5 rounded-2xl border border-slate-200 inline-flex gap-1 shadow-xs">
           <button
             type="button"
-            onClick={() => setSection('lessons')}
-            className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition ${
-              section === 'lessons'
-                ? 'bg-blue-900 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+            onClick={() => {
+              setSection('lessons');
+              setOpenLearnWithNhatTam(false);
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              section === 'lessons' ? 'bg-slate-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Lock className="w-4 h-4" />
+            <Lock className="w-3.5 h-3.5" />
             <span>{t.lessons.lessonsTab}</span>
           </button>
+
           <button
             type="button"
-            onClick={() => setSection('vocab')}
-            className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition ${
-              section === 'vocab'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+            onClick={() => {
+              setSection('vocab');
+              setSelectedLesson(null);
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+              section === 'vocab' ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen className="w-3.5 h-3.5" />
             <span>{t.lessons.vocabTab} ({vocabList.length})</span>
           </button>
         </div>
       )}
 
-      {/* MỤC 1: GIÁO ÁN (BÊN TRONG GỒM "BÀI GIẢNG" VÀ "KHO TÀI LIỆU") */}
-      {canSeeMaterials && section === 'lessons' && (
+      {section === 'lessons' && canSeeMaterials && (
         <div className="space-y-4">
-          {/* Sub-tab chọn Bài giảng / Kho tài liệu ngay bên trong mục Giáo án (ẩn tab bài giảng khi đã xoá giáo án mẫu) */}
-          {canSeeLessons && hasLessonPlans && (
-          <div className="bg-white/95 rounded-2xl p-1.5 border border-slate-200 shadow-xs flex items-center gap-1.5">
-            {canSeeLessons && (
+          {canSeeLessons && canAccessVault && (
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => setLessonsSubTab('plans')}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                onClick={() => {
+                  setLessonsSubTab('plans');
+                  setSelectedLesson(null);
+                }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition ${
                   lessonsSubTab === 'plans'
-                    ? 'bg-blue-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Giáo án bài giảng ({lessons.length})</span>
               </button>
-            )}
-            {canAccessVault && (
+
               <button
                 type="button"
                 onClick={() => {
                   setLessonsSubTab('vault');
                   setSelectedLesson(null);
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition ${
                   lessonsSubTab === 'vault'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <span className="text-base leading-none" aria-hidden="true">📚</span>
+                <FolderPlus className="w-3.5 h-3.5" />
                 <span>{t.lessons.vaultTab || 'Kho tài liệu'} ({(vaultFiles || []).length})</span>
               </button>
-            )}
-          </div>
+            </div>
           )}
 
-          {lessonsSubTab === 'vault' && canAccessVault ? (
+          {lessonsSubTab === 'vault' && canAccessVault && (
             <DocumentVaultSection
               t={t}
               currentUser={currentUser}
@@ -249,241 +290,254 @@ export function LessonsTab({
               onRequestVaultAccess={onRequestVaultAccess}
               onRespondVaultRequest={onRespondVaultRequest}
               onShareVaultFileToWelfare={onShareVaultFileToWelfare}
+              onUnshareVaultFileToWelfare={onUnshareVaultFileToWelfare}
               showToast={showToast}
             />
-          ) : canSeeLessons ? (
+          )}
+
+          {lessonsSubTab === 'plans' && canSeeLessons && (
             !selectedLesson ? (
-            <>
-              <div className="bg-white/95 rounded-2xl p-3.5 border border-slate-200/90 shadow-xs space-y-3">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {LESSON_LEVELS.map((lv) => {
-                    const active = lessonLevel === lv;
-                    return (
-                      <button
-                        key={lv}
-                        type="button"
-                        onClick={() => setLessonLevel(lv)}
-                        className={`px-3 py-1 rounded-full text-xs font-bold transition ${
-                          active
-                            ? 'bg-blue-900 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        {lv}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={lessonQuery}
-                    onChange={(e) => setLessonQuery(e.target.value)}
-                    placeholder="Tìm bài giảng theo chủ đề, cấp độ (N5–N1, 介護福祉士, 社会福祉士)..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {filteredLessons.length === 0 ? (
-                <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center text-xs text-slate-500">
-                  Không tìm thấy bài giảng phù hợp với từ khóa của bạn.
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3">
-                  {filteredLessons.map((ls) => (
-                    <div
-                      key={ls.id}
-                      className="bg-white/95 rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                            {ls.level}
-                          </span>
-                          {ls.category && (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                              {ls.category}
-                            </span>
-                          )}
-                          <span className="text-[11px] text-slate-400">{ls.duration}</span>
-                        </div>
-                        <h3 className="font-bold text-slate-900 text-sm sm:text-base mt-1.5">{ls.title}</h3>
-                        <div className="flex flex-wrap items-center gap-2 mt-1">
-                          <span className="text-xs text-slate-500">{ls.updatedAt}</span>
-                          {ls.pdfFilename && (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-rose-700 bg-rose-50 px-2 py-0.5 rounded">
-                              <FileText className="w-3 h-3" />
-                              {ls.pdfFilename}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-
+              <div className="space-y-4">
+                <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-md">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {LESSON_LEVELS.map((lv) => (
                         <button
+                          key={lv}
                           type="button"
-                          onClick={() => setSelectedLesson(ls)}
-                          className="inline-flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"
+                          onClick={() => setLessonLevel(lv)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                            lessonLevel === lv
+                              ? 'bg-white text-slate-900 shadow-xs'
+                              : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                          }`}
                         >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>{t.lessons.openLesson}</span>
+                          {lv}
                         </button>
-                      </div>
+                      ))}
                     </div>
+                  </div>
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-300 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={lessonQuery}
+                      onChange={(e) => setLessonQuery(e.target.value)}
+                      placeholder="Tìm bài giảng theo chủ đề, cấp độ (N5–N1, 介護福祉士, 社会福祉士)..."
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm text-white placeholder:text-slate-300 focus:bg-white focus:text-slate-900 focus:placeholder:text-slate-400 focus:outline-none transition"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap justify-end gap-2">
+                  <ReorderToolbar controller={lessonsReorderCtrl} t={t} />
+                </div>
+
+                {filteredLessons.length === 0 ? (
+                  <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center text-xs text-slate-500">
+                    Không tìm thấy bài giảng phù hợp với từ khóa của bạn.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredLessons.map((ls, idx) => (
+                      <div
+                        key={ls.id}
+                        className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-3"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700">
+                                {ls.level}
+                              </span>
+                              {ls.category && (
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">
+                                  {ls.category}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[11px] text-slate-400">{ls.duration}</span>
+                          </div>
+                          <h3 className="font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                            {ls.title}
+                          </h3>
+                          <p className="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                            {ls.objectives}
+                          </p>
+                        </div>
+
+                        {lessonsReorderCtrl.isReordering ? (
+                          <div className="pt-2 border-t border-slate-100 flex justify-end">
+                            <ReorderItemButtons
+                              itemId={ls.id}
+                              index={idx}
+                              total={filteredLessons.length}
+                              onMove={lessonsReorderCtrl.moveItem}
+                              t={t}
+                            />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLesson(ls)}
+                            className="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>{t.lessons.openLesson}</span>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  showToast('Tính năng sao chép bị vô hiệu hóa để bảo vệ bản quyền giáo án!');
+                }}
+                className="relative bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-lg overflow-hidden no-select space-y-5"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-center gap-16 opacity-[0.06] -rotate-24 select-none overflow-hidden"
+                >
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <span key={i} className="text-lg font-black text-rose-800 whitespace-nowrap">
+                      {currentUser.name} • @{currentUser.username} • NHẤT TÂM LMS
+                    </span>
                   ))}
                 </div>
-              )}
-            </>
-          ) : (
-            <div
-              onContextMenu={
-                canCopyLessonContent
-                  ? undefined
-                  : (e) => {
-                      e.preventDefault();
-                    }
-              }
-              className={`relative bg-white rounded-2xl p-5 sm:p-7 border border-slate-300 shadow-md overflow-hidden no-print ${
-                canCopyLessonContent ? '' : 'no-select'
-              }`}
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex flex-wrap items-center justify-around gap-8 opacity-[0.09] -rotate-12 select-none overflow-hidden"
-              >
-                {Array.from({ length: 12 }).map((_, idx) => (
-                  <span key={idx} className="text-xs font-black text-rose-900 whitespace-nowrap">
-                    {currentUser.name} • @{currentUser.username} • NHẤT TÂM LMS
-                  </span>
-                ))}
-              </div>
 
-              <div className="relative z-10 space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-slate-100 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setSelectedLesson(null)}
-                    className="text-xs font-semibold text-rose-600 hover:underline"
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg"
                   >
                     {t.lessons.backToLessons}
                   </button>
-
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {selectedLesson.level} • {selectedLesson.duration}
+                  </span>
                 </div>
 
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">
+                <div className="relative z-10 space-y-4">
+                  <div>
+                    <p className="text-xs font-semibold text-indigo-700">
                       Bản quyền Thiện Nguyện Nhật Ngữ Nhất Tâm • {selectedLesson.level}
-                    </span>
-                    {selectedLesson.category && (
-                      <span className="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
-                        {selectedLesson.category}
-                      </span>
-                    )}
+                    </p>
+                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                      {selectedLesson.title}
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                      <FileText className="w-3.5 h-3.5 inline mr-1" />
+                      {selectedLesson.pdfFilename} • {selectedLesson.updatedAt}
+                    </p>
                   </div>
-                  <h2 className="font-bold text-lg sm:text-xl text-slate-900 mt-2">
-                    {selectedLesson.title}
-                  </h2>
-                </div>
 
-                <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-1">
-                    Mục tiêu bài giảng
-                  </h4>
-                  <TranslatableText text={selectedLesson.objectives} t={t} defaultTarget="ja" compact />
-                </div>
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Mục tiêu bài giảng
+                    </h3>
+                    <p className="text-sm text-slate-800 leading-relaxed">{selectedLesson.objectives}</p>
+                  </div>
 
-                <div className="space-y-2.5">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500">
-                    Tiến trình lên lớp chi tiết ({selectedLesson.duration})
-                  </h4>
-                  {selectedLesson.slides.map((step, i) => (
-                    <div key={i} className="p-3 rounded-xl border border-slate-200 bg-white/80 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                      {step}
-                    </div>
-                  ))}
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Tiến trình lên lớp chi tiết ({selectedLesson.duration})
+                    </h3>
+                    {selectedLesson.slides.map((step, i) => (
+                      <div key={i} className="p-3.5 rounded-xl border border-slate-200 bg-white/95 text-sm text-slate-800 leading-relaxed">
+                        {step}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
             )
-          ) : null}
+          )}
         </div>
       )}
 
-      {/* MỤC 2: KHO TỪ VỰNG CÁ NHÂN THEO CHỦ ĐỀ (GIAO DIỆN RIÊNG CHO TỪNG CHỦ ĐỀ) */}
-      {(!canSeeMaterials || section === 'vocab') && (
-        activeTopic ? (
-          // === GIAO DIỆN RIÊNG CỦA TỪNG CHỦ ĐỀ ===
+      {section === 'vocab' && (
+        openLearnWithNhatTam ? (
+          <LearnWithNhatTamSection
+            t={t}
+            lang={activeLang}
+            currentUser={currentUser}
+            isGuestMode={false}
+            initialLessonId={urlLearnLessonId || null}
+            initialFolderId={urlLearnFolderId || null}
+            onBackToVocab={() => setOpenLearnWithNhatTam(false)}
+            onSaveWordToPersonal={(entry) => {
+              if (onAddVocab) onAddVocab(entry);
+            }}
+            showToast={showToast}
+          />
+        ) : activeTopic ? (
           <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTopicId(null);
+                  setVocabQuery('');
+                  setShowAddVocab(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-xs"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.lessons.allTopics || 'Tất cả chủ đề'}</span>
+              </button>
+
+              {!activeTopic.isSystem && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteVocabTopic(activeTopic.id);
+                    setSelectedTopicId(null);
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Xóa chủ đề</span>
+                </button>
+              )}
+            </div>
+
             {(() => {
-              const style = TOPIC_COLOR_STYLES[activeTopic.colorKey] || TOPIC_COLOR_STYLES.rose;
+              const style = TOPIC_COLOR_STYLES[activeTopic.colorKey] || TOPIC_COLOR_STYLES.indigo;
               return (
-                <section className={`rounded-2xl bg-gradient-to-br ${style.header} text-white p-5 shadow-md space-y-3`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedTopicId(null);
-                        setVocabQuery('');
-                        setShowAddVocab(false);
-                      }}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl transition"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Tất cả chủ đề</span>
-                    </button>
-
-                    <div className="flex items-center gap-2">
-                      {!activeTopic.isSystem && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onDeleteVocabTopic(activeTopic.id);
-                            setSelectedTopicId(null);
-                          }}
-                          className="inline-flex items-center gap-1 text-xs font-bold bg-black/20 hover:bg-black/35 px-2.5 py-1.5 rounded-xl"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Xóa chủ đề</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setShowAddVocab((v) => !v)}
-                        className="inline-flex items-center gap-1 text-xs font-bold bg-white text-slate-900 hover:bg-slate-100 px-3 py-1.5 rounded-xl shadow-xs"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>{t.lessons.addWordBtn}</span>
-                      </button>
-                    </div>
-                  </div>
-
+                <div className={`rounded-2xl p-5 text-white bg-gradient-to-br ${style.header} shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
                       {activeTopic.icon || '📘'}
                     </div>
                     <div>
                       <h2 className="font-extrabold text-base sm:text-lg">{activeTopic.name}</h2>
-                      <p className="text-xs text-white/85 mt-0.5">
+                      <p className="text-xs text-white/90 mt-0.5">
                         {activeTopic.description} • {wordsInActiveTopic.length} từ
                       </p>
                     </div>
                   </div>
-                </section>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddVocab((v) => !v)}
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold shadow-xs transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>{t.lessons.addWordBtn}</span>
+                  </button>
+                </div>
               );
             })()}
 
             {showAddVocab && (
-              <form
-                onSubmit={handleSubmitVocab}
-                className="bg-white/95 rounded-2xl p-4 border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-              >
-                <p className="sm:col-span-2 text-xs font-bold text-slate-800">
-                  Thêm từ mới vào chủ đề "{activeTopic.name}"
+              <form onSubmit={handleAddVocabSubmit} className="bg-white/95 rounded-2xl p-4 border-2 border-indigo-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <p className="sm:col-span-2 text-xs font-bold text-indigo-800">
+                  Thêm từ mới vào chủ đề &ldquo;{activeTopic.name}&rdquo;
                 </p>
                 <input
                   type="text"
@@ -518,8 +572,8 @@ export function LessonsTab({
                   <option value="N3">N3</option>
                   <option value="N2">N2</option>
                   <option value="N1">N1</option>
-                  <option value="介護">介護福祉士</option>
-                  <option value="福祉">社会福祉士</option>
+                  <option value="介護">介護</option>
+                  <option value="福祉">福祉</option>
                   <option value="Cá nhân">Cá nhân</option>
                 </select>
                 <input
@@ -531,7 +585,7 @@ export function LessonsTab({
                 />
                 <button
                   type="submit"
-                  className="sm:col-span-2 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold"
+                  className="sm:col-span-2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
                 >
                   Lưu từ mới vào kho cá nhân
                 </button>
@@ -539,13 +593,13 @@ export function LessonsTab({
             )}
 
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={vocabQuery}
                 onChange={(e) => setVocabQuery(e.target.value)}
                 placeholder={`Tìm từ trong chủ đề ${activeTopic.name}...`}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               />
             </div>
 
@@ -555,7 +609,7 @@ export function LessonsTab({
                 <button
                   type="button"
                   onClick={() => setShowAddVocab(true)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm từ đầu tiên</span>
@@ -567,30 +621,32 @@ export function LessonsTab({
                   <div key={v.id} className="bg-white/95 rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700">
+                        <span className="font-bold text-slate-900 text-base">{v.word}</span>
+                        {v.reading && <span className="text-xs text-slate-500 ml-2">{v.reading}</span>}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
                           {v.level}
                         </span>
-                        <h3 className="font-bold text-lg text-slate-900 mt-1">{v.word}</h3>
-                        {v.reading && <p className="text-xs text-indigo-600 font-medium">{v.reading}</p>}
+                        <button
+                          type="button"
+                          onClick={() => onDeleteVocab(v.id)}
+                          className="p-1 text-slate-400 hover:text-rose-600 rounded-lg"
+                          title="Xóa từ"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteVocab(v.id)}
-                        className="text-slate-400 hover:text-rose-600 p-1"
-                        title="Xóa từ"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
                     </div>
-                    <p className="text-xs sm:text-sm font-medium text-slate-800">{v.meaning}</p>
+                    <p className="text-sm font-medium text-rose-700">{v.meaning}</p>
                     {v.example && (
-                      <div className="pt-2 border-t border-slate-100">
+                      <div className="pt-1 border-t border-slate-100 space-y-1">
+                        <p className="text-xs text-slate-600 italic">{v.example}</p>
                         <TranslatableText
-                          text={v.example}
                           t={t}
-                          defaultTarget="vi"
+                          text={v.example}
+                          context="japanese_study_note"
                           compact
-                          className="text-xs text-slate-600 italic"
                         />
                       </div>
                     )}
@@ -600,215 +656,260 @@ export function LessonsTab({
             )}
           </div>
         ) : (
-          // === MÀN HÌNH DANH SÁCH CHỦ ĐỀ TỪ VỰNG ===
           <div className="space-y-4">
-            <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div>
-                  <h2 className="font-extrabold text-slate-900 text-base sm:text-lg">
-                    {t.lessons.personalVocabTitle}
+            <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                  ✨
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-black text-base sm:text-lg leading-snug">
+                    {lt.brandTitle || 'Học cùng Nhất Tâm'}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Của <strong>{currentUser.name}</strong> • {vocabTopics.length} chủ đề • {vocabList.length} từ đã lưu
+                  <p className="text-xs text-rose-50 mt-0.5 leading-relaxed">
+                    {lt.entryCardDesc ||
+                      'Trải nghiệm học từ vựng chọn lọc kèm thẻ Flashcard & chia sẻ link từng bài học cho bạn bè học ngay không cần tạo tài khoản!'}
                   </p>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddTopic((v) => !v);
-                      setShowAddVocab(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition"
-                  >
-                    <FolderPlus className="w-3.5 h-3.5" />
-                    <span>{t.lessons.createTopicBtn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddVocab((v) => !v);
-                      setShowAddTopic(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{t.lessons.addWordBtn}</span>
-                  </button>
-                </div>
               </div>
-
-              {/* Form tạo chủ đề tùy chỉnh cá nhân */}
-              {showAddTopic && (
-                <form
-                  onSubmit={handleCreateTopic}
-                  className="pt-3 border-t border-slate-100 space-y-3"
-                >
-                  <p className="text-xs font-bold text-slate-800">Tạo chủ đề từ vựng tùy chỉnh của riêng bạn</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input
-                      type="text"
-                      required
-                      value={newTopicName}
-                      onChange={(e) => setNewTopicName(e.target.value)}
-                      placeholder="Tên chủ đề (VD: Từ vựng công ty, Bệnh viện...) *"
-                      className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-                    />
-                    <input
-                      type="text"
-                      value={newTopicDesc}
-                      onChange={(e) => setNewTopicDesc(e.target.value)}
-                      placeholder="Mô tả ngắn (tùy chọn)"
-                      className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-slate-500">Biểu tượng:</span>
-                      {EMOJI_OPTIONS.map((em) => (
-                        <button
-                          key={em}
-                          type="button"
-                          onClick={() => setNewTopicEmoji(em)}
-                          className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center border ${
-                            newTopicEmoji === em ? 'border-rose-500 bg-rose-50' : 'border-slate-200 bg-white'
-                          }`}
-                        >
-                          {em}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-slate-500">Màu:</span>
-                      {COLOR_OPTIONS.map((ck) => (
-                        <button
-                          key={ck}
-                          type="button"
-                          onClick={() => setNewTopicColor(ck)}
-                          className={`w-5 h-5 rounded-full ${TOPIC_COLOR_STYLES[ck].dot} ${
-                            newTopicColor === ck ? 'ring-2 ring-offset-2 ring-slate-900' : ''
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold"
-                  >
-                    Tạo chủ đề mới
-                  </button>
-                </form>
-              )}
-
-              {/* Form thêm từ mới chọn chủ đề */}
-              {showAddVocab && (
-                <form
-                  onSubmit={handleSubmitVocab}
-                  className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                >
-                  <select
-                    value={targetTopicId || vocabTopics[0]?.id || 'topic_daily'}
-                    onChange={(e) => setTargetTopicId(e.target.value)}
-                    className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold"
-                  >
-                    {vocabTopics.map((tp) => (
-                      <option key={tp.id} value={tp.id}>
-                        Chủ đề: {tp.icon} {tp.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="text"
-                    required
-                    value={word}
-                    onChange={(e) => setWord(e.target.value)}
-                    placeholder="Từ vựng / Kanji *"
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={reading}
-                    onChange={(e) => setReading(e.target.value)}
-                    placeholder="Cách đọc (Hiragana)"
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={meaning}
-                    onChange={(e) => setMeaning(e.target.value)}
-                    placeholder="Nghĩa tiếng Việt *"
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
-                  />
-                  <select
-                    value={level}
-                    onChange={(e) => setLevel(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-                  >
-                    <option value="N5">N5</option>
-                    <option value="N4">N4</option>
-                    <option value="N3">N3</option>
-                    <option value="N2">N2</option>
-                    <option value="N1">N1</option>
-                    <option value="介護">介護福祉士</option>
-                    <option value="福祉">社会福祉士</option>
-                    <option value="Cá nhân">Cá nhân</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={example}
-                    onChange={(e) => setExample(e.target.value)}
-                    placeholder="Câu ví dụ tiếng Nhật (tùy chọn)"
-                    className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs"
-                  />
-                  <button
-                    type="submit"
-                    className="sm:col-span-2 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
-                  >
-                    Lưu vào kho từ vựng cá nhân
-                  </button>
-                </form>
-              )}
+              <button
+                type="button"
+                onClick={() => setOpenLearnWithNhatTam(true)}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 text-xs sm:text-sm font-extrabold shadow-sm transition"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>{lt.brandTitle || 'Học cùng Nhất Tâm'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Lưới các Chủ đề từ vựng (bấm vào từng thẻ để mở giao diện riêng) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {vocabTopics.map((topic) => {
-                const style = TOPIC_COLOR_STYLES[topic.colorKey] || TOPIC_COLOR_STYLES.rose;
+            <div className="bg-white/95 rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-indigo-600" />
+                  <span>{t.lessons.personalVocabTitle}</span>
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Của <strong>{currentUser.name}</strong> • {vocabTopics.length} chủ đề • {vocabList.length} từ đã lưu
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <ReorderToolbar controller={vocabTopicsReorderCtrl} t={t} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddTopic((v) => !v);
+                    setShowAddVocab(false);
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" />
+                  <span>{t.lessons.createTopicBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddVocab((v) => !v);
+                    setShowAddTopic(false);
+                    if (!targetTopicId && vocabTopics[0]) setTargetTopicId(vocabTopics[0].id);
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{t.lessons.addWordBtn}</span>
+                </button>
+              </div>
+            </div>
+
+            {showAddTopic && (
+              <form
+                onSubmit={handleCreateTopicSubmit}
+                className="bg-white/95 rounded-2xl p-4 border-2 border-slate-300 shadow-sm space-y-3"
+              >
+                <p className="text-xs font-bold text-slate-800">Tạo chủ đề từ vựng tùy chỉnh của riêng bạn</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    value={newTopicName}
+                    onChange={(e) => setNewTopicName(e.target.value)}
+                    placeholder="Tên chủ đề (VD: Từ vựng công ty, Bệnh viện...) *"
+                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={newTopicDesc}
+                    onChange={(e) => setNewTopicDesc(e.target.value)}
+                    placeholder="Mô tả ngắn (tùy chọn)"
+                    className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-slate-500">Biểu tượng:</span>
+                    {EMOJI_OPTIONS.map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setNewTopicEmoji(em)}
+                        className={`w-7 h-7 rounded-lg text-sm flex items-center justify-center ${
+                          newTopicEmoji === em ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200'
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-slate-500">Màu:</span>
+                    {COLOR_OPTIONS.map((c) => {
+                      const st = TOPIC_COLOR_STYLES[c];
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setNewTopicColor(c)}
+                          className={`w-5 h-5 rounded-full ${st.dot} ${
+                            newTopicColor === c ? 'ring-2 ring-offset-2 ring-slate-900' : 'opacity-70'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+                >
+                  Tạo chủ đề mới
+                </button>
+              </form>
+            )}
+
+            {showAddVocab && (
+              <form
+                onSubmit={handleAddVocabSubmit}
+                className="bg-white/95 rounded-2xl p-4 border-2 border-indigo-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
+                <select
+                  value={targetTopicId || vocabTopics[0]?.id || 'topic_daily'}
+                  onChange={(e) => setTargetTopicId(e.target.value)}
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold"
+                >
+                  {orderedVocabTopics.map((tp) => (
+                    <option key={tp.id} value={tp.id}>
+                      Chủ đề: {tp.icon} {tp.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  required
+                  value={word}
+                  onChange={(e) => setWord(e.target.value)}
+                  placeholder="Từ vựng / Kanji *"
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                />
+                <input
+                  type="text"
+                  value={reading}
+                  onChange={(e) => setReading(e.target.value)}
+                  placeholder="Cách đọc (Hiragana)"
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                />
+                <input
+                  type="text"
+                  required
+                  value={meaning}
+                  onChange={(e) => setMeaning(e.target.value)}
+                  placeholder="Nghĩa tiếng Việt *"
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                />
+                <select
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                >
+                  <option value="N5">N5</option>
+                  <option value="N4">N4</option>
+                  <option value="N3">N3</option>
+                  <option value="N2">N2</option>
+                  <option value="N1">N1</option>
+                  <option value="介護">介護</option>
+                  <option value="福祉">福祉</option>
+                  <option value="Cá nhân">Cá nhân</option>
+                </select>
+                <input
+                  type="text"
+                  value={example}
+                  onChange={(e) => setExample(e.target.value)}
+                  placeholder="Câu ví dụ tiếng Nhật (tùy chọn)"
+                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="sm:col-span-2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+                >
+                  Lưu vào kho từ vựng cá nhân
+                </button>
+              </form>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {orderedVocabTopics.map((topic, idx) => {
                 const count = vocabList.filter((v) => (v.topicId || 'topic_daily') === topic.id).length;
+                const style = TOPIC_COLOR_STYLES[topic.colorKey] || TOPIC_COLOR_STYLES.indigo;
                 return (
-                  <button
+                  <div
                     key={topic.id}
-                    type="button"
-                    onClick={() => setSelectedTopicId(topic.id)}
-                    className={`rounded-2xl p-4 border-2 text-left shadow-xs transition flex flex-col justify-between gap-3 group ${style.card}`}
+                    className={`rounded-2xl p-4 border-2 text-left transition shadow-xs hover:shadow-md flex flex-col justify-between gap-3 ${style.card}`}
                   >
-                    <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={vocabTopicsReorderCtrl.isReordering}
+                      onClick={() => setSelectedTopicId(topic.id)}
+                      className="text-left space-y-2 w-full"
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-2xl">{topic.icon || '📘'}</span>
-                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${style.badge}`}>
+                        <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${style.badge}`}>
                           {count} từ
                         </span>
                       </div>
-                      <div>
-                        <h3 className="font-bold text-slate-900 text-sm">{topic.name}</h3>
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">{topic.description}</p>
-                      </div>
-                    </div>
+                      <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                        {topic.name}
+                      </h3>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                        {topic.description}
+                      </p>
+                    </button>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700 group-hover:text-rose-600">
-                      <span>{topic.isSystem ? 'Chủ đề hệ thống' : 'Chủ đề cá nhân'}</span>
-                      <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700">
+                      {vocabTopicsReorderCtrl.isReordering ? (
+                        <ReorderItemButtons
+                          itemId={topic.id}
+                          index={idx}
+                          total={orderedVocabTopics.length}
+                          onMove={vocabTopicsReorderCtrl.moveItem}
+                          t={t}
+                        />
+                      ) : (
+                        <>
+                          <span>{topic.isSystem ? 'Chủ đề hệ thống' : 'Chủ đề cá nhân'}</span>
+                          <ChevronRight className="w-4 h-4" />
+                        </>
+                      )}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
           </div>
         )
       )}
+
+      <ReorderConfirmModals controller={lessonsReorderCtrl} t={t} />
+      <ReorderConfirmModals controller={vocabTopicsReorderCtrl} t={t} />
     </div>
   );
 }

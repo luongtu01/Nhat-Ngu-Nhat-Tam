@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.40",
-  "releasedAt": "2026-12-12T13:57:00.000Z",
-  "headline": "Sửa lỗi mở 💬 🌐 trên máy tính, phóng to nút xoay ⭐️ & bảo vệ tài khoản khi chuyển thiết bị!",
+  "version": "Ver.sw01.42",
+  "releasedAt": "2026-12-14T12:45:00.000Z",
+  "headline": "Nâng cấp “Học cùng Nhất Tâm” 5 cấp độ N5–N1 & trọn bộ 42 bài Hán tự N3 (598 từ + Flashcard)!",
   "highlights": [
     {
-      "icon": "🛡️",
-      "title": "Bảo vệ tài khoản an toàn khi đăng nhập thiết bị khác",
-      "desc": "Tự động đồng bộ & giữ vẹn nguyên dữ liệu tài khoản trên Firestore và bộ nhớ đệm khi đăng xuất và chuyển sang thiết bị mới."
-    },
-    {
-      "icon": "💬",
-      "title": "Mở mượt khung 💬 Chat & 🌐 Thông báo trên máy tính",
-      "desc": "Khắc phục hoàn toàn lỗi xung đột transform nút xoay khiến khung 💬 và 🌐 không bật lên trên trình duyệt PC."
-    },
-    {
-      "icon": "⭐️",
-      "title": "Phóng to cân đối 4 nút 💬 🌐 ☎️ ❤️ & chống biến mất khi bấm lệch",
-      "desc": "Nâng kích thước nút ⭐️ (48px) và 4 nút con (44px) kèm vùng đệm đón chạm bán nguyệt giúp bấm chính xác, không bị thu gọn nhầm."
-    },
-    {
       "icon": "📚",
-      "title": "Giữ trọn 100 bộ đề JLPT (20 câu/đề, random mỗi lượt)",
-      "desc": "Bao gồm đầy đủ nâng cấp 310 câu hỏi JLPT học thuật (N5–N1) xáo trộn ngẫu nhiên ở từng lượt làm bài."
+      "title": "Thanh 5 cấp độ N5 – N4 – N3 – N2 – N1 gọn gàng trên 1 hàng ngang",
+      "desc": "Mỗi cấp độ chia sẵn 2 thư mục “Hán tự” & “Từ vựng”, giữ nguyên nút Chia sẻ và hiển thị “Đang chờ ra mắt” với mục chưa có dữ liệu."
+    },
+    {
+      "icon": "🈷️",
+      "title": "Trọn bộ 42 bài học Hán tự N3 theo 漢字テスト (Tuần 1–6)",
+      "desc": "Đầy đủ 42 bài học (598 từ vựng đã hiệu đính sạch lỗi từ đề gốc), kèm âm Hán Việt, giải thích ngắn gọn và thẻ Flashcard 1-1."
+    },
+    {
+      "icon": "🔗",
+      "title": "Chia sẻ linh hoạt từng thư mục & từng bài học (Chế độ Khách)",
+      "desc": "Hỗ trợ chia sẻ đường link theo từng thư mục Hán tự/Từ vựng hoặc từng bài học cụ thể cho cả người chưa có tài khoản trải nghiệm."
+    },
+    {
+      "icon": "🌐",
+      "title": "Đồng bộ 4 ngôn ngữ (VI / JP / EN / ZH) & Vận hành mượt mà",
+      "desc": "Tích hợp đầy đủ tất cả tính năng từ Ver.sw01.38 – Ver.sw01.41, không giật lag trên Web, iOS và Android."
     }
   ]
 }
