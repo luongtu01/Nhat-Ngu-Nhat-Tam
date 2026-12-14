@@ -17,6 +17,8 @@ const OFFICIAL_FIREBASE_CONFIG = {
   measurementId: 'G-BFGN4PBLF6'
 };
 
+export const OFFICIAL_PRODUCTION_PROJECT_ID = OFFICIAL_FIREBASE_CONFIG.projectId;
+
 const readEnv = (key) => {
   try {
     return String(import.meta?.env?.[key] || '').trim();
@@ -48,7 +50,6 @@ let firebaseConfig = null;
 let isolationWarning = '';
 
 if (isOfficialProductionHost) {
-  // Trên tên miền chính thức nhattam.congdong.org: ưu tiên biến môi trường của máy chủ chính thức, mặc định dùng nhat-ngu-nhat-tam
   firebaseConfig = hasExplicitEnvFirebase
     ? {
         apiKey: envConfig.apiKey,
@@ -61,7 +62,6 @@ if (isOfficialProductionHost) {
       }
     : OFFICIAL_FIREBASE_CONFIG;
 } else if (hasExplicitEnvFirebase) {
-  // Trên máy chủ Test / Preview: bắt buộc dùng dự án Firebase riêng khác với dự án chính thức nhat-ngu-nhat-tam
   if (envConfig.projectId === OFFICIAL_FIREBASE_CONFIG.projectId) {
     isolationWarning =
       'Cảnh báo tách dữ liệu: Máy chủ Test đang gắn trùng VITE_FIREBASE_PROJECT_ID ("nhat-ngu-nhat-tam") của bản Chính thức. Hệ thống đã tạm ngắt kết nối đám mây trên bản Test để bảo vệ dữ liệu trên nhattam.congdong.org — hãy đổi sang mã Project Firebase Test riêng trên Vercel và Redeploy.';
@@ -77,7 +77,6 @@ if (isOfficialProductionHost) {
     };
   }
 } else {
-  // Máy chủ Test chưa khai báo biến môi trường Firebase riêng -> tuyệt đối không tự rơi về dự án chính thức nhat-ngu-nhat-tam
   isolationWarning =
     'Máy chủ Test chưa cấu hình dự án Firebase riêng (VITE_FIREBASE_*). Dữ liệu đang chạy cách ly cục bộ trên trình duyệt để không ảnh hưởng tới nhattam.congdong.org.';
 }
@@ -119,4 +118,29 @@ if (isFirebaseConfigured) {
   }
 }
 
-export { app, db, analytics };
+// =============================================================================
+// KẾT NỐI NGUỒN BẢN CHÍNH CHỈ ĐỌC (READ-ONLY) DÀNH RIÊNG CHO ĐỒNG BỘ 1 CHIỀU → BẢN TEST
+// =============================================================================
+const PROD_READONLY_APP_NAME = 'nhattam-prod-readonly-source';
+let productionReadOnlyDb = null;
+
+export const canSyncFromProductionToTest = Boolean(
+  !isOfficialProductionHost &&
+  isFirebaseConfigured &&
+  db &&
+  firebaseConfig &&
+  firebaseConfig.projectId !== OFFICIAL_FIREBASE_CONFIG.projectId
+);
+
+if (canSyncFromProductionToTest) {
+  try {
+    const existingProdApp = getApps().find((a) => a.name === PROD_READONLY_APP_NAME);
+    const prodApp = existingProdApp || initializeApp(OFFICIAL_FIREBASE_CONFIG, PROD_READONLY_APP_NAME);
+    productionReadOnlyDb = getFirestore(prodApp);
+  } catch (err) {
+    console.warn('[Firebase] Không thể khởi tạo kết nối đọc nguồn Bản Chính:', err?.message || err);
+    productionReadOnlyDb = null;
+  }
+}
+
+export { app, db, analytics, productionReadOnlyDb };

@@ -1,11 +1,12 @@
 {
   "name": "nhat-tam-community-lms",
   "private": true,
-  "version": "3.0.0-Ver.sw01.42",
+  "version": "3.0.0-Ver.sw01.44",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "sync:prod-to-test": "node scripts/sync-prod-to-test.mjs",
     "build": "node scripts/check-i18n.mjs && vite build",
     "preview": "vite preview"
   },

@@ -286,7 +286,17 @@ export const TRANSLATIONS = {
       updateTitle: 'Cập nhật phiên bản mới',
       updateDesc: 'Kiểm tra và áp dụng bản nâng cấp mới nhất ngay bên trong ứng dụng mà không cần tải lại app.',
       checkUpdateBtn: 'Kiểm tra & Cập nhật ngay',
-      checkingBtn: 'Đang kiểm tra...'
+      checkingBtn: 'Đang kiểm tra...',
+      prodToTestSyncTitle: 'Đồng bộ dữ liệu từ Bản Chính sang Bản Test',
+      prodToTestSyncDesc: 'Sao chép toàn bộ tài khoản, hồ sơ, bài đăng, lớp học, nhóm, kho tài liệu, điểm Quiz và cấu hình từ Bản Chính sang cơ sở dữ liệu Test. Chốt chặn 1 chiều luôn giữ nguyên: dữ liệu chạy trên Bản Test tuyệt đối không xuất hiện trên Bản Chính.',
+      prodToTestSyncBtn: 'Đồng bộ dữ liệu Bản Chính → Bản Test',
+      prodToTestSyncingBtn: 'Đang đồng bộ dữ liệu...',
+      prodToTestSyncDone: 'Đã đồng bộ xong toàn bộ dữ liệu từ Bản Chính sang Bản Test!',
+      reloadAfterSyncBtn: 'Tải lại trang để áp dụng dữ liệu mới',
+      confirmProdToTestTitle: 'Xác nhận đồng bộ Bản Chính → Bản Test',
+      confirmProdToTestSub: 'Đồng bộ 1 chiều • Giữ nguyên chốt chặn bảo vệ Bản Chính',
+      confirmProdToTestDesc: 'Hệ thống sẽ đọc toàn bộ dữ liệu từ Bản Chính và cập nhật sang cơ sở dữ liệu Bản Test. Mọi dữ liệu chạy trên Bản Test vẫn được cách ly hoàn toàn và không xuất hiện trên Bản Chính.',
+      confirmProdToTestBtn: 'Bắt đầu đồng bộ'
     },
     notifications: {
       quickTitle: 'Check Nhanh Thông Báo Mới',
@@ -505,7 +515,14 @@ export const TRANSLATIONS = {
       dayPrefix: 'Ngày',
       searchLessonPlaceholder: 'Tìm bài học, chữ Hán, cách đọc hoặc âm Hán Việt...',
       noMatchingLesson: 'Không tìm thấy bài học phù hợp.',
-      shuffleCardsBtn: 'Xáo trộn thẻ'
+      shuffleCardsBtn: 'Xáo trộn thẻ',
+      grammarListModeBtn: 'Cấu trúc ngữ pháp',
+      grammarUnit: 'mẫu',
+      connectionLabel: 'Kết nối',
+      confirmBackTitle: 'Xác nhận quay lại',
+      confirmBackDesc: 'Bạn có chắc chắn muốn quay lại giao diện trước không?',
+      confirmBackBtn: 'Xác nhận quay lại',
+      openMainAppBtn: 'Trang chính'
     },
     adminConfirm: {
       title: 'Xác nhận thay đổi quyền tài khoản',
@@ -848,7 +865,17 @@ export const TRANSLATIONS = {
       updateTitle: 'アプリのアップデート',
       updateDesc: '再インストール不要で最新バージョンを確認・反映できます。',
       checkUpdateBtn: '今すぐ確認・更新する',
-      checkingBtn: '確認中...'
+      checkingBtn: '確認中...',
+      prodToTestSyncTitle: '本番環境からテスト環境への一方向データ同期',
+      prodToTestSyncDesc: '本番環境の全アカウント・プロフィール・投稿・クラス・グループ・資料保管庫・クイズ成績・設定をテスト用DBへコピーします。一方向保護により、テスト環境のデータが本番環境に反映されることはありません。',
+      prodToTestSyncBtn: '本番データ → テスト環境へ同期',
+      prodToTestSyncingBtn: 'データを同期中...',
+      prodToTestSyncDone: '本番環境からテスト環境への全データ同期が完了しました！',
+      reloadAfterSyncBtn: 'ページを再読み込みして反映する',
+      confirmProdToTestTitle: '本番 → テスト環境データ同期の確認',
+      confirmProdToTestSub: '一方向同期 • 本番環境保護ロック維持',
+      confirmProdToTestDesc: '本番環境から全データを読み取り、テスト環境のデータベースへ反映します。テスト環境上の操作が本番環境へ書き込まれることは一切ありません。',
+      confirmProdToTestBtn: '同期を開始する'
     },
     notifications: {
       quickTitle: '新着通知チェック',
@@ -1067,7 +1094,14 @@ export const TRANSLATIONS = {
       dayPrefix: '日',
       searchLessonPlaceholder: 'レッスン・漢字・読み方で検索...',
       noMatchingLesson: '該当するレッスンが見つかりません。',
-      shuffleCardsBtn: 'カードをシャッフル'
+      shuffleCardsBtn: 'カードをシャッフル',
+      grammarListModeBtn: '文法・接続一覧',
+      grammarUnit: '文型',
+      connectionLabel: '接続',
+      confirmBackTitle: '前の画面へ戻る確認',
+      confirmBackDesc: '前の画面に戻ってもよろしいですか？',
+      confirmBackBtn: '戻る',
+      openMainAppBtn: 'ホームへ'
     },
     adminConfirm: {
       title: 'アカウント権限変更の確認',
@@ -1410,7 +1444,17 @@ export const TRANSLATIONS = {
       updateTitle: 'App Updates',
       updateDesc: 'Check and apply the latest version seamlessly without reinstalling.',
       checkUpdateBtn: 'Check & Update Now',
-      checkingBtn: 'Checking...'
+      checkingBtn: 'Checking...',
+      prodToTestSyncTitle: 'One-Way Data Sync: Production → Test',
+      prodToTestSyncDesc: 'Copies all accounts, profiles, posts, classes, groups, document vault files, quiz scores, and configs from Production into the Test database. One-way isolation remains strictly enforced so Test activity never appears on Production.',
+      prodToTestSyncBtn: 'Sync Production → Test Data',
+      prodToTestSyncingBtn: 'Syncing Data...',
+      prodToTestSyncDone: 'All Production data has been synced to Test!',
+      reloadAfterSyncBtn: 'Reload Page to Apply Data',
+      confirmProdToTestTitle: 'Confirm Production → Test Data Sync',
+      confirmProdToTestSub: 'One-Way Read-Only Source • Production Protection Active',
+      confirmProdToTestDesc: 'The system will read all records from Production and copy them into the Test database. Any data created or modified on Test remains strictly isolated from Production.',
+      confirmProdToTestBtn: 'Start Sync'
     },
     notifications: {
       quickTitle: 'Quick Notifications',
@@ -1629,7 +1673,14 @@ export const TRANSLATIONS = {
       dayPrefix: 'Day',
       searchLessonPlaceholder: 'Search lessons, Kanji, readings, or meanings...',
       noMatchingLesson: 'No matching lessons found.',
-      shuffleCardsBtn: 'Shuffle Cards'
+      shuffleCardsBtn: 'Shuffle Cards',
+      grammarListModeBtn: 'Grammar Patterns',
+      grammarUnit: 'patterns',
+      connectionLabel: 'Structure',
+      confirmBackTitle: 'Confirm Go Back',
+      confirmBackDesc: 'Are you sure you want to return to the previous screen?',
+      confirmBackBtn: 'Confirm Back',
+      openMainAppBtn: 'Main App'
     },
     adminConfirm: {
       title: 'Confirm Account Role Change',
@@ -1972,7 +2023,17 @@ export const TRANSLATIONS = {
       updateTitle: '应用版本更新',
       updateDesc: '无需重新下载安装，直接在应用内一键升级到最新版。',
       checkUpdateBtn: '立即检查并更新',
-      checkingBtn: '检查中...'
+      checkingBtn: '检查中...',
+      prodToTestSyncTitle: '单向数据同步：正式版 → 测试版',
+      prodToTestSyncDesc: '将正式版的全部账号、资料、帖子、班级、小组、资料库、测验成绩及系统配置复制到测试版数据库。单向隔离保护始终生效：测试版上的任何操作绝不会出现在正式版上。',
+      prodToTestSyncBtn: '同步正式版数据 → 测试版',
+      prodToTestSyncingBtn: '正在同步数据...',
+      prodToTestSyncDone: '已将正式版全部数据同步至测试版！',
+      reloadAfterSyncBtn: '刷新页面以应用最新数据',
+      confirmProdToTestTitle: '确认从正式版同步至测试版',
+      confirmProdToTestSub: '单向只读同步 • 正式版防污染保护已锁定',
+      confirmProdToTestDesc: '系统将从正式版读取全部数据并写入测试版数据库。测试版上的所有数据仍保持完全隔离，绝不会写入或出现在正式版上。',
+      confirmProdToTestBtn: '开始同步'
     },
     notifications: {
       quickTitle: '快速查看新通知',
@@ -2191,7 +2252,14 @@ export const TRANSLATIONS = {
       dayPrefix: '天',
       searchLessonPlaceholder: '按课程、汉字、读音或释义搜索...',
       noMatchingLesson: '未找到符合条件的课程。',
-      shuffleCardsBtn: '打乱闪卡顺序'
+      shuffleCardsBtn: '打乱闪卡顺序',
+      grammarListModeBtn: '语法句型列表',
+      grammarUnit: '个句型',
+      connectionLabel: '接续',
+      confirmBackTitle: '确认返回上一页',
+      confirmBackDesc: '确定要返回到上一个界面吗？',
+      confirmBackBtn: '确认返回',
+      openMainAppBtn: '进入主页'
     },
     adminConfirm: {
       title: '确认更改账号权限',

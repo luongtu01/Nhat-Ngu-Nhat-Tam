@@ -1,9 +1,3 @@
-// =============================================================================
-// KHO BÀI HỌC HÁN TỰ N3 THEO TỪNG PHẦN CỦA 漢字テスト (TUẦN 1 NGÀY 1 ~ TUẦN 6 NGÀY 7)
-// 42 bài học (6 tuần x 7 ngày) — Đã hiệu đính sạch lỗi chính tả/ngữ pháp từ form gốc,
-// kèm âm Hán Việt, giải thích ngắn gọn dễ hiểu và Flashcard tương ứng 1-1.
-// =============================================================================
-
 export const KANJI_N3_LESSONS = [
   {
     "id": "n3_k_w1_d1",
@@ -21,10 +15,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第1天：Biển báo, Bãi đỗ xe & Cấm kỵ"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 1 Ngày 1 (đã chuẩn hóa ngữ pháp câu 2 & câu 5).",
-      "jp": "漢字テスト（第1週・1日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 1 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第1天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -85,7 +79,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "館内では写真撮影が禁止されています。",
         "exampleVi": "Trong tòa nhà bị cấm chụp ảnh.",
-        "note": "Nghĩa: 何かをしてはいけない (sửa lỗi gốc '何にかを' -> '何かを')."
+        "note": "Nghĩa: 何かをしてはいけない."
       },
       {
         "id": "n3_k_w1_d1_w5",
@@ -130,7 +124,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "無断で欠席してはいけません。",
         "exampleVi": "Không được tự ý nghỉ học mà không xin phép.",
-        "note": "Sửa chuẩn câu gốc: 許可をもらわないこと (không xin phép trước)."
+        "note": "許可をもらわないこと (không xin phép trước)."
       },
       {
         "id": "n3_k_w1_d1_w8",
@@ -270,10 +264,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第2天：Tín hiệu, Xác nhận & Hành động thường ngày"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 1 Ngày 2.",
-      "jp": "漢字テスト（第1週・2日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 2 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第2天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -519,10 +513,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第3天：An toàn, Khẩn cấp & Nấu ăn cơ bản"
     },
     "summary": {
-      "vi": "15 từ Hán tự & động từ nấu ăn từ 漢字テスト Tuần 1 Ngày 3 (đã sửa lỗi '風邪' → '風').",
-      "jp": "漢字テスト（第1週・3日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 3 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第3天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -538,7 +532,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "午後は非常に風が強くなるでしょう。",
         "exampleVi": "Buổi chiều gió sẽ thổi rất mạnh.",
-        "note": "Sửa lỗi form gốc: dùng 風 (gió), không viết nhầm thành 風邪 (cảm cúm)!"
+        "note": "Dùng 風 (gió), không viết nhầm thành 風邪 (cảm cúm)!"
       },
       {
         "id": "n3_k_w1_d3_w2",
@@ -768,10 +762,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第4天：Tàu điện, Tốc độ & Phương hướng"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 1 Ngày 4.",
-      "jp": "漢字テスト（第1週・4日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 4 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第4天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1017,10 +1011,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第5天：Chỗ ngồi, Vé tàu & Đường xá"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 1 Ngày 5.",
-      "jp": "漢字テスト（第1週・5日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 5 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第5天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1266,10 +1260,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第6天：Xe buýt, Tiền tệ & Đối nhân xử thế"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 1 Ngày 6.",
-      "jp": "漢字テスト（第1週・6日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 6 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第6天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1515,10 +1509,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第1周 第7天（复习）：Ôn tập tổng hợp Tuần 1 (Ngày 7)"
     },
     "summary": {
-      "vi": "18 từ ôn tập trọng tâm từ 漢字テスト Tuần 1 Ngày 7 (đã sửa các lỗi chính tả trong đề gốc).",
-      "jp": "漢字テスト（第1週・7日目）準拠 — 重要語彙18語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 1 Day 7 — 18 verified words & flashcards.",
-      "zh": "对应汉字测试第1周第7天 — 收录 18 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1609,7 +1603,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "ドアの横にスイッチがあります。",
         "exampleVi": "Bên cạnh cửa có công tắc.",
-        "note": "Sửa lỗi form gốc: 'ドアの横でスイッチがありま' -> 'ドアの横にスイッチがあります'."
+        "note": "'ドアの横でスイッチがありま' -> 'ドアの横にスイッチがあります'."
       },
       {
         "id": "n3_k_w1_d7_w7",
@@ -1654,7 +1648,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "黄色い線まで下がってお待ちください。",
         "exampleVi": "Xin vui lòng lùi lại sau vạch vàng và đợi tàu.",
-        "note": "Sửa lỗi form gốc: 'お持ちください' -> 'お待ちください'."
+        "note": "'お持ちください' -> 'お待ちください'."
       },
       {
         "id": "n3_k_w1_d7_w10",
@@ -1699,7 +1693,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "駐車場はただいま満車です。",
         "exampleVi": "Bãi đỗ xe hiện đã hết chỗ.",
-        "note": "Sửa lỗi form gốc: '駐車所' -> chuẩn phải viết là '駐車場'."
+        "note": "'駐車所' -> chuẩn phải viết là '駐車場'."
       },
       {
         "id": "n3_k_w1_d7_w13",
@@ -1714,7 +1708,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "整理券を取ってお待ちください。",
         "exampleVi": "Hãy lấy phiếu số thứ tự rồi chờ.",
-        "note": "Sửa lỗi form gốc: 'お持ちください' -> 'お待ちください'."
+        "note": "'お持ちください' -> 'お待ちください'."
       },
       {
         "id": "n3_k_w1_d7_w14",
@@ -1809,10 +1803,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第1天：Cửa hàng, Giờ mở cửa & Đặt trước"
     },
     "summary": {
-      "vi": "14 từ Hán tự trọng tâm từ 漢字テスト Tuần 2 Ngày 1 (đã sửa lỗi '休みに日' → '休みの日').",
-      "jp": "漢字テスト（第2週・1日目）準拠 — 重要語彙13語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 1 — 13 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第1天 — 收录 13 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1858,7 +1852,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "この店の定休日は毎週水曜日です。",
         "exampleVi": "Ngày nghỉ cố định của quán là thứ Tư hằng tuần.",
-        "note": "Sửa lỗi form gốc: 決まった休みの日がある (có ngày nghỉ cố định)."
+        "note": "決まった休みの日がある (có ngày nghỉ cố định)."
       },
       {
         "id": "n3_k_w2_d1_w4",
@@ -2028,10 +2022,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第2天：Cửa hàng, An toàn & Giải thích"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 2 Ngày 2 (đã sửa lỗi trợ từ '宝くじを当たる' → '宝くじに当たる').",
-      "jp": "漢字テスト（第2週・2日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 2 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第2天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2197,7 +2191,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "初めて買った宝くじに当たった！",
         "exampleVi": "Tôi trúng tờ vé số mua lần đầu tiên!",
-        "note": "Sửa lỗi form gốc: dùng trợ từ に/が (宝くじに当たる), không dùng を."
+        "note": "Dùng trợ từ に/が (宝くじに当たる), không dùng を."
       },
       {
         "id": "n3_k_w2_d2_w12",
@@ -2277,10 +2271,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第3天：Du lịch, Nghệ thuật & Tín ngưỡng"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 2 Ngày 3 (đã bỏ từ thừa 'あまり' ở câu 7).",
-      "jp": "漢字テスト（第2週・3日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 3 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第3天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2461,7 +2455,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "観客は立って手をたたいた。",
         "exampleVi": "Khán giả đứng dậy vỗ tay.",
-        "note": "Sửa lỗi form gốc: bỏ từ thừa 'あまり' ở đầu câu."
+        "note": "Bỏ từ thừa 'あまり' ở đầu câu."
       },
       {
         "id": "n3_k_w2_d3_w13",
@@ -2526,10 +2520,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第4天：Bưu điện, Cơ quan hành chính & Giao thông"
     },
     "summary": {
-      "vi": "16 từ Hán tự trọng tâm từ 漢字テスト Tuần 2 Ngày 4.",
-      "jp": "漢字テスト（第2週・4日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 4 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第4天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2775,10 +2769,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第5天：Thi cử, Bệnh viện & Hình khối"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 2 Ngày 5 (đã chuẩn hóa câu 1 '試験を受けること').",
-      "jp": "漢字テスト（第2週・5日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 5 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第5天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2794,7 +2788,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "今年の12月にN3を受験します。",
         "exampleVi": "Tháng 12 năm nay tôi sẽ dự thi N3.",
-        "note": "Nghĩa chuẩn: 試験を受けること (dùng trợ từ を, không dùng に)."
+        "note": "試験を受けること (dùng trợ từ を, không dùng に)."
       },
       {
         "id": "n3_k_w2_d5_w2",
@@ -3024,10 +3018,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第6天：Sự cố, Cấp cứu & Phòng ngừa"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 2 Ngày 6 (đã sửa lỗi '経費', 'みんなさん' và phân biệt '警官 / 警察').",
-      "jp": "漢字テスト（第2週・6日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 6 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第6天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3088,7 +3082,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "皆さんによろしくお伝えください。",
         "exampleVi": "Xin gửi lời hỏi thăm của tôi tới mọi người nhé.",
-        "note": "Sửa lỗi form gốc: 'みんなさん' -> 'みなさん (皆さん)'."
+        "note": "'みんなさん' -> 'みなさん (皆さん)'."
       },
       {
         "id": "n3_k_w2_d6_w5",
@@ -3223,7 +3217,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "将来、警官になって街を守りたい。",
         "exampleVi": "Tương lai tôi muốn làm cảnh sát viên bảo vệ thành phố.",
-        "note": "Sửa chuẩn câu 7 form gốc: chỉ nghề nghiệp cá nhân dùng 警官 (hoặc 警察官) chính xác nhất."
+        "note": "Chỉ nghề nghiệp cá nhân dùng 警官 (hoặc 警察官) chính xác nhất."
       },
       {
         "id": "n3_k_w2_d6_w14",
@@ -3253,7 +3247,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "イベントの経費を計算して報告する。",
         "exampleVi": "Tính toán và báo cáo kinh phí tổ chức sự kiện.",
-        "note": "Sửa lỗi sai lớn của form gốc: 経費 là chi phí công việc/tổ chức; còn tiền ăn uống là 食費 (しょくひ)!"
+        "note": "経費 là chi phí công việc/tổ chức; còn tiền ăn uống là 食費 (しょくひ)!"
       }
     ]
   },
@@ -3273,10 +3267,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第2周 第7天（复习）：Ôn tập tổng hợp Tuần 2 (Ngày 7)"
     },
     "summary": {
-      "vi": "14 từ & cụm ôn tập trọng tâm từ 漢字テスト Tuần 2 Ngày 7.",
-      "jp": "漢字テスト（第2週・7日目）準拠 — 重要語彙12語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 2 Day 7 — 12 verified words & flashcards.",
-      "zh": "对应汉字测试第2周第7天 — 收录 12 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3477,10 +3471,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第1天：Bảo quản thực phẩm & Kính ngữ cơ bản"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 3 Ngày 1 (đã sửa lỗi '必要か' → '必要が' và lọc câu trùng).",
-      "jp": "漢字テスト（第3週・1日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 1 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第1天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3496,7 +3490,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "この牛乳は要冷蔵ですから、冷蔵庫に入れてください。",
         "exampleVi": "Sữa này cần bảo quản lạnh nên hãy cất vào tủ lạnh.",
-        "note": "Sửa lỗi form gốc: 冷蔵する必要がある (cần phải bảo quản lạnh)."
+        "note": "冷蔵する必要がある (cần phải bảo quản lạnh)."
       },
       {
         "id": "n3_k_w3_d1_w2",
@@ -3726,10 +3720,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第2天：Hạn sử dụng, Sản phẩm & Thời hạn"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 3 Ngày 2 (đã sửa lỗi '集まる' → '集める', '期間限度' → '期間限定' & nghĩa '賞味期限').",
-      "jp": "漢字テスト（第3週・2日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 2 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第2天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3790,7 +3784,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "買う前に必ず賞味期限を確認します。",
         "exampleVi": "Trước khi mua luôn kiểm tra hạn sử dụng ngon nhất.",
-        "note": "Chuẩn hóa từ form gốc: hạn dùng để thưởng thức thực phẩm ngon nhất (おいしく食べられる期限)."
+        "note": "Hạn dùng để thưởng thức thực phẩm ngon nhất (おいしく食べられる期限)."
       },
       {
         "id": "n3_k_w3_d2_w5",
@@ -3850,7 +3844,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "同窓会の会費を集めます。",
         "exampleVi": "Thu tiền hội phí cho buổi họp lớp.",
-        "note": "Sửa lỗi form gốc: dùng tha động từ 集める (thu gom), không dùng 集まる."
+        "note": "Dùng tha động từ 集める (thu gom), không dùng 集まる."
       },
       {
         "id": "n3_k_w3_d2_w9",
@@ -3975,10 +3969,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第3天：Máy bán hàng tự động, Số lượng & Phản hồi"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 3 Ngày 3.",
-      "jp": "漢字テスト（第3週・3日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 3 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第3天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -4224,10 +4218,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第4天：Nguyên liệu nấu ăn, Biểu đồ & Mặt trước-sau"
     },
     "summary": {
-      "vi": "16 từ Hán tự trọng tâm từ 漢字テスト Tuần 3 Ngày 4 (đã chỉnh câu 17 '裏返る / 裏返す').",
-      "jp": "漢字テスト（第3週・4日目）準拠 — 重要語彙16語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 4 — 16 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第4天 — 收录 16 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -4348,7 +4342,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "強い風で傘が裏返ってしまった。",
         "exampleVi": "Gió mạnh làm chiếc ô bị lật ngược lại.",
-        "note": "Sửa chuẩn lỗi form gốc: 裏返る đọc là うらがえる (tự động từ); còn 裏返す đọc là うらがえす (tha động từ — tự tay lật ngược)."
+        "note": "裏返る đọc là うらがえる (tự động từ); còn 裏返す đọc là うらがえす (tha động từ — tự tay lật ngược)."
       },
       {
         "id": "n3_k_w3_d4_w9",
@@ -4488,10 +4482,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第5天：Du học, Công việc, Bưu phẩm & Độ đậm nhạt"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 3 Ngày 5.",
-      "jp": "漢字テスト（第3週・5日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 5 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第5天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -4737,10 +4731,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第6天：Kết nối, Đăng ký, Phỏng vấn & Hoàn tất"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 3 Ngày 6.",
-      "jp": "漢字テスト（第3週・6日目）準拠 — 重要語彙14語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 6 — 14 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第6天 — 收录 14 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -4971,10 +4965,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第3周 第7天（复习）：Ôn tập tổng hợp Tuần 3 (Ngày 7)"
     },
     "summary": {
-      "vi": "14 từ & cụm ôn tập trọng tâm từ 漢字テスト Tuần 3 Ngày 7 (đã sửa câu 7 và bỏ câu 20-21 trùng nhau).",
-      "jp": "漢字テスト（第3週・7日目）準拠 — 重要語彙14語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 3 Day 7 — 14 verified words & flashcards.",
-      "zh": "对应汉字测试第3周第7天 — 收录 14 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -5050,7 +5044,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "参加する人の数を教えてください。",
         "exampleVi": "Hãy cho tôi biết số lượng người tham gia.",
-        "note": "Sửa lỗi form gốc: '教えください' -> '教えてください'."
+        "note": "'教えください' -> '教えてください'."
       },
       {
         "id": "n3_k_w3_d7_w6",
@@ -5205,10 +5199,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第1天：Nhiên liệu, Gia vị, Màu sắc & Số đếm"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 4 Ngày 1.",
-      "jp": "漢字テスト（第4週・1日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 1 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第1天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -5454,10 +5448,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第2天：Quảng cáo, Giảm giá, Thanh toán & Tỷ lệ"
     },
     "summary": {
-      "vi": "16 từ Hán tự trọng tâm từ 漢字テスト Tuần 4 Ngày 2 (đã sửa chuẩn lỗi '値上げ ねあげ' vs '値下げ ねさげ').",
-      "jp": "漢字テスト（第4週・2日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 2 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第2天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -5623,7 +5617,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "原料の高騰で商品の値上げが決まった。",
         "exampleVi": "Do nguyên liệu tăng nên quyết định tăng giá sản phẩm.",
-        "note": "Sửa lỗi form gốc: 値上げ đọc là ねあげ (tăng giá)!"
+        "note": "値上げ đọc là ねあげ (tăng giá)!"
       },
       {
         "id": "n3_k_w4_d2_w12",
@@ -5703,10 +5697,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第3天：Thuế, Giá niêm yết, Ngân hàng & Tăng ca"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 4 Ngày 3 (đã lọc bỏ câu 14-16 trùng nhau).",
-      "jp": "漢字テスト（第4週・3日目）準拠 — 重要語彙14語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 3 — 14 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第3天 — 收录 14 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -5937,10 +5931,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第4天：Kỳ nghỉ, Khai báo, Độ tuổi & Hồ sơ"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 4 Ngày 4.",
-      "jp": "漢字テスト（第4週・4日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 4 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第4天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -6186,10 +6180,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第5天：Mua sắm, Giao hàng & Mong ước"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 4 Ngày 5.",
-      "jp": "漢字テスト（第4週・5日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 5 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第5天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -6435,10 +6429,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第6天：Đi làm, Trang phục, Tiết kiệm & Tiến bộ"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 4 Ngày 6 (đã sửa lỗi chữ Hán '依類' → '衣類').",
-      "jp": "漢字テスト（第4週・6日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 6 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第6天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -6559,7 +6553,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "季節が変わったので衣類を整理した。",
         "exampleVi": "Đổi mùa nên tôi sắp xếp lại quần áo.",
-        "note": "Sửa lỗi sai chữ Hán của form gốc: '依類' -> chuẩn là '衣類' (着るもの — đồ mặc)!"
+        "note": "'依類' -> chuẩn là '衣類' (着るもの — đồ mặc)!"
       },
       {
         "id": "n3_k_w4_d6_w9",
@@ -6684,10 +6678,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第4周 第7天（复习）：Ôn tập tổng hợp Tuần 4 (Ngày 7)"
     },
     "summary": {
-      "vi": "10 từ bổ sung & tổng kết trọng tâm từ 漢字テスト Tuần 4 Ngày 7.",
-      "jp": "漢字テスト（第4週・7日目）準拠 — 重要語彙10語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 4 Day 7 — 10 verified words & flashcards.",
-      "zh": "对应汉字测试第4周第7天 — 收录 10 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -6858,10 +6852,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第1天：Cảm xúc, Lễ phép & Sinh hoạt thường nhật"
     },
     "summary": {
-      "vi": "12 từ Hán tự trọng tâm từ 漢字テスト Tuần 5 Ngày 1.",
-      "jp": "漢字テスト（第5週・1日目）準拠 — 重要語彙12語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 1 — 12 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第1天 — 收录 12 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7062,10 +7056,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第2天：Điều tra, Dự đoán & Độ khó"
     },
     "summary": {
-      "vi": "13 từ Hán tự trọng tâm từ 漢字テスト Tuần 5 Ngày 2.",
-      "jp": "漢字テスト（第5週・2日目）準拠 — 重要語彙13語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 2 — 13 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第2天 — 收录 13 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7281,10 +7275,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第3天：Tính cách, Thái độ & Ôn tập hồi phục"
     },
     "summary": {
-      "vi": "16 từ vựng & Hán tự trọng tâm từ 漢字テスト Tuần 5 Ngày 3 (đã sửa lỗi câu 5 'ということ' → '正直に言うと').",
-      "jp": "漢字テスト（第5週・3日目）準拠 — 重要語彙16語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 3 — 16 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第3天 — 收录 16 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7390,7 +7384,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "正直に言うと、まだ少し自信がありません。",
         "exampleVi": "Thành thật mà nói, tôi vẫn còn hơi thiếu tự tin.",
-        "note": "Sửa lỗi form gốc: dùng 正直に言うと (thành thật mà nói), không viết 'ということ'."
+        "note": "Dùng 正直に言うと (thành thật mà nói), không viết 'ということ'."
       },
       {
         "id": "n3_k_w5_d3_w8",
@@ -7545,10 +7539,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第4天：Hôn nhân, Chúc mừng, Ngày lễ & Giấc ngủ"
     },
     "summary": {
-      "vi": "16 từ Hán tự trọng tâm từ 漢字テスト Tuần 5 Ngày 4.",
-      "jp": "漢字テスト（第5週・4日目）準拠 — 重要語彙16語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 4 — 16 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第4天 — 收录 16 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7809,10 +7803,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第5天：Phản xạ cơ thể, Y tế & Bệnh viện"
     },
     "summary": {
-      "vi": "15 từ vựng & Hán tự trọng tâm từ 漢字テスト Tuần 5 Ngày 5 (đã sửa lỗi '風邪がひいた' → '風邪をひいた').",
-      "jp": "漢字テスト（第5週・5日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 5 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第5天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7858,7 +7852,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "風邪をひいたのか、くしゃみが止まらない。",
         "exampleVi": "Chẳng hiểu có phải bị cảm không mà hắt hơi không ngừng.",
-        "note": "Sửa lỗi form gốc: dùng trợ từ を (風邪をひく — bị cảm), không dùng が!"
+        "note": "Dùng trợ từ を (風邪をひく — bị cảm), không dùng が!"
       },
       {
         "id": "n3_k_w5_d5_w4",
@@ -8058,10 +8052,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第6天：Sức khỏe, Gia đình & Thói quen sống"
     },
     "summary": {
-      "vi": "10 từ Hán tự trọng tâm từ 漢字テスト Tuần 5 Ngày 6.",
-      "jp": "漢字テスト（第5週・6日目）準拠 — 重要語彙10語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 6 — 10 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第6天 — 收录 10 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -8232,10 +8226,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第5周 第7天（复习）：Ôn tập tổng hợp Tuần 5 (Ngày 7)"
     },
     "summary": {
-      "vi": "10 từ ôn tập trọng tâm từ 漢字テスト Tuần 5 Ngày 7 (đã sửa lỗi nghiêm trọng 'お世辞' → 'お世話').",
-      "jp": "漢字テスト（第5週・7日目）準拠 — 重要語彙10語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 5 Day 7 — 10 verified words & flashcards.",
-      "zh": "对应汉字测试第5周第7天 — 收录 10 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -8266,7 +8260,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "昨年は大変お世話になりました。",
         "exampleVi": "Năm ngoái tôi đã nhận được rất nhiều sự giúp đỡ của anh/chị.",
-        "note": "Sửa lỗi nghiêm trọng của form gốc: 'お世辞' (lời nịnh nọt) -> phải là 'お世話' (sự giúp đỡ)!"
+        "note": "'お世辞' (lời nịnh nọt) -> phải là 'お世話' (sự giúp đỡ)!"
       },
       {
         "id": "n3_k_w5_d7_w3",
@@ -8406,10 +8400,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第1天：Thời tiết, Thiên tai & Dự báo"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 6 Ngày 1 (đã sửa lỗi chữ Hán '風邪が吹く' → '風が吹く').",
-      "jp": "漢字テスト（第6週・1日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 1 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第1天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -8560,7 +8554,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "海から涼しい風が吹いています。",
         "exampleVi": "Cơn gió mát lành đang thổi từ biển vào.",
-        "note": "Sửa lỗi chữ Hán của form gốc: dùng 風 (gió), không viết nhầm thành 風邪 (cảm cúm)!"
+        "note": "dùng 風 (gió), không viết nhầm thành 風邪 (cảm cúm)!"
       },
       {
         "id": "n3_k_w6_d1_w11",
@@ -8655,10 +8649,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第2天：Nghề nghiệp, Tuyển dụng & Văn phòng"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 6 Ngày 2 (đã sửa lỗi đọc sai 'いっぱい' → '一般 いっぱん').",
-      "jp": "漢字テスト（第6週・2日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 2 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第2天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -8869,7 +8863,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "この図書館は一般の人も利用できます。",
         "exampleVi": "Thư viện này người dân nói chung cũng sử dụng được.",
-        "note": "Sửa lỗi đánh máy của form gốc: 一般 đọc là いっぱん (không phải いっぱい)!"
+        "note": "一般 đọc là いっぱん (không phải いっぱい)!"
       },
       {
         "id": "n3_k_w6_d2_w15",
@@ -8904,10 +8898,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第3天：Thể thao, Thi đấu & Kết quả"
     },
     "summary": {
-      "vi": "13 từ Hán tự trọng tâm từ 漢字テスト Tuần 6 Ngày 3.",
-      "jp": "漢字テスト（第6週・3日目）準拠 — 重要語彙13語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 3 — 13 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第3天 — 收录 13 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9123,10 +9117,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第4天：Kinh tế, Thương mại, Trưởng thành & Đàm phán"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 6 Ngày 4 (đã chỉnh thống nhất thì ở câu 5 '易しかった').",
-      "jp": "漢字テスト（第6週・4日目）準拠 — 重要語彙15語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 4 — 15 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第4天 — 收录 15 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9337,7 +9331,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "今日の試験は思ったより易しかった。",
         "exampleVi": "Kỳ thi hôm nay dễ hơn tôi nghĩ.",
-        "note": "Sửa thống nhất câu gốc: 易しい (dễ) khác 優しい (tốt bụng/hiền lành)."
+        "note": "易しい (dễ) khác 優しい (tốt bụng/hiền lành)."
       },
       {
         "id": "n3_k_w6_d4_w15",
@@ -9372,10 +9366,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第5天：Khoa học, Văn hóa, Biến đổi & Quốc tế"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 6 Ngày 5.",
-      "jp": "漢字テスト（第6週・5日目）準拠 — 重要語彙13語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 5 — 13 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第5天 — 收录 13 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9436,7 +9430,7 @@ export const KANJI_N3_LESSONS = [
         },
         "exampleJa": "事故の原因を詳しく調べています。",
         "exampleVi": "Đang điều tra chi tiết nguyên nhân vụ tai nạn.",
-        "note": "原 (gốc) + 因 (nhân) -> げんいん (chú ý chữ 因 có chữ 大 ở trong)."
+        "note": "原  + 因 (nhân) -> げんいん (chú ý chữ 因 có chữ 大 ở trong)."
       },
       {
         "id": "n3_k_w6_d5_w5",
@@ -9591,10 +9585,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第6天：Chuyên môn, Chính phủ, Cải cách & Hành chính"
     },
     "summary": {
-      "vi": "15 từ Hán tự trọng tâm từ 漢字テスト Tuần 6 Ngày 6.",
-      "jp": "漢字テスト（第6週・6日目）準拠 — 重要語彙13語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 6 — 13 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第6天 — 收录 13 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9810,10 +9804,10 @@ export const KANJI_N3_LESSONS = [
       "zh": "第6周 第7天（复习）：Ôn tập tổng hợp Tuần 6 (Ngày 7)"
     },
     "summary": {
-      "vi": "11 từ & cụm ôn tập trọng tâm từ 漢字テスト Tuần 6 Ngày 7.",
-      "jp": "漢字テスト（第6週・7日目）準拠 — 重要語彙11語とフラッシュカード収録。",
-      "en": "Aligned with Kanji Test Week 6 Day 7 — 11 verified words & flashcards.",
-      "zh": "对应汉字测试第6周第7天 — 收录 11 个核心词条与闪卡。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {

@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.42",
-  "releasedAt": "2026-12-14T12:45:00.000Z",
-  "headline": "Nâng cấp “Học cùng Nhất Tâm” 5 cấp độ N5–N1 & trọn bộ 42 bài Hán tự N3 (598 từ + Flashcard)!",
+  "version": "Ver.sw01.44",
+  "releasedAt": "2026-12-14T15:10:00.000Z",
+  "headline": "Đồng bộ 1 chiều toàn bộ dữ liệu Bản Chính → Bản Test & giữ chốt chặn bảo vệ Bản Chính!",
   "highlights": [
     {
-      "icon": "📚",
-      "title": "Thanh 5 cấp độ N5 – N4 – N3 – N2 – N1 gọn gàng trên 1 hàng ngang",
-      "desc": "Mỗi cấp độ chia sẵn 2 thư mục “Hán tự” & “Từ vựng”, giữ nguyên nút Chia sẻ và hiển thị “Đang chờ ra mắt” với mục chưa có dữ liệu."
+      "icon": "🔄",
+      "title": "Đồng bộ 1 chiều toàn bộ 15 kho dữ liệu từ Bản Chính sang Bản Test",
+      "desc": "Sao chép đầy đủ tài khoản, hồ sơ, avatar, bài đăng, lớp học, nhóm, kho tài liệu, điểm Quiz và cấu hình sang Bản Test chỉ với 1 chạm."
     },
     {
-      "icon": "🈷️",
-      "title": "Trọn bộ 42 bài học Hán tự N3 theo 漢字テスト (Tuần 1–6)",
-      "desc": "Đầy đủ 42 bài học (598 từ vựng đã hiệu đính sạch lỗi từ đề gốc), kèm âm Hán Việt, giải thích ngắn gọn và thẻ Flashcard 1-1."
+      "icon": "🛡️",
+      "title": "Giữ nguyên chốt chặn bảo vệ dữ liệu trên Bản Chính (nhattam.congdong.org)",
+      "desc": "Kết nối nguồn Bản Chính ở chế độ chỉ đọc (Read-Only); mọi thao tác trên Bản Test tuyệt đối không ghi ngược hay xuất hiện trên Bản Chính."
     },
     {
-      "icon": "🔗",
-      "title": "Chia sẻ linh hoạt từng thư mục & từng bài học (Chế độ Khách)",
-      "desc": "Hỗ trợ chia sẻ đường link theo từng thư mục Hán tự/Từ vựng hoặc từng bài học cụ thể cho cả người chưa có tài khoản trải nghiệm."
+      "icon": "📊",
+      "title": "Theo dõi tiến độ đồng bộ từng mục trực tiếp trong Cài đặt → Cập nhật",
+      "desc": "Hiển thị chi tiết số lượng bản ghi đã đồng bộ trên từng danh mục kèm hộp thoại xác nhận an toàn trước khi chạy."
     },
     {
       "icon": "🌐",
-      "title": "Đồng bộ 4 ngôn ngữ (VI / JP / EN / ZH) & Vận hành mượt mà",
-      "desc": "Tích hợp đầy đủ tất cả tính năng từ Ver.sw01.38 – Ver.sw01.41, không giật lag trên Web, iOS và Android."
+      "title": "Kế thừa trọn vẹn toàn bộ nâng cấp đến Ver.sw01.43 & 4 ngôn ngữ",
+      "desc": "Bao gồm đầy đủ Học cùng Nhất Tâm (N5–N1, 42 bài Hán tự N3, 36 bài Từ vựng N3, 36 bài Ngữ Pháp N3), 100 đề JLPT và nút xoay ⭐️."
     }
   ]
 }

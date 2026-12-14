@@ -2,29 +2,16 @@ import React, { useState, useMemo, useRef } from 'react';
 import {
   Settings, X, Palette, Type, Bell, BellOff, History,
   RefreshCw, Check, Edit3, Trash2, ShieldAlert, Eye, ArrowLeft,
-  Smartphone, Users, Video, GraduationCap, Sparkles, Rocket
+  Smartphone, Users, Video, GraduationCap
 } from 'lucide-react';
-import { APP_RELEASE_NOTES, APP_VERSION, formatAppVersion, isAnyAdminRole } from '../lib/constants';
-import { firebaseIsolationWarning } from '../lib/firebase';
+import { APP_VERSION, formatAppVersion, getEffectiveSystemRole, isSuperOrDeputy } from '../lib/constants';
+import { activeFirebaseProjectId, canSyncFromProductionToTest, firebaseIsolationWarning, isOfficialProductionHost } from '../lib/firebase';
+import { syncAllProductionDataToTest } from '../lib/prodToTestSyncService';
 import { APP_THEMES, FONT_SIZE_OPTIONS, getThemeById } from '../lib/themes';
 import {
   getOsNotificationSupport, isIosDevice, requestOsNotificationPermission,
   showOsScreenNotification
 } from '../lib/deviceNotifications';
-
-function renderHighlightedFreeNotice(text) {
-  const str = String(text || '');
-  const parts = str.split(/(Giảng dạy|Học tập)/g);
-  return parts.map((part, idx) =>
-    part === 'Giảng dạy' || part === 'Học tập' ? (
-      <strong key={idx} className="font-extrabold">
-        {part}
-      </strong>
-    ) : (
-      <React.Fragment key={idx}>{part}</React.Fragment>
-    )
-  );
-}
 
 export function SettingsModal({
   t,
@@ -44,11 +31,8 @@ export function SettingsModal({
   onDeletePost,
   isAppInstalled = false,
   hasUpdateAvailable,
-  availableVersion = '',
-  releaseInfo = APP_RELEASE_NOTES,
   checkingUpdate,
   onCheckUpdate,
-  onApplyUpdateNow,
   onClose,
   showToast
 }) {
@@ -56,6 +40,11 @@ export function SettingsModal({
   const detailPanelRef = useRef(null);
   const [previewThemeId, setPreviewThemeId] = useState(null);
   const [pendingApplyTheme, setPendingApplyTheme] = useState(null);
+  const [confirmSyncProdModal, setConfirmSyncProdModal] = useState(false);
+  const [syncingProdToTest, setSyncingProdToTest] = useState(false);
+  const [syncProdProgress, setSyncProdProgress] = useState(null);
+  const [syncProdResult, setSyncProdResult] = useState(null);
+  const [syncProdError, setSyncProdError] = useState('');
   const [osNotiStatus, setOsNotiStatus] = useState(() => getOsNotificationSupport());
 
   const [editingPostId, setEditingPostId] = useState(null);
@@ -70,9 +59,7 @@ export function SettingsModal({
       posts.filter(
         (p) =>
           p.authorId === currentUser.id ||
-          (Boolean(p.authorUsername) &&
-            Boolean(currentUser.username) &&
-            p.authorUsername.toLowerCase() === currentUser.username.toLowerCase())
+          (p.authorUsername && p.authorUsername === currentUser.username)
       ),
     [posts, currentUser]
   );
@@ -288,7 +275,7 @@ export function SettingsModal({
                           #{t.feed.tags.qa}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600">{renderHighlightedFreeNotice(t.freeNoticeBody)}</p>
+                      <p className="text-[11px] text-slate-600">{t.freeNoticeBody}</p>
                       <div className="flex justify-end">
                         <span className={`text-[11px] font-bold px-3 py-1 rounded-lg ${previewTheme.primaryBtnClass}`}>
                           {t.feed.postBtn}
@@ -616,29 +603,22 @@ export function SettingsModal({
                                   <span>{t.common.edit}</span>
                                 </button>
                                 {confirmDeleteId === post.id ? (
-                                  <div
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-300 rounded-xl px-2 py-1 text-xs"
-                                  >
+                                  <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 text-xs">
                                     <button
                                       type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        const idToDelete = post.id;
+                                      onClick={() => {
+                                        onDeletePost(post.id);
                                         setConfirmDeleteId(null);
-                                        onDeletePost(idToDelete);
                                       }}
-                                      className="px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold"
+                                      className="font-bold text-rose-700"
                                     >
                                       {t.common.delete}
                                     </button>
+                                    <span className="text-slate-300">|</span>
                                     <button
                                       type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setConfirmDeleteId(null);
-                                      }}
-                                      className="px-1.5 py-0.5 rounded-md text-slate-600 hover:bg-rose-100/70 font-semibold"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="text-slate-500"
                                     >
                                       {t.common.cancel}
                                     </button>
@@ -668,120 +648,126 @@ export function SettingsModal({
             </div>
           )}
 
-          {section === 'update' && (() => {
-            const activeRelease = releaseInfo || APP_RELEASE_NOTES;
-            const releaseHighlights =
-              Array.isArray(activeRelease?.highlights) && activeRelease.highlights.length > 0
-                ? activeRelease.highlights
-                : APP_RELEASE_NOTES.highlights;
-            const displayTargetVer =
-              hasUpdateAvailable && availableVersion && availableVersion !== 'mới nhất'
-                ? formatAppVersion(availableVersion)
-                : formatAppVersion(APP_VERSION);
+          {section === 'update' && (
+            <div className="space-y-4">
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">{st.updateTitle}</h4>
+                <p className="text-xs text-slate-500 mt-0.5">{st.updateDesc}</p>
+              </div>
+              <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="font-bold text-sm text-slate-900">
+                    {t.appName} — {formatAppVersion(APP_VERSION)}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {hasUpdateAvailable ? t.menu.updateReady : `${t.menu.updateCurrent} ${formatAppVersion(APP_VERSION)}`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={checkingUpdate}
+                  onClick={onCheckUpdate}
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition"
+                >
+                  <RefreshCw className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`} />
+                  <span>{checkingUpdate ? st.checkingBtn : st.checkUpdateBtn}</span>
+                </button>
+              </div>
 
-            return (
-              <div className="space-y-4">
-                {/* Thẻ giới thiệu phiên bản mới trực quan, sinh động */}
-                <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 text-white shadow-md space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-[11px] font-extrabold">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-                      <span>
-                        {hasUpdateAvailable
-                          ? `Bản mới sẵn sàng • ${displayTargetVer}`
-                          : `Phiên bản hiện tại • ${formatAppVersion(APP_VERSION)}`}
-                      </span>
-                    </span>
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/20">
-                      {hasUpdateAvailable ? '✨ Có bản cập nhật mới' : '✓ Mới nhất'}
-                    </span>
+              {!isOfficialProductionHost && isSuperOrDeputy(getEffectiveSystemRole(currentUser)) && (
+                <div className="p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <h5 className="font-extrabold text-indigo-950 text-xs sm:text-sm">
+                        🔄 {st.prodToTestSyncTitle || 'Đồng bộ dữ liệu từ Bản Chính sang Bản Test'}
+                      </h5>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        {st.prodToTestSyncDesc ||
+                          'Sao chép toàn bộ tài khoản, hồ sơ, bài đăng, lớp học, nhóm, kho tài liệu, điểm Quiz và cấu hình từ Bản Chính sang cơ sở dữ liệu Test. Chốt chặn 1 chiều luôn giữ nguyên: dữ liệu chạy trên Bản Test tuyệt đối không xuất hiện trên Bản Chính.'}
+                      </p>
+                      <p className="text-[11px] font-semibold text-indigo-800">
+                        DB Test: <strong>{activeFirebaseProjectId}</strong>
+                      </p>
+                    </div>
                   </div>
 
-                  <div>
-                    <h4 className="font-extrabold text-base sm:text-lg leading-snug">
-                      {st.updateTitle}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-rose-50/95 mt-1 leading-relaxed">
-                      {activeRelease.headline || APP_RELEASE_NOTES.headline}
-                    </p>
-                  </div>
+                  {firebaseIsolationWarning && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2">
+                      <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <span>{firebaseIsolationWarning}</span>
+                    </div>
+                  )}
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {hasUpdateAvailable && onApplyUpdateNow ? (
+                  {syncingProdToTest && syncProdProgress && (
+                    <div className="p-3 rounded-xl bg-white border border-indigo-200 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between font-bold text-indigo-900">
+                        <span>
+                          ({syncProdProgress.stepIndex}/{syncProdProgress.totalSteps}) {syncProdProgress.collectionLabel}
+                        </span>
+                        <span>{syncProdProgress.totalDocsWritten} bản ghi</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-indigo-600 transition-all duration-200"
+                          style={{
+                            width: `${Math.round((syncProdProgress.stepIndex / syncProdProgress.totalSteps) * 100)}%`
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {syncProdError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">
+                      {syncProdError}
+                    </div>
+                  )}
+
+                  {syncProdResult && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs text-emerald-950">
+                      <p className="font-extrabold text-emerald-800">
+                        ✓ {st.prodToTestSyncDone || 'Đã đồng bộ xong toàn bộ dữ liệu từ Bản Chính sang Bản Test!'} ({syncProdResult.totalDocsWritten} bản ghi)
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-40 overflow-y-auto text-[11px] bg-white/90 p-2 rounded-lg border border-emerald-100">
+                        {syncProdResult.collections.map((c) => (
+                          <div key={c.id} className="flex items-center justify-between gap-2 px-1.5 py-0.5">
+                            <span className="truncate text-slate-700">{c.label}</span>
+                            <span className={`font-bold shrink-0 ${c.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+                              {c.ok ? `${c.count}` : 'Lỗi'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                       <button
                         type="button"
-                        onClick={() => onApplyUpdateNow(availableVersion)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-rose-700 hover:bg-rose-50 text-xs sm:text-sm font-extrabold shadow-sm transition active:scale-[0.99]"
+                        onClick={() => window.location.reload()}
+                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
                       >
-                        <Rocket className="w-4 h-4" />
-                        <span>Cập nhật & Trải nghiệm ngay</span>
+                        {st.reloadAfterSyncBtn || 'Tải lại trang để áp dụng dữ liệu mới'}
                       </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      disabled={checkingUpdate}
-                      onClick={onCheckUpdate}
-                      className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-extrabold transition disabled:opacity-60 ${
-                        hasUpdateAvailable
-                          ? 'bg-white/20 hover:bg-white/30 text-white border border-white/30'
-                          : 'bg-white text-slate-900 hover:bg-slate-100 shadow-sm'
-                      }`}
-                    >
-                      <RefreshCw className={`w-4 h-4 ${checkingUpdate ? 'animate-spin' : ''}`} />
-                      <span>{checkingUpdate ? st.checkingBtn : st.checkUpdateBtn}</span>
-                    </button>
-                  </div>
-                </div>
+                    </div>
+                  )}
 
-                {/* Danh sách tính năng mới ngắn gọn, dễ hiểu */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h5 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                      🚀 Tính năng nổi bật ({displayTargetVer})
-                    </h5>
-                    <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      Sẵn sàng trải nghiệm
+                  <button
+                    type="button"
+                    disabled={syncingProdToTest || !canSyncFromProductionToTest}
+                    onClick={() => {
+                      setSyncProdError('');
+                      setConfirmSyncProdModal(true);
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-xs transition"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${syncingProdToTest ? 'animate-spin' : ''}`} />
+                    <span>
+                      {syncingProdToTest
+                        ? (st.prodToTestSyncingBtn || 'Đang đồng bộ dữ liệu...')
+                        : (st.prodToTestSyncBtn || 'Đồng bộ dữ liệu Bản Chính → Bản Test')}
                     </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {releaseHighlights.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-rose-300 shadow-2xs flex items-start gap-3 transition"
-                      >
-                        <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-100 flex items-center justify-center text-lg shrink-0 select-none">
-                          {item.icon || '✨'}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
-                            {item.title}
-                          </p>
-                          <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
-                            {item.desc}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  </button>
                 </div>
-
-                {/* Thông tin phiên bản */}
-                <div className="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                  <span>
-                    Phiên bản: <strong className="text-slate-900">{formatAppVersion(APP_VERSION)}</strong>
-                  </span>
-                </div>
-
-                {firebaseIsolationWarning && (
-                  <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5 leading-relaxed">
-                    <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <span>{firebaseIsolationWarning}</span>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
+              )}
+            </div>
+          )}
           </div>
         </div>
       </div>
@@ -841,6 +827,77 @@ export function SettingsModal({
               >
                 <Check className="w-4 h-4" />
                 <span>{st.confirmApplyThemeBtn || 'Xác nhận áp dụng'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmSyncProdModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-indigo-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    {st.confirmProdToTestTitle || 'Xác nhận đồng bộ Bản Chính → Bản Test'}
+                  </h4>
+                  <p className="text-xs text-indigo-700 font-semibold">
+                    {st.confirmProdToTestSub || 'Đồng bộ 1 chiều • Giữ nguyên chốt chặn bảo vệ Bản Chính'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmSyncProdModal(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              {st.confirmProdToTestDesc ||
+                'Hệ thống sẽ đọc toàn bộ dữ liệu từ Bản Chính và cập nhật sang cơ sở dữ liệu Bản Test. Mọi dữ liệu chạy trên Bản Test vẫn được cách ly hoàn toàn và không xuất hiện trên Bản Chính.'}
+            </p>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmSyncProdModal(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setConfirmSyncProdModal(false);
+                  setSyncingProdToTest(true);
+                  setSyncProdResult(null);
+                  setSyncProdError('');
+                  try {
+                    const res = await syncAllProductionDataToTest((prog) => setSyncProdProgress(prog));
+                    setSyncProdResult(res);
+                    if (showToast) {
+                      showToast(`✓ Đã đồng bộ ${res.totalDocsWritten} bản ghi từ Bản Chính sang Bản Test!`);
+                    }
+                  } catch (err) {
+                    setSyncProdError(err?.message || 'Không thể đồng bộ dữ liệu lúc này.');
+                  } finally {
+                    setSyncingProdToTest(false);
+                  }
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                {st.confirmProdToTestBtn || 'Bắt đầu đồng bộ'}
               </button>
             </div>
           </div>

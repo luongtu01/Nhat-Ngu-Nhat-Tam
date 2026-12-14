@@ -2,18 +2,43 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Users, Video, GraduationCap, UsersRound, BookOpen, Lock,
   Smartphone, Menu, ChevronDown, ChevronRight, LogIn, X,
-  BookMarked, ArrowLeft, CheckCircle2, Sparkles
+  BookMarked, ArrowLeft, CheckCircle2, Sparkles, Home
 } from 'lucide-react';
 import { TRANSLATIONS } from '../lib/i18n';
 import { loadAuthSession, loadLocalState, saveLocalState } from '../lib/storage';
-import { getLearnFolderById, getLearnFolderParamFromUrl, getLearnLessonById, getLearnLessonParamFromUrl } from '../data/learnWithNhatTamData';
+import {
+  getLearnFolderById,
+  getLearnFolderParamFromUrl,
+  getLearnLessonById,
+  getLearnLessonParamFromUrl
+} from '../data/learnWithNhatTamData';
 import { LearnWithNhatTamSection } from '../features/LearnWithNhatTamSection';
 import { AboutTab } from '../features/AboutTab';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 import { InstallGuideVideoModal } from './InstallGuideVideoModal';
 import { UiDomTranslator } from '../lib/uiTranslator';
-import { APP_VERSION, formatAppVersion } from '../lib/constants';
+import {
+  APP_VERSION,
+  formatAppVersion,
+  getEffectiveSystemRole,
+  isSuperOrDeputy
+} from '../lib/constants';
 import { getThemeById } from '../lib/themes';
+
+function clearLearnQueryFromUrl() {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('learn') || url.searchParams.has('lesson') || url.searchParams.has('learnFolder')) {
+      url.searchParams.delete('learn');
+      url.searchParams.delete('lesson');
+      url.searchParams.delete('learnFolder');
+      window.history.replaceState({}, '', url.toString());
+    }
+  } catch {
+    // Bỏ qua
+  }
+}
 
 export function GuestLearnEntryGate({ children }) {
   const sharedLessonId = useMemo(() => getLearnLessonParamFromUrl(), []);
@@ -21,18 +46,34 @@ export function GuestLearnEntryGate({ children }) {
   const sharedFolderId = useMemo(() => getLearnFolderParamFromUrl(), []);
   const sharedFolder = useMemo(() => getLearnFolderById(sharedFolderId), [sharedFolderId]);
   const hasSharedEntry = Boolean(sharedLesson || sharedFolder);
-  const [hasAuthSession] = useState(() => Boolean(loadAuthSession()));
-  const [handoffToAppLogin, setHandoffToAppLogin] = useState(false);
+
+  const authSessionUid = useMemo(() => loadAuthSession(), []);
+  const loggedInUser = useMemo(() => {
+    if (!authSessionUid) return null;
+    const savedUsers = loadLocalState('nt_users_v8', []);
+    if (Array.isArray(savedUsers)) {
+      const found = savedUsers.find((u) => u && u.id === authSessionUid);
+      if (found) return found;
+    }
+    return { id: authSessionUid, name: 'Thành viên', systemRole: 'normal_user' };
+  }, [authSessionUid]);
+
+  const isGuestMode = !authSessionUid;
+  const isCopyExempt = Boolean(
+    loggedInUser && isSuperOrDeputy(getEffectiveSystemRole(loggedInUser))
+  );
+
+  // Cả user đã đăng nhập lẫn Khách vào bằng link chia sẻ đều kết nối TRỰC TIẾP tới bài học đó!
+  const [handoffToFullApp, setHandoffToFullApp] = useState(false);
 
   const [lang, setLang] = useState(() => loadLocalState('nt_lang_v14', 'vi'));
   const [activeView, setActiveView] = useState('vocab');
   const [menuOpen, setMenuOpen] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showInstallVideoModal, setShowInstallVideoModal] = useState(false);
+  const [pendingBackAction, setPendingBackAction] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const menuRef = useRef(null);
-
-  const isGuestSessionActive = Boolean(hasSharedEntry && !hasAuthSession && !handoffToAppLogin);
 
   useEffect(() => {
     saveLocalState('nt_lang_v14', lang);
@@ -61,11 +102,16 @@ export function GuestLearnEntryGate({ children }) {
     setTimeout(() => setToastMsg(''), 3000);
   };
 
-  if (!hasSharedEntry || hasAuthSession) {
+  // Không vào từ link chia sẻ -> chạy App chính thức bình thường
+  if (!hasSharedEntry) {
     return children;
   }
 
-  if (handoffToAppLogin) {
+  // Khi user đã chuyển sang App chính thức (đăng nhập hoặc bấm tab khác khi đã đăng nhập)
+  if (handoffToFullApp) {
+    if (!isGuestMode) {
+      return children;
+    }
     const t = TRANSLATIONS[lang] || TRANSLATIONS.vi;
     const lt = t.learnTogether || {};
     return (
@@ -76,7 +122,7 @@ export function GuestLearnEntryGate({ children }) {
           </span>
           <button
             type="button"
-            onClick={() => setHandoffToAppLogin(false)}
+            onClick={() => setHandoffToFullApp(false)}
             className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -91,18 +137,22 @@ export function GuestLearnEntryGate({ children }) {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.vi;
   const lt = t.learnTogether || {};
   const guestLabel = lt.guestAccountLabel || 'Khách';
+  const accountBadgeLabel = isGuestMode ? guestLabel : (loggedInUser?.name || guestLabel);
   const activeTheme = getThemeById('cute');
 
-  const openLoginForLockedTab = () => {
+  const enterFullAppOrLogin = () => {
     setMenuOpen(false);
-    setHandoffToAppLogin(true);
+    if (!isGuestMode) {
+      clearLearnQueryFromUrl();
+    }
+    setHandoffToFullApp(true);
   };
 
   const navItems = [
-    { id: 'feed', label: t.tabs.feed, icon: Users, locked: true },
-    { id: 'classes', label: t.tabs.classes, icon: Video, locked: true },
-    { id: 'welfare', label: t.tabs.welfare, icon: GraduationCap, locked: true },
-    { id: 'groups', label: t.tabs.groups, icon: UsersRound, locked: true },
+    { id: 'feed', label: t.tabs.feed, icon: Users, locked: isGuestMode },
+    { id: 'classes', label: t.tabs.classes, icon: Video, locked: isGuestMode },
+    { id: 'welfare', label: t.tabs.welfare, icon: GraduationCap, locked: isGuestMode },
+    { id: 'groups', label: t.tabs.groups, icon: UsersRound, locked: isGuestMode },
     { id: 'vocab', label: t.tabs.vocabOnly, icon: BookOpen, locked: false }
   ];
 
@@ -125,14 +175,25 @@ export function GuestLearnEntryGate({ children }) {
     {
       icon: '📘',
       title: t.tabs.vocabOnly,
-      desc: lt.guideVocabDesc || 'Học từ vựng chọn lọc trong “Học cùng Nhất Tâm” và tự xây dựng Sổ tay từ vựng cá nhân.'
+      desc: lt.guideVocabDesc || 'Học từ vựng, Hán tự & Ngữ pháp chọn lọc trong “Học cùng Nhất Tâm” và tự xây dựng Sổ tay từ vựng cá nhân.'
     }
   ];
 
-  if (!isGuestSessionActive) return children;
+  const copyProtectionHandlers = isCopyExempt
+    ? {}
+    : {
+        onCopy: (e) => e.preventDefault(),
+        onCut: (e) => e.preventDefault(),
+        onContextMenu: (e) => e.preventDefault()
+      };
 
   return (
-    <div className={`min-h-dvh pb-24 md:pb-10 transition-colors duration-300 ${activeTheme.bgClass}`}>
+    <div
+      className={`min-h-dvh pb-24 md:pb-10 transition-colors duration-300 ${activeTheme.bgClass} ${
+        !isCopyExempt ? 'nt-copy-protected' : ''
+      }`}
+      {...copyProtectionHandlers}
+    >
       <UiDomTranslator lang={lang} />
 
       {toastMsg && (
@@ -155,8 +216,14 @@ export function GuestLearnEntryGate({ children }) {
                 <span className="font-bold text-[13px] sm:text-base text-slate-900 truncate">
                   {t.appName}
                 </span>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
-                  {guestLabel}
+                <span
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 max-w-[110px] truncate ${
+                    isGuestMode
+                      ? 'bg-amber-100 text-amber-900 border-amber-300'
+                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  }`}
+                >
+                  {accountBadgeLabel}
                 </span>
               </div>
               <span className={`block text-[11px] sm:text-xs font-semibold truncate ${activeTheme.subTitleClass}`}>
@@ -166,6 +233,17 @@ export function GuestLearnEntryGate({ children }) {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {!isGuestMode && (
+              <button
+                type="button"
+                onClick={enterFullAppOrLogin}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition whitespace-nowrap"
+              >
+                <Home className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">{lt.openMainAppBtn || 'Trang chính'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setShowInstallModal(true)}
@@ -196,23 +274,36 @@ export function GuestLearnEntryGate({ children }) {
                   <div className="p-3.5 bg-amber-50/70 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-amber-200 text-amber-950 font-black text-sm flex items-center justify-center shrink-0">
-                        {guestLabel.slice(0, 1).toUpperCase()}
+                        {accountBadgeLabel.slice(0, 1).toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-extrabold text-sm text-slate-900 truncate">{guestLabel}</p>
+                        <p className="font-extrabold text-sm text-slate-900 truncate">{accountBadgeLabel}</p>
                         <p className="text-[10px] text-amber-800 truncate">
-                          {lt.guestAccountSub || 'Chưa đăng nhập tài khoản'}
+                          {isGuestMode
+                            ? (lt.guestAccountSub || 'Chưa đăng nhập tài khoản')
+                            : (loggedInUser?.username ? `@${loggedInUser.username}` : '')}
                         </p>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={openLoginForLockedTab}
-                      className="shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1"
-                    >
-                      <LogIn className="w-3.5 h-3.5" />
-                      <span>{t.auth.loginBtn}</span>
-                    </button>
+                    {isGuestMode ? (
+                      <button
+                        type="button"
+                        onClick={enterFullAppOrLogin}
+                        className="shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                      >
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>{t.auth.loginBtn}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={enterFullAppOrLogin}
+                        className="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                      >
+                        <Home className="w-3.5 h-3.5" />
+                        <span>{lt.openMainAppBtn || 'Trang chính'}</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="p-1.5 space-y-0.5">
@@ -279,11 +370,20 @@ export function GuestLearnEntryGate({ children }) {
                   <div className="p-2 bg-slate-50/70">
                     <button
                       type="button"
-                      onClick={openLoginForLockedTab}
+                      onClick={enterFullAppOrLogin}
                       className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
                     >
-                      <LogIn className="w-4 h-4" />
-                      <span>{t.auth.loginTab} / {t.auth.registerTab}</span>
+                      {isGuestMode ? (
+                        <>
+                          <LogIn className="w-4 h-4" />
+                          <span>{t.auth.loginTab} / {t.auth.registerTab}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Home className="w-4 h-4" />
+                          <span>{lt.openMainAppBtn || 'Mở giao diện chính Nhất Tâm'}</span>
+                        </>
+                      )}
                     </button>
                     <p className="text-[10px] text-slate-400 text-center mt-1.5">
                       {formatAppVersion(APP_VERSION)}
@@ -305,10 +405,10 @@ export function GuestLearnEntryGate({ children }) {
                   key={item.id}
                   type="button"
                   onClick={() => {
-                    if (item.locked) {
-                      openLoginForLockedTab();
-                    } else {
+                    if (item.id === 'vocab') {
                       setActiveView('vocab');
+                    } else {
+                      enterFullAppOrLogin();
                     }
                   }}
                   className={`flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap ${
@@ -335,7 +435,12 @@ export function GuestLearnEntryGate({ children }) {
             <div className="max-w-3xl mx-auto">
               <button
                 type="button"
-                onClick={() => setActiveView('vocab')}
+                onClick={() =>
+                  setPendingBackAction({
+                    label: lt.backToSharedLessonBtn || 'Quay lại bài học',
+                    fn: () => setActiveView('vocab')
+                  })
+                }
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-xs transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -345,7 +450,7 @@ export function GuestLearnEntryGate({ children }) {
             <AboutTab
               t={t}
               activeTheme={activeTheme}
-              onNavigateTab={() => openLoginForLockedTab()}
+              onNavigateTab={() => enterFullAppOrLogin()}
             />
           </div>
         )}
@@ -354,7 +459,12 @@ export function GuestLearnEntryGate({ children }) {
           <div className="max-w-3xl mx-auto space-y-4">
             <button
               type="button"
-              onClick={() => setActiveView('vocab')}
+              onClick={() =>
+                setPendingBackAction({
+                  label: lt.backToSharedLessonBtn || 'Quay lại bài học',
+                  fn: () => setActiveView('vocab')
+                })
+              }
               className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-xs transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -390,10 +500,10 @@ export function GuestLearnEntryGate({ children }) {
 
               <button
                 type="button"
-                onClick={openLoginForLockedTab}
+                onClick={enterFullAppOrLogin}
                 className="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
               >
-                {t.auth.loginTab} / {t.auth.registerTab}
+                {isGuestMode ? `${t.auth.loginTab} / ${t.auth.registerTab}` : (lt.openMainAppBtn || 'Mở giao diện chính Nhất Tâm')}
               </button>
             </div>
           </div>
@@ -404,11 +514,14 @@ export function GuestLearnEntryGate({ children }) {
             <LearnWithNhatTamSection
               t={t}
               lang={lang}
-              currentUser={null}
-              isGuestMode
-              lockedLessonId={sharedLesson ? sharedLesson.id : null}
-              lockedFolderId={sharedFolder ? sharedFolder.id : null}
-              onRequireLogin={openLoginForLockedTab}
+              currentUser={loggedInUser}
+              isGuestMode={isGuestMode}
+              lockedLessonId={isGuestMode && sharedLesson ? sharedLesson.id : null}
+              lockedFolderId={isGuestMode && sharedFolder ? sharedFolder.id : null}
+              initialLessonId={!isGuestMode && sharedLesson ? sharedLesson.id : null}
+              initialFolderId={!isGuestMode && sharedFolder ? sharedFolder.id : null}
+              onBackToVocab={!isGuestMode ? enterFullAppOrLogin : undefined}
+              onRequireLogin={enterFullAppOrLogin}
               showToast={showToast}
             />
           </div>
@@ -424,10 +537,10 @@ export function GuestLearnEntryGate({ children }) {
               key={item.id}
               type="button"
               onClick={() => {
-                if (item.locked) {
-                  openLoginForLockedTab();
-                } else {
+                if (item.id === 'vocab') {
                   setActiveView('vocab');
+                } else {
+                  enterFullAppOrLogin();
                 }
               }}
               className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-xl min-w-[56px] transition ${
@@ -449,6 +562,61 @@ export function GuestLearnEntryGate({ children }) {
           );
         })}
       </nav>
+
+      {/* Xác nhận quay lại */}
+      {pendingBackAction && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[110] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <ArrowLeft className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    {lt.confirmBackTitle || 'Xác nhận quay lại'}
+                  </h4>
+                  <p className="text-xs text-indigo-700 font-semibold">{pendingBackAction.label}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingBackAction(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              {lt.confirmBackDesc || 'Bạn có chắc chắn muốn quay lại giao diện trước không?'}
+            </p>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingBackAction(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const fn = pendingBackAction.fn;
+                  setPendingBackAction(null);
+                  if (typeof fn === 'function') fn();
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold"
+              >
+                {lt.confirmBackBtn || 'Xác nhận quay lại'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <InstallGuideVideoModal
         open={showInstallVideoModal}
