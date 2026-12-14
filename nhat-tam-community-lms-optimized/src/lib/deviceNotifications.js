@@ -13,8 +13,6 @@ export function isAndroidDevice() {
 
 const PWA_SESSION_KEY = 'nt_running_as_pwa_session_v1';
 
-// Kiểm tra chính xác phiên hiện tại đang chạy trong App đã cài lên màn hình chính (iOS PWA / Android WebAPK)
-// hay đang mở bằng trình duyệt web thông thường (Chrome, Safari, Cốc Cốc, Samsung Internet...)
 export function isStandalonePwa() {
   if (typeof window === 'undefined') return false;
   try {
@@ -67,7 +65,6 @@ export function getOsNotificationSupport() {
   const standalone = isStandalonePwa();
   const hasNotificationApi = 'Notification' in window;
 
-  // Trên iPhone (iOS 16.4+), Web Notifications chỉ được Apple cấp phép khi app mở từ Màn hình chính (PWA)
   if (ios && !standalone && !hasNotificationApi) {
     return {
       supported: false,
@@ -109,11 +106,52 @@ export async function requestOsNotificationPermission() {
   }
 }
 
-export async function showOsScreenNotification({ title = 'Bạn có thông báo mới', body = '', tag = 'nhat-tam-noti', notificationId = null, chatPeerId = null }) {
+let autoPermissionHooked = false;
+
+export function setupAutoOsNotificationPermissionOnFirstTap() {
+  if (typeof window === 'undefined' || autoPermissionHooked) return;
+  const status = getOsNotificationSupport();
+  if (!status.supported || status.permission !== 'default') return;
+  autoPermissionHooked = true;
+
+  const onFirstInteract = () => {
+    window.removeEventListener('pointerdown', onFirstInteract);
+    window.removeEventListener('keydown', onFirstInteract);
+    requestOsNotificationPermission().catch(() => {});
+  };
+
+  window.addEventListener('pointerdown', onFirstInteract, { once: true, passive: true });
+  window.addEventListener('keydown', onFirstInteract, { once: true });
+}
+
+function getServiceWorkerRegWithTimeout(timeoutMs = 1500) {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return Promise.resolve(null);
+  }
+  return Promise.race([
+    navigator.serviceWorker.ready.catch(() => null),
+    new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs))
+  ]);
+}
+
+export async function showOsScreenNotification({
+  title = 'Bạn có thông báo mới',
+  body = '',
+  tag = '',
+  notificationId = null,
+  chatPeerId = null
+}) {
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
 
-  // Rung nhẹ trên Android nếu hỗ trợ
+  const effectiveTag =
+    tag ||
+    (notificationId
+      ? `nhat-tam-noti-${notificationId}`
+      : chatPeerId
+        ? `nhat-tam-chat-${chatPeerId}`
+        : `nhat-tam-noti-${Date.now()}`);
+
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate([120, 60, 120]);
@@ -122,16 +160,18 @@ export async function showOsScreenNotification({ title = 'Bạn có thông báo 
     // Bỏ qua trên iOS
   }
 
-  // Ưu tiên hiển thị qua Service Worker (bắt buộc cho cả iPhone PWA lẫn Android Chrome)
+  // 1. Ưu tiên hiển thị qua Service Worker (với giới hạn chờ 1.5s chống treo trên WebView)
   try {
     if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready;
+      const reg =
+        (await getServiceWorkerRegWithTimeout(1500)) ||
+        (await navigator.serviceWorker.getRegistration().catch(() => null));
       if (reg && typeof reg.showNotification === 'function') {
         await reg.showNotification(title, {
           body: body || 'Mở Nhật Ngữ Nhất Tâm để xem chi tiết.',
           icon: '/icon-192.png',
           badge: '/favicon.png',
-          tag,
+          tag: effectiveTag,
           renotify: true,
           data: { url: '/', notificationId, chatPeerId }
         });
@@ -142,7 +182,7 @@ export async function showOsScreenNotification({ title = 'Bạn có thông báo 
           type: 'SHOW_OS_NOTIFICATION',
           title,
           body,
-          tag,
+          tag: effectiveTag,
           notificationId,
           chatPeerId
         });
@@ -153,11 +193,12 @@ export async function showOsScreenNotification({ title = 'Bạn có thông báo 
     // Chuyển sang fallback bên dưới
   }
 
+  // 2. Fallback trực tiếp Notification API trên trình duyệt PC / Android
   try {
     new Notification(title, {
       body: body || 'Mở Nhật Ngữ Nhất Tâm để xem chi tiết.',
       icon: '/icon-192.png',
-      tag
+      tag: effectiveTag
     });
     return true;
   } catch {
@@ -165,7 +206,6 @@ export async function showOsScreenNotification({ title = 'Bạn có thông báo 
   }
 }
 
-// Sao chép văn bản an toàn cho cả iOS Safari / iOS WebView & Android
 export async function copyTextSafely(text) {
   if (!text) return false;
   try {
@@ -180,7 +220,6 @@ export async function copyTextSafely(text) {
   try {
     const textarea = document.createElement('textarea');
     textarea.value = text;
-    textarea.dataset.allowSystemCopy = 'true';
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
     textarea.style.top = '-9999px';

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Shield, Users, Flag, Plus, UserCheck, UserMinus,
   CheckCircle2, Lock, AlertTriangle, Ban, RotateCcw,
@@ -11,14 +11,8 @@ import {
   SYSTEM_ROLES, getEffectiveSystemRole, inferClassCategory, isAnyAdminRole, isPrimarySuperAdmin, isSuperOrDeputy
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
-import {
-  buildAccountMasterRecords,
-  downloadAccountsCsvReport,
-  downloadAccountsExcelWorkbook,
-  extractCourseLabel,
-  filterAccountRecordsForReport,
-  getAvailableCourses
-} from '../lib/excelExport';
+import { computeUserStarBadge, getUserAdRecord, subscribeStarBadgeRecords } from '../lib/starBadgeService';
+import { buildAccountMasterRecords, downloadAccountsExcelWorkbook } from '../lib/excelExport';
 
 function formatAccountCreatedAt(createdAt) {
   if (!createdAt) return '';
@@ -49,16 +43,11 @@ export function AdminTab({
   activeTheme,
   currentUser,
   users,
-  hasMoreUsers = false,
-  loadingMoreUsers = false,
-  onLoadMoreUsers,
-  onRefreshUsersDirectory,
   posts,
   classes,
   reports,
   violationLogs = [],
   examScores = {},
-  examScoresByUser = {},
   quizProgressByUser = {},
   onCreateClass,
   onDeleteClass,
@@ -106,7 +95,7 @@ export function AdminTab({
   const [activeClassCategory, setActiveClassCategory] = useState('N5');
   const [showNewClass, setShowNewClass] = useState(false);
   const [classMemberSearch, setClassMemberSearch] = useState({});
-  const [pendingDeleteClass, setPendingDeleteClass] = useState(null);
+  const [confirmDeleteClassId, setConfirmDeleteClassId] = useState(null);
   const [classForm, setClassForm] = useState({
     category: 'N5',
     code: '',
@@ -123,23 +112,15 @@ export function AdminTab({
   const [accountFolderQuery, setAccountFolderQuery] = useState('');
   const [quickAssignClassByUser, setQuickAssignClassByUser] = useState({});
   const [quickUnassignClassByUser, setQuickUnassignClassByUser] = useState({});
-
-  // Phân trang tối ưu tốc độ trên mạng di động cho Quản trị User & Danh sách bài đăng
-  const USER_COL_PAGE_SIZE = 20;
-  const ACCOUNT_FOLDER_PAGE_SIZE = 25;
-  const ADMIN_POSTS_PAGE_SIZE = 15;
-  const [userColLimits, setUserColLimits] = useState({});
-  const [accountFolderLimit, setAccountFolderLimit] = useState(ACCOUNT_FOLDER_PAGE_SIZE);
-  const [adminPostsLimit, setAdminPostsLimit] = useState(ADMIN_POSTS_PAGE_SIZE);
-
-  // Bộ lọc Báo cáo tổng kết cuối khóa (Excel / CSV) theo Khóa, Danh mục, Lớp, Đối tượng & Luyện đề/Chuyên cần
-  const [reportCourseFilter, setReportCourseFilter] = useState('all');
-  const [reportCategoryFilter, setReportCategoryFilter] = useState('all');
-  const [reportClassIdFilter, setReportClassIdFilter] = useState('all');
-  const [reportMemberScope, setReportMemberScope] = useState('all');
-  const [reportPracticeFilter, setReportPracticeFilter] = useState('all');
   // Hộp thoại xác nhận khi bấm Thêm GV / Xóa GV / Thêm HV / Xóa HV hoặc Xếp lớp / Huỷ xếp lớp
   const [pendingClassMemberAction, setPendingClassMemberAction] = useState(null);
+
+  // Theo dõi Huy hiệu ⭐ & lượt xem quảng cáo của từng user
+  const [starBadgeMap, setStarBadgeMap] = useState({});
+  const [starFilterQuery, setStarFilterQuery] = useState('');
+  const [starLevelFilter, setStarLevelFilter] = useState('all');
+
+  React.useEffect(() => subscribeStarBadgeRecords(setStarBadgeMap), []);
 
   // Phát thông báo & xử lý báo cáo
   const [broadcastText, setBroadcastText] = useState('');
@@ -428,16 +409,7 @@ export function AdminTab({
     [matchedUsers, reportedUserIds, violatedUserIds]
   );
 
-  // Đặt lại phân trang khi thay đổi bộ lọc tìm kiếm
-  useEffect(() => {
-    setUserColLimits({});
-  }, [accountQuery, statusFilter, createdSort, focusedColumn]);
-
-  useEffect(() => {
-    setAccountFolderLimit(ACCOUNT_FOLDER_PAGE_SIZE);
-  }, [accountFolderFilter, accountFolderQuery, reportCourseFilter, reportCategoryFilter, reportClassIdFilter, reportMemberScope, reportPracticeFilter]);
-
-  // Tổng hợp dữ liệu toàn bộ tài khoản liên kết với lớp học, quyền hạn, luyện đề, chuyên cần & điểm Quiz
+  // Tổng hợp dữ liệu toàn bộ tài khoản liên kết với lớp học, quyền hạn, bài đăng và điểm Quiz cho thư mục "Danh sách tài khoản"
   const masterAccountRecords = useMemo(
     () =>
       buildAccountMasterRecords({
@@ -445,49 +417,11 @@ export function AdminTab({
         classes,
         posts,
         examScores,
-        examScoresByUser,
         quizProgressByUser,
         currentUserId: currentUser.id
       }),
-    [users, classes, posts, examScores, examScoresByUser, quizProgressByUser, currentUser.id]
+    [users, classes, posts, examScores, quizProgressByUser, currentUser.id]
   );
-
-  const availableCourses = useMemo(() => getAvailableCourses(classes), [classes]);
-
-  const reportSelectableClasses = useMemo(() => {
-    return (classes || []).filter((cls) => {
-      if (reportCourseFilter !== 'all' && extractCourseLabel(cls) !== reportCourseFilter) return false;
-      if (reportCategoryFilter !== 'all' && inferClassCategory(cls) !== reportCategoryFilter) return false;
-      return true;
-    });
-  }, [classes, reportCourseFilter, reportCategoryFilter]);
-
-  const activeReportFilters = useMemo(
-    () => ({
-      course: reportCourseFilter,
-      category: reportCategoryFilter,
-      classId: reportClassIdFilter,
-      memberScope: reportMemberScope,
-      practiceFilter: reportPracticeFilter
-    }),
-    [reportCourseFilter, reportCategoryFilter, reportClassIdFilter, reportMemberScope, reportPracticeFilter]
-  );
-
-  const filteredReportRecords = useMemo(
-    () => filterAccountRecordsForReport(masterAccountRecords, activeReportFilters),
-    [masterAccountRecords, activeReportFilters]
-  );
-
-  const reportSummaryStats = useMemo(() => {
-    const count = filteredReportRecords.length;
-    const practiced = filteredReportRecords.filter((r) => r.examsCompletedCount > 0 || r.totalQuizScore > 0).length;
-    const totalExams = filteredReportRecords.reduce((s, r) => s + r.examsCompletedCount, 0);
-    const totalQuiz = filteredReportRecords.reduce((s, r) => s + r.totalQuizScore, 0);
-    const avgAttendance = count > 0
-      ? Number((filteredReportRecords.reduce((s, r) => s + r.attendanceDaysCount, 0) / count).toFixed(1))
-      : 0;
-    return { count, practiced, totalExams, totalQuiz, avgAttendance };
-  }, [filteredReportRecords]);
 
   const assignedAccountRecords = useMemo(
     () => masterAccountRecords.filter((r) => r.isAssigned),
@@ -1077,8 +1011,8 @@ export function AdminTab({
         </form>
       </div>
 
-      {/* TẦNG 2: THANH ĐIỀU HƯỚNG 4 MỤC CHÍNH GỌN GÀNG */}
-      <div className="bg-white/95 rounded-2xl p-2 border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      {/* TẦNG 2: THANH ĐIỀU HƯỚNG CÁC PHÂN KHU QUẢN TRỊ */}
+      <div className="bg-white/95 rounded-2xl p-2 border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-5 gap-1.5">
         <button
           type="button"
           onClick={() => setSection('users')}
@@ -1133,6 +1067,19 @@ export function AdminTab({
           <span className="truncate">
             Báo cáo ({visibleReports.filter((r) => r.status === 'pending').length})
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSection('stars')}
+          className={`col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+            section === 'stars'
+              ? 'bg-amber-500 text-slate-950 shadow-xs'
+              : 'text-slate-700 hover:bg-amber-50'
+          }`}
+        >
+          <span className="text-sm leading-none">⭐</span>
+          <span className="truncate">Huy hiệu ⭐</span>
         </button>
       </div>
 
@@ -1241,37 +1188,24 @@ export function AdminTab({
                   {posts.length === 0 ? (
                     <p className="py-6 text-center text-xs text-slate-400">Chưa có bài đăng nào.</p>
                   ) : (
-                    <>
-                      {posts.slice(0, adminPostsLimit).map((p) => (
-                        <div key={p.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
-                          <div className="min-w-0 flex-1">
-                            <p className="font-bold text-slate-900">
-                              {p.author} <span className="text-slate-400 font-normal">• #{p.tag} • {p.time}</span>
-                            </p>
-                            <p className="text-slate-700 line-clamp-2 mt-0.5 break-words">{p.content}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => onDeletePost(p.id)}
-                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Xóa bài</span>
-                          </button>
+                    posts.map((p) => (
+                      <div key={p.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-slate-900">
+                            {p.author} <span className="text-slate-400 font-normal">• #{p.tag} • {p.time}</span>
+                          </p>
+                          <p className="text-slate-700 line-clamp-2 mt-0.5 break-words">{p.content}</p>
                         </div>
-                      ))}
-                      {posts.length > adminPostsLimit && (
-                        <div className="pt-3 flex justify-center">
-                          <button
-                            type="button"
-                            onClick={() => setAdminPostsLimit((prev) => prev + ADMIN_POSTS_PAGE_SIZE)}
-                            className="px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
-                          >
-                            Tải thêm bài đăng (+{Math.min(ADMIN_POSTS_PAGE_SIZE, posts.length - adminPostsLimit)} • còn {posts.length - adminPostsLimit})
-                          </button>
-                        </div>
-                      )}
-                    </>
+                        <button
+                          type="button"
+                          onClick={() => onDeletePost(p.id)}
+                          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa bài</span>
+                        </button>
+                      </div>
+                    ))
                   )}
                 </div>
               </div>
@@ -1344,38 +1278,6 @@ export function AdminTab({
                   )}
                 </div>
 
-                {/* Thanh đồng bộ & tải thêm tài khoản từ máy chủ (hỗ trợ hàng chục nghìn user) */}
-                {(onRefreshUsersDirectory || (hasMoreUsers && onLoadMoreUsers)) && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-600">
-                    <span>
-                      Đang nạp <strong>{users.length}</strong> tài khoản trên giao diện quản trị
-                      {hasMoreUsers ? ' (còn thêm trên máy chủ)' : ' (đã đủ toàn bộ)'}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {onRefreshUsersDirectory && (
-                        <button
-                          type="button"
-                          disabled={loadingMoreUsers}
-                          onClick={onRefreshUsersDirectory}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold disabled:opacity-60 transition"
-                        >
-                          {loadingMoreUsers ? 'Đang tải...' : '↻ Làm mới'}
-                        </button>
-                      )}
-                      {hasMoreUsers && onLoadMoreUsers && (
-                        <button
-                          type="button"
-                          disabled={loadingMoreUsers}
-                          onClick={onLoadMoreUsers}
-                          className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-60 transition"
-                        >
-                          {loadingMoreUsers ? 'Đang tải...' : '+ Tải thêm tài khoản từ máy chủ (+300)'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-
                 {/* Bộ chọn hiển thị cả 7 cột hoặc phóng to 1 cột cụ thể */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
                   <button
@@ -1444,30 +1346,9 @@ export function AdminTab({
                         <div className="py-8 text-center text-[11px] text-slate-400">
                           {accountQuery ? 'Không có kết quả khớp 🔍' : 'Trống'}
                         </div>
-                      ) : (() => {
-                        const colLimit = userColLimits[col.id] || USER_COL_PAGE_SIZE;
-                        const visibleColItems = col.items.slice(0, colLimit);
-                        const remainingColItems = col.items.length - visibleColItems.length;
-                        return (
-                          <>
-                            {visibleColItems.map((u) => renderUserCard(u, col.id))}
-                            {remainingColItems > 0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setUserColLimits((prev) => ({
-                                    ...prev,
-                                    [col.id]: (prev[col.id] || USER_COL_PAGE_SIZE) + USER_COL_PAGE_SIZE
-                                  }))
-                                }
-                                className="w-full py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold transition"
-                              >
-                                Tải thêm (+{Math.min(USER_COL_PAGE_SIZE, remainingColItems)} • còn {remainingColItems})
-                              </button>
-                            )}
-                          </>
-                        );
-                      })()}
+                      ) : (
+                        col.items.map((u) => renderUserCard(u, col.id))
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1594,184 +1475,41 @@ export function AdminTab({
                 </span>
               </div>
 
-              {/* Thẻ Xuất Báo Cáo Tổng Hợp Nâng Cao (Excel .xlsx & CSV) theo Khóa học, Lớp, Luyện đề & Chuyên cần */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/60 to-white border border-emerald-200 space-y-3.5">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                      <FileSpreadsheet className="w-6 h-6" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-extrabold text-slate-900 text-sm sm:text-base break-words">
-                        Báo cáo tổng kết cuối khóa (Excel .xlsx / CSV)
-                      </h4>
-                      <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                        Lọc thống kê <strong>luyện đề (JLPT / 介護 / 社会)</strong>, <strong>điểm Quiz</strong> và <strong>chuyên cần</strong> theo từng <strong>Khóa học</strong> và từng <strong>Lớp</strong>. File Excel xuất gồm 5 trang tính tổng hợp chuyên sâu.
-                      </p>
-                    </div>
+              {/* Thẻ File Excel tổng hợp tất cả tài khoản user trên hệ thống */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <FileSpreadsheet className="w-6 h-6" />
                   </div>
-
-                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadAccountsExcelWorkbook({
-                          users,
-                          classes,
-                          posts,
-                          examScores,
-                          examScoresByUser,
-                          quizProgressByUser,
-                          currentUserId: currentUser.id,
-                          filters: activeReportFilters
-                        })
-                      }
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition whitespace-nowrap"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Xuất Excel (.xlsx)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadAccountsCsvReport({
-                          users,
-                          classes,
-                          posts,
-                          examScores,
-                          examScoresByUser,
-                          quizProgressByUser,
-                          currentUserId: currentUser.id,
-                          filters: activeReportFilters
-                        })
-                      }
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition whitespace-nowrap"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Xuất CSV (.csv)</span>
-                    </button>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base break-words">
+                      Danh_sach_tai_khoan_Nhat_Tam.xlsx
+                    </h4>
+                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      File Excel gồm 4 trang tính: <strong>Tổng hợp tất cả tài khoản ({masterAccountRecords.length})</strong>,{' '}
+                      <strong>Đã xếp lớp ({assignedAccountRecords.length})</strong>,{' '}
+                      <strong>Chưa xếp lớp ({unassignedAccountRecords.length})</strong> và <strong>Thống kê tổng quan</strong> (liên kết lớp học, quyền hạn, bài đăng & điểm Quiz).
+                    </p>
                   </div>
                 </div>
 
-                {/* Bộ lọc nâng cao theo Khóa học, Trình độ, Từng lớp, Đối tượng & Luyện đề/Chuyên cần */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">Theo Khóa học</label>
-                    <select
-                      value={reportCourseFilter}
-                      onChange={(e) => {
-                        setReportCourseFilter(e.target.value);
-                        setReportClassIdFilter('all');
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-slate-800 font-semibold"
-                    >
-                      <option value="all">Tất cả các khóa</option>
-                      {availableCourses.map((courseName) => (
-                        <option key={courseName} value={courseName}>{courseName}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">Danh mục lớp</label>
-                    <select
-                      value={reportCategoryFilter}
-                      onChange={(e) => {
-                        setReportCategoryFilter(e.target.value);
-                        setReportClassIdFilter('all');
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-slate-800 font-semibold"
-                    >
-                      <option value="all">Tất cả danh mục</option>
-                      {CLASS_CATEGORIES.map((cat) => (
-                        <option key={cat.id} value={cat.id}>{cat.label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">Từng lớp cụ thể</label>
-                    <select
-                      value={reportClassIdFilter}
-                      onChange={(e) => setReportClassIdFilter(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-slate-800 font-semibold"
-                    >
-                      <option value="all">Tất cả lớp ({reportSelectableClasses.length})</option>
-                      {reportSelectableClasses.map((cls) => (
-                        <option key={cls.id} value={cls.id}>
-                          {cls.code} — {cls.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">Đối tượng</label>
-                    <select
-                      value={reportMemberScope}
-                      onChange={(e) => setReportMemberScope(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-slate-800 font-semibold"
-                    >
-                      <option value="all">Tất cả tài khoản</option>
-                      <option value="student">Chỉ Học viên</option>
-                      <option value="teacher">Chỉ Giáo viên thiện nguyện</option>
-                      <option value="assigned">Đã xếp lớp</option>
-                      <option value="unassigned">Chưa xếp lớp</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">Luyện đề & Chuyên cần</label>
-                    <select
-                      value={reportPracticeFilter}
-                      onChange={(e) => setReportPracticeFilter(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-white text-slate-800 font-semibold"
-                    >
-                      <option value="all">Mọi mức độ</option>
-                      <option value="practiced">Đã luyện đề / Quiz</option>
-                      <option value="not_practiced">Chưa luyện đề</option>
-                      <option value="high_attendance">Chuyên cần cao (≥ 5 ngày)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Tóm tắt số liệu xem trước trực tiếp theo bộ lọc */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-emerald-900 font-bold">
-                      👥 Khớp bộ lọc: {reportSummaryStats.count} TK
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-white border border-indigo-200 text-indigo-900 font-bold">
-                      📝 Có luyện đề/Quiz: {reportSummaryStats.practiced} TK ({reportSummaryStats.totalExams} đề)
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-white border border-amber-200 text-amber-900 font-bold">
-                      📅 Chuyên cần TB: {reportSummaryStats.avgAttendance} ngày
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-rose-900 font-bold">
-                      🏆 Tổng điểm Quiz: {reportSummaryStats.totalQuiz}
-                    </span>
-                  </div>
-
-                  {(reportCourseFilter !== 'all' ||
-                    reportCategoryFilter !== 'all' ||
-                    reportClassIdFilter !== 'all' ||
-                    reportMemberScope !== 'all' ||
-                    reportPracticeFilter !== 'all') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReportCourseFilter('all');
-                        setReportCategoryFilter('all');
-                        setReportClassIdFilter('all');
-                        setReportMemberScope('all');
-                        setReportPracticeFilter('all');
-                      }}
-                      className="text-xs font-bold text-rose-700 hover:underline"
-                    >
-                      Đặt lại bộ lọc báo cáo
-                    </button>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadAccountsExcelWorkbook({
+                      users,
+                      classes,
+                      posts,
+                      examScores,
+                      quizProgressByUser,
+                      currentUserId: currentUser.id
+                    })
+                  }
+                  className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Tải file Excel (.xlsx)</span>
+                </button>
               </div>
 
               {/* Thanh lọc & tìm kiếm trực tiếp trong thư mục Danh sách tài khoản */}
@@ -1826,8 +1564,7 @@ export function AdminTab({
                     Không có tài khoản nào khớp bộ lọc hiện tại.
                   </div>
                 ) : (
-                  <>
-                  {filteredFolderAccountRecords.slice(0, accountFolderLimit).map((rec, idx) => {
+                  filteredFolderAccountRecords.map((rec, idx) => {
                     const u = rec.user;
                     const canQuickAssign =
                       u.accessStatus !== 'revoked' &&
@@ -1887,9 +1624,7 @@ export function AdminTab({
                             <span>Vai trò: <strong>{rec.systemRoleLabel}</strong></span>
                             <span>• Phòng học: <strong>{rec.classroomPermLabel}</strong></span>
                             <span>• Bài đăng: <strong>{rec.userPostsCount}</strong></span>
-                            <span>• Luyện đề: <strong>{rec.examsCompletedCount} đề{rec.examsCompletedCount > 0 ? ` (${rec.examAvgPercent}%)` : ''}</strong></span>
                             <span>• Điểm Quiz: <strong>{rec.totalQuizScore}</strong></span>
-                            <span>• Chuyên cần: <strong>{rec.attendanceDaysCount} ngày ({rec.finalSummaryRating})</strong></span>
                             <span>• Tạo TK: <strong>{rec.createdAtLabel}</strong></span>
                           </div>
                         </div>
@@ -1992,19 +1727,7 @@ export function AdminTab({
                         </div>
                       </div>
                     );
-                  })}
-                  {filteredFolderAccountRecords.length > accountFolderLimit && (
-                    <div className="p-3 bg-slate-50 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() => setAccountFolderLimit((prev) => prev + ACCOUNT_FOLDER_PAGE_SIZE)}
-                        className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold shadow-2xs transition"
-                      >
-                        Tải thêm tài khoản (+{Math.min(ACCOUNT_FOLDER_PAGE_SIZE, filteredFolderAccountRecords.length - accountFolderLimit)} • còn {filteredFolderAccountRecords.length - accountFolderLimit} tài khoản)
-                      </button>
-                    </div>
-                  )}
-                  </>
+                  })
                 )}
               </div>
             </div>
@@ -2200,15 +1923,37 @@ export function AdminTab({
                     </div>
 
                     {canManageAccounts && onDeleteClass && (
-                      <button
-                        type="button"
-                        onClick={() => setPendingDeleteClass(cls)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition shrink-0"
-                        title="Xoá lớp học"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Xoá lớp</span>
-                      </button>
+                      confirmDeleteClassId === cls.id ? (
+                        <div className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onDeleteClass(cls.id);
+                              setConfirmDeleteClassId(null);
+                            }}
+                            className="font-bold text-rose-700"
+                          >
+                            Xóa lớp
+                          </button>
+                          <span className="text-slate-300">|</span>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteClassId(null)}
+                            className="text-slate-500"
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteClassId(cls.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                          title="Xóa lớp học"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )
                     )}
                   </div>
 
@@ -2557,6 +2302,125 @@ export function AdminTab({
           )}
         </div>
       )}
+
+      {/* =====================================================================
+          MỤC 5: QUẢN LÝ HUY HIỆU ⭐ & THEO DÕI LƯỢT XEM QUẢNG CÁO TỪNG USER
+         ===================================================================== */}
+      {section === 'stars' && (
+        <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span className="nt-star-shimmer text-lg">⭐</span>
+                <span>Thống kê Huy hiệu ⭐ & Lượt xem Quảng cáo từng User</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Cấp 1: Sao Đỏ (GV thiện nguyện hoặc 1–99 lượt) • Cấp 2: Sao Xanh lá (100+) • Cấp 3: Sao Vàng (200+) • Cấp 4: Sao Bạc (300+)
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-xs">🔍</span>
+              <input
+                type="text"
+                value={starFilterQuery}
+                onChange={(e) => setStarFilterQuery(e.target.value)}
+                placeholder="Tìm theo họ tên hoặc ID tài khoản..."
+                className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={starLevelFilter}
+              onChange={(e) => setStarLevelFilter(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700"
+            >
+              <option value="all">Tất cả cấp sao</option>
+              <option value="4">⭐ Cấp 4 • Sao Bạc (300+)</option>
+              <option value="3">⭐ Cấp 3 • Sao Vàng (200+)</option>
+              <option value="2">⭐ Cấp 2 • Sao Xanh lá (100+)</option>
+              <option value="1">⭐ Cấp 1 • Sao Đỏ (1–99 / GV)</option>
+              <option value="0">Chưa có sao (0 lượt)</option>
+            </select>
+          </div>
+
+          {(() => {
+            const q = starFilterQuery.trim().toLowerCase();
+            const rows = users
+              .map((u) => {
+                const badge = computeUserStarBadge(u, starBadgeMap);
+                const rec = getUserAdRecord(starBadgeMap, u.id);
+                return { user: u, badge, rec };
+              })
+              .filter(({ user, badge }) => {
+                if (starLevelFilter !== 'all' && String(badge.level) !== starLevelFilter) {
+                  return false;
+                }
+                if (!q) return true;
+                return (
+                  (user.name || '').toLowerCase().includes(q) ||
+                  (user.username || '').toLowerCase().includes(q)
+                );
+              })
+              .sort((a, b) => b.rec.totalViews - a.rec.totalViews || b.badge.level - a.badge.level);
+
+            return (
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl max-h-[60dvh] overflow-y-auto">
+                {rows.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-500">
+                    Không có tài khoản nào khớp bộ lọc.
+                  </div>
+                ) : (
+                  rows.map(({ user, badge, rec }, idx) => (
+                    <div
+                      key={user.id}
+                      className="p-3.5 bg-white hover:bg-amber-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-[11px] font-bold text-slate-400 w-6 shrink-0">
+                          #{idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => onViewProfile && onViewProfile(user)}
+                            className="font-extrabold text-sm text-slate-900 hover:text-rose-600 hover:underline truncate text-left block"
+                          >
+                            {user.name}
+                          </button>
+                          <p className="text-[11px] text-slate-500">
+                            @{user.username} • {MEMBER_TYPE_LABELS[user.memberType || 'member'] || 'Thành viên'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap shrink-0">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-extrabold text-[11px] ${badge.pillClass}`}>
+                          {badge.level > 0 && (
+                            <span className="nt-star-shimmer text-xs" style={badge.starTintStyle}>
+                              ⭐
+                            </span>
+                          )}
+                          <span>{badge.labelVi}</span>
+                        </span>
+                        <span className="px-2.5 py-1 rounded-xl bg-slate-900 text-white font-extrabold text-[11px]">
+                          Tổng: {rec.totalViews} lượt QC
+                        </span>
+                        <span className="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-[11px]">
+                          Hôm nay: {rec.dailyViews}/10
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
       {/* Hộp thoại xác nhận trước khi Super Admin hoặc Phó Super Admin thay đổi Loại tài khoản / Phân quyền hệ thống */}
       {pendingRoleChange && (
         <div
@@ -2950,76 +2814,6 @@ export function AdminTab({
                 className={`flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${pendingClassMemberAction.btnClass}`}
               >
                 {pendingClassMemberAction.confirmLabel}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Hộp thoại xác nhận xoá lớp học trong Quản lý lớp học */}
-      {pendingDeleteClass && onDeleteClass && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Xác nhận xoá lớp học"
-          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                  <Trash2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
-                    Xác nhận xoá lớp học
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    Vui lòng kiểm tra kỹ trước khi xoá lớp khỏi hệ thống
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPendingDeleteClass(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
-              <p className="font-extrabold text-slate-900">
-                {pendingDeleteClass.code} — {pendingDeleteClass.title}
-              </p>
-              <p className="text-xs text-slate-600">
-                {pendingDeleteClass.schedule} •{' '}
-                <strong>{(pendingDeleteClass.teacherIds || []).length} GV</strong> •{' '}
-                <strong>{(pendingDeleteClass.studentIds || []).length} HV</strong>
-              </p>
-              <p className="text-xs text-rose-800 font-semibold pt-1">
-                Bạn có chắc chắn muốn xoá lớp học này vĩnh viễn khỏi hệ thống không? Thao tác này không thể hoàn tác.
-              </p>
-            </div>
-
-            <div className="flex gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setPendingDeleteClass(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const cid = pendingDeleteClass.id;
-                  setPendingDeleteClass(null);
-                  onDeleteClass(cid);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
-              >
-                Xác nhận xoá lớp
               </button>
             </div>
           </div>

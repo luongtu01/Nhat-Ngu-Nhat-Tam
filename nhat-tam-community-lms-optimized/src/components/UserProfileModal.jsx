@@ -3,10 +3,11 @@ import {
   User, Edit3, Check, X, ShieldCheck, BookOpen,
   UserPlus, MessageSquare, Camera, Loader2, Trash2, KeyRound
 } from 'lucide-react';
-import { GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS, ROLE_META, getEffectiveSystemRole, isAnyAdminRole, isSuperOrDeputy } from '../lib/constants';
+import { GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS, ROLE_META, isAnyAdminRole } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { maskSensitiveContact, processAndModerateImage } from '../lib/imageUtils';
 import { hashPassword } from '../lib/storage';
+import { computeUserStarBadge, subscribeStarBadgeRecords } from '../lib/starBadgeService';
 
 // Chỉ cho phép chữ cái không dấu và chữ số (tối thiểu 6 ký tự, không chứa ký tự đặc biệt)
 const VALID_NEW_PASSWORD_REGEX = /^[a-zA-Z0-9]+$/;
@@ -44,6 +45,9 @@ export function UserProfileModal({
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [showPasswordChangeConfirm, setShowPasswordChangeConfirm] = useState(false);
+  const [starBadgeMap, setStarBadgeMap] = useState({});
+
+  useEffect(() => subscribeStarBadgeRecords(setStarBadgeMap), []);
 
   // Đồng bộ lại Avatar từ Firestore / IndexedDB
   useEffect(() => {
@@ -230,11 +234,13 @@ export function UserProfileModal({
     await executeSaveProfile();
   };
 
-  // Chặn thao tác copy / cắt / chuột phải khi xem hồ sơ user khác (miễn trừ Phó Super Admin & Super Admin, hoạt động im lặng)
-  const viewerCanCopy = isSelf || isSuperOrDeputy(getEffectiveSystemRole(currentUser));
-  const blockCopyProps = !viewerCanCopy
+  // Chặn tuyệt đối thao tác copy / cắt / chuột phải khi xem hồ sơ user khác
+  const blockCopyProps = !isSelf
     ? {
-        onCopy: (e) => e.preventDefault(),
+        onCopy: (e) => {
+          e.preventDefault();
+          if (showToast) showToast('Không được phép sao chép thông tin cá nhân của thành viên khác.');
+        },
         onCut: (e) => e.preventDefault(),
         onContextMenu: (e) => e.preventDefault()
       }
@@ -259,7 +265,7 @@ export function UserProfileModal({
       <div
         {...blockCopyProps}
         className={`bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 ${
-          !viewerCanCopy ? 'no-select' : ''
+          !isSelf ? 'no-select' : ''
         }`}
       >
         <div className="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
@@ -302,16 +308,32 @@ export function UserProfileModal({
                 <p className="text-[11px] text-slate-500">
                   ID: <strong>@{targetUser.username}</strong> • Giới tính: <strong>{targetUser.gender || 'Khác'}</strong>
                 </p>
-                <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                  {isAnyAdminRole(targetUser.systemRole) && (
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
-                      {roleMeta.label}
-                    </span>
-                  )}
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${MEMBER_TYPE_BADGE_CLASS[targetUser.memberType || 'member'] || 'bg-slate-100 text-slate-700'}`}>
-                    {MEMBER_TYPE_LABELS[targetUser.memberType || 'member'] || 'Thành viên'}
-                  </span>
-                </div>
+                {(() => {
+                  const targetStar = computeUserStarBadge(targetUser, starBadgeMap);
+                  return (
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      {isAnyAdminRole(targetUser.systemRole) && (
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
+                          {roleMeta.label}
+                        </span>
+                      )}
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${MEMBER_TYPE_BADGE_CLASS[targetUser.memberType || 'member'] || 'bg-slate-100 text-slate-700'}`}>
+                        {MEMBER_TYPE_LABELS[targetUser.memberType || 'member'] || 'Thành viên'}
+                      </span>
+                      {targetStar.level > 0 && (
+                        <span
+                          title={`Huy hiệu ⭐ — ${targetStar.labelVi}`}
+                          className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${targetStar.pillClass}`}
+                        >
+                          <span className="nt-star-shimmer text-xs leading-none" style={targetStar.starTintStyle}>
+                            ⭐
+                          </span>
+                          <span>{targetStar.labelVi}</span>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 

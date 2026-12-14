@@ -1,21 +1,77 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { X, ArrowLeft, CheckCircle2, Play } from 'lucide-react';
+import {
+  getAdCooldownRemainingMs,
+  recordCompletedAdView,
+  subscribeStarBadgeRecords
+} from '../lib/starBadgeService';
 
-export function SponsorAdsModal({ open, onClose, t }) {
+function formatCooldownClock(ms) {
+  const totalSec = Math.max(1, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function SponsorAdsModal({ open, onClose, t, currentUser, showToast }) {
   const [step, setStep] = useState('confirm'); // 'confirm' | 'player'
+  const [starMap, setStarMap] = useState({});
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  const [adSecondsLeft, setAdSecondsLeft] = useState(15);
+  const [adCompleted, setAdCompleted] = useState(false);
+
+  useEffect(() => subscribeStarBadgeRecords(setStarMap), []);
 
   useEffect(() => {
-    if (open) {
-      setStep('confirm');
-    }
+    if (!open) return undefined;
+    setStep('confirm');
+    setAdSecondsLeft(15);
+    setAdCompleted(false);
+    setNowTick(Date.now());
+    const interval = setInterval(() => {
+      setNowTick(Date.now());
+    }, 1000);
+    return () => clearInterval(interval);
   }, [open]);
+
+  // Đếm ngược 15 giây xem video quảng cáo trong bước 'player'
+  useEffect(() => {
+    if (!open || step !== 'player' || adCompleted) return undefined;
+    const timer = setInterval(() => {
+      setAdSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setAdCompleted(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [open, step, adCompleted]);
+
+  // Ghi nhận lượt xem hoàn tất & cộng vào Huy hiệu ⭐ của user
+  useEffect(() => {
+    if (!adCompleted || !currentUser?.id) return;
+    recordCompletedAdView(currentUser).then(() => {
+      setNowTick(Date.now());
+      if (showToast) {
+        showToast('⭐ +1');
+      }
+    });
+  }, [adCompleted, currentUser, showToast]);
 
   if (!open) return null;
 
+  const cooldownMs = currentUser?.id
+    ? getAdCooldownRemainingMs(starMap, currentUser.id, nowTick)
+    : 0;
+  const isCoolingDown = cooldownMs > 0;
+
   const sa = t.sponsorAds || {
-    confirmTitle: 'Bạn có muốn xem quảng cáo không?',
+    confirmTitle: 'Xem video quảng cáo để nhận Huy hiệu ⭐ ngay!',
     confirmDesc:
-      'Với mỗi lượt xem quảng cáo của bạn, thì bên phía công ty quảng cáo sẽ trả (vài xu ~ 0.1 $) kinh phí duy trì video quảng cáo đó cho Nhất Tâm. Giúp cho Tập thể Admin Nhất Tâm có thêm động lực, để duy trì và phát triển Cộng đồng Thiện Nguyện Nhật Ngữ Nhất Tâm',
+      '⭐: Bạn sẽ trở thành "Thành viên tích cực" cống hiến hết mình vì Cộng đồng Nhất Tâm',
     agreeBtn: 'Đồng ý',
     backBtn: 'Quay trở lại',
     playerTitle: 'Video Quảng Cáo Tài Trợ Nhất Tâm',
@@ -32,14 +88,14 @@ export function SponsorAdsModal({ open, onClose, t }) {
       {step === 'confirm' ? (
         <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 text-center space-y-4">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-3xl select-none">
-            ♥️
+            <span className="nt-star-shimmer">⭐</span>
           </div>
 
-          <h3 className="font-extrabold text-slate-900 text-base sm:text-lg">
+          <h3 className="font-extrabold text-slate-900 text-base sm:text-lg leading-snug">
             {sa.confirmTitle}
           </h3>
 
-          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-rose-50/60 border border-rose-100 rounded-2xl p-3.5 text-left">
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 text-left font-medium">
             {sa.confirmDesc}
           </p>
 
@@ -53,13 +109,28 @@ export function SponsorAdsModal({ open, onClose, t }) {
               <span>{sa.backBtn}</span>
             </button>
 
+            {/* Nút Đồng ý: khi đang trong thời gian chờ (>5 phút hoặc hết lượt ngày) sẽ đổi sang màu xám kèm số phút đếm ngược và không thể tương tác */}
             <button
               type="button"
-              onClick={() => setStep('player')}
-              className="flex-1 py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center justify-center gap-1.5 transition"
+              disabled={isCoolingDown}
+              onClick={() => {
+                if (isCoolingDown) return;
+                setAdSecondsLeft(15);
+                setAdCompleted(false);
+                setStep('player');
+              }}
+              className={`flex-1 py-3 px-4 rounded-2xl text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition ${
+                isCoolingDown
+                  ? 'bg-slate-200 text-slate-500 cursor-not-allowed shadow-none'
+                  : 'bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white shadow-md cursor-pointer'
+              }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{sa.agreeBtn}</span>
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>
+                {isCoolingDown
+                  ? `${sa.agreeBtn} (${formatCooldownClock(cooldownMs)})`
+                  : sa.agreeBtn}
+              </span>
             </button>
           </div>
         </div>
@@ -82,11 +153,30 @@ export function SponsorAdsModal({ open, onClose, t }) {
             </button>
           </div>
 
-          {/* Giao diện trống & thông báo "Đang chờ cập nhật quảng cáo mới" */}
-          <div className="min-h-[260px] p-6 bg-slate-50 flex items-center justify-center text-center">
-            <p className="text-sm sm:text-base font-bold text-slate-600">
-              {sa.emptyNotice}
-            </p>
+          <div className="min-h-[260px] p-6 bg-slate-50 flex flex-col items-center justify-center text-center gap-3">
+            {!adCompleted ? (
+              <>
+                <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                  <Play className="w-7 h-7" />
+                </div>
+                <p className="text-sm sm:text-base font-bold text-slate-700">
+                  {sa.emptyNotice}
+                </p>
+                <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-200 text-slate-700">
+                  {adSecondsLeft}s
+                </span>
+              </>
+            ) : (
+              <>
+                <div className="text-4xl nt-star-shimmer">⭐</div>
+                <p className="text-sm sm:text-base font-extrabold text-emerald-700">
+                  ✓ ⭐
+                </p>
+                <p className="text-xs text-slate-600 max-w-xs leading-relaxed">
+                  {sa.confirmDesc}
+                </p>
+              </>
+            )}
           </div>
 
           <div className="p-3.5 bg-white border-t border-slate-200 shrink-0">

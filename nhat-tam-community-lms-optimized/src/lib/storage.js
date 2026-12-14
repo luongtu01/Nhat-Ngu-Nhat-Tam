@@ -1,9 +1,6 @@
-import { getEnvStorageKey } from './envNamespace';
-
 export function loadLocalState(key, fallback, legacyKeys = []) {
   try {
-    const scopedKey = getEnvStorageKey(key);
-    const raw = localStorage.getItem(scopedKey);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(fallback)) {
@@ -12,15 +9,14 @@ export function loadLocalState(key, fallback, legacyKeys = []) {
       return parsed ?? fallback;
     }
 
-    // Tự động kế thừa dữ liệu từ phiên bản trước trong cùng môi trường nếu có
+    // Tự động kế thừa dữ liệu từ phiên bản trước nếu có để không mất tài khoản / bài viết / từ vựng
     for (const oldKey of legacyKeys) {
-      const scopedOldKey = getEnvStorageKey(oldKey);
-      const oldRaw = localStorage.getItem(scopedOldKey);
+      const oldRaw = localStorage.getItem(oldKey);
       if (!oldRaw) continue;
       const parsedOld = JSON.parse(oldRaw);
       if (Array.isArray(fallback) && !Array.isArray(parsedOld)) continue;
       if (parsedOld != null) {
-        localStorage.setItem(scopedKey, JSON.stringify(parsedOld));
+        localStorage.setItem(key, JSON.stringify(parsedOld));
         return parsedOld;
       }
     }
@@ -32,24 +28,14 @@ export function loadLocalState(key, fallback, legacyKeys = []) {
 
 export function saveLocalState(key, value) {
   try {
-    localStorage.setItem(getEnvStorageKey(key), JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Bỏ qua nếu vượt quota storage
   }
 }
 
-export function loadUserScopedState(baseKey, userId, fallback, legacyKeys = []) {
-  const suffix = userId || 'guest';
-  return loadLocalState(`${baseKey}__uid_${suffix}`, fallback, legacyKeys);
-}
-
-export function saveUserScopedState(baseKey, userId, value) {
-  const suffix = userId || 'guest';
-  saveLocalState(`${baseKey}__uid_${suffix}`, value);
-}
-
 // =============================================================================
-// Quản lý phiên đăng nhập (tách riêng theo môi trường Test / Chính thức):
+// Quản lý phiên đăng nhập:
 // - Khi chọn "Ghi nhớ mật khẩu": lưu trong localStorage đúng 7 ngày.
 // - Khi không chọn: lưu trong sessionStorage (hết hiệu lực khi đóng trình duyệt).
 // =============================================================================
@@ -59,10 +45,8 @@ const REMEMBER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function saveAuthSession(userId, rememberMe = false) {
   try {
-    const persistKey = getEnvStorageKey(AUTH_PERSIST_KEY);
-    const sessionKey = getEnvStorageKey(AUTH_SESSION_KEY);
-    localStorage.removeItem(persistKey);
-    sessionStorage.removeItem(sessionKey);
+    localStorage.removeItem(AUTH_PERSIST_KEY);
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
 
     if (!userId) return;
 
@@ -71,9 +55,9 @@ export function saveAuthSession(userId, rememberMe = false) {
         userId,
         expiresAt: Date.now() + REMEMBER_TTL_MS
       };
-      localStorage.setItem(persistKey, JSON.stringify(payload));
+      localStorage.setItem(AUTH_PERSIST_KEY, JSON.stringify(payload));
     } else {
-      sessionStorage.setItem(sessionKey, JSON.stringify({ userId }));
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId }));
     }
   } catch {
     // Bỏ qua nếu trình duyệt chặn storage
@@ -82,22 +66,19 @@ export function saveAuthSession(userId, rememberMe = false) {
 
 export function loadAuthSession() {
   try {
-    const persistKey = getEnvStorageKey(AUTH_PERSIST_KEY);
-    const sessionKey = getEnvStorageKey(AUTH_SESSION_KEY);
-
-    const tempRaw = sessionStorage.getItem(sessionKey);
+    const tempRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
     if (tempRaw) {
       const parsedTemp = JSON.parse(tempRaw);
       if (parsedTemp?.userId) return parsedTemp.userId;
     }
 
-    const persistRaw = localStorage.getItem(persistKey);
+    const persistRaw = localStorage.getItem(AUTH_PERSIST_KEY);
     if (persistRaw) {
       const parsed = JSON.parse(persistRaw);
       if (parsed?.userId && typeof parsed.expiresAt === 'number' && Date.now() < parsed.expiresAt) {
         return parsed.userId;
       }
-      localStorage.removeItem(persistKey);
+      localStorage.removeItem(AUTH_PERSIST_KEY);
     }
   } catch {
     return null;
@@ -107,8 +88,8 @@ export function loadAuthSession() {
 
 export function clearAuthSession() {
   try {
-    localStorage.removeItem(getEnvStorageKey(AUTH_PERSIST_KEY));
-    sessionStorage.removeItem(getEnvStorageKey(AUTH_SESSION_KEY));
+    localStorage.removeItem(AUTH_PERSIST_KEY);
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
   } catch {
     // Bỏ qua
   }
@@ -146,4 +127,27 @@ export function setCachedTranslation(text, targetLang, translatedText) {
   }
   cache[key] = translatedText;
   saveLocalState(TRANSLATION_CACHE_KEY, cache);
+}
+
+
+// =============================================================================
+// Định danh thiết bị duy nhất (phục vụ giới hạn tối đa 2 thiết bị / tài khoản)
+// =============================================================================
+const DEVICE_ID_STORAGE_KEY = 'nt_device_id_v1';
+
+export function getOrCreateDeviceId() {
+  if (typeof localStorage === 'undefined') return 'server_device';
+  try {
+    let existing = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+    if (existing && existing.length >= 8) return existing;
+    const randPart =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    const newId = `dev_${randPart}`;
+    localStorage.setItem(DEVICE_ID_STORAGE_KEY, newId);
+    return newId;
+  } catch {
+    return `dev_session_${Date.now()}`;
+  }
 }

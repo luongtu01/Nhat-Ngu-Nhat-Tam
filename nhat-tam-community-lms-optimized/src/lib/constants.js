@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.45';
+export const APP_VERSION = 'Ver.sw01.46';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Đường dẫn trực tiếp gọn đẹp cho mọi tab & giữ nguyên giao diện hiện tại khi tải lại trang!',
+  headline: 'Huy hiệu ⭐ 4 cấp màu lấp lánh, giới hạn 2 thiết bị đăng nhập & tối ưu cụm nút xoay!',
   highlights: [
     {
-      icon: '🔗',
-      title: 'Đường dẫn trực tiếp cho toàn bộ các tab & mục con',
-      desc: 'Hỗ trợ URL gọn đẹp như /lophoc/tieng-nhat/n3, /phucloi/luyen-de/jlpt, /tuvung/hoc-cung-nhat-tam, /tailieu/kho-tai-lieu, /nhom, /quantri...'
+      icon: '⭐',
+      title: 'Hệ thống Huy hiệu ⭐ 4 cấp độ màu lấp lánh nhẹ nhàng',
+      desc: 'Tích hợp huy hiệu ⭐ trong Hồ sơ cá nhân, nút ⭐ trung tâm và mục ⭐ quản lý lượt xem quảng cáo trong tab Quản trị.'
     },
     {
-      icon: '🔄',
-      title: 'Giữ nguyên giao diện hiện tại khi tải lại trang (F5 / Refresh)',
-      desc: 'Khi tải lại trang, hệ thống làm mới toàn bộ dữ liệu nhưng giữ nguyên đúng tab và mục đang mở thay vì quay về Cộng đồng.'
+      icon: '📱',
+      title: 'Giới hạn đăng nhập tối đa 2 thiết bị / tài khoản',
+      desc: 'Khi đăng nhập trên thiết bị thứ 3, hệ thống tự động đăng xuất khỏi thiết bị thứ nhất để bảo vệ tài khoản.'
     },
     {
-      icon: '🧭',
-      title: 'Hỗ trợ đầy đủ nút Tiến / Lùi trên trình duyệt & truy cập từ bên ngoài',
-      desc: 'Truy cập thẳng vào bất kỳ tab hay bài học nào từ thanh địa chỉ trình duyệt và điều hướng mượt mà bằng nút Back / Forward.'
+      icon: '🔔',
+      title: 'Nâng cấp độ ổn định thông báo toàn hệ thống & màn hình khóa',
+      desc: 'Tối ưu truy vấn thông báo chung và cơ chế hiển thị thông báo trên điện thoại iOS & Android.'
     },
     {
       icon: '✨',
-      title: 'Kế thừa trọn vẹn toàn bộ tính năng đến Ver.sw01.44 & 4 ngôn ngữ',
-      desc: 'Bao gồm đồng bộ Bản Chính → Bản Test 1 chiều, Học cùng Nhất Tâm (N5–N1), 100 đề JLPT 20 câu random và nút xoay ⭐️.'
+      title: 'Phóng to dịu mắt cụm 4 nút 💬 🌐 ☎️ ❤️',
+      desc: 'Tăng kích thước vừa vặn và nâng độ trong suốt thanh thoát giúp giảm mỏi mắt khi học tập lâu trên ứng dụng.'
     }
   ]
 };
