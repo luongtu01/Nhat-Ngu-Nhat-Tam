@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.44",
-  "releasedAt": "2026-12-14T15:10:00.000Z",
-  "headline": "Đồng bộ 1 chiều toàn bộ dữ liệu Bản Chính → Bản Test & giữ chốt chặn bảo vệ Bản Chính!",
+  "version": "Ver.sw01.45",
+  "releasedAt": "2026-12-14T15:55:00.000Z",
+  "headline": "Đường dẫn trực tiếp gọn đẹp cho mọi tab & giữ nguyên giao diện hiện tại khi tải lại trang!",
   "highlights": [
     {
+      "icon": "🔗",
+      "title": "Đường dẫn trực tiếp cho toàn bộ các tab & mục con",
+      "desc": "Hỗ trợ URL gọn đẹp như /lophoc/tieng-nhat/n3, /phucloi/luyen-de/jlpt, /tuvung/hoc-cung-nhat-tam, /tailieu/kho-tai-lieu, /nhom, /quantri..."
+    },
+    {
       "icon": "🔄",
-      "title": "Đồng bộ 1 chiều toàn bộ 15 kho dữ liệu từ Bản Chính sang Bản Test",
-      "desc": "Sao chép đầy đủ tài khoản, hồ sơ, avatar, bài đăng, lớp học, nhóm, kho tài liệu, điểm Quiz và cấu hình sang Bản Test chỉ với 1 chạm."
+      "title": "Giữ nguyên giao diện hiện tại khi tải lại trang (F5 / Refresh)",
+      "desc": "Khi tải lại trang, hệ thống làm mới toàn bộ dữ liệu nhưng giữ nguyên đúng tab và mục đang mở thay vì quay về Cộng đồng."
     },
     {
-      "icon": "🛡️",
-      "title": "Giữ nguyên chốt chặn bảo vệ dữ liệu trên Bản Chính (nhattam.congdong.org)",
-      "desc": "Kết nối nguồn Bản Chính ở chế độ chỉ đọc (Read-Only); mọi thao tác trên Bản Test tuyệt đối không ghi ngược hay xuất hiện trên Bản Chính."
+      "icon": "🧭",
+      "title": "Hỗ trợ đầy đủ nút Tiến / Lùi trên trình duyệt & truy cập từ bên ngoài",
+      "desc": "Truy cập thẳng vào bất kỳ tab hay bài học nào từ thanh địa chỉ trình duyệt và điều hướng mượt mà bằng nút Back / Forward."
     },
     {
-      "icon": "📊",
-      "title": "Theo dõi tiến độ đồng bộ từng mục trực tiếp trong Cài đặt → Cập nhật",
-      "desc": "Hiển thị chi tiết số lượng bản ghi đã đồng bộ trên từng danh mục kèm hộp thoại xác nhận an toàn trước khi chạy."
-    },
-    {
-      "icon": "🌐",
-      "title": "Kế thừa trọn vẹn toàn bộ nâng cấp đến Ver.sw01.43 & 4 ngôn ngữ",
-      "desc": "Bao gồm đầy đủ Học cùng Nhất Tâm (N5–N1, 42 bài Hán tự N3, 36 bài Từ vựng N3, 36 bài Ngữ Pháp N3), 100 đề JLPT và nút xoay ⭐️."
+      "icon": "✨",
+      "title": "Kế thừa trọn vẹn toàn bộ tính năng đến Ver.sw01.44 & 4 ngôn ngữ",
+      "desc": "Bao gồm đồng bộ Bản Chính → Bản Test 1 chiều, Học cùng Nhất Tâm (N5–N1), 100 đề JLPT 20 câu random và nút xoay ⭐️."
     }
   ]
 }

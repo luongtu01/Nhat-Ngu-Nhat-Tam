@@ -9,6 +9,7 @@ import { LearnWithNhatTamSection } from './LearnWithNhatTamSection';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
 import { getLearnFolderById, getLearnFolderParamFromUrl, getLearnLessonById, getLearnLessonParamFromUrl } from '../data/learnWithNhatTamData';
+import { parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
 import { loadLocalState } from '../lib/storage';
 import { TranslatableText } from '../components/TranslatableText';
 import {
@@ -64,15 +65,25 @@ export function LessonsTab({
   }, []);
   const hasUrlLearnEntry = Boolean(urlLearnLessonId || urlLearnFolderId);
 
-  const [section, setSection] = useState(() =>
-    hasUrlLearnEntry ? 'vocab' : (canSeeMaterials ? 'lessons' : 'vocab')
-  );
-  const [lessonsSubTab, setLessonsSubTab] = useState(canAccessVault && !canSeeLessons ? 'vault' : 'plans');
+  const initialParsedRoute = useMemo(() => parseAppUrl(), []);
+
+  const [section, setSection] = useState(() => {
+    if (hasUrlLearnEntry || initialParsedRoute.lessonsSection === 'vocab') return 'vocab';
+    if (initialParsedRoute.lessonsSection === 'lessons' && canSeeMaterials) return 'lessons';
+    return canSeeMaterials ? 'lessons' : 'vocab';
+  });
+  const [lessonsSubTab, setLessonsSubTab] = useState(() => {
+    if (initialParsedRoute.lessonsSubTab === 'vault' && canAccessVault) return 'vault';
+    if (initialParsedRoute.lessonsSubTab === 'plans' && canSeeLessons) return 'plans';
+    return canAccessVault && !canSeeLessons ? 'vault' : 'plans';
+  });
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [lessonLevel, setLessonLevel] = useState('Tất cả');
   const [lessonQuery, setLessonQuery] = useState('');
 
-  const [openLearnWithNhatTam, setOpenLearnWithNhatTam] = useState(() => Boolean(hasUrlLearnEntry));
+  const [openLearnWithNhatTam, setOpenLearnWithNhatTam] = useState(() =>
+    Boolean(hasUrlLearnEntry || initialParsedRoute.openLearnWithNhatTam)
+  );
 
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [vocabQuery, setVocabQuery] = useState('');
@@ -110,6 +121,14 @@ export function LessonsTab({
       setLessonsSubTab('vault');
     }
   }, [canSeeMaterials, canSeeLessons, canAccessVault, section, lessonsSubTab]);
+
+  useEffect(() => {
+    if (section === 'lessons' && canSeeMaterials) {
+      syncBrowserUrl(lessonsSubTab === 'vault' ? '/tailieu/kho-tai-lieu' : '/tailieu/giao-an');
+    } else if (section === 'vocab' && !openLearnWithNhatTam) {
+      syncBrowserUrl('/tuvung');
+    }
+  }, [section, lessonsSubTab, canSeeMaterials, openLearnWithNhatTam]);
 
   const activeTopic = useMemo(
     () => vocabTopics.find((tp) => tp.id === selectedTopicId) || null,

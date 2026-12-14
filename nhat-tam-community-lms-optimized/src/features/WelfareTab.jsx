@@ -1,10 +1,11 @@
-import React, { useState, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import {
   BookOpen, HeartHandshake, GraduationCap, ChevronRight,
   Loader2, ExternalLink, ArrowLeft, Download, Search
 } from 'lucide-react';
 import { detectFileCategory, formatFileSize, triggerVaultFileDownload } from '../lib/documentVaultService';
 import { WelfareLeaderboardView } from './welfare/WelfareLeaderboardView';
+import { parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
 import {
   ReorderConfirmModals,
   ReorderItemButtons,
@@ -57,8 +58,36 @@ export function WelfareTab({
   onViewProfile,
   showToast
 }) {
-  const [activeFolder, setActiveFolder] = useState(() => (selectedTrack ? 'exams' : null));
+  const initialWelfareRoute = useMemo(() => parseAppUrl(), []);
+  const [activeFolder, setActiveFolder] = useState(() => {
+    if (selectedTrack) return 'exams';
+    return initialWelfareRoute.welfareFolder || null;
+  });
   const [materialQuery, setMaterialQuery] = useState('');
+
+  useEffect(() => {
+    if (!selectedTrack && initialWelfareRoute.welfareTrack && onSelectTrack) {
+      onSelectTrack(initialWelfareRoute.welfareTrack);
+    }
+  }, [initialWelfareRoute.welfareTrack, onSelectTrack, selectedTrack]);
+
+  useEffect(() => {
+    if (selectedTrack === 'jlpt') {
+      syncBrowserUrl('/phucloi/luyen-de/jlpt');
+    } else if (selectedTrack === 'kaigo_fukushishi') {
+      syncBrowserUrl('/phucloi/luyen-de/kaigo');
+    } else if (selectedTrack === 'shakai_fukushishi') {
+      syncBrowserUrl('/phucloi/luyen-de/shakai');
+    } else if (activeFolder === 'exams') {
+      syncBrowserUrl('/phucloi/luyen-de');
+    } else if (activeFolder === 'materials') {
+      syncBrowserUrl('/phucloi/tai-lieu');
+    } else if (activeFolder === 'leaderboard') {
+      syncBrowserUrl('/phucloi/bang-xep-hang');
+    } else {
+      syncBrowserUrl('/phucloi');
+    }
+  }, [selectedTrack, activeFolder]);
 
   const sharedStudyMaterialsRaw = useMemo(() => {
     const q = materialQuery.trim().toLowerCase();

@@ -202,30 +202,22 @@ function getSafeBaseOrigin() {
     : 'https://nhattam.congdong.org';
 }
 
+import { buildLearnFolderPath, buildLearnLessonPath, parseAppUrl } from '../lib/appRouter';
+
 export function buildLearnShareUrl(lessonId) {
-  return `${getSafeBaseOrigin()}/?learn=${encodeURIComponent(lessonId)}`;
+  return `${getSafeBaseOrigin()}${buildLearnLessonPath(lessonId)}`;
 }
 
 export function buildLearnFolderShareUrl(folderId) {
-  return `${getSafeBaseOrigin()}/?learnFolder=${encodeURIComponent(folderId)}`;
+  return `${getSafeBaseOrigin()}${buildLearnFolderPath(folderId)}`;
 }
 
 export function getLearnLessonParamFromUrl() {
   if (typeof window === 'undefined') return '';
-  try {
-    const params = new URLSearchParams(window.location.search);
-    return (params.get('learn') || params.get('lesson') || '').trim();
-  } catch {
-    return '';
-  }
+  return parseAppUrl().learnLessonId || '';
 }
 
 export function getLearnFolderParamFromUrl() {
   if (typeof window === 'undefined') return '';
-  try {
-    const params = new URLSearchParams(window.location.search);
-    return (params.get('learnFolder') || '').trim();
-  } catch {
-    return '';
-  }
+  return parseAppUrl().learnFolderId || '';
 }

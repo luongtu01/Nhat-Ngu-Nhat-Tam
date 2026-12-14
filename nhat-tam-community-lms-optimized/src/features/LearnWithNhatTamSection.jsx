@@ -16,6 +16,7 @@ import {
 } from '../data/learnWithNhatTamData';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
 import { getEffectiveSystemRole, isSuperOrDeputy } from '../lib/constants';
+import { buildLearnFolderPath, buildLearnLessonPath, buildLearnLevelPath, parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
 import { copyTextSafely } from '../lib/deviceNotifications';
 import {
   ReorderConfirmModals,
@@ -62,7 +63,7 @@ export function LearnWithNhatTamSection({
   );
 
   const [selectedLevel, setSelectedLevel] = useState(
-    () => initialResolvedFolder?.level || initialResolvedLesson?.level || 'N3'
+    () => initialResolvedFolder?.level || initialResolvedLesson?.level || parseAppUrl().learnLevel || 'N3'
   );
   const [selectedFolderId, setSelectedFolderId] = useState(
     () => lockedFolderId || initialFolderId || initialResolvedLesson?.folderId || null
@@ -116,6 +117,16 @@ export function LearnWithNhatTamSection({
       setCardFlipped(false);
     }
   }, [activeLesson]);
+
+  useEffect(() => {
+    if (activeLesson) {
+      syncBrowserUrl(buildLearnLessonPath(activeLesson.id));
+    } else if (activeFolder) {
+      syncBrowserUrl(buildLearnFolderPath(activeFolder.id));
+    } else if (selectedLevel) {
+      syncBrowserUrl(buildLearnLevelPath(selectedLevel));
+    }
+  }, [activeLesson, activeFolder, selectedLevel]);
 
   const rawFolderLessons = useMemo(
     () => (selectedFolderId ? getLessonsForSubfolder(selectedFolderId) : []),

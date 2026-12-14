@@ -25,19 +25,10 @@ import {
 } from '../lib/constants';
 import { getThemeById } from '../lib/themes';
 
+import { syncBrowserUrl } from '../lib/appRouter';
+
 function clearLearnQueryFromUrl() {
-  if (typeof window === 'undefined') return;
-  try {
-    const url = new URL(window.location.href);
-    if (url.searchParams.has('learn') || url.searchParams.has('lesson') || url.searchParams.has('learnFolder')) {
-      url.searchParams.delete('learn');
-      url.searchParams.delete('lesson');
-      url.searchParams.delete('learnFolder');
-      window.history.replaceState({}, '', url.toString());
-    }
-  } catch {
-    // Bỏ qua
-  }
+  syncBrowserUrl('/congdong', { replace: true });
 }
 
 export function GuestLearnEntryGate({ children }) {
