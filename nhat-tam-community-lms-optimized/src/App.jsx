@@ -72,6 +72,7 @@ import {
   saveUserToFirestore,
   updateUserInFirestore,
   deleteUserFromFirestore,
+  sweepStaleAndMaintenanceOnlineUsersInFirestore,
   syncUserPresence,
   subscribeSingleUserFromFirestore,
   subscribeOnlineUsersFromFirestore,
@@ -1559,6 +1560,13 @@ export default function App() {
 
     markOnline(false);
 
+    // Nhịp tim duy trì trạng thái Online mỗi 4 phút khi tab đang hiển thị (để tránh bị coi là phiên "online ảo")
+    const heartbeatTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+        markOnline(true);
+      }
+    }, 4 * 60 * 1000);
+
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
         if (hiddenOfflineTimer) clearTimeout(hiddenOfflineTimer);
@@ -1591,6 +1599,7 @@ export default function App() {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      clearInterval(heartbeatTimer);
       if (hiddenOfflineTimer) clearTimeout(hiddenOfflineTimer);
       window.removeEventListener('pagehide', markOfflineNow);
       window.removeEventListener('beforeunload', markOfflineNow);
@@ -1606,9 +1615,37 @@ export default function App() {
     currentUser.profileCompleted &&
     currentUser.acceptedPolicyVersion !== LATEST_POLICY_VERSION;
 
+  const [presenceClockTick, setPresenceClockTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPresenceClockTick(Date.now());
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Tự động dọn các tài khoản bị kẹt Online (đóng máy đột ngột hoặc còn sót khi vào giờ bảo trì) khi Quản trị viên hoạt động
+  useEffect(() => {
+    if (!isFirebaseConfigured || !currentUser || !isAnyAdminRole(getEffectiveSystemRole(currentUser))) {
+      return undefined;
+    }
+    const runSweep = async (force = false) => {
+      const res = await sweepStaleAndMaintenanceOnlineUsersInFirestore({ force });
+      if (res?.cleanedIds?.length > 0) {
+        const cleanedSet = new Set(res.cleanedIds);
+        setUsers((prev) =>
+          (prev || []).map((u) => (cleanedSet.has(u.id) ? { ...u, isOnline: false } : u))
+        );
+      }
+    };
+    runSweep(true);
+    const sweepTimer = setInterval(() => runSweep(false), 3 * 60 * 1000);
+    return () => clearInterval(sweepTimer);
+  }, [currentUser?.id, currentUser?.systemRole]);
+
   const onlineCount = useMemo(
-    () => users.filter((u) => isUserOnlineNow(u)).length,
-    [users]
+    () => users.filter((u) => isUserOnlineNow(u, presenceClockTick)).length,
+    [users, presenceClockTick]
   );
 
   const unreadByPeer = useMemo(() => {

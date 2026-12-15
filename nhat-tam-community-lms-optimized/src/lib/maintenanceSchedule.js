@@ -67,6 +67,36 @@ export function getMaintenanceState(nowMs = Date.now()) {
   };
 }
 
+
+// Tính mốc thời gian (UTC ms) của lần bắt đầu bảo trì 23:30 JST gần nhất <= nowMs
+export function getLastMaintenanceStartMs(nowMs = Date.now()) {
+  const jstDate = new Date(nowMs + JST_OFFSET_MS);
+  const y = jstDate.getUTCFullYear();
+  const m = jstDate.getUTCMonth();
+  const d = jstDate.getUTCDate();
+  const h = jstDate.getUTCHours();
+  const min = jstDate.getUTCMinutes();
+
+  // Mốc 23:30:00 JST của ngày hiện tại (quy đổi về UTC ms)
+  const todayCutoffUtcMs = Date.UTC(y, m, d, MAINTENANCE_START_HOUR, MAINTENANCE_START_MINUTE, 0, 0) - JST_OFFSET_MS;
+  if (h > MAINTENANCE_START_HOUR || (h === MAINTENANCE_START_HOUR && min >= MAINTENANCE_START_MINUTE)) {
+    return todayCutoffUtcMs;
+  }
+  // Nếu chưa tới 23:30 JST hôm nay -> lần bảo trì gần nhất bắt đầu lúc 23:30 JST hôm qua
+  return todayCutoffUtcMs - DAY_SECONDS * 1000;
+}
+
+// Kiểm tra xem phiên đăng nhập có bị hết hạn do đã bước qua khung giờ bảo trì 23:30 JST hay không
+export function isSessionExpiredByMaintenance(sessionMeta, nowMs = Date.now()) {
+  if (!sessionMeta?.userId) return false;
+  if (isMaintenanceExemptSession(sessionMeta.userId)) return false;
+  const maint = getMaintenanceState(nowMs);
+  if (maint.isMaintenance) return true;
+  const lastCutoffMs = getLastMaintenanceStartMs(nowMs);
+  const loggedInAt = typeof sessionMeta.loggedInAt === 'number' ? sessionMeta.loggedInAt : 0;
+  return loggedInAt < lastCutoffMs;
+}
+
 // Kiểm tra xem phiên đăng nhập hiện tại có phải tài khoản gốc luongtu1st không
 export function isMaintenanceExemptSession(sessionUid) {
   if (!sessionUid) return false;

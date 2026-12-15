@@ -1,17 +1,11 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.53`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.54`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Bản sửa lỗi toàn diện & tinh gọn `Ver.sw01.53`
-1. **Tinh gọn nhãn & xóa toàn bộ dòng mô tả giáo trình trong “Học cùng Nhất Tâm” (`learnWithNhatTamData.js`, `vocabN3LessonsData.js`, `grammarN3LessonsData.js`, `kanjiN3LessonsData.js`):**
-   - Đổi **“Trọn bộ 36 bài học • Chuẩn Soumatome N3”** thành **“Trọn bộ 36 bài học”** ở cả mục *Từ vựng N3* và *Ngữ Pháp N3*.
-   - Xóa sạch toàn bộ dòng mô tả (`summary`) dưới tiêu đề tất cả các bài học.
-2. **Sửa triệt để lỗi đã xóa tài khoản user nhưng vẫn xuất hiện trên hệ thống (`App.jsx`, `realtimeSyncService.js`, `ContactAdminDock.jsx`):**
-   - Chặn triệt để hiện tượng hồi sinh tài khoản đã xóa: thay `setDoc` bằng `updateDoc` trong `syncUserPresence` và gỡ `saveUserToFirestore` tự ghi lại trên `ContactAdminDock`.
-   - Tự động đăng xuất & xóa khỏi bộ nhớ đệm cục bộ ngay khi tài khoản bị xóa trên Firestore (`subscribeSingleUserFromFirestore`).
-   - Đồng bộ thay thế toàn bộ danh bạ (`replaceAll`) khi tải danh sách user từ Firestore, dừng tự khởi tạo lại user mẫu đã xóa và dọn sạch liên kết trong Lớp học, Nhóm, Bạn bè, Điểm Quiz.
-3. **Sửa triệt để lỗi đăng nhập trên thiết bị thứ 2 báo sai mật khẩu (`storage.js`, `AuthModal.jsx`, `realtimeSyncService.js`, `App.jsx`):**
-   - Tích hợp thuật toán **SHA-256 thuần JS** dự phòng khi trình duyệt/WebView không có `crypto.subtle` để mã băm mật khẩu khớp 100% trên mọi thiết bị; vẫn hỗ trợ đăng nhập & tự nâng cấp tài khoản cũ dùng `plain_...`.
-   - Luôn tra cứu trực tiếp bản ghi mới nhất trên Firestore (lọc tài khoản đã xóa, dự phòng mật khẩu mới nhất từ `profiles/{id}`) trước khi kiểm tra mật khẩu.
-4. **Hỗ trợ đồng bộ sạch cho Bản Test (`nhat-ngu-nhat-tam.vercel.app`) (`prodToTestSyncService.js`):**
-   - Tự động xóa bộ nhớ đệm danh bạ cũ (`nt_users_v8`) ngay sau khi đồng bộ dữ liệu từ Bản Chính sang Bản Test.
+## Bản sửa lỗi tự động đăng xuất & Online ảo `Ver.sw01.54`
+1. **Tự động đăng xuất 100% user thường khi bước vào khung giờ bảo trì (23:30 – 04:00 JST) (`storage.js`, `maintenanceSchedule.js`, `MaintenanceGate.jsx`):**
+   - Lưu dấu thời gian `loggedInAt` trong phiên đăng nhập (`sessionStorage` & `localStorage`).
+   - Mọi tài khoản thường (ngoại trừ `luongtu1st`) có phiên đăng nhập trước mốc `23:30 JST` gần nhất đều bị tự động đăng xuất triệt để — kể cả khi người dùng đã tắt trình duyệt trước 23:30 và mở lại vào sáng hôm sau.
+2. **Xóa sạch hoàn toàn trạng thái “Online ảo” trên hệ thống & Firestore (`realtimeSyncService.js`, `App.jsx`, `MaintenanceGate.jsx`):**
+   - Trong khung giờ bảo trì (`23:30 – 04:00 JST`), `isUserOnlineNow()` chỉ tính duy nhất tài khoản `luongtu1st` là Online, đồng thời hệ thống tự động quét (`sweepStaleAndMaintenanceOnlineUsersInFirestore`) để ghi `isOnline: false` lên Firestore cho toàn bộ các tài khoản thường đang bị kẹt Online.
+   - Ngoài khung giờ bảo trì, bổ sung nhịp tim duy trì trạng thái Online mỗi 4 phút và tự động chuyển Offline sau 10 phút không có tín hiệu hoạt động (`ONLINE_STALE_TIMEOUT_MS`), khắc phục dứt điểm hiện tượng user tắt đột ngột trình duyệt điện thoại vẫn hiện Online mãi.

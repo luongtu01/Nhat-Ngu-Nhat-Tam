@@ -5,10 +5,11 @@ import { APP_VERSION, PRIMARY_SUPER_ADMIN_USERNAME, formatAppVersion } from '../
 import {
   getMaintenanceState,
   isMaintenanceExemptSession,
+  isSessionExpiredByMaintenance,
   loginMaintenanceSuperAdmin
 } from '../lib/maintenanceSchedule';
-import { clearAuthSession, loadAuthSession, loadLocalState, saveLocalState } from '../lib/storage';
-import { syncUserPresence } from '../lib/realtimeSyncService';
+import { clearAuthSession, loadAuthSession, loadAuthSessionMeta, loadLocalState, saveLocalState } from '../lib/storage';
+import { sweepStaleAndMaintenanceOnlineUsersInFirestore, syncUserPresence } from '../lib/realtimeSyncService';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
 export function MaintenanceGate({ children }) {
@@ -44,9 +45,28 @@ export function MaintenanceGate({ children }) {
 
   const isExempt = isMaintenanceExemptSession(sessionUid);
 
-  // Tự động đăng xuất TẤT CẢ tài khoản (trừ luongtu1st) ngay khi bước vào khung giờ bảo trì (23:30 – 03:59:59 JST)
+  const sweptMaintRef = useRef(false);
+
+  // Tự động đăng xuất TẤT CẢ tài khoản (trừ luongtu1st) khi:
+  // 1) Đang trong khung giờ bảo trì (23:30 – 03:59:59 JST)
+  // 2) Hoặc user mở lại máy sau 04:00 nhưng phiên đăng nhập cũ tạo từ TRƯỚC mốc 23:30 JST (bị bỏ sót khi máy tắt lúc bảo trì)
   useEffect(() => {
+    const meta = loadAuthSessionMeta();
+    const currentUid = meta?.userId || null;
+
+    if (currentUid && isSessionExpiredByMaintenance(meta, Date.now())) {
+      clearAuthSession();
+      setSessionUid(null);
+      setWasAutoLoggedOut(true);
+      try {
+        syncUserPresence(currentUid, false, { force: true });
+      } catch {
+        // Bỏ qua nếu offline
+      }
+    }
+
     if (!maintState.isMaintenance) {
+      sweptMaintRef.current = false;
       if (prevMaintRef.current) {
         // Vừa kết thúc bảo trì (04:00:00 JST) -> mở lại bình thường
         setShowAdminLogin(false);
@@ -57,16 +77,11 @@ export function MaintenanceGate({ children }) {
     }
 
     prevMaintRef.current = true;
-    const currentUid = loadAuthSession();
-    if (currentUid && !isMaintenanceExemptSession(currentUid)) {
-      clearAuthSession();
-      setSessionUid(null);
-      setWasAutoLoggedOut(true);
-      try {
-        syncUserPresence(currentUid, false, { force: true });
-      } catch {
-        // Bỏ qua nếu offline
-      }
+
+    // Khi tài khoản luongtu1st hoạt động trong giờ bảo trì -> tự động quét & đưa toàn bộ user thường đang bị kẹt isOnline=true trên Firestore về Offline
+    if (isMaintenanceExemptSession(currentUid) && !sweptMaintRef.current) {
+      sweptMaintRef.current = true;
+      sweepStaleAndMaintenanceOnlineUsersInFirestore({ force: true });
     }
   }, [maintState.isMaintenance, sessionUid]);
 

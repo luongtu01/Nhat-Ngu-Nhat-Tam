@@ -50,33 +50,49 @@ export function saveAuthSession(userId, rememberMe = false) {
 
     if (!userId) return;
 
+    const nowMs = Date.now();
     if (rememberMe) {
       const payload = {
         userId,
-        expiresAt: Date.now() + REMEMBER_TTL_MS
+        loggedInAt: nowMs,
+        expiresAt: nowMs + REMEMBER_TTL_MS
       };
       localStorage.setItem(AUTH_PERSIST_KEY, JSON.stringify(payload));
     } else {
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId }));
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId, loggedInAt: nowMs }));
     }
   } catch {
     // Bỏ qua nếu trình duyệt chặn storage
   }
 }
 
-export function loadAuthSession() {
+export function loadAuthSessionMeta() {
   try {
     const tempRaw = sessionStorage.getItem(AUTH_SESSION_KEY);
     if (tempRaw) {
       const parsedTemp = JSON.parse(tempRaw);
-      if (parsedTemp?.userId) return parsedTemp.userId;
+      if (parsedTemp?.userId) {
+        return {
+          userId: parsedTemp.userId,
+          loggedInAt: typeof parsedTemp.loggedInAt === 'number' ? parsedTemp.loggedInAt : 0,
+          rememberMe: false
+        };
+      }
     }
 
     const persistRaw = localStorage.getItem(AUTH_PERSIST_KEY);
     if (persistRaw) {
       const parsed = JSON.parse(persistRaw);
       if (parsed?.userId && typeof parsed.expiresAt === 'number' && Date.now() < parsed.expiresAt) {
-        return parsed.userId;
+        const inferredLoginAt =
+          typeof parsed.loggedInAt === 'number'
+            ? parsed.loggedInAt
+            : Math.max(0, parsed.expiresAt - REMEMBER_TTL_MS);
+        return {
+          userId: parsed.userId,
+          loggedInAt: inferredLoginAt,
+          rememberMe: true
+        };
       }
       localStorage.removeItem(AUTH_PERSIST_KEY);
     }
@@ -84,6 +100,11 @@ export function loadAuthSession() {
     return null;
   }
   return null;
+}
+
+export function loadAuthSession() {
+  const meta = loadAuthSessionMeta();
+  return meta?.userId || null;
 }
 
 export function clearAuthSession() {

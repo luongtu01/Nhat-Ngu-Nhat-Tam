@@ -18,6 +18,8 @@ import {
 import { db, isFirebaseConfigured } from './firebase';
 import { isIosDevice, isAndroidDevice } from './deviceNotifications';
 import { getEnvCollection, getEnvStorageKey } from './envNamespace';
+import { PRIMARY_SUPER_ADMIN_USERNAME } from './constants';
+import { getMaintenanceState } from './maintenanceSchedule';
 
 export const USERS_DIRECTORY_PAGE_SIZE = 300;
 export const ONLINE_USERS_MAX_LIMIT = 150;
@@ -28,10 +30,33 @@ export function detectDeviceOs() {
   return 'Web';
 }
 
-// Trạng thái Online/Offline hoàn toàn theo sự kiện tức thời (login, logout, visibilitychange, pagehide, online/offline)
-export function isUserOnlineNow(user) {
-  if (!user || user.accessStatus === 'revoked') return false;
-  return Boolean(user.isOnline);
+// Ngưỡng hết hạn trạng thái Online (10 phút không có nhịp tim hoạt động -> tự động coi là Offline để tránh "online ảo")
+export const ONLINE_STALE_TIMEOUT_MS = 10 * 60 * 1000;
+
+function isPrimarySuperAdminRecord(user) {
+  if (!user) return false;
+  if (user.id === 'u_super_admin') return true;
+  const uname = String(user.username || user.usernameLower || '').trim().toLowerCase();
+  return uname === PRIMARY_SUPER_ADMIN_USERNAME;
+}
+
+// Trạng thái Online/Offline chính xác theo thời gian thực:
+// - Trong khung giờ bảo trì (23:30 – 04:00 JST): chỉ tài khoản gốc luongtu1st được tính là Online.
+// - Ngoài khung giờ bảo trì: phải có isOnline === true VÀ lastSeenAt còn mới (trong vòng 10 phút gần nhất).
+export function isUserOnlineNow(user, nowMs = Date.now()) {
+  if (!user || user.accessStatus === 'revoked' || user.accessStatus === 'deleted' || user.deleted === true) {
+    return false;
+  }
+  if (!user.isOnline) return false;
+
+  const maint = getMaintenanceState(nowMs);
+  if (maint.isMaintenance && !isPrimarySuperAdminRecord(user)) {
+    return false;
+  }
+
+  const lastSeen = getTimeMs(user.lastSeenAt || user.updatedAt || user.lastLoginAt);
+  if (!lastSeen) return false;
+  return nowMs - lastSeen <= ONLINE_STALE_TIMEOUT_MS;
 }
 
 export function getTodayDateKeyJst() {
@@ -331,6 +356,70 @@ export async function syncUserPresence(userId, isOnline, meta = {}) {
     }
   } catch {
     // Bỏ qua khi thiết bị tạm mất kết nối
+  }
+}
+
+
+// Quét & đặt lại isOnline = false trên Firestore cho các tài khoản bị kẹt Online (đóng trình duyệt đột ngột)
+// hoặc toàn bộ tài khoản thường (trừ luongtu1st) khi hệ thống bước vào khung giờ bảo trì 23:30 – 04:00 JST.
+let lastOnlineSweepAt = 0;
+
+export async function sweepStaleAndMaintenanceOnlineUsersInFirestore({ force = false } = {}) {
+  if (!isFirebaseConfigured || !db) return { cleaned: 0 };
+  const nowMs = Date.now();
+  if (!force && nowMs - lastOnlineSweepAt < 90_000) {
+    return { cleaned: 0, skipped: true };
+  }
+  lastOnlineSweepAt = nowMs;
+
+  const maint = getMaintenanceState(nowMs);
+  const usersRef = collection(db, getEnvCollection('users'));
+
+  try {
+    const snap = await getDocs(query(usersRef, where('isOnline', '==', true), limit(250)));
+    if (snap.empty) return { cleaned: 0 };
+
+    const targets = [];
+    snap.docs.forEach((d) => {
+      const data = { id: d.id, ...d.data() };
+      const isPrimaryAdmin = isPrimarySuperAdminRecord(data);
+
+      // Trong giờ bảo trì: bắt buộc đưa TẤT CẢ user (trừ luongtu1st) về Offline
+      if (maint.isMaintenance) {
+        if (!isPrimaryAdmin) {
+          targets.push(d.id);
+        }
+        return;
+      }
+
+      // Ngoài giờ bảo trì: đưa các phiên "online ảo" (quá 10 phút không có nhịp tim) hoặc đã bị thu hồi/xóa về Offline
+      const lastSeen = getTimeMs(data.lastSeenAt || data.updatedAt || data.lastLoginAt);
+      const isStale = !lastSeen || nowMs - lastSeen > ONLINE_STALE_TIMEOUT_MS;
+      const isInvalid = data.accessStatus === 'revoked' || data.accessStatus === 'deleted' || data.deleted === true;
+      if (isStale || isInvalid) {
+        targets.push(d.id);
+      }
+    });
+
+    if (targets.length === 0) return { cleaned: 0 };
+
+    // Ghi theo từng lô 20 tài liệu để an toàn & nhanh
+    for (let i = 0; i < targets.length; i += 20) {
+      const chunk = targets.slice(i, i + 20);
+      await Promise.allSettled(
+        chunk.map((uid) =>
+          updateDoc(doc(db, getEnvCollection('users'), uid), {
+            isOnline: false,
+            updatedAt: serverTimestamp()
+          })
+        )
+      );
+    }
+
+    return { cleaned: targets.length, cleanedIds: targets };
+  } catch (err) {
+    console.warn('[Sync] sweepStaleAndMaintenanceOnlineUsersInFirestore:', err?.code || err?.message);
+    return { cleaned: 0, error: err?.message || 'error' };
   }
 }
 
