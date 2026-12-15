@@ -752,9 +752,11 @@ export default function App() {
   }, [chatReadMap, currentUserId]);
 
   // Helper hợp nhất danh sách user từ Firestore kèm ghi gộp 1 giao dịch IndexedDB duy nhất (chống giật lag khi 100+ user online)
-  const syncIncomingUsersBatch = useCallback((incomingList, { replaceOnlineFlags = false } = {}) => {
-    const validIncoming = (Array.isArray(incomingList) ? incomingList : []).filter((u) => u && u.id);
-    if (validIncoming.length === 0 && !replaceOnlineFlags) return;
+  const syncIncomingUsersBatch = useCallback((incomingList, { replaceOnlineFlags = false, replaceAll = false } = {}) => {
+    const validIncoming = (Array.isArray(incomingList) ? incomingList : []).filter(
+      (u) => u && u.id && u.accessStatus !== 'deleted' && u.deleted !== true
+    );
+    if (validIncoming.length === 0 && !replaceOnlineFlags && !replaceAll) return;
 
     const changedAvatars = [];
     const changedProfiles = [];
@@ -803,19 +805,28 @@ export default function App() {
 
     setUsers((prev) => {
       const byId = new Map();
-      (prev || []).forEach((u) => {
-        if (!u?.id) return;
-        if (onlineIdSet && !onlineIdSet.has(u.id) && u.isOnline) {
-          byId.set(u.id, { ...u, isOnline: false });
-        } else {
-          byId.set(u.id, u);
-        }
-      });
+      if (!replaceAll) {
+        (prev || []).forEach((u) => {
+          if (!u?.id || u.accessStatus === 'deleted' || u.deleted === true) return;
+          if (onlineIdSet && !onlineIdSet.has(u.id) && u.isOnline) {
+            byId.set(u.id, { ...u, isOnline: false });
+          } else {
+            byId.set(u.id, u);
+          }
+        });
+      }
       validIncoming.forEach((cu) => {
         const prevUser = byId.get(cu.id);
         byId.set(cu.id, prevUser ? { ...prevUser, ...cu } : cu);
       });
-      return hydrateUsers(Array.from(byId.values()), avatarMapRef.current, profileMapRef.current);
+      const nextUsers = hydrateUsers(Array.from(byId.values()), avatarMapRef.current, profileMapRef.current);
+      if (replaceAll) {
+        try {
+          const slim = nextUsers.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u));
+          saveLocalState('nt_users_v8', slim);
+        } catch {}
+      }
+      return nextUsers;
     });
   }, []);
 
@@ -833,32 +844,20 @@ export default function App() {
       usersLastDocRef.current = res.lastDocSnap || null;
       setHasMoreUsers(Boolean(res.hasMore));
 
-      const fetched = res.users || [];
+      const fetched = (res.users || []).filter(
+        (u) => u && u.id && u.accessStatus !== 'deleted' && u.deleted !== true
+      );
       if (fetched.length > 0) {
-        const cloudNames = new Set(
-          fetched.map((u) => (u.username || '').toLowerCase()).filter(Boolean)
-        );
-        const deletedUsernames = new Set(
-          (loadLocalState('nt_deleted_users_v1', []) || [])
-            .map((u) => String(u || '').toLowerCase())
-            .filter((uname) => uname !== PRIMARY_SUPER_ADMIN_USERNAME)
-        );
-        // Chỉ khởi tạo tài khoản mặc định khi dự án mới tinh
-        if (fetched.length < INITIAL_USERS.length) {
-          INITIAL_USERS.forEach((defUser) => {
-            const key = defUser.username.toLowerCase();
-            if (!cloudNames.has(key) && !deletedUsernames.has(key)) {
-              saveUserToFirestore(defUser);
-            }
-          });
-        }
-        syncIncomingUsersBatch(fetched);
+        // Khi trang đầu đã tải trọn bộ danh bạ (!res.hasMore), thay thế hoàn toàn bộ nhớ đệm để loại bỏ ngay các user đã bị xóa
+        syncIncomingUsersBatch(fetched, { replaceAll: !res.hasMore });
       } else {
-        // Nếu dự án Firestore hoàn toàn trống (mới tạo), seed các tài khoản mặc định 1 lần
+        // Nếu dự án Firestore hoàn toàn trống (mới tạo), chỉ seed tài khoản mặc định đúng 1 lần duy nhất
         const alreadySeededUsers = loadLocalState('nt_users_initial_seeded_v28', false);
         if (!alreadySeededUsers) {
           saveLocalState('nt_users_initial_seeded_v28', true);
           INITIAL_USERS.forEach((defUser) => saveUserToFirestore(defUser));
+        } else {
+          syncIncomingUsersBatch([], { replaceAll: true });
         }
       }
     } finally {
@@ -891,9 +890,27 @@ export default function App() {
     handleRefreshUsersDirectory({ force: false });
 
     // 2. Lắng nghe thời gian thực DUY NHẤT tài liệu của chính user đang đăng nhập (1 lượt đọc)
-    const unsubSelf = subscribeSingleUserFromFirestore(currentUserId, (selfDoc) => {
-      syncIncomingUsersBatch([selfDoc]);
-    });
+    // Nếu tài khoản bị quản trị viên xóa khỏi Firestore -> đăng xuất & xóa ngay khỏi bộ nhớ đệm cục bộ
+    const unsubSelf = subscribeSingleUserFromFirestore(
+      currentUserId,
+      (selfDoc) => {
+        syncIncomingUsersBatch([selfDoc]);
+      },
+      () => {
+        const ctxUser = latestContextRef.current.currentUser;
+        if (ctxUser && isPrimarySuperAdmin(ctxUser)) return;
+        clearAuthSession();
+        setUsers((prev) => {
+          const next = (prev || []).filter((u) => u.id !== currentUserId);
+          try {
+            saveLocalState('nt_users_v8', next.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u)));
+          } catch {}
+          return next;
+        });
+        setCurrentUserId(null);
+        showToast('Tài khoản này đã bị xóa khỏi hệ thống.');
+      }
+    );
 
     // 3. Lắng nghe CHỈ danh sách user đang Online (where isOnline == true) kèm debounce 450ms để chống giật khi 100 user đăng nhập cùng lúc
     let onlineDebounceTimer = null;
@@ -1053,6 +1070,12 @@ export default function App() {
   // =========================================================================
   // ĐỒNG BỘ THEO NHU CẦU TỪNG TAB (LAZY LISTENERS — TIẾT KIỆM >85% HẠN MỨC MIỄN PHÍ)
   // =========================================================================
+  useEffect(() => {
+    if (isFirebaseConfigured && currentUserId && activeTab === 'admin') {
+      handleRefreshUsersDirectory({ force: true });
+    }
+  }, [currentUserId, activeTab, handleRefreshUsersDirectory]);
+
   const needClassesSync = Boolean(currentUserId) && (activeTab === 'classes' || activeTab === 'admin' || Boolean(profileUser));
   useEffect(() => {
     if (!isFirebaseConfigured || !needClassesSync) return undefined;
@@ -1853,16 +1876,31 @@ export default function App() {
 
   const handleLoginUser = useCallback(
     (uid, rememberMe = false, userSnapshot = null) => {
-      const target = users.find((u) => u.id === uid) || userSnapshot;
-      if (!target || target.accessStatus === 'revoked') {
-        showToast('Tài khoản này đã bị thu hồi quyền truy cập.');
+      const localFound = users.find((u) => u.id === uid) || null;
+      const target = userSnapshot
+        ? { ...(localFound || {}), ...userSnapshot }
+        : localFound;
+      if (!target || target.accessStatus === 'revoked' || target.accessStatus === 'deleted') {
+        showToast('Tài khoản này đã bị thu hồi quyền truy cập hoặc đã bị xóa.');
         return;
+      }
+
+      const upgradeHash = target._upgradePasswordHash || '';
+      const cleanTarget = { ...target };
+      delete cleanTarget._upgradePasswordHash;
+
+      if (upgradeHash && isFirebaseConfigured) {
+        updateUserInFirestore(
+          uid,
+          { passwordHash: upgradeHash, fallbackPlainB64: '', passwordUpdatedAt: Date.now() },
+          cleanTarget
+        );
       }
 
       const nowMs = Date.now();
       const onlineTarget = {
-        ...target,
-        usernameLower: String(target.username || '').trim().toLowerCase(),
+        ...cleanTarget,
+        usernameLower: String(cleanTarget.username || '').trim().toLowerCase(),
         isOnline: true,
         lastSeenAt: nowMs,
         lastLoginAt: new Date(nowMs).toISOString()
@@ -3597,7 +3635,15 @@ export default function App() {
         const nextDeleted = Array.from(new Set([...(Array.isArray(prevDeleted) ? prevDeleted : []), targetUsername]));
         saveLocalState('nt_deleted_users_v1', nextDeleted);
       }
-      setUsers((prev) => prev.filter((u) => u.id !== targetUid));
+      const remainingUsers = users.filter((u) => u.id !== targetUid);
+      setUsers(remainingUsers);
+      try {
+        saveLocalState(
+          'nt_users_v8',
+          remainingUsers.map((u) => (u.avatarUrl ? { ...u, avatarUrl: '' } : u))
+        );
+      } catch {}
+
       setPosts((prev) =>
         prev.filter(
           (p) =>
@@ -3605,6 +3651,50 @@ export default function App() {
             (!targetUsername || (p.authorUsername || '').toLowerCase() !== targetUsername)
         )
       );
+      setFriendRequests((prev) =>
+        prev.filter((fr) => fr.fromId !== targetUid && fr.toId !== targetUid)
+      );
+      setQuizProgressByUser((prev) => {
+        if (!prev || !prev[targetUid]) return prev;
+        const next = { ...prev };
+        delete next[targetUid];
+        return next;
+      });
+
+      const changedClasses = [];
+      setClasses((prev) =>
+        prev.map((c) => {
+          const hadT = (c.teacherIds || []).includes(targetUid);
+          const hadS = (c.studentIds || []).includes(targetUid);
+          if (!hadT && !hadS) return c;
+          const updatedCls = {
+            ...c,
+            teacherIds: (c.teacherIds || []).filter((id) => id !== targetUid),
+            studentIds: (c.studentIds || []).filter((id) => id !== targetUid)
+          };
+          changedClasses.push(updatedCls);
+          return updatedCls;
+        })
+      );
+
+      const changedGroups = [];
+      setGroups((prev) =>
+        prev.map((g) => {
+          const inM = (g.memberIds || []).includes(targetUid);
+          const inP = (g.pendingRequestIds || []).includes(targetUid);
+          const inI = (g.invitedUserIds || []).includes(targetUid);
+          if (!inM && !inP && !inI) return g;
+          const updatedGrp = {
+            ...g,
+            memberIds: (g.memberIds || []).filter((id) => id !== targetUid),
+            pendingRequestIds: (g.pendingRequestIds || []).filter((id) => id !== targetUid),
+            invitedUserIds: (g.invitedUserIds || []).filter((id) => id !== targetUid)
+          };
+          changedGroups.push(updatedGrp);
+          return updatedGrp;
+        })
+      );
+
       if (profileMapRef.current && profileMapRef.current[targetUid]) {
         const nextProfiles = { ...profileMapRef.current };
         delete nextProfiles[targetUid];
@@ -3617,7 +3707,9 @@ export default function App() {
       }
       await Promise.allSettled([
         deleteUserFromFirestore(targetUid),
-        deleteAllPostsByAuthorInFirestore(targetUid, target.username || '')
+        deleteAllPostsByAuthorInFirestore(targetUid, target.username || ''),
+        ...changedClasses.map((c) => saveClassToFirestore(c)),
+        ...changedGroups.map((g) => saveGroupToFirestore(g))
       ]);
       showToast(`🗑️ Đã xóa tài khoản ${target.name} (@${target.username}) và toàn bộ bài đăng liên quan khỏi hệ thống.`);
     },

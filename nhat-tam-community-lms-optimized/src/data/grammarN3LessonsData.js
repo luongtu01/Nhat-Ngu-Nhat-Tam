@@ -15,10 +15,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第1周 第1天：ぼくにもやらせて"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -81,10 +81,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第1周 第2天：そこに置いといて"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -147,10 +147,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第1周 第3天：女らしい"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -213,10 +213,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第1周 第4天：できるようになった！"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -279,10 +279,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第1周 第5天：言ったように"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -345,10 +345,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第1周 第6天：話を聞こうとしない"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -411,10 +411,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第2周 第1天：うそばっかり！"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -491,10 +491,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第2周 第2天：事故などによる渋滞"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -571,10 +571,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第2周 第3天：あなたのこと"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -651,10 +651,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第2周 第4天：省エネというのは…"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -717,10 +717,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第2周 第5天：美人というより"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -783,10 +783,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第2周 第6天：食べてごらん"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -863,10 +863,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第3周 第1天：いくら安くても"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -929,10 +929,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第3周 第2天：それにしては"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1009,10 +1009,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第3周 第3天：勉強するつもりでしたが…"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1089,10 +1089,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第3周 第4天：会うたびに"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1169,10 +1169,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第3周 第5天：一人っきり"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1249,10 +1249,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第3周 第6天：教えてほしい"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1315,10 +1315,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第4周 第1天：子どものくせに"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1395,10 +1395,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第4周 第2天：そのかわり"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1475,10 +1475,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第4周 第3天：見れば見るほど"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1555,10 +1555,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第4周 第4天：やってみることだ"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1635,10 +1635,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第4周 第5天：聞いてみるしかない"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1715,10 +1715,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第4周 第6天：つまり…"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1795,10 +1795,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第5周 第1天：子どもばかりか"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1875,10 +1875,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第5周 第2天：炊きたて"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1955,10 +1955,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第5周 第3天：受かっていたらいいなあ"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2035,10 +2035,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第5周 第4天：今晩から明日の朝にかけて"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2115,10 +2115,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第5周 第5天：たとえ高くても"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2195,10 +2195,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第5周 第6天：ところで…"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2275,10 +2275,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第6周 第1天：もし私じゃなかったら"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2341,10 +2341,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第6周 第2天：話せることは話せますが…"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2421,10 +2421,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第6周 第3天：もう少しで乗り遅れるところだった"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2501,10 +2501,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第6周 第4天：できるわけがない"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2581,10 +2581,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第6周 第5天：めったに行かない"
     },
     "summary": {
-      "vi": "4 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（4項目）",
-      "en": "4 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（4项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2661,10 +2661,10 @@ export const GRAMMAR_N3_LESSONS = [
       "zh": "第6周 第6天：その上…"
     },
     "summary": {
-      "vi": "3 mẫu ngữ pháp trọng tâm chuẩn giáo trình Soumatome N3.",
-      "jp": "日本語総まとめN3 文法（3項目）",
-      "en": "3 key JLPT N3 grammar points (Soumatome N3).",
-      "zh": "日语总总结N3语法核心（3项）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {

@@ -5,7 +5,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { GENDER_OPTIONS, SYSTEM_ROLES } from '../lib/constants';
-import { hashPassword } from '../lib/storage';
+import { hashPassword, legacyPlainHash } from '../lib/storage';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9]+$/;
@@ -89,23 +89,43 @@ export function AuthModal({
 
     setLoggingIn(true);
     try {
-      let found = (users || []).find((u) => (u.username || '').toLowerCase() === normalizedId) || null;
+      const localMatches = (users || []).filter(
+        (u) =>
+          u &&
+          u.accessStatus !== 'deleted' &&
+          u.deleted !== true &&
+          (u.username || '').toLowerCase() === normalizedId
+      );
 
-      // Nếu chưa có trong bộ nhớ đệm cục bộ (hỗ trợ hàng chục nghìn tài khoản) -> tra cứu trực tiếp 1 lượt đọc từ Firestore
-      if (!found && typeof onLookupUserByUsername === 'function') {
+      let cloudCandidates = [];
+      let cloudLookupSucceeded = false;
+
+      // Luôn ưu tiên tra cứu trực tiếp bản ghi mới nhất từ Firestore (1 lượt đọc) để tránh lỗi lệch mật khẩu giữa thiết bị 1 & thiết bị 2
+      if (typeof onLookupUserByUsername === 'function') {
         const lookupRes = await onLookupUserByUsername(rawTrimmed);
         if (lookupRes && lookupRes.ok === false) {
-          setError(
-            lookupRes.code === 'resource-exhausted'
-              ? 'Hệ thống đang quá tải lượt truy cập miễn phí trong ngày. Vui lòng thử lại sau ít phút.'
-              : 'Không thể kết nối máy chủ đăng nhập. Vui lòng kiểm tra mạng và thử lại.'
-          );
-          return;
+          if (localMatches.length === 0) {
+            setError(
+              lookupRes.code === 'resource-exhausted'
+                ? 'Hệ thống đang quá tải lượt truy cập miễn phí trong ngày. Vui lòng thử lại sau ít phút.'
+                : 'Không thể kết nối máy chủ đăng nhập. Vui lòng kiểm tra mạng và thử lại.'
+            );
+            return;
+          }
+        } else {
+          cloudLookupSucceeded = true;
+          if (Array.isArray(lookupRes?.candidates) && lookupRes.candidates.length > 0) {
+            cloudCandidates = lookupRes.candidates;
+          } else if (lookupRes?.user) {
+            cloudCandidates = [lookupRes.user];
+          }
         }
-        found = lookupRes?.user || null;
       }
 
-      if (!found) {
+      // Nếu máy chủ trả lời thành công: chỉ tin danh sách trên Firestore (tránh tài khoản đã bị xóa vẫn đăng nhập được từ bộ nhớ đệm cũ)
+      const candidates = cloudLookupSucceeded ? cloudCandidates : localMatches;
+
+      if (candidates.length === 0) {
         setError(
           lang === 'jp'
             ? 'このユーザーIDは見つかりません。IDをご確認ください。'
@@ -118,24 +138,53 @@ export function AuthModal({
         return;
       }
 
-      if (found.accessStatus === 'revoked') {
-        setError(
-          lang === 'jp'
-            ? 'このアカウントはアクセス権が停止されています。管理者にお問い合わせください。'
-            : lang === 'en'
-              ? 'This account has been suspended. Please contact an administrator.'
-              : lang === 'zh'
-                ? '该账号已被停止访问权限，请联系管理员。'
-                : 'Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.'
-        );
-        return;
+      const rawPwd = String(loginPassword || '');
+      const trimmedPwd = rawPwd.trim();
+      const hashedExact = await hashPassword(rawPwd);
+      const hashedTrimmed = trimmedPwd && trimmedPwd !== rawPwd ? await hashPassword(trimmedPwd) : hashedExact;
+      const legacyExact = legacyPlainHash(rawPwd);
+      const legacyTrimmed = trimmedPwd && trimmedPwd !== rawPwd ? legacyPlainHash(trimmedPwd) : legacyExact;
+
+      const shaCandidates = new Set([hashedExact, hashedTrimmed].filter(Boolean));
+      const legacyCandidates = new Set([legacyExact, legacyTrimmed].filter(Boolean));
+
+      let matchedUser = null;
+      let matchedViaLegacy = false;
+      let matchedShaUpgrade = hashedExact;
+
+      for (const cand of candidates) {
+        if (!cand) continue;
+        if (cand.passwordHash && shaCandidates.has(cand.passwordHash)) {
+          matchedUser = cand;
+          break;
+        }
+        if (cand.fallbackPlainB64 && (shaCandidates.has(cand.fallbackPlainB64) || legacyCandidates.has(cand.fallbackPlainB64))) {
+          matchedUser = cand;
+          matchedViaLegacy = true;
+          matchedShaUpgrade = cand.fallbackPlainB64 === legacyTrimmed ? hashedTrimmed : hashedExact;
+          break;
+        }
+        if (cand.passwordHash && legacyCandidates.has(cand.passwordHash)) {
+          matchedUser = cand;
+          matchedViaLegacy = true;
+          matchedShaUpgrade = cand.passwordHash === legacyTrimmed ? hashedTrimmed : hashedExact;
+          break;
+        }
       }
 
-      const hashed = await hashPassword(loginPassword);
-      const matchPrimary = found.passwordHash === hashed;
-      const matchFallback = found.fallbackPlainB64 && found.fallbackPlainB64 === hashed;
-
-      if (!matchPrimary && !matchFallback) {
+      if (!matchedUser) {
+        if (candidates.every((c) => c.accessStatus === 'revoked')) {
+          setError(
+            lang === 'jp'
+              ? 'このアカウントはアクセス権が停止されています。管理者にお問い合わせください。'
+              : lang === 'en'
+                ? 'This account has been suspended. Please contact an administrator.'
+                : lang === 'zh'
+                  ? '该账号已被停止访问权限，请联系管理员。'
+                  : 'Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.'
+          );
+          return;
+        }
         setWrongPasswordAttempts((prev) => prev + 1);
         setError(
           lang === 'jp'
@@ -149,9 +198,26 @@ export function AuthModal({
         return;
       }
 
+      if (matchedUser.accessStatus === 'revoked') {
+        setError(
+          lang === 'jp'
+            ? 'このアカウントはアクセス権が停止されています。管理者にお問い合わせください。'
+            : lang === 'en'
+              ? 'This account has been suspended. Please contact an administrator.'
+              : lang === 'zh'
+                ? '该账号已被停止访问权限，请联系管理员。'
+                : 'Tài khoản của bạn đã bị thu hồi quyền truy cập. Vui lòng liên hệ Quản trị viên.'
+        );
+        return;
+      }
+
+      const finalSnapshot = matchedViaLegacy
+        ? { ...matchedUser, passwordHash: matchedShaUpgrade, _upgradePasswordHash: matchedShaUpgrade }
+        : matchedUser;
+
       setWrongPasswordAttempts(0);
       setShowLoginPassword(false);
-      onLoginUser(found.id, rememberMe, found);
+      onLoginUser(finalSnapshot.id, rememberMe, finalSnapshot);
     } catch (err) {
       console.error('[Auth] handleLogin:', err);
       setError('Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại.');

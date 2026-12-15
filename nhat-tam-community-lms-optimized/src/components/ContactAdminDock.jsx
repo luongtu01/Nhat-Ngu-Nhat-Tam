@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { X, Send, CheckCircle2, Clock, User, Trash2 } from 'lucide-react';
 import { SYSTEM_ROLES, isAnyAdminRole } from '../lib/constants';
-import { saveUserToFirestore } from '../lib/realtimeSyncService';
+import { syncUserPresence } from '../lib/realtimeSyncService';
 import { SponsorAdsModal } from './SponsorAdsModal';
 import {
   computeUserStarBadge,
@@ -166,13 +166,8 @@ export function ContactAdminDock({
       purgeUsernameFromLocalDeletedCaches(cleanUname);
     }
     try {
-      saveUserToFirestore({
-        ...currentUser,
-        usernameLower: cleanUname || currentUser.usernameLower || '',
-        accessStatus: currentUser.accessStatus || 'active',
-        isOnline: true,
-        lastSeenAt: Date.now()
-      });
+      // Chỉ cập nhật trạng thái hiện diện bằng updateDoc — tuyệt đối không gọi setDoc để không hồi sinh tài khoản đã bị xóa
+      syncUserPresence(currentUser.id, true, { username: cleanUname || currentUser.username || '' });
     } catch {
       // Giữ an toàn không làm gián đoạn giao diện
     }

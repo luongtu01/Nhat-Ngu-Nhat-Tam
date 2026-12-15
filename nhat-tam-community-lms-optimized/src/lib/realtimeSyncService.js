@@ -4,6 +4,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  getDoc,
   getDocs,
   query,
   where,
@@ -57,44 +58,86 @@ function sleepMs(ms) {
 
 // --- 1. USERS: 1-READ AUTH, UNLIMITED REGISTRATION & SCALABLE DIRECTORY ---
 
-// Tra cứu trực tiếp 1 tài khoản theo ID đăng nhập (chỉ tốn 1 lượt đọc Firestore — hỗ trợ hàng chục nghìn tài khoản)
+// Tra cứu tài khoản theo ID đăng nhập trên Firestore (ưu tiên bản ghi mới nhất, lọc tài khoản đã xóa, dự phòng passwordHash từ profiles)
 export async function findUserByUsernameInFirestore(rawUsername) {
   const trimmed = String(rawUsername || '').trim();
   const lower = trimmed.toLowerCase();
   if (!isFirebaseConfigured || !db || !lower) {
-    return { ok: true, user: null };
+    return { ok: true, user: null, candidates: [] };
   }
 
   const usersRef = collection(db, getEnvCollection('users'));
   try {
-    // 1. Ưu tiên tìm theo usernameLower (tài khoản mới & tài khoản đã đăng nhập)
-    const snapLower = await getDocs(query(usersRef, where('usernameLower', '==', lower), limit(1)));
-    if (!snapLower.empty) {
-      const d = snapLower.docs[0];
-      return { ok: true, user: { id: d.id, ...d.data() } };
+    const byId = new Map();
+    const collectSnap = (snap) => {
+      if (!snap || snap.empty) return;
+      snap.docs.forEach((d) => {
+        const data = d.data() || {};
+        if (data.accessStatus === 'deleted' || data.deleted === true) return;
+        byId.set(d.id, { id: d.id, ...data });
+      });
+    };
+
+    // 1. Tìm theo usernameLower (lấy tối đa 5 để xử lý trường hợp có bản ghi trùng cũ)
+    const snapLower = await getDocs(query(usersRef, where('usernameLower', '==', lower), limit(5)));
+    collectSnap(snapLower);
+
+    // 2. Dự phòng tìm theo trường username gốc nếu chưa có hoặc cần gom bản ghi cũ
+    if (byId.size === 0) {
+      const snapExact = await getDocs(query(usersRef, where('username', '==', trimmed), limit(5)));
+      collectSnap(snapExact);
+    }
+    if (byId.size === 0 && lower !== trimmed) {
+      const snapExactLower = await getDocs(query(usersRef, where('username', '==', lower), limit(5)));
+      collectSnap(snapExactLower);
     }
 
-    // 2. Dự phòng tìm theo trường username gốc cho tài khoản tạo từ phiên bản cũ
-    const snapExact = await getDocs(query(usersRef, where('username', '==', trimmed), limit(1)));
-    if (!snapExact.empty) {
-      const d = snapExact.docs[0];
-      return { ok: true, user: { id: d.id, ...d.data() } };
-    }
+    const candidates = Array.from(byId.values()).sort((a, b) => {
+      const scoreA = Math.max(
+        Number(a.passwordUpdatedAt) || 0,
+        Number(a.profileUpdatedAt) || 0,
+        Number(a.lastSeenAt) || 0,
+        getTimeMs(a.updatedAt || a.createdAt)
+      );
+      const scoreB = Math.max(
+        Number(b.passwordUpdatedAt) || 0,
+        Number(b.profileUpdatedAt) || 0,
+        Number(b.lastSeenAt) || 0,
+        getTimeMs(b.updatedAt || b.createdAt)
+      );
+      return scoreB - scoreA;
+    });
 
-    if (lower !== trimmed) {
-      const snapExactLower = await getDocs(query(usersRef, where('username', '==', lower), limit(1)));
-      if (!snapExactLower.empty) {
-        const d = snapExactLower.docs[0];
-        return { ok: true, user: { id: d.id, ...d.data() } };
+    // Bổ sung passwordHash từ collection `profiles/{id}` nếu bản ghi ở `users/{id}` cũ hơn hoặc thiếu passwordHash
+    for (let i = 0; i < candidates.length; i += 1) {
+      const cand = candidates[i];
+      try {
+        const profSnap = await getDoc(doc(db, getEnvCollection('profiles'), cand.id));
+        if (profSnap.exists()) {
+          const pData = profSnap.data() || {};
+          const uPwdTs = Number(cand.passwordUpdatedAt) || 0;
+          const pPwdTs = Number(pData.passwordUpdatedAt) || 0;
+          if (pData.passwordHash && (!cand.passwordHash || pPwdTs > uPwdTs)) {
+            candidates[i] = {
+              ...cand,
+              passwordHash: pData.passwordHash,
+              fallbackPlainB64: pData.fallbackPlainB64 || cand.fallbackPlainB64 || '',
+              passwordUpdatedAt: pPwdTs || uPwdTs
+            };
+          }
+        }
+      } catch {
+        // Bỏ qua nếu không đọc được profiles
       }
     }
 
-    return { ok: true, user: null };
+    return { ok: true, user: candidates[0] || null, candidates };
   } catch (err) {
     console.error('[Sync] findUserByUsernameInFirestore:', err);
     return {
       ok: false,
       user: null,
+      candidates: [],
       code: err?.code || 'unknown',
       error: err?.message || 'Không thể kết nối máy chủ xác thực.'
     };
@@ -279,7 +322,7 @@ export async function syncUserPresence(userId, isOnline, meta = {}) {
       updatedAt: serverTimestamp()
     };
 
-    await setDoc(doc(db, getEnvCollection('users'), userId), payload, { merge: true });
+    await updateDoc(doc(db, getEnvCollection('users'), userId), payload);
 
     if (needAttendanceStamp) {
       try {
@@ -293,27 +336,50 @@ export async function syncUserPresence(userId, isOnline, meta = {}) {
 
 export async function deleteUserFromFirestore(userId) {
   if (!isFirebaseConfigured || !db || !userId) return false;
+  let deletedMainDoc = false;
   try {
-    await Promise.allSettled([
-      deleteDoc(doc(db, getEnvCollection('users'), userId)),
-      deleteDoc(doc(db, getEnvCollection('profiles'), userId)),
-      deleteDoc(doc(db, getEnvCollection('avatars'), userId))
-    ]);
-    return true;
+    await deleteDoc(doc(db, getEnvCollection('users'), userId));
+    deletedMainDoc = true;
   } catch (err) {
-    console.error('[Sync] deleteUserFromFirestore:', err);
-    return false;
+    console.warn('[Sync] deleteUserFromFirestore deleteDoc fallback:', err?.code || err?.message);
+    try {
+      await updateDoc(doc(db, getEnvCollection('users'), userId), {
+        accessStatus: 'deleted',
+        deleted: true,
+        isOnline: false,
+        deletedAt: Date.now(),
+        updatedAt: serverTimestamp()
+      });
+      deletedMainDoc = true;
+    } catch (softErr) {
+      console.error('[Sync] deleteUserFromFirestore soft fallback failed:', softErr);
+    }
   }
+
+  await Promise.allSettled([
+    deleteDoc(doc(db, getEnvCollection('profiles'), userId)),
+    deleteDoc(doc(db, getEnvCollection('avatars'), userId)),
+    deleteDoc(doc(db, getEnvCollection('quizProgress'), userId))
+  ]);
+  return deletedMainDoc;
 }
 
 // Lắng nghe thời gian thực DUY NHẤT 1 tài liệu của chính user đang đăng nhập (chỉ 1 lượt đọc)
-export function subscribeSingleUserFromFirestore(userId, callback) {
+// Nếu tài khoản bị xóa khỏi Firestore -> gọi onMissingCallback để tự động đăng xuất ngay lập tức
+export function subscribeSingleUserFromFirestore(userId, callback, onMissingCallback = null) {
   if (!isFirebaseConfigured || !db || !userId) return () => {};
   return onSnapshot(
     doc(db, getEnvCollection('users'), userId),
     (snap) => {
       if (snap.exists()) {
-        callback({ id: snap.id, ...snap.data() });
+        const data = snap.data() || {};
+        if (data.accessStatus === 'deleted' || data.deleted === true) {
+          if (typeof onMissingCallback === 'function') onMissingCallback();
+          return;
+        }
+        callback({ id: snap.id, ...data });
+      } else if (typeof onMissingCallback === 'function') {
+        onMissingCallback();
       }
     },
     (err) => console.warn('[Sync] subscribeSingleUser:', err?.code || err?.message)
@@ -331,7 +397,9 @@ export function subscribeOnlineUsersFromFirestore(callback, maxOnline = ONLINE_U
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.warn('[Sync] subscribeOnlineUsers:', err?.code || err?.message)
@@ -349,7 +417,9 @@ export async function fetchUsersDirectoryPage(lastDocSnap = null, pageSize = USE
       ? query(collRef, orderBy('createdAt', 'desc'), startAfter(lastDocSnap), limit(pageSize))
       : query(collRef, orderBy('createdAt', 'desc'), limit(pageSize));
     const snap = await getDocs(q);
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const list = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
     const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
     return {
       users: list,
@@ -361,7 +431,9 @@ export async function fetchUsersDirectoryPage(lastDocSnap = null, pageSize = USE
     console.warn('[Sync] fetchUsersDirectoryPage fallback:', err?.code || err?.message);
     try {
       const snap = await getDocs(query(collRef, limit(pageSize)));
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       const nextCursor = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
       return {
         users: list,
@@ -381,7 +453,9 @@ export function subscribeUsersFromFirestore(callback) {
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeUsers:', err)
@@ -450,7 +524,9 @@ export function subscribeFriendRequestsFromFirestore(callback) {
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeFriendRequests:', err)
@@ -640,7 +716,9 @@ export function subscribeGroupsFromFirestore(callback) {
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeGroups:', err)
@@ -730,7 +808,9 @@ export function subscribeNotificationsFromFirestore(callback) {
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeNotifications:', err)
@@ -854,7 +934,9 @@ export function subscribeSupportRequestsFromFirestore(callback) {
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeSupportRequests:', err)
@@ -1061,7 +1143,9 @@ export function subscribeReportsFromFirestore(callback) {
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
       callback(list);
     },
     (err) => console.error('[Sync] subscribeReports:', err)

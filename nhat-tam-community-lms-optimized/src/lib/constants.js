@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.52';
+export const APP_VERSION = 'Ver.sw01.53';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Khắc phục lỗi hiển thị Cộng đồng & đồng bộ phân quyền toàn hệ thống trên Ver.sw01.52!',
+  headline: 'Vá triệt để lỗi đăng nhập thiết bị thứ 2, xóa tài khoản sạch 100% & tinh gọn bài học N3!',
   highlights: [
     {
-      icon: '🛠️',
-      title: 'Sửa triệt để lỗi getEffectiveSystemRole trên trang Cộng đồng',
-      desc: 'Bổ sung đầy đủ khai báo import và kiểm tra an toàn cho bình luận, bài đăng và vai trò quản trị trên toàn hệ thống.'
-    },
-    {
-      icon: '📘',
-      title: 'Trọn bộ 36 bài Từ vựng N3 (939 từ) & 36 bài Ngữ pháp N3 (132 mẫu)',
-      desc: 'Chuẩn giáo trình Soumatome N3 kèm Hiragana, Hán Việt, ví dụ Nhật–Việt và chỉnh sửa bài học đồng bộ 2 bước xác nhận.'
+      icon: '🔐',
+      title: 'Khắc phục triệt để lỗi báo sai mật khẩu khi đăng nhập thiết bị thứ 2',
+      desc: 'Luôn xác thực trực tiếp bản ghi mới nhất trên Firestore và chuẩn hóa SHA-256 đồng nhất trên mọi trình duyệt Web, iOS & Android.'
     },
     {
       icon: '🗑️',
-      title: 'Tự xóa bình luận có xác nhận & phân quyền từ Phó Admin trở lên',
-      desc: 'Bảo vệ an toàn thao tác xóa bài đăng và bình luận trên Cộng đồng cũng như Lịch sử bài đăng.'
+      title: 'Xóa tài khoản sạch 100% — không còn tái xuất hiện trên hệ thống',
+      desc: 'Chặn cơ chế tự hồi sinh từ thiết bị khác, tự động đăng xuất tài khoản đã bị xóa và dọn sạch bộ nhớ đệm trên toàn hệ thống.'
     },
     {
-      icon: '⭐',
-      title: 'Vận hành ổn định, tự động làm mới bộ nhớ đệm khi cập nhật',
-      desc: 'Đồng bộ mượt mà trên Web, iOS & Android.'
+      icon: '📘',
+      title: 'Tinh gọn nhãn & gỡ bỏ dòng mô tả dư thừa trong “Học cùng Nhất Tâm”',
+      desc: 'Hiển thị gọn đẹp “Trọn bộ 36 bài học” và loại bỏ toàn bộ dòng mô tả nguồn giáo trình dưới tiêu đề các bài học.'
+    },
+    {
+      icon: '🧪',
+      title: 'Sẵn sàng đồng bộ cho Bản Test (nhat-ngu-nhat-tam.vercel.app)',
+      desc: 'Tự làm sạch bộ nhớ đệm người dùng ngay khi chạy đồng bộ dữ liệu sang môi trường Test.'
     }
   ]
 };

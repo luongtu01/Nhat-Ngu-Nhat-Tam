@@ -33,6 +33,7 @@ function clearStaleLocalFilterCaches() {
   if (typeof localStorage === 'undefined') return;
   try {
     localStorage.removeItem('nt_deleted_users_v1');
+    localStorage.removeItem('nt_users_v8');
     localStorage.removeItem('nt_recalled_chat_ids_v1');
   } catch {
     // Bỏ qua nếu trình duyệt chặn storage

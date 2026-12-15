@@ -15,10 +15,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第1周 第1天：キッチンで／リビングで"
     },
     "summary": {
-      "vi": "44 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（44語）",
-      "en": "44 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（44词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -685,10 +685,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第1周 第2天：料理をしましょう①"
     },
     "summary": {
-      "vi": "30 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（30語）",
-      "en": "30 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（30词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1151,10 +1151,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第1周 第3天：料理をしましょう②"
     },
     "summary": {
-      "vi": "34 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（34語）",
-      "en": "34 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（34词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -1680,10 +1680,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第1周 第4天：掃除をしましょう"
     },
     "summary": {
-      "vi": "30 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（30語）",
-      "en": "30 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（30词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2143,10 +2143,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第1周 第5天：洗濯をしましょう"
     },
     "summary": {
-      "vi": "24 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（24語）",
-      "en": "24 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（24词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -2521,10 +2521,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第1周 第6天：子どもやペットの世話をしましょう"
     },
     "summary": {
-      "vi": "31 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（31語）",
-      "en": "31 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（31词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3003,10 +3003,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第2周 第1天：計画を立てましょう"
     },
     "summary": {
-      "vi": "35 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（35語）",
-      "en": "35 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（35词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3549,10 +3549,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第2周 第2天：電車に乗りましょう①"
     },
     "summary": {
-      "vi": "25 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（25語）",
-      "en": "25 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（25词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -3948,10 +3948,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第2周 第3天：電車に乗りましょう②"
     },
     "summary": {
-      "vi": "26 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（26語）",
-      "en": "26 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（26词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -4361,10 +4361,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第2周 第4天：車に乗りましょう①"
     },
     "summary": {
-      "vi": "29 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（29語）",
-      "en": "29 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（29词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -4804,10 +4804,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第2周 第5天：車に乗りましょう②"
     },
     "summary": {
-      "vi": "28 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（28語）",
-      "en": "28 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（28词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -5248,10 +5248,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第2周 第6天：用事を済ませましょう"
     },
     "summary": {
-      "vi": "28 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（28語）",
-      "en": "28 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（28词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -5690,10 +5690,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第3周 第1天：デートにさそいましょう"
     },
     "summary": {
-      "vi": "31 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（31語）",
-      "en": "31 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（31词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -6179,10 +6179,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第3周 第2天：したくをしましょう"
     },
     "summary": {
-      "vi": "28 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（28語）",
-      "en": "28 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（28词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -6617,10 +6617,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第3周 第3天：買い物をしましょう"
     },
     "summary": {
-      "vi": "28 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（28語）",
-      "en": "28 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（28词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7060,10 +7060,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第3周 第4天：食事に行きましょう"
     },
     "summary": {
-      "vi": "24 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（24語）",
-      "en": "24 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（24词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7441,10 +7441,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第3周 第5天：お酒を飲みましょう"
     },
     "summary": {
-      "vi": "25 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（25語）",
-      "en": "25 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（25词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -7837,10 +7837,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第3周 第6天：お金を払いましょう"
     },
     "summary": {
-      "vi": "22 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（22語）",
-      "en": "22 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（22词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -8189,10 +8189,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第4周 第1天：学校へ行きましょう①"
     },
     "summary": {
-      "vi": "27 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（27語）",
-      "en": "27 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（27词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -8618,10 +8618,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第4周 第2天：学校へ行きましょう②"
     },
     "summary": {
-      "vi": "25 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（25語）",
-      "en": "25 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（25词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9017,10 +9017,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第4周 第3天：学校へ行きましょう③"
     },
     "summary": {
-      "vi": "23 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（23語）",
-      "en": "23 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（23词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9384,10 +9384,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第4周 第4天：仕事をしましょう"
     },
     "summary": {
-      "vi": "25 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（25語）",
-      "en": "25 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（25词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -9779,10 +9779,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第4周 第5天：パソコンを使いましょう"
     },
     "summary": {
-      "vi": "21 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（21語）",
-      "en": "21 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（21词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -10112,10 +10112,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第4周 第6天：メールを書きましょう"
     },
     "summary": {
-      "vi": "20 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（20語）",
-      "en": "20 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（20词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -10435,10 +10435,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第5周 第1天：どういう関係ですか？"
     },
     "summary": {
-      "vi": "26 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（26語）",
-      "en": "26 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（26词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -10849,10 +10849,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第5周 第2天：あいさつをしましょう"
     },
     "summary": {
-      "vi": "22 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（22語）",
-      "en": "22 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（22词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -11201,10 +11201,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第5周 第3天：どんな人が好き？"
     },
     "summary": {
-      "vi": "24 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（24語）",
-      "en": "24 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（24词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -11580,10 +11580,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第5周 第4天：体の調子はどうですか？"
     },
     "summary": {
-      "vi": "26 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（26語）",
-      "en": "26 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（26词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -11989,10 +11989,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第5周 第5天：どんなようすですか？①"
     },
     "summary": {
-      "vi": "22 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（22語）",
-      "en": "22 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（22词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -12340,10 +12340,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第5周 第6天：どんなようすですか？②"
     },
     "summary": {
-      "vi": "23 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（23語）",
-      "en": "23 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（23词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -12708,10 +12708,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第6周 第1天：かなりがんばっています"
     },
     "summary": {
-      "vi": "24 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（24語）",
-      "en": "24 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（24词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -13084,10 +13084,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第6周 第2天：ちゃんとがんばっています"
     },
     "summary": {
-      "vi": "22 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（22語）",
-      "en": "22 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（22词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -13416,10 +13416,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第6周 第3天：ますますがんばります"
     },
     "summary": {
-      "vi": "22 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（22語）",
-      "en": "22 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（22词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -13754,10 +13754,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第6周 第4天：組み合わせのことば"
     },
     "summary": {
-      "vi": "24 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（24語）",
-      "en": "24 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（24词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -14138,10 +14138,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第6周 第5天：意味がたくさんある動詞①"
     },
     "summary": {
-      "vi": "20 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（20語）",
-      "en": "20 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（20词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
@@ -14459,10 +14459,10 @@ export const VOCAB_N3_LESSONS = [
       "zh": "第6周 第6天：意味がたくさんある動詞②"
     },
     "summary": {
-      "vi": "21 từ vựng trọng tâm chuẩn giáo trình Soumatome N3 Goi.",
-      "jp": "日本語総まとめN3 語彙（21語）",
-      "en": "21 JLPT N3 vocabulary items (Soumatome N3 Goi).",
-      "zh": "日语总总结N3词汇（21词）。"
+      "vi": "",
+      "jp": "",
+      "en": "",
+      "zh": ""
     },
     "words": [
       {
