@@ -11,7 +11,6 @@ import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
 import { getLearnFolderById, getLearnFolderParamFromUrl, getLearnLessonById, getLearnLessonParamFromUrl } from '../data/learnWithNhatTamData';
 import { parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
 import { loadLocalState } from '../lib/storage';
-import { TranslatableText } from '../components/TranslatableText';
 import {
   ReorderConfirmModals,
   ReorderItemButtons,
@@ -247,7 +246,7 @@ export function LessonsTab({
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{t.lessons.vocabTab} ({vocabList.length})</span>
+            <span>{t.lessons.vocabTab}</span>
           </button>
         </div>
       )}
@@ -661,12 +660,6 @@ export function LessonsTab({
                     {v.example && (
                       <div className="pt-1 border-t border-slate-100 space-y-1">
                         <p className="text-xs text-slate-600 italic">{v.example}</p>
-                        <TranslatableText
-                          t={t}
-                          text={v.example}
-                          context="japanese_study_note"
-                          compact
-                        />
                       </div>
                     )}
                   </div>

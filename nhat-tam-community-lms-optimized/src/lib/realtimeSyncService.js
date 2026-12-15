@@ -1004,6 +1004,8 @@ export function subscribeClassesFromFirestore(
           foundAttendanceForms = Array.isArray(data.forms) ? data.forms : [];
         } else if (d.id === CLASS_BULLETINS_DOC_ID || data.recordType === 'class_bulletins_config') {
           foundClassBulletins = Array.isArray(data.items) ? data.items : [];
+        } else if (d.id === 'nt_config_learn_lessons_overrides_v1' || data.recordType === 'learn_lessons_overrides_config') {
+          // Bản ghi cấu hình bài học Học cùng Nhất Tâm (bỏ qua khỏi danh sách lớp)
         } else {
           classList.push({ id: d.id, ...data });
         }

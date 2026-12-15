@@ -220,7 +220,7 @@ export const TRANSLATIONS = {
     lessons: {
       lessonsTab: 'Giáo án',
       vaultTab: 'Kho tài liệu',
-      vocabTab: 'Từ vựng theo chủ đề',
+      vocabTab: 'Học cùng Nhất Tâm',
       openLesson: 'Mở bài giảng',
       backToLessons: '← Quay lại danh sách bài giảng',
       objectives: 'Mục tiêu bài giảng',
@@ -561,6 +561,18 @@ export const TRANSLATIONS = {
       adminOnlyError: 'Hệ thống đang bảo trì (23:30 – 04:00 giờ Nhật Bản). Vui lòng quay lại sau 04:00!',
       adminWrongPassError: 'Mật khẩu không chính xác. Vui lòng thử lại.'
     },
+    postDeleteConfirm: {
+      title: 'Xác nhận xóa bài đăng',
+      subtitle: 'Tránh thao tác nhầm trên trang Cộng đồng',
+      desc: 'Bạn có chắc chắn muốn xóa bài đăng này khỏi Cộng đồng không? Thao tác này không thể khôi phục.',
+      confirmBtn: 'Xác nhận xóa'
+    },
+    commentDeleteConfirm: {
+      btnTitle: 'Xóa bình luận',
+      title: 'Xác nhận xóa bình luận',
+      desc: 'Bạn có chắc chắn muốn xóa bình luận này không? Thao tác này không thể khôi phục.',
+      confirmBtn: 'Xác nhận xóa'
+    },
     logoutModal: {
       title: 'Xác nhận đăng xuất',
       message: 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản',
@@ -822,7 +834,7 @@ export const TRANSLATIONS = {
     lessons: {
       lessonsTab: '指導案',
       vaultTab: '資料保管庫',
-      vocabTab: 'テーマ別単語帳',
+      vocabTab: '一心と学ぼう',
       openLesson: '指導案を開く',
       backToLessons: '← 指導案一覧に戻る',
       objectives: '授業の目標',
@@ -1163,6 +1175,18 @@ export const TRANSLATIONS = {
       adminOnlyError: '現在メンテナンス中（23:30〜04:00 日本時間）です。04:00以降に再度お試しください。',
       adminWrongPassError: 'パスワードが正しくありません。もう一度ご確認ください。'
     },
+    postDeleteConfirm: {
+      title: '投稿削除の確認',
+      subtitle: '誤操作防止のための確認',
+      desc: 'この投稿をコミュニティから削除してもよろしいですか？削除後は元に戻せません。',
+      confirmBtn: '削除を確定'
+    },
+    commentDeleteConfirm: {
+      btnTitle: 'コメントを削除',
+      title: 'コメント削除の確認',
+      desc: 'このコメントを削除してもよろしいですか？削除後は元に戻せません。',
+      confirmBtn: '削除を確定'
+    },
     logoutModal: {
       title: 'ログアウトの確認',
       message: '次のアカウントからログアウトしてもよろしいですか？',
@@ -1424,7 +1448,7 @@ export const TRANSLATIONS = {
     lessons: {
       lessonsTab: 'Lesson Plans',
       vaultTab: 'Document Vault',
-      vocabTab: 'Vocabulary by Topic',
+      vocabTab: 'Learn with Nhat Tam',
       openLesson: 'Open Lesson',
       backToLessons: '← Back to Lessons',
       objectives: 'Learning Objectives',
@@ -1765,6 +1789,18 @@ export const TRANSLATIONS = {
       adminOnlyError: 'System is under maintenance (23:30 – 04:00 JST). Please return after 04:00 JST!',
       adminWrongPassError: 'Incorrect password. Please try again.'
     },
+    postDeleteConfirm: {
+      title: 'Confirm Delete Post',
+      subtitle: 'Prevent accidental deletion in Community',
+      desc: 'Are you sure you want to delete this post from the Community? This action cannot be undone.',
+      confirmBtn: 'Confirm Delete'
+    },
+    commentDeleteConfirm: {
+      btnTitle: 'Delete comment',
+      title: 'Confirm Delete Comment',
+      desc: 'Are you sure you want to delete this comment? This action cannot be undone.',
+      confirmBtn: 'Confirm Delete'
+    },
     logoutModal: {
       title: 'Confirm Sign Out',
       message: 'Are you sure you want to sign out of',
@@ -2026,7 +2062,7 @@ export const TRANSLATIONS = {
     lessons: {
       lessonsTab: '教案库',
       vaultTab: '资料库',
-      vocabTab: '分类生词本',
+      vocabTab: '与一心同行学习',
       openLesson: '查看教案',
       backToLessons: '← 返回教案列表',
       objectives: '教学目标',
@@ -2366,6 +2402,18 @@ export const TRANSLATIONS = {
       adminLoginBtn: '登录',
       adminOnlyError: '系统维护中（23:30 – 04:00 日本时间），请于 04:00 后再试！',
       adminWrongPassError: '密码不正确，请重新输入。'
+    },
+    postDeleteConfirm: {
+      title: '确认删除帖子',
+      subtitle: '防止社区误操作删除',
+      desc: '确定要将这条帖子从社区中删除吗？删除后将无法恢复。',
+      confirmBtn: '确认删除'
+    },
+    commentDeleteConfirm: {
+      btnTitle: '删除评论',
+      title: '确认删除评论',
+      desc: '确定要删除这条评论吗？删除后将无法恢复。',
+      confirmBtn: '确认删除'
     },
     logoutModal: {
       title: '确认退出登录',

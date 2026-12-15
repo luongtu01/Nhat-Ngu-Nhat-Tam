@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { MaintenanceGate } from './components/MaintenanceGate.jsx';
 import { GuestLearnEntryGate } from './components/GuestLearnEntryGate.jsx';
 import { AppUrlRouterBridge } from './components/AppUrlRouterBridge.jsx';
+import { PostDeleteConfirmGuard } from './components/PostDeleteConfirmGuard.jsx';
 import './index.css';
 
 window.addEventListener('vite:preloadError', (event) => {
@@ -26,6 +27,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <MaintenanceGate>
         <AppUrlRouterBridge />
+        <PostDeleteConfirmGuard />
         <GuestLearnEntryGate>
           <App />
         </GuestLearnEntryGate>

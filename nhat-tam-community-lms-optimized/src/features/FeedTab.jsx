@@ -59,12 +59,11 @@ const PostCard = memo(function PostCard({
   isFriendWithAuthor,
   openPickerPostId,
   setOpenPickerPostId,
-  confirmDeleteId,
-  setConfirmDeleteId,
   commentInput,
   onChangeCommentInput,
   onSubmitComment,
-  onDeletePost,
+  onRequestDeletePost,
+  onRequestDeleteComment,
   onTogglePinPost,
   onToggleReaction,
   onOpenChatWithUser,
@@ -218,49 +217,20 @@ const PostCard = memo(function PostCard({
             </button>
           )}
 
-          {allowDelete && (
-            confirmDeleteId === post.id ? (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-300 rounded-xl px-2.5 py-1 shadow-2xs shrink-0"
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const idToDelete = post.id;
-                    setConfirmDeleteId(null);
-                    onDeletePost(idToDelete);
-                  }}
-                  className="px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition"
-                >
-                  {t.common.delete}
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setConfirmDeleteId(null);
-                  }}
-                  className="px-1.5 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:bg-rose-100/70 transition"
-                >
-                  {t.common.cancel}
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setConfirmDeleteId(post.id);
-                }}
-                title={t.common.delete}
-                aria-label={t.common.delete}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            )
+          {allowDelete && onRequestDeletePost && (
+            <button
+              type="button"
+              data-native-delete-confirm="true"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRequestDeletePost(post);
+              }}
+              title={t.common.delete}
+              aria-label={t.common.delete}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
           )}
         </div>
       </div>
@@ -375,18 +345,52 @@ const PostCard = memo(function PostCard({
 
       {/* Bình luận */}
       <div className="space-y-2 pt-1">
-        {comments.map((c) => (
-          <div id={`comment-${c.id}`} key={c.id} className="bg-slate-50 rounded-xl px-3 py-2 text-xs">
-            <button
-              type="button"
-              onClick={() => onOpenAuthorProfile(c.authorId, c.authorUsername)}
-              className="font-bold text-slate-800 hover:underline mr-1.5"
+        {comments.map((c) => {
+          const isOwnComment =
+            (Boolean(c.authorId) && c.authorId === currentUser.id) ||
+            (Boolean(c.authorUsername) &&
+              Boolean(currentUser.username) &&
+              c.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
+          const canDeleteThisComment =
+            Boolean(onRequestDeleteComment) &&
+            (isOwnComment || isAnyAdminRole(getEffectiveSystemRole(currentUser)));
+
+          return (
+            <div
+              id={`comment-${c.id}`}
+              key={c.id}
+              className="bg-slate-50 rounded-xl px-3 py-2 text-xs flex items-start justify-between gap-2 group"
             >
-              {c.author}:
-            </button>
-            <span data-no-auto-translate="true" className="text-slate-700 break-words">{c.text}</span>
-          </div>
-        ))}
+              <div className="min-w-0 flex-1 leading-relaxed">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuthorProfile(c.authorId, c.authorUsername)}
+                  className="font-bold text-slate-800 hover:underline mr-1.5"
+                >
+                  {c.author}:
+                </button>
+                <span data-no-auto-translate="true" className="text-slate-700 break-words">
+                  {c.text}
+                </span>
+              </div>
+              {canDeleteThisComment && (
+                <button
+                  type="button"
+                  data-native-delete-confirm="true"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRequestDeleteComment({ postId: post.id, comment: c });
+                  }}
+                  title={t.commentDeleteConfirm?.btnTitle || 'Xóa bình luận'}
+                  aria-label={t.commentDeleteConfirm?.btnTitle || 'Xóa bình luận'}
+                  className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          );
+        })}
         <div className="flex items-center gap-2 pt-1">
           <input
             type="text"
@@ -444,6 +448,7 @@ export const FeedTab = memo(function FeedTab({
   onTogglePinPost,
   onToggleReaction,
   onAddComment,
+  onDeleteComment,
   onRecordViolation,
   onOpenChatWithUser,
   onSendFriendRequest,
@@ -463,7 +468,8 @@ export const FeedTab = memo(function FeedTab({
   const [submittingPost, setSubmittingPost] = useState(false);
   const [commentInputs, setCommentInputs] = useState({});
   const [openPickerPostId, setOpenPickerPostId] = useState(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [pendingDeletePost, setPendingDeletePost] = useState(null);
+  const [pendingDeleteComment, setPendingDeleteComment] = useState(null);
   const [pendingPinPost, setPendingPinPost] = useState(null);
   const [lightboxImage, setLightboxImage] = useState(null);
 
@@ -874,12 +880,11 @@ export const FeedTab = memo(function FeedTab({
               isFriendWithAuthor={authorObj ? acceptedFriendIds.has(authorObj.id) : false}
               openPickerPostId={openPickerPostId}
               setOpenPickerPostId={setOpenPickerPostId}
-              confirmDeleteId={confirmDeleteId}
-              setConfirmDeleteId={setConfirmDeleteId}
               commentInput={commentInputs[post.id] || ''}
               onChangeCommentInput={handleChangeCommentInput}
               onSubmitComment={handleComment}
-              onDeletePost={onDeletePost}
+              onRequestDeletePost={onDeletePost ? setPendingDeletePost : null}
+              onRequestDeleteComment={onDeleteComment ? setPendingDeleteComment : null}
               onTogglePinPost={onTogglePinPost ? setPendingPinPost : null}
               onToggleReaction={onToggleReaction}
               onOpenChatWithUser={onOpenChatWithUser}
@@ -915,6 +920,140 @@ export const FeedTab = memo(function FeedTab({
               Đã hiển thị tất cả {sortedPosts.length} bài viết trên Cộng đồng
             </p>
           )}
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận Xóa bài đăng trên Cộng đồng */}
+      {pendingDeletePost && onDeletePost && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.postDeleteConfirm?.title || 'Xác nhận xóa bài đăng'}
+          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-rose-900 text-sm sm:text-base">
+                    {t.postDeleteConfirm?.title || 'Xác nhận xóa bài đăng'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingDeletePost.author || 'Thành viên'} • #{pendingDeletePost.tag || 'Hỏi & đáp'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeletePost(null)}
+                aria-label={t.common.close}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2 text-xs sm:text-sm">
+              <p className="text-rose-950 font-medium leading-relaxed">
+                {t.postDeleteConfirm?.desc || 'Bạn có chắc chắn muốn xóa bài đăng này khỏi Cộng đồng không? Thao tác này không thể khôi phục.'}
+              </p>
+              <p data-no-auto-translate="true" className="text-xs text-slate-700 line-clamp-3 whitespace-pre-line break-words bg-white rounded-lg p-2.5 border border-rose-100">
+                {pendingDeletePost.content || '[Bài đăng hình ảnh]'}
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeletePost(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const idToDelete = pendingDeletePost.id;
+                  setPendingDeletePost(null);
+                  onDeletePost(idToDelete);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>{t.postDeleteConfirm?.confirmBtn || 'Xác nhận xóa'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận Xóa bình luận trên Cộng đồng */}
+      {pendingDeleteComment && onDeleteComment && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.commentDeleteConfirm?.title || 'Xác nhận xóa bình luận'}
+          className="fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-rose-900 text-sm sm:text-base">
+                    {t.commentDeleteConfirm?.title || 'Xác nhận xóa bình luận'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    {pendingDeleteComment.comment?.author || 'Thành viên'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteComment(null)}
+                aria-label={t.common.close}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2 text-xs sm:text-sm">
+              <p className="text-rose-950 font-medium leading-relaxed">
+                {t.commentDeleteConfirm?.desc || 'Bạn có chắc chắn muốn xóa bình luận này không? Thao tác này không thể khôi phục.'}
+              </p>
+              <p data-no-auto-translate="true" className="text-xs text-slate-700 line-clamp-3 whitespace-pre-line break-words bg-white rounded-lg p-2.5 border border-rose-100">
+                “{pendingDeleteComment.comment?.text || ''}”
+              </p>
+            </div>
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeleteComment(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const { postId, comment } = pendingDeleteComment;
+                  setPendingDeleteComment(null);
+                  onDeleteComment(postId, comment.id);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>{t.commentDeleteConfirm?.confirmBtn || 'Xác nhận xóa'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

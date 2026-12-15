@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft, Share2, Copy, Check, X, Sparkles, BookOpen,
   RotateCw, BookmarkPlus, CheckCircle2, ChevronLeft, ChevronRight,
-  Lock, Search, Shuffle, Clock, Lightbulb
+  Lock, Search, Shuffle, Clock, Lightbulb, Edit3, Plus, Trash2, Loader2
 } from 'lucide-react';
 import {
   LEARN_LEVELS,
@@ -18,6 +18,12 @@ import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
 import { getEffectiveSystemRole, isSuperOrDeputy } from '../lib/constants';
 import { buildLearnFolderPath, buildLearnLessonPath, buildLearnLevelPath, parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
 import { copyTextSafely } from '../lib/deviceNotifications';
+import {
+  getCachedLearnLessonOverrides,
+  mergeLearnLessonWithOverride,
+  saveLearnLessonOverride,
+  subscribeLearnLessonOverrides
+} from '../lib/learnLessonOverridesService';
 import {
   ReorderConfirmModals,
   ReorderItemButtons,
@@ -87,6 +93,21 @@ export function LearnWithNhatTamSection({
   // Hộp thoại xác nhận khi user nhấn nút quay lại giao diện trước
   const [pendingBackAction, setPendingBackAction] = useState(null);
 
+  // Đồng bộ nội dung bài học đã chỉnh sửa từ Firestore + trạng thái chỉnh sửa bài học (có 2 lớp xác nhận)
+  const canEditLessons = isCopyExempt;
+  const [lessonOverrides, setLessonOverrides] = useState(() => getCachedLearnLessonOverrides());
+  const [pendingOpenEditLesson, setPendingOpenEditLesson] = useState(null);
+  const [editingLesson, setEditingLesson] = useState(null);
+  const [editLessonDraft, setEditLessonDraft] = useState({
+    title: '',
+    summary: '',
+    words: []
+  });
+  const [pendingSaveEditLesson, setPendingSaveEditLesson] = useState(null);
+  const [savingLessonEdit, setSavingLessonEdit] = useState(false);
+
+  useEffect(() => subscribeLearnLessonOverrides(setLessonOverrides), []);
+
   useEffect(() => {
     if (lockedLessonId) {
       const lObj = getLearnLessonById(lockedLessonId);
@@ -105,10 +126,11 @@ export function LearnWithNhatTamSection({
     [selectedFolderId]
   );
 
-  const activeLesson = useMemo(
-    () => getLearnLessonById(selectedLessonId),
-    [selectedLessonId]
-  );
+  const activeLesson = useMemo(() => {
+    const base = getLearnLessonById(selectedLessonId);
+    if (!base) return null;
+    return mergeLearnLessonWithOverride(base, lessonOverrides?.[base.id]);
+  }, [selectedLessonId, lessonOverrides]);
 
   useEffect(() => {
     if (activeLesson) {
@@ -128,10 +150,12 @@ export function LearnWithNhatTamSection({
     }
   }, [activeLesson, activeFolder, selectedLevel]);
 
-  const rawFolderLessons = useMemo(
-    () => (selectedFolderId ? getLessonsForSubfolder(selectedFolderId) : []),
-    [selectedFolderId]
-  );
+  const rawFolderLessons = useMemo(() => {
+    if (!selectedFolderId) return [];
+    return getLessonsForSubfolder(selectedFolderId).map((base) =>
+      mergeLearnLessonWithOverride(base, lessonOverrides?.[base.id])
+    );
+  }, [selectedFolderId, lessonOverrides]);
 
   const reorderCtrl = useReorderController({
     scopeKey: `learn_nhattam_${selectedFolderId || 'default'}`,
@@ -400,6 +424,535 @@ export function LearnWithNhatTamSection({
     );
   };
 
+
+  // --- CHỈNH SỬA NỘI DUNG BÀI HỌC "HỌC CÙNG NHẤT TÂM" (XÁC NHẬN TRƯỚC KHI MỞ & TRƯỚC KHI HOÀN THÀNH) ---
+  const requestStartEditLesson = (lessonObj) => {
+    if (!canEditLessons || !lessonObj) return;
+    setPendingOpenEditLesson(lessonObj);
+  };
+
+  const confirmOpenEditLesson = () => {
+    if (!pendingOpenEditLesson) return;
+    const target = mergeLearnLessonWithOverride(
+      pendingOpenEditLesson,
+      lessonOverrides?.[pendingOpenEditLesson.id]
+    );
+    setPendingOpenEditLesson(null);
+    setEditingLesson(target);
+    setEditLessonDraft({
+      title: getLocalizedLessonField(target.title, lang),
+      summary: getLocalizedLessonField(target.summary, lang),
+      words: (target.words || []).map((w, idx) => ({
+        id: w.id || `${target.id}_w_${idx + 1}`,
+        word: w.word || '',
+        reading: w.reading || '',
+        hanViet: w.hanViet || '',
+        meaningText: getLocalizedLessonField(w.meaning, lang),
+        exampleJa: w.exampleJa || '',
+        exampleVi: w.exampleVi || '',
+        note: w.note || ''
+      }))
+    });
+  };
+
+  const handleUpdateDraftWord = (index, field, value) => {
+    setEditLessonDraft((prev) => ({
+      ...prev,
+      words: prev.words.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
+    }));
+  };
+
+  const handleAddDraftWord = () => {
+    if (!editingLesson) return;
+    setEditLessonDraft((prev) => ({
+      ...prev,
+      words: [
+        ...prev.words,
+        {
+          id: `${editingLesson.id}_custom_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          word: '',
+          reading: '',
+          hanViet: '',
+          meaningText: '',
+          exampleJa: '',
+          exampleVi: '',
+          note: ''
+        }
+      ]
+    }));
+  };
+
+  const handleRemoveDraftWord = (index) => {
+    setEditLessonDraft((prev) => ({
+      ...prev,
+      words: prev.words.filter((_, idx) => idx !== index)
+    }));
+  };
+
+  const handleRequestFinishEditLesson = (e) => {
+    e.preventDefault();
+    if (!editingLesson || !canEditLessons) return;
+    const cleanTitle = String(editLessonDraft.title || '').trim();
+    if (!cleanTitle) {
+      if (showToast) showToast('Vui lòng nhập tiêu đề bài học.');
+      return;
+    }
+    const validWords = (editLessonDraft.words || []).filter((w) => String(w.word || '').trim());
+    if (validWords.length === 0) {
+      if (showToast) showToast('Bài học cần có ít nhất 1 mục nội dung.');
+      return;
+    }
+    setPendingSaveEditLesson({
+      lessonId: editingLesson.id,
+      title: cleanTitle,
+      summary: String(editLessonDraft.summary || '').trim(),
+      words: validWords
+    });
+  };
+
+  const handleConfirmFinishEditLesson = async () => {
+    if (!pendingSaveEditLesson || !editingLesson || savingLessonEdit) return;
+    const payload = pendingSaveEditLesson;
+    setSavingLessonEdit(true);
+    try {
+      const baseTitleObj =
+        editingLesson.title && typeof editingLesson.title === 'object'
+          ? { ...editingLesson.title }
+          : { vi: payload.title, jp: payload.title, en: payload.title, zh: payload.title };
+      const nextTitleObj = {
+        ...baseTitleObj,
+        [lang]: payload.title,
+        ...(lang === 'vi' ? { vi: payload.title } : {})
+      };
+
+      const baseSummaryObj =
+        editingLesson.summary && typeof editingLesson.summary === 'object'
+          ? { ...editingLesson.summary }
+          : { vi: payload.summary, jp: payload.summary, en: payload.summary, zh: payload.summary };
+      const nextSummaryObj = {
+        ...baseSummaryObj,
+        [lang]: payload.summary,
+        ...(lang === 'vi' ? { vi: payload.summary } : {})
+      };
+
+      const origWordsMap = new Map((editingLesson.words || []).map((w) => [w.id, w]));
+      const formattedWords = payload.words.map((w) => {
+        const prevW = origWordsMap.get(w.id);
+        const prevMeaningObj =
+          prevW?.meaning && typeof prevW.meaning === 'object'
+            ? { ...prevW.meaning }
+            : { vi: w.meaningText, jp: w.meaningText, en: w.meaningText, zh: w.meaningText };
+        return {
+          id: w.id,
+          word: w.word.trim(),
+          reading: w.reading.trim(),
+          hanViet: w.hanViet.trim(),
+          meaning: {
+            ...prevMeaningObj,
+            [lang]: w.meaningText.trim(),
+            ...(lang === 'vi'
+              ? {
+                  vi: w.meaningText.trim(),
+                  en: w.meaningText.trim(),
+                  zh: w.meaningText.trim(),
+                  jp: w.reading.trim()
+                    ? `${w.reading.trim()} — ${w.meaningText.trim()}`
+                    : w.meaningText.trim()
+                }
+              : {})
+          },
+          exampleJa: w.exampleJa.trim(),
+          exampleVi: w.exampleVi.trim(),
+          note: w.note.trim()
+        };
+      });
+
+      const ok = await saveLearnLessonOverride(
+        payload.lessonId,
+        {
+          title: nextTitleObj,
+          summary: nextSummaryObj,
+          words: formattedWords
+        },
+        currentUser?.name || 'Admin'
+      );
+
+      setPendingSaveEditLesson(null);
+      setEditingLesson(null);
+      if (showToast) {
+        showToast(
+          ok
+            ? '✓ Đã cập nhật nội dung bài học trên toàn hệ thống!'
+            : '✓ Đã lưu chỉnh sửa bài học trên thiết bị.'
+        );
+      }
+    } finally {
+      setSavingLessonEdit(false);
+    }
+  };
+
+  const renderEditLessonModals = () => {
+    if (!canEditLessons) return null;
+    const isGrammarEditing = editingLesson?.category === 'grammar';
+    const isKanjiEditing = editingLesson?.category === 'kanji';
+
+    return (
+      <>
+        {/* Xác nhận 1: Trước khi mở giao diện chỉnh sửa bài học */}
+        {pendingOpenEditLesson && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận chỉnh sửa bài học"
+            className="fixed inset-0 z-[112] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <Edit3 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                      Xác nhận chỉnh sửa bài học
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Học cùng Nhất Tâm • {pendingOpenEditLesson.level}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingOpenEditLesson(null)}
+                  aria-label={t?.common?.close || 'Đóng'}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <p className="font-bold text-slate-900">
+                  {getLocalizedLessonField(pendingOpenEditLesson.title, lang)}
+                </p>
+                <p>
+                  Bạn có chắc chắn muốn mở giao diện chỉnh sửa nội dung bài học này không?
+                </p>
+              </div>
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingOpenEditLesson(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  {t?.common?.cancel || 'Hủy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmOpenEditLesson}
+                  className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  <span>Xác nhận chỉnh sửa</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal Chỉnh sửa chi tiết nội dung bài học */}
+        {editingLesson && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chỉnh sửa nội dung bài học"
+            className="fixed inset-0 z-[113] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+          >
+            <form
+              onSubmit={handleRequestFinishEditLesson}
+              className="bg-white rounded-3xl max-w-3xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-amber-200 overflow-hidden"
+            >
+              <div className="px-5 py-4 bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 text-white flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                    <Edit3 className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-sm sm:text-base truncate">
+                      Chỉnh sửa nội dung bài học
+                    </h4>
+                    <p className="text-[11px] text-amber-100 truncate">
+                      {editingLesson.level} • Tuần {editingLesson.week} - Ngày {editingLesson.day} ({editLessonDraft.words.length} mục)
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingLesson(null)}
+                  aria-label={t?.common?.close || 'Đóng'}
+                  className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/70">
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Tiêu đề bài học *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={200}
+                      value={editLessonDraft.title}
+                      onChange={(e) =>
+                        setEditLessonDraft((prev) => ({ ...prev, title: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Mô tả ngắn bài học (tùy chọn)
+                    </label>
+                    <textarea
+                      rows={2}
+                      maxLength={400}
+                      value={editLessonDraft.summary}
+                      onChange={(e) =>
+                        setEditLessonDraft((prev) => ({ ...prev, summary: e.target.value }))
+                      }
+                      placeholder="Tóm tắt trọng tâm bài học..."
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h5 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                      {isGrammarEditing
+                        ? `Danh sách cấu trúc ngữ pháp (${editLessonDraft.words.length})`
+                        : `Danh sách từ vựng / Hán tự (${editLessonDraft.words.length})`}
+                    </h5>
+                    <button
+                      type="button"
+                      onClick={handleAddDraftWord}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Thêm mục mới</span>
+                    </button>
+                  </div>
+
+                  {editLessonDraft.words.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-2xs space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700">
+                          Mục #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveDraftWord(idx)}
+                          title="Xóa mục này"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa</span>
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                            {isGrammarEditing ? 'Mẫu ngữ pháp *' : 'Từ vựng / Kanji *'}
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={item.word}
+                            onChange={(e) => handleUpdateDraftWord(idx, 'word', e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                            {isGrammarEditing ? 'Cách kết nối' : 'Cách đọc (Hiragana)'}
+                          </label>
+                          <input
+                            type="text"
+                            value={item.reading}
+                            onChange={(e) => handleUpdateDraftWord(idx, 'reading', e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+
+                        {(isKanjiEditing || item.hanViet) && (
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                              Âm Hán Việt
+                            </label>
+                            <input
+                              type="text"
+                              value={item.hanViet}
+                              onChange={(e) => handleUpdateDraftWord(idx, 'hanViet', e.target.value)}
+                              className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            />
+                          </div>
+                        )}
+
+                        <div className={isKanjiEditing || item.hanViet ? '' : 'sm:col-span-2'}>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                            Nghĩa tiếng Việt *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={item.meaningText}
+                            onChange={(e) => handleUpdateDraftWord(idx, 'meaningText', e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                            Ví dụ tiếng Nhật
+                          </label>
+                          <input
+                            type="text"
+                            value={item.exampleJa}
+                            onChange={(e) => handleUpdateDraftWord(idx, 'exampleJa', e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                            Dịch nghĩa ví dụ
+                          </label>
+                          <input
+                            type="text"
+                            value={item.exampleVi}
+                            onChange={(e) => handleUpdateDraftWord(idx, 'exampleVi', e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="block text-[11px] font-bold text-slate-600 mb-0.5">
+                            Ghi chú / Giải thích thêm
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={item.note}
+                            onChange={(e) => handleUpdateDraftWord(idx, 'note', e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-end gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setEditingLesson(null)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  {t?.common?.cancel || 'Hủy'}
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm transition"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Hoàn thành chỉnh sửa</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Xác nhận 2: Trước khi hoàn thành & lưu chỉnh sửa bài học */}
+        {pendingSaveEditLesson && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận hoàn thành chỉnh sửa bài học"
+            className="fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-emerald-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                      Xác nhận hoàn thành chỉnh sửa
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Nội dung mới sẽ được cập nhật đồng bộ cho tất cả học viên
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingLessonEdit}
+                  onClick={() => setPendingSaveEditLesson(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                <p className="font-bold text-slate-900 break-words">
+                  {pendingSaveEditLesson.title}
+                </p>
+                <p className="text-xs text-emerald-900">
+                  Tổng số mục nội dung sau chỉnh sửa: <strong>{pendingSaveEditLesson.words.length} mục</strong>
+                </p>
+                <p className="text-xs text-slate-600 pt-0.5">
+                  Bạn có chắc chắn muốn hoàn thành và lưu các thay đổi cho bài học này không?
+                </p>
+              </div>
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={savingLessonEdit}
+                  onClick={() => setPendingSaveEditLesson(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  {t?.common?.cancel || 'Hủy'}
+                </button>
+                <button
+                  type="button"
+                  disabled={savingLessonEdit}
+                  onClick={handleConfirmFinishEditLesson}
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 transition"
+                >
+                  {savingLessonEdit && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>Xác nhận lưu</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
   // Dòng đầu tiên: 5 thư mục N5 | N4 | N3 | N2 | N1 xếp thẳng 1 hàng ngang
   const renderLevelTopRow = () => {
     if (isGuestMode && (lockedLessonId || lockedFolderId)) return null;
@@ -410,7 +963,7 @@ export function LearnWithNhatTamSection({
             {onBackToVocab && (
               <button
                 type="button"
-                onClick={() => requestGoBack(t?.tabs?.vocabOnly || 'Từ vựng', onBackToVocab)}
+                onClick={onBackToVocab}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -501,14 +1054,26 @@ export function LearnWithNhatTamSection({
             </span>
           )}
 
-          <button
-            type="button"
-            onClick={() => openShareForLesson(activeLesson)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>{lt.shareBtn || 'Chia sẻ'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {canEditLessons && (
+              <button
+                type="button"
+                onClick={() => requestStartEditLesson(activeLesson)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold shadow-2xs transition"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>{t?.common?.edit || 'Chỉnh sửa'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => openShareForLesson(activeLesson)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{lt.shareBtn || 'Chia sẻ'}</span>
+            </button>
+          </div>
         </div>
 
         <div className={`rounded-3xl p-5 text-white bg-gradient-to-br ${style.header} shadow-md space-y-3`}>
@@ -800,6 +1365,7 @@ export function LearnWithNhatTamSection({
 
         {renderShareModal()}
         {renderBackConfirmModal()}
+        {renderEditLessonModals()}
       </div>
     );
   }
@@ -994,6 +1560,17 @@ export function LearnWithNhatTamSection({
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>{lt.openLessonBtn || 'Vào học ngay'}</span>
                         </button>
+                        {canEditLessons && (
+                          <button
+                            type="button"
+                            disabled={reorderCtrl.isReordering}
+                            onClick={() => requestStartEditLesson(lesson)}
+                            className="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 disabled:opacity-50 text-amber-900 text-xs font-bold inline-flex items-center justify-center gap-1 transition shrink-0"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>{t?.common?.edit || 'Chỉnh sửa'}</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           disabled={reorderCtrl.isReordering}
@@ -1036,6 +1613,7 @@ export function LearnWithNhatTamSection({
 
         {renderShareModal()}
         {renderBackConfirmModal()}
+        {renderEditLessonModals()}
         <ReorderConfirmModals controller={reorderCtrl} t={t} />
       </div>
     );

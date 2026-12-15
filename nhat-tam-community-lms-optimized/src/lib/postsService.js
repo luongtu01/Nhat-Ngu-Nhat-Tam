@@ -301,6 +301,13 @@ export async function addCommentToFirestore(postId, comment) {
   });
 }
 
+export async function deleteCommentFromFirestore(postId, nextComments) {
+  if (!isFirebaseConfigured || !db || !postId) return;
+  await updateDoc(doc(db, getPostsCollectionName(), String(postId)), {
+    comments: Array.isArray(nextComments) ? nextComments : []
+  });
+}
+
 export async function togglePinPostInFirestore(postId, nextPinned) {
   if (!isFirebaseConfigured || !db || !postId) return;
   await updateDoc(doc(db, getPostsCollectionName(), postId), {

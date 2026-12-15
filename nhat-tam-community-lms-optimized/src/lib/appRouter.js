@@ -113,6 +113,7 @@ export function parseAppUrl(rawPathname = null, rawSearch = null) {
       if (s2 === 'jlpt') welfareTrack = 'jlpt';
       else if (s2 === 'kaigo' || s2 === 'kaigo-fukushishi') welfareTrack = 'kaigo_fukushishi';
       else if (s2 === 'shakai' || s2 === 'shakai-fukushishi') welfareTrack = 'shakai_fukushishi';
+      else if (s2 === 'so-tay-cau-sai' || s2 === 'mistakes') welfareTrack = 'mistake_notebook';
     } else if (s1 === 'tai-lieu' || s1 === 'tailieu' || s1 === 'materials') {
       welfareFolder = 'materials';
     } else if (s1 === 'bang-xep-hang' || s1 === 'bangxephang' || s1 === 'leaderboard') {

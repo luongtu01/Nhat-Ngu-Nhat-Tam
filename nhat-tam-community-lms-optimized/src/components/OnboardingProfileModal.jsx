@@ -64,7 +64,7 @@ export function OnboardingProfileModal({ userName, onComplete, onLogout }) {
           <div>
             <h2 className="font-bold text-sm sm:text-base">Hoàn tất hồ sơ tài khoản</h2>
             <p className="text-[11px] text-rose-100">
-              Chào mừng <strong>{userName}</strong> đến với Nhật Ngữ Nhất Tâm!
+              Chào mừng bạn tham gia Cộng đồng Nhất Tâm!
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function OnboardingProfileModal({ userName, onComplete, onLogout }) {
           {/* Chọn loại tài khoản — 3 lựa chọn: Thành viên / Học viên / Giáo viên thiện nguyện */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-slate-800">
-              Chọn loại tài khoản <span className="text-rose-600">* (Bắt buộc chọn)</span>
+              Chọn loại tài khoản <span className="text-rose-600">*</span>
             </label>
             <div className="grid grid-cols-1 gap-2">
               {options.map((opt) => {
@@ -169,7 +169,7 @@ export function OnboardingProfileModal({ userName, onComplete, onLogout }) {
               className="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Hoàn tất & Vào ứng dụng</span>
+              <span>Hoàn thành</span>
             </button>
           </div>
         </form>

@@ -282,7 +282,8 @@ const EXACT_TRANSLATIONS = {
     zh: '确认修改新密码'
   },
   'Hoàn tất hồ sơ tài khoản': { jp: 'アカウントプロフィールの完了', en: 'Complete Your Profile', zh: '完善账号资料' },
-  'Hoàn tất & Vào ứng dụng': { jp: '完了してアプリを始める', en: 'Complete & Enter App', zh: '完成并进入应用' },
+  'Hoàn thành': { jp: '完了', en: 'Complete', zh: '完成' },
+  'Chào mừng bạn tham gia Cộng đồng Nhất Tâm!': { jp: '一心コミュニティへようこそ！', en: 'Welcome to the Nhat Tam Community!', zh: '欢迎加入一心社区！' },
   'Đăng xuất': { jp: 'ログアウト', en: 'Sign Out', zh: '退出登录' },
 
   // --- Kho tài liệu & Tài liệu ---

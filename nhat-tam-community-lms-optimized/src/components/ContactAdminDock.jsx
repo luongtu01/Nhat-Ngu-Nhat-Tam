@@ -10,6 +10,56 @@ import {
 } from '../lib/starBadgeService';
 import { setupAutoOsNotificationPermissionOnFirstTap } from '../lib/deviceNotifications';
 
+
+const STAR_3D_PALETTES = {
+  none: { top: '#FFF7AE', mid: '#FACC15', bottom: '#D97706', stroke: '#FEF3C7' },
+  red: { top: '#FFE4E6', mid: '#FB7185', bottom: '#BE123C', stroke: '#FECDD3' },
+  green: { top: '#D1FAE5', mid: '#34D399', bottom: '#047857', stroke: '#A7F3D0' },
+  gold: { top: '#FEF9C3', mid: '#FACC15', bottom: '#B45309', stroke: '#FEF08A' },
+  silver: { top: '#FFFFFF', mid: '#E2E8F0', bottom: '#64748B', stroke: '#F8FAFC' }
+};
+
+function Star3DIcon({ colorKey = 'gold', rotated = false }) {
+  const pal = STAR_3D_PALETTES[colorKey] || STAR_3D_PALETTES.gold;
+  const gradId = `nt-star-3d-grad-${colorKey}`;
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className={`nt-star-3d-svg w-7 h-7 select-none transition-transform duration-300 ${
+        rotated ? 'rotate-[144deg] scale-110' : 'rotate-0'
+      }`}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="15%" y1="10%" x2="85%" y2="95%">
+          <stop offset="0%" stopColor={pal.top} />
+          <stop offset="50%" stopColor={pal.mid} />
+          <stop offset="100%" stopColor={pal.bottom} />
+        </linearGradient>
+      </defs>
+      {/* Đế nổi 3D tạo chiều sâu phía sau ngôi sao */}
+      <path
+        d="M32 6.5 L39.8 22.3 L57.2 24.8 L44.6 37.1 L47.6 54.4 L32 46.2 L16.4 54.4 L19.4 37.1 L6.8 24.8 L24.2 22.3 Z"
+        fill="rgba(15,23,42,0.28)"
+        transform="translate(0, 2.2)"
+      />
+      {/* Mặt chính 3D gradient */}
+      <path
+        d="M32 5 L39.8 20.8 L57.2 23.3 L44.6 35.6 L47.6 52.9 L32 44.7 L16.4 52.9 L19.4 35.6 L6.8 23.3 L24.2 20.8 Z"
+        fill={`url(#${gradId})`}
+        stroke={pal.stroke}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {/* Mảng phản chiếu ánh sáng 3D góc trên trái */}
+      <path
+        d="M32 8.5 L37.8 21.8 L25.2 23.2 L19.5 31.5 L11.4 24.6 L25.4 22.4 Z"
+        fill="rgba(255,255,255,0.45)"
+      />
+    </svg>
+  );
+}
+
 const STAR_ORBIT_RADIUS = 84;
 
 function readFloatingDockCounts() {
@@ -676,7 +726,7 @@ export function ContactAdminDock({
             </button>
           ))}
 
-          {/* NÚT TRUNG TÂM ⭐ HIỂN THỊ TỔNG TẤT CẢ THÔNG BÁO & CẤP ĐỘ HUY HIỆU */}
+          {/* NÚT TRUNG TÂM ⭐ 3D NỔI BẬT + RUNG LẮC CỰC NHẸ NHÀNG LIÊN TỤC TẠI CHỖ */}
           <button
             type="button"
             onMouseDown={(e) => e.stopPropagation()}
@@ -686,21 +736,18 @@ export function ContactAdminDock({
             aria-haspopup="menu"
             aria-label="Tiện ích & Huy hiệu ⭐ Nhất Tâm"
             title={myStarBadge.level > 0 ? `Huy hiệu ⭐ (${myStarBadge.labelVi})` : 'Tiện ích & Thông báo Nhất Tâm'}
-            className={`relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-12 h-12 rounded-full border-2 shadow-lg backdrop-blur-md flex items-center justify-center cursor-pointer active:scale-95 transition-all duration-300 ${
+            className={`nt-star-3d-orb relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-[52px] h-[52px] rounded-full border-2 backdrop-blur-md flex items-center justify-center cursor-pointer active:scale-95 transition-all duration-300 ${
               starMenuOpen || anySubPanelOpen
-                ? `opacity-95 ring-4 ring-amber-300/40 ${myStarBadge.hubClass}`
-                : `opacity-75 hover:opacity-95 ${myStarBadge.hubClass}`
-            } ${shouldShakeAdminSupport && !starMenuOpen ? 'nt-gentle-shake' : ''}`}
+                ? `opacity-100 ring-4 ring-amber-300/50 ${myStarBadge.hubClass}`
+                : `opacity-90 hover:opacity-100 ${myStarBadge.hubClass}`
+            }`}
           >
+            {/* Vệt ánh bóng kính 3D ở đỉnh nút */}
             <span
-              style={myStarBadge.starTintStyle}
-              className={`nt-star-shimmer text-2xl leading-none select-none transition-transform duration-300 ${
-                starMenuOpen ? 'rotate-[144deg] scale-110' : 'rotate-0'
-              }`}
               aria-hidden="true"
-            >
-              ⭐
-            </span>
+              className="pointer-events-none absolute top-1 left-2.5 w-6 h-2.5 rounded-full bg-white/45 blur-[1px]"
+            />
+            <Star3DIcon colorKey={myStarBadge.colorKey} rotated={starMenuOpen} />
             {totalStarBadge > 0 && (
               <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-sm">
                 {totalStarBadge > 99 ? '99+' : totalStarBadge}

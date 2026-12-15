@@ -84,10 +84,10 @@ export const LEARN_SUBFOLDERS = [
     colorKey: 'rose',
     title: { vi: 'Từ vựng N3', jp: 'N3 語彙', en: 'N3 Vocabulary', zh: 'N3 词汇' },
     desc: {
-      vi: 'Trọn bộ 36 bài học',
-      jp: '全36課',
-      en: '36 Complete Lessons',
-      zh: '共 36 课'
+      vi: 'Trọn bộ 36 bài học • Chuẩn Soumatome N3',
+      jp: '全36課・総まとめN3準拠',
+      en: '36 Complete Lessons • Soumatome N3',
+      zh: '共 36 课・总总结N3'
     }
   },
   {
@@ -98,10 +98,10 @@ export const LEARN_SUBFOLDERS = [
     colorKey: 'emerald',
     title: { vi: 'Ngữ Pháp N3', jp: 'N3 文法', en: 'N3 Grammar', zh: 'N3 语法' },
     desc: {
-      vi: 'Trọn bộ 36 bài học',
-      jp: '全36課',
-      en: '36 Complete Lessons',
-      zh: '共 36 课'
+      vi: 'Trọn bộ 36 bài học • Chuẩn Soumatome N3',
+      jp: '全36課・総まとめN3準拠',
+      en: '36 Complete Lessons • Soumatome N3',
+      zh: '共 36 课・总总结N3'
     }
   },
   // N2

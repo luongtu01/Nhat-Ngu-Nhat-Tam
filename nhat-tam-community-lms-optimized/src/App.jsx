@@ -60,6 +60,7 @@ import {
   computeSingleUserReactionMap,
   setSinglePostReactionInFirestore,
   addCommentToFirestore,
+  deleteCommentFromFirestore,
   togglePinPostInFirestore
 } from './lib/postsService';
 import {
@@ -2790,6 +2791,57 @@ export default function App() {
     [currentUser, posts, pushNotification]
   );
 
+  // Tự xoá bình luận của chính mình (mọi user) & toàn quyền xoá bình luận cộng đồng (từ Phó Admin trở lên)
+  const handleDeleteComment = useCallback(
+    async (postId, commentId) => {
+      if (!currentUser || !postId || !commentId) return;
+      const targetPost = (postsRef.current || []).find((p) => p.id === postId);
+      if (!targetPost) return;
+      const prevComments = Array.isArray(targetPost.comments) ? targetPost.comments : [];
+      const targetComment = prevComments.find((c) => c && c.id === commentId);
+      if (!targetComment) return;
+
+      const isAdminOrDeputy = isAnyAdminRole(getEffectiveSystemRole(currentUser));
+      const isCommentOwner =
+        (Boolean(targetComment.authorId) && targetComment.authorId === currentUser.id) ||
+        (Boolean(targetComment.authorUsername) &&
+          Boolean(currentUser.username) &&
+          targetComment.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
+
+      if (!isAdminOrDeputy && !isCommentOwner) {
+        showToast('Bạn không có quyền xóa bình luận này.');
+        return;
+      }
+
+      const nextComments = prevComments.filter((c) => c && c.id !== commentId);
+
+      olderPostsRef.current = olderPostsRef.current.map((p) =>
+        p.id === postId ? { ...p, comments: nextComments } : p
+      );
+      setPosts((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, comments: nextComments } : p))
+      );
+
+      if (isFirebaseConfigured) {
+        try {
+          await deleteCommentFromFirestore(postId, nextComments);
+        } catch (err) {
+          console.error('[Firestore] deleteComment:', err);
+          olderPostsRef.current = olderPostsRef.current.map((p) =>
+            p.id === postId ? { ...p, comments: prevComments } : p
+          );
+          setPosts((prev) =>
+            prev.map((p) => (p.id === postId ? { ...p, comments: prevComments } : p))
+          );
+          showToast('Không thể xóa bình luận lúc này. Vui lòng thử lại.');
+          return;
+        }
+      }
+      showToast('✓ Đã xóa bình luận.');
+    },
+    [currentUser, showToast]
+  );
+
   // --- VOCABULARY HANDLERS ---
   const handleAddVocabTopic = useCallback(
     ({ name, description, icon, colorKey }) => {
@@ -4075,6 +4127,7 @@ export default function App() {
               onTogglePinPost={handleTogglePinPost}
               onToggleReaction={handleToggleReaction}
               onAddComment={handleAddComment}
+              onDeleteComment={handleDeleteComment}
               onRecordViolation={handleRecordViolation}
               onOpenFriendsModal={(uid) => setFriendsModalState({ open: true, chatUserId: uid })}
               onOpenChatWithUser={(uid) => setFriendsModalState({ open: true, chatUserId: uid })}
@@ -4176,6 +4229,7 @@ export default function App() {
               onRequestVaultAccess={handleRequestVaultAccess}
               onRespondVaultRequest={handleRespondVaultRequest}
               onShareVaultFileToWelfare={handleShareVaultFileToWelfare}
+              onUnshareVaultFileToWelfare={handleShareVaultFileToWelfare}
               onAddVocabTopic={handleAddVocabTopic}
               onDeleteVocabTopic={handleDeleteVocabTopic}
               onAddVocab={handleSaveVocab}
@@ -4249,6 +4303,7 @@ export default function App() {
         currentUser={currentUser}
         users={users}
         open={dockPanel === 'support'}
+        onOpenDockPanel={setDockPanel}
         onToggleOpen={() => setDockPanel((prev) => (prev === 'support' ? null : 'support'))}
         onClose={() => setDockPanel((prev) => (prev === 'support' ? null : prev))}
         supportRequests={supportRequests}
