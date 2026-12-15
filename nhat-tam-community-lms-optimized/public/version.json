@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.53",
-  "releasedAt": "2026-12-15T23:10:00.000Z",
-  "headline": "Vá triệt để lỗi đăng nhập thiết bị thứ 2, xóa tài khoản sạch 100% & tinh gọn bài học N3!",
+  "version": "Ver.sw01.54",
+  "releasedAt": "2026-12-15T23:40:00.000Z",
+  "headline": "Fix triệt để tự động đăng xuất khi bảo trì (23:30–04:00 JST) & xóa sạch trạng thái Online ảo!",
   "highlights": [
     {
-      "icon": "🔐",
-      "title": "Khắc phục triệt để lỗi báo sai mật khẩu khi đăng nhập thiết bị thứ 2",
-      "desc": "Luôn xác thực trực tiếp bản ghi mới nhất trên Firestore và chuẩn hóa SHA-256 đồng nhất trên mọi trình duyệt Web, iOS & Android."
+      "icon": "🔒",
+      "title": "Tự động đăng xuất 100% tài khoản thường qua mốc bảo trì 23:30 JST",
+      "desc": "Mọi phiên đăng nhập trước 23:30 JST (kể cả khi người dùng đã tắt trình duyệt trước đó) đều tự động đăng xuất khi mở lại ứng dụng."
     },
     {
-      "icon": "🗑️",
-      "title": "Xóa tài khoản sạch 100% — không còn tái xuất hiện trên hệ thống",
-      "desc": "Chặn cơ chế tự hồi sinh từ thiết bị khác, tự động đăng xuất tài khoản đã bị xóa và dọn sạch bộ nhớ đệm trên toàn hệ thống."
+      "icon": "🟢",
+      "title": "Loại bỏ hoàn toàn trạng thái “Online ảo” trên toàn hệ thống",
+      "desc": "Bổ sung nhịp tim hoạt động 4 phút, tự động chuyển Offline sau 10 phút mất kết nối và tự quét sạch user kẹt Online trên Firestore khi bảo trì."
+    },
+    {
+      "icon": "🔐",
+      "title": "Kế thừa trọn vẹn bản vá đăng nhập thiết bị thứ 2 & xóa user sạch 100%",
+      "desc": "SHA-256 đồng nhất trên mọi thiết bị, tra cứu Firestore trực tiếp và chống hồi sinh tài khoản đã xóa."
     },
     {
       "icon": "📘",
-      "title": "Tinh gọn nhãn & gỡ bỏ dòng mô tả dư thừa trong “Học cùng Nhất Tâm”",
-      "desc": "Hiển thị gọn đẹp “Trọn bộ 36 bài học” và loại bỏ toàn bộ dòng mô tả nguồn giáo trình dưới tiêu đề các bài học."
-    },
-    {
-      "icon": "🧪",
-      "title": "Sẵn sàng đồng bộ cho Bản Test (nhat-ngu-nhat-tam.vercel.app)",
-      "desc": "Tự làm sạch bộ nhớ đệm người dùng ngay khi chạy đồng bộ dữ liệu sang môi trường Test."
+      "title": "Trọn bộ 36 bài Từ vựng N3 (939 từ) & 36 bài Ngữ pháp N3 (132 mẫu)",
+      "desc": "Giao diện thẻ bài học tinh gọn, sẵn sàng đồng bộ cho cả Bản Test và Bản Chính."
     }
   ]
 }
