@@ -50,7 +50,7 @@ export function SettingsModal({
   const [editingPostId, setEditingPostId] = useState(null);
   const [editContent, setEditContent] = useState('');
   const [editTag, setEditTag] = useState('Hỏi đáp');
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [pendingDeletePost, setPendingDeletePost] = useState(null);
 
   const st = t.settings;
 
@@ -602,37 +602,15 @@ export function SettingsModal({
                                   <Edit3 className="w-3 h-3" />
                                   <span>{t.common.edit}</span>
                                 </button>
-                                {confirmDeleteId === post.id ? (
-                                  <div className="inline-flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 text-xs">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        onDeletePost(post.id);
-                                        setConfirmDeleteId(null);
-                                      }}
-                                      className="font-bold text-rose-700"
-                                    >
-                                      {t.common.delete}
-                                    </button>
-                                    <span className="text-slate-300">|</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => setConfirmDeleteId(null)}
-                                      className="text-slate-500"
-                                    >
-                                      {t.common.cancel}
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(post.id)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold"
-                                  >
-                                    <Trash2 className="w-3 h-3" />
-                                    <span>{t.common.delete}</span>
-                                  </button>
-                                )}
+                                <button
+                                  type="button"
+                                  data-native-delete-confirm="true"
+                                  onClick={() => setPendingDeletePost(post)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>{t.common.delete}</span>
+                                </button>
                               </div>
                             </div>
                             <p className="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">
@@ -771,6 +749,67 @@ export function SettingsModal({
           </div>
         </div>
       </div>
+      {/* Hộp thoại xác nhận xóa bài đăng trong Lịch sử bài đăng */}
+      {pendingDeletePost && onDeletePost && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.postDeleteConfirm?.title || 'Xác nhận xóa bài đăng'}
+          className="fixed inset-0 z-[75] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-rose-900 text-sm sm:text-base">
+                    {t.postDeleteConfirm?.title || 'Xác nhận xóa bài đăng'}
+                  </h4>
+                  <p className="text-xs text-slate-500">#{pendingDeletePost.tag || 'Hỏi & đáp'}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingDeletePost(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2 text-xs sm:text-sm">
+              <p className="text-rose-950 font-medium leading-relaxed">
+                {t.postDeleteConfirm?.desc || 'Bạn có chắc chắn muốn xóa bài đăng này khỏi Cộng đồng không? Thao tác này không thể khôi phục.'}
+              </p>
+              <p className="text-xs text-slate-700 line-clamp-3 whitespace-pre-line break-words bg-white rounded-lg p-2.5 border border-rose-100">
+                {pendingDeletePost.content || '[Bài đăng hình ảnh]'}
+              </p>
+            </div>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setPendingDeletePost(null)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const idToDel = pendingDeletePost.id;
+                  setPendingDeletePost(null);
+                  onDeletePost(idToDel);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold transition"
+              >
+                {t.postDeleteConfirm?.confirmBtn || 'Xác nhận xóa'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hộp thoại xác nhận lại khi user nhấn "Áp dụng chủ đề" */}
       {pendingApplyTheme && (
         <div

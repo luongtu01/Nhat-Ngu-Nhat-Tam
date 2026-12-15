@@ -8,6 +8,7 @@ import {
   MEMBER_TYPE_BADGE_CLASS,
   POST_REACTION_ICONS,
   canUserPinPosts,
+  getEffectiveSystemRole,
   getMemberTypeLabel,
   isAnyAdminRole
 } from '../lib/constants';
@@ -18,7 +19,7 @@ import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { loadLocalState, saveLocalState } from '../lib/storage';
 
 function getCommunityRoleLabel(user, fallbackBadge, t) {
-  if (user && isAnyAdminRole(user.systemRole)) {
+  if (user && isAnyAdminRole(getEffectiveSystemRole(user))) {
     return 'Admin';
   }
   if (
@@ -83,12 +84,12 @@ const PostCard = memo(function PostCard({
   const avatarSrc = authorObj?.avatarUrl || post.authorAvatar || '';
   const authorOnline = isUserOnlineNow(authorObj);
   const isOwnPost =
-    post.authorId === currentUser.id ||
+    (Boolean(currentUser?.id) && post.authorId === currentUser.id) ||
     (Boolean(post.authorUsername) &&
-      Boolean(currentUser.username) &&
+      Boolean(currentUser?.username) &&
       post.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
   // Phó Admin, Admin, Phó Super Admin, Super Admin có quyền quản lý / xóa tất cả bài đăng trên Cộng đồng
-  const allowDelete = isAnyAdminRole(currentUser.systemRole) || isOwnPost;
+  const allowDelete = isAnyAdminRole(getEffectiveSystemRole(currentUser)) || isOwnPost;
   // Chỉ Super Admin, Phó Super Admin và Admin mới có quyền ghim bài đăng lên đầu trang Cộng đồng
   const allowPin = canUserPinPosts(currentUser);
   const isPinned = Boolean(post.pinned);
@@ -347,9 +348,9 @@ const PostCard = memo(function PostCard({
       <div className="space-y-2 pt-1">
         {comments.map((c) => {
           const isOwnComment =
-            (Boolean(c.authorId) && c.authorId === currentUser.id) ||
+            (Boolean(c.authorId) && Boolean(currentUser?.id) && c.authorId === currentUser.id) ||
             (Boolean(c.authorUsername) &&
-              Boolean(currentUser.username) &&
+              Boolean(currentUser?.username) &&
               c.authorUsername.toLowerCase() === currentUser.username.toLowerCase());
           const canDeleteThisComment =
             Boolean(onRequestDeleteComment) &&

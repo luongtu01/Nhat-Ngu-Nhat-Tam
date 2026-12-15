@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.47';
+export const APP_VERSION = 'Ver.sw01.52';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Tự động bảo trì hệ thống hằng ngày (23:30 – 03:59:59 JST) kèm đồng hồ đếm ngược!',
+  headline: 'Khắc phục lỗi hiển thị Cộng đồng & đồng bộ phân quyền toàn hệ thống trên Ver.sw01.52!',
   highlights: [
     {
       icon: '🛠️',
-      title: 'Lịch bảo trì tự động hằng ngày theo giờ Nhật Bản (23:30 – 03:59:59 JST)',
-      desc: 'Tự động đăng xuất an toàn toàn bộ tài khoản (trừ Super Admin luongtu1st) vào khung giờ bảo trì và mở lại bình thường từ 04:00.'
+      title: 'Sửa triệt để lỗi getEffectiveSystemRole trên trang Cộng đồng',
+      desc: 'Bổ sung đầy đủ khai báo import và kiểm tra an toàn cho bình luận, bài đăng và vai trò quản trị trên toàn hệ thống.'
     },
     {
-      icon: '⏳',
-      title: 'Màn hình “Hệ thống đang bảo trì” kèm đếm ngược trực tiếp',
-      desc: 'Hiển thị đồng hồ giờ Nhật Bản hiện tại và đếm ngược từng giây đến 04:00 JST để thành viên chủ động sắp xếp thời gian học tập.'
+      icon: '📘',
+      title: 'Trọn bộ 36 bài Từ vựng N3 (939 từ) & 36 bài Ngữ pháp N3 (132 mẫu)',
+      desc: 'Chuẩn giáo trình Soumatome N3 kèm Hiragana, Hán Việt, ví dụ Nhật–Việt và chỉnh sửa bài học đồng bộ 2 bước xác nhận.'
     },
     {
-      icon: '🔑',
-      title: 'Bảo toàn quyền truy cập riêng cho ID luongtu1st',
-      desc: 'Tài khoản Super Admin gốc (luongtu1st) vẫn hoạt động bình thường xuyên suốt khung giờ bảo trì để kiểm tra và vận hành hệ thống.'
+      icon: '🗑️',
+      title: 'Tự xóa bình luận có xác nhận & phân quyền từ Phó Admin trở lên',
+      desc: 'Bảo vệ an toàn thao tác xóa bài đăng và bình luận trên Cộng đồng cũng như Lịch sử bài đăng.'
     },
     {
-      icon: '🌐',
-      title: 'Đồng bộ 4 ngôn ngữ (VI / JP / EN / ZH) & Kế thừa trọn vẹn Ver.sw01.46',
-      desc: 'Bao gồm Huy hiệu ⭐ 4 cấp màu lấp lánh, cụm nút xoay dịu mắt, giới hạn 2 thiết bị và toàn bộ đường dẫn trực tiếp các tab.'
+      icon: '⭐',
+      title: 'Vận hành ổn định, tự động làm mới bộ nhớ đệm khi cập nhật',
+      desc: 'Đồng bộ mượt mà trên Web, iOS & Android.'
     }
   ]
 };
@@ -65,25 +65,25 @@ export const ROLE_META = {
     label: 'Phó Admin',
     shortLabel: 'Phó Admin',
     badgeClass: 'bg-sky-100 text-sky-800',
-    description: 'Quản lý tất cả các bài đăng trên trang cộng đồng, sử dụng hashtag Thông báo, xóa tài khoản thành viên và xem Giáo án / Kho tài liệu.'
+    description: 'Quản lý & xóa tất cả bài đăng và bình luận trên trang cộng đồng, sử dụng hashtag Thông báo, xóa tài khoản thành viên và xem Giáo án / Kho tài liệu.'
   },
   admin: {
     label: 'Admin',
     shortLabel: 'Admin',
     badgeClass: 'bg-indigo-100 text-indigo-800',
-    description: 'Bao gồm toàn bộ quyền của Phó Admin (quản lý tất cả bài đăng cộng đồng), ghim bài đăng, quản lý lớp học, xem Giáo án & cấp quyền Kho tài liệu.'
+    description: 'Bao gồm toàn bộ quyền của Phó Admin (quản lý & xóa bài đăng, bình luận cộng đồng), ghim bài đăng, quản lý lớp học, xem Giáo án & cấp quyền Kho tài liệu.'
   },
   deputy_super_admin: {
     label: 'Phó Super Admin',
     shortLabel: 'Phó Super Admin',
     badgeClass: 'bg-purple-100 text-purple-800',
-    description: 'Quản lý toàn bộ người dùng, đặt lại mật khẩu, thay đổi tài khoản & vai trò, ghim & quản lý tất cả bài đăng, cấp quyền Giáo án & Kho tài liệu.'
+    description: 'Quản lý toàn bộ người dùng, đặt lại mật khẩu, thay đổi tài khoản & vai trò, ghim & xóa tất cả bài đăng và bình luận, chỉnh sửa bài học, cấp quyền Giáo án & Kho tài liệu.'
   },
   super_admin: {
     label: 'Super Admin',
     shortLabel: 'Super Admin',
     badgeClass: 'bg-rose-100 text-rose-800',
-    description: 'Toàn quyền hệ thống: quản lý người dùng, đặt lại mật khẩu, xóa tài khoản, thay đổi tài khoản & vai trò, ghim & quản lý bài đăng, cấp quyền Giáo án & Kho tài liệu.'
+    description: 'Toàn quyền hệ thống: quản lý người dùng, đặt lại mật khẩu, xóa tài khoản, thay đổi tài khoản & vai trò, ghim & xóa bài đăng và bình luận, chỉnh sửa bài học, cấp quyền Giáo án & Kho tài liệu.'
   }
 };
 

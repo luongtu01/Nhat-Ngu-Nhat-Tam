@@ -4,7 +4,7 @@ import {
   GraduationCap, Flag, Compass, ShieldCheck, Smartphone,
   LogOut, ChevronRight, Bell, Settings, Trash2, Share2
 } from 'lucide-react';
-import { MEMBER_TYPE_BADGE_CLASS, ROLE_META, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
+import { MEMBER_TYPE_BADGE_CLASS, ROLE_META, getEffectiveSystemRole, getMemberTypeLabel, isAnyAdminRole } from '../lib/constants';
 
 export function HeaderMenuDropdown({
   t,
@@ -50,7 +50,8 @@ export function HeaderMenuDropdown({
     };
   }, [open]);
 
-  const roleMeta = ROLE_META[currentUser.systemRole] || ROLE_META.normal_user;
+  const effectiveRole = getEffectiveSystemRole(currentUser);
+  const roleMeta = ROLE_META[effectiveRole] || ROLE_META.normal_user;
   const primaryBtn = activeTheme?.primaryBtnClass || 'bg-rose-600 hover:bg-rose-700 text-white';
   const m = t.menu;
 
@@ -122,7 +123,7 @@ export function HeaderMenuDropdown({
               </button>
             </div>
             <div className="flex flex-wrap gap-1 mt-2">
-              {isAnyAdminRole(currentUser.systemRole) && (
+              {isAnyAdminRole(effectiveRole) && (
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${roleMeta.badgeClass}`}>
                   {roleMeta.label}
                 </span>

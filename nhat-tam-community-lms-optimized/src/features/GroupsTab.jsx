@@ -3,7 +3,7 @@ import {
   Users, Plus, BookOpen, Lock, Sparkles, ArrowLeft, UserPlus,
   Check, X, Send, Trash2, LogOut, Clock, ChevronRight, RotateCcw
 } from 'lucide-react';
-import { isSuperOrDeputy, isValidGroupName } from '../lib/constants';
+import { getEffectiveSystemRole, isSuperOrDeputy, isValidGroupName } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { AiTutorTab } from './AiTutorTab';
 
@@ -62,7 +62,7 @@ export function GroupsTab({
   const msgEndRef = useRef(null);
 
   const gt = t.groups;
-  const canUseTutorNow = isSuperOrDeputy(currentUser.systemRole);
+  const canUseTutorNow = isSuperOrDeputy(getEffectiveSystemRole(currentUser));
   const primaryBtn = activeTheme?.primaryBtnClass || 'bg-rose-600 hover:bg-rose-700 text-white';
   const cardCls = activeTheme?.cardClass || 'bg-white/95 border-slate-200';
 

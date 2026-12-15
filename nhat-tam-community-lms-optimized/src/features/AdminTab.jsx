@@ -12,6 +12,13 @@ import {
 } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
 import { computeUserStarBadge, getUserAdRecord, subscribeStarBadgeRecords } from '../lib/starBadgeService';
+import {
+  DEFAULT_RETENTION_DAYS,
+  downloadFirestoreArchiveJson,
+  formatKbLabel,
+  purgeScannedOldFirestoreData,
+  scanOldNotificationsAndChats
+} from '../lib/firestoreCleanupService';
 import { buildAccountMasterRecords, downloadAccountsExcelWorkbook } from '../lib/excelExport';
 
 function formatAccountCreatedAt(createdAt) {
@@ -114,6 +121,15 @@ export function AdminTab({
   const [quickUnassignClassByUser, setQuickUnassignClassByUser] = useState({});
   // Hộp thoại xác nhận khi bấm Thêm GV / Xóa GV / Thêm HV / Xóa HV hoặc Xếp lớp / Huỷ xếp lớp
   const [pendingClassMemberAction, setPendingClassMemberAction] = useState(null);
+
+  // Công cụ nén & lưu trữ / dọn dẹp dữ liệu Firestore cũ quá 90 ngày
+  const [cleanupScanning, setCleanupScanning] = useState(false);
+  const [cleanupScanResult, setCleanupScanResult] = useState(null);
+  const [cleanupPurging, setCleanupPurging] = useState(false);
+  const [cleanupProgress, setCleanupProgress] = useState(null);
+  const [cleanupDoneResult, setCleanupDoneResult] = useState(null);
+  const [cleanupError, setCleanupError] = useState('');
+  const [confirmPurgeModalOpen, setConfirmPurgeModalOpen] = useState(false);
 
   // Theo dõi Huy hiệu ⭐ & lượt xem quảng cáo của từng user
   const [starBadgeMap, setStarBadgeMap] = useState({});
@@ -1012,7 +1028,7 @@ export function AdminTab({
       </div>
 
       {/* TẦNG 2: THANH ĐIỀU HƯỚNG CÁC PHÂN KHU QUẢN TRỊ */}
-      <div className="bg-white/95 rounded-2xl p-2 border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+      <div className="bg-white/95 rounded-2xl p-2 border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
         <button
           type="button"
           onClick={() => setSection('users')}
@@ -1072,7 +1088,7 @@ export function AdminTab({
         <button
           type="button"
           onClick={() => setSection('stars')}
-          className={`col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+          className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
             section === 'stars'
               ? 'bg-amber-500 text-slate-950 shadow-xs'
               : 'text-slate-700 hover:bg-amber-50'
@@ -1081,6 +1097,21 @@ export function AdminTab({
           <span className="text-sm leading-none">⭐</span>
           <span className="truncate">Huy hiệu ⭐</span>
         </button>
+
+        {canManageAccounts && (
+          <button
+            type="button"
+            onClick={() => setSection('cleanup')}
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+              section === 'cleanup'
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-700 hover:bg-emerald-50'
+            }`}
+          >
+            <span className="text-sm leading-none">🗄️</span>
+            <span className="truncate">Lưu trữ 90 ngày</span>
+          </button>
+        )}
       </div>
 
       {/* =====================================================================
@@ -2418,6 +2449,183 @@ export function AdminTab({
               </div>
             );
           })()}
+        </div>
+      )}
+
+
+      {/* =====================================================================
+          MỤC 6: CÔNG CỤ NÉN & LƯU TRỮ / DỌN DẸP DỮ LIỆU FIRESTORE QUÁ 90 NGÀY
+         ===================================================================== */}
+      {section === 'cleanup' && canManageAccounts && (
+        <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span className="text-lg">🗄️</span>
+                <span>Công cụ nén & lưu trữ dữ liệu định kỳ trên Firestore (&gt; {DEFAULT_RETENTION_DAYS} ngày)</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Quét, sao lưu nén (.json) và dọn dẹp các <strong>Thông báo hệ thống</strong> và <strong>Tin nhắn Chat 1-1</strong> cũ quá 90 ngày để giữ dung lượng Firebase gói miễn phí luôn gọn nhẹ, tốc độ tải nhanh và ổn định lâu dài.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled={cleanupScanning || cleanupPurging}
+              onClick={async () => {
+                setCleanupScanning(true);
+                setCleanupError('');
+                setCleanupDoneResult(null);
+                try {
+                  const res = await scanOldNotificationsAndChats(DEFAULT_RETENTION_DAYS);
+                  setCleanupScanResult(res);
+                } catch (err) {
+                  setCleanupError(err?.message || 'Không thể quét dữ liệu Firestore lúc này.');
+                } finally {
+                  setCleanupScanning(false);
+                }
+              }}
+              className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-55 text-white text-xs font-extrabold transition shadow-xs"
+            >
+              {cleanupScanning ? 'Đang quét Firestore...' : '🔍 Quét dữ liệu cũ > 90 ngày'}
+            </button>
+          </div>
+
+          {cleanupError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+              {cleanupError}
+            </div>
+          )}
+
+          {cleanupScanResult && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <p className="text-slate-500 font-semibold">Tổng bản ghi đã kiểm tra</p>
+                  <p className="text-lg font-black text-slate-900 mt-0.5">{cleanupScanResult.totalScanned}</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                  <p className="text-amber-800 font-semibold">Bản ghi cũ quá 90 ngày</p>
+                  <p className="text-lg font-black text-amber-900 mt-0.5">{cleanupScanResult.totalExpired}</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <p className="text-emerald-800 font-semibold">Dung lượng dự kiến giải phóng</p>
+                  <p className="text-lg font-black text-emerald-900 mt-0.5">
+                    {formatKbLabel(cleanupScanResult.totalEstimatedBytes)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-xs">
+                {cleanupScanResult.details.map((col) => (
+                  <div key={col.collectionId} className="p-3 bg-white flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-bold text-slate-900">{col.label}</p>
+                      <p className="text-[11px] text-slate-500">
+                        Tổng hiện có: {col.totalCount} bản ghi • Giải phóng: {formatKbLabel(col.estimatedBytes)}
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2.5 py-1 rounded-full font-extrabold text-[11px] ${
+                        col.expiredCount > 0
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {col.expiredCount > 0 ? `${col.expiredCount} bản ghi cũ` : '✓ Đã gọn sạch'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {cleanupScanResult.totalExpired > 0 && (
+                <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={cleanupPurging}
+                    onClick={() => {
+                      const ok = downloadFirestoreArchiveJson(cleanupScanResult);
+                      if (!ok) setCleanupError('Không thể tải tệp lưu trữ trên thiết bị này.');
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold transition"
+                  >
+                    📦 Tải bản lưu trữ nén (.json) trước khi xóa
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={cleanupPurging}
+                    onClick={() => setConfirmPurgeModalOpen(true)}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-55 text-white text-xs font-extrabold transition shadow-xs"
+                  >
+                    {cleanupPurging
+                      ? `Đang dọn dẹp (${cleanupProgress?.deletedTotal || 0}/${cleanupScanResult.totalExpired})...`
+                      : `🧹 Dọn dẹp ${cleanupScanResult.totalExpired} bản ghi cũ > 90 ngày`}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {cleanupDoneResult && (
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1">
+              <p className="font-extrabold text-emerald-800">
+                ✓ Đã dọn dẹp xong {cleanupDoneResult.deletedTotal} bản ghi cũ quá 90 ngày (giải phóng ~{formatKbLabel(cleanupDoneResult.freedBytes)})!
+              </p>
+              <p className="text-[11px] text-emerald-700">
+                Cơ sở dữ liệu Firestore đã được tối ưu gọn nhẹ và sẵn sàng vận hành ổn định.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận trước khi dọn dẹp dữ liệu Firestore cũ quá 90 ngày */}
+      {confirmPurgeModalOpen && cleanupScanResult && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
+            <h4 className="font-extrabold text-rose-900 text-sm sm:text-base">
+              Xác nhận dọn dẹp dữ liệu cũ quá 90 ngày
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-700 bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 leading-relaxed">
+              Hệ thống sẽ xóa vĩnh viễn <strong>{cleanupScanResult.totalExpired}</strong> thông báo và tin nhắn cũ hơn 90 ngày trên Firestore để giải phóng dung lượng (~{formatKbLabel(cleanupScanResult.totalEstimatedBytes)}). Bạn có chắc chắn muốn tiếp tục không?
+            </p>
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmPurgeModalOpen(false)}
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setConfirmPurgeModalOpen(false);
+                  setCleanupPurging(true);
+                  setCleanupError('');
+                  try {
+                    const done = await purgeScannedOldFirestoreData(cleanupScanResult, (prog) => {
+                      setCleanupProgress(prog);
+                    });
+                    setCleanupDoneResult(done);
+                    setCleanupScanResult(null);
+                  } catch (err) {
+                    setCleanupError(err?.message || 'Lỗi trong quá trình dọn dẹp dữ liệu.');
+                  } finally {
+                    setCleanupPurging(false);
+                  }
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold"
+              >
+                Xác nhận dọn dẹp
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
