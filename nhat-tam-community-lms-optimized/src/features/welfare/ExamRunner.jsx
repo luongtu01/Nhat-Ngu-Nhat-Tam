@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { recordMistakeQuestion, removeMistakeQuestion } from '../../lib/mistakeReviewStore';
 import {
   CheckCircle2, X, RotateCcw, Clock,
   AlertCircle, ChevronLeft, ChevronRight, ArrowLeft, Award, Lightbulb
@@ -38,8 +37,7 @@ export function ExamRunner({
   accentColor = 'indigo', // 'indigo' | 'emerald' | 'rose'
   onBackToSets,
   onReshuffleAttempt,
-  onSaveScore,
-  isMistakeReviewMode = false
+  onSaveScore
 }) {
   const [focusIndex, setFocusIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
@@ -82,7 +80,6 @@ export function ExamRunner({
       const allChecked = {};
       localQuestions.forEach((q) => {
         allChecked[q.id] = true;
-        syncMistakeForQuestion(q, selectedAnswers);
       });
       setCheckedMap(allChecked);
     }
@@ -100,26 +97,12 @@ export function ExamRunner({
   const progressPercent =
     localQuestions.length > 0 ? Math.round((attemptedTotal / localQuestions.length) * 100) : 0;
 
-  // Tự động lưu câu làm sai vào Sổ tay ôn tập (hoặc gỡ khỏi sổ tay khi đã trả lời đúng trong chế độ ôn câu sai)
-  const syncMistakeForQuestion = (q, ansMap = selectedAnswers) => {
-    if (!q?.id) return;
-    const right = isQuestionCorrect(q, ansMap);
-    if (!right) {
-      recordMistakeQuestion(q, {
-        trackLabel,
-        examCode: examSet.code || examSet.id
-      });
-    } else if (isMistakeReviewMode) {
-      removeMistakeQuestion(q.id);
-    }
-  };
-
   // Tự động lưu điểm cao nhất khi đã chấm xong toàn bộ câu hỏi của bộ đề
   useEffect(() => {
-    if (localQuestions.length > 0 && attemptedTotal === localQuestions.length && onSaveScore && !isMistakeReviewMode) {
+    if (localQuestions.length > 0 && attemptedTotal === localQuestions.length && onSaveScore) {
       onSaveScore(examSet.id, correctTotal, localQuestions.length);
     }
-  }, [attemptedTotal, correctTotal, localQuestions.length, examSet.id, onSaveScore, isMistakeReviewMode]);
+  }, [attemptedTotal, correctTotal, localQuestions.length, examSet.id, onSaveScore]);
 
   const filteredIndices = useMemo(() => {
     if (reviewFilter === 'all') {
@@ -175,7 +158,6 @@ export function ExamRunner({
     const allChecked = {};
     localQuestions.forEach((q) => {
       allChecked[q.id] = true;
-      syncMistakeForQuestion(q, selectedAnswers);
     });
     setCheckedMap(allChecked);
   };
@@ -420,10 +402,7 @@ export function ExamRunner({
                 <button
                   type="button"
                   disabled={chosen.length < (q.selectCount || 1)}
-                  onClick={() => {
-                    setCheckedMap({ ...checkedMap, [q.id]: true });
-                    syncMistakeForQuestion(q, selectedAnswers);
-                  }}
+                  onClick={() => setCheckedMap({ ...checkedMap, [q.id]: true })}
                   className={`px-4 py-2 rounded-xl disabled:opacity-40 text-white text-xs font-bold transition ${btnColors[accentColor] || btnColors.indigo}`}
                 >
                   Kiểm tra đáp án
@@ -445,7 +424,7 @@ export function ExamRunner({
                   )}
                   <span className={isRight ? 'text-emerald-800' : 'text-rose-800'}>
                     {isRight
-                      ? (isMistakeReviewMode ? 'Chính xác! Đã gỡ khỏi Sổ tay câu làm sai.' : 'Chính xác!')
+                      ? 'Chính xác!'
                       : `Chưa đúng — Đáp án đúng: ${correctOptionTexts.join(' / ')}`}
                   </span>
                 </div>
