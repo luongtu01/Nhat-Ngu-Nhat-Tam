@@ -1,16 +1,14 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.37`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.51`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật & Vá lỗi hệ thống trong phiên bản `Ver.sw01.37`
-1. **Khắc phục triệt để lỗi chưa đồng bộ Mục “Điểm danh” & “Bảng Tin Lớp Học” trên toàn hệ thống (`realtimeSyncService.js`, `App.jsx`):**
-   - Sửa nguyên nhân gốc: thay Document ID bị Firestore cấm (`__nt_attendance_forms_v1__` & `__nt_class_bulletins_v1__`, trùng mẫu bảo lưu `__.*__`) sang ID hợp lệ `nt_config_attendance_forms_v1` & `nt_config_class_bulletins_v1`.
-   - Bổ sung listener thời gian thực trực tiếp (`subscribeAttendanceFormsFromFirestore`, `subscribeClassBulletinsFromFirestore`), tự động đẩy dữ liệu cục bộ đã tạo lên đám mây ở lần mở đầu tiên của Admin và kiểm tra kết quả lưu thực tế.
-2. **Sửa các lỗi liên quan đồng bộ Chat & Tin nhắn (`App.jsx`):**
-   - Gắn `ts: Date.now()` ngay khi gửi tin nhắn mới (1-1 & nhóm) để kiểm tra mốc thu hồi 48h tức thì.
-   - Lọc bỏ tin nhắn đã xoá/thu hồi ngay từ lúc khởi tạo từ `localStorage` để không còn nháy lại tin cũ khi tải lại trang.
-3. **Tinh gọn thông tin phiên bản & chuẩn hóa thông điệp cộng đồng (`SettingsModal.jsx`, `FeedTab.jsx`, `AuthModal.jsx`, `i18n.js`):**
-   - Bỏ chữ **“đang chạy”** (chỉ hiển thị `Phiên bản: Ver.sw01.37`) và xoá hoàn toàn dòng `Máy chủ: ... • DB: ...`.
-   - Cập nhật thông điệp thống nhất: *“Tất cả hoạt động **Giảng dạy** và **Học tập** trên Nhật Ngữ Nhất Tâm đều hoàn toàn miễn phí và phi lợi nhuận vì cộng đồng.”* (in đậm nổi bật **Giảng dạy** và **Học tập**).
-
-4. **Sửa lỗi hiển thị `renderHighlightedFreeNotice is not defined` trên tab Cộng đồng (`src/features/FeedTab.jsx`).**
+## Cập nhật nổi bật trong phiên bản `Ver.sw01.51`
+1. **Nâng cấp toàn diện 36 bài Từ vựng N3 trong “Học cùng Nhất Tâm” (`src/data/vocabN3LessonsData.js`):**
+   - Chuẩn hóa **36 ngày học (Tuần 1 → Tuần 6)** theo đúng 100% khung giáo trình **Soumatome N3 Goi** (*家事をしましょう*, *外出しましょう*, *休日を楽しみましょう*, *勉強や仕事をしましょう*, *いろいろ表現しましょう*, *まとめて覚えましょう*).
+   - Tăng mạnh từ **360 từ** (10 từ/bài) lên **939 từ vựng** (20–44 từ/bài, riêng *Tuần 1 - Ngày 1: キッチンで／リビングで* đủ **44 từ**) kèm đầy đủ cách đọc Hiragana chuẩn, âm Hán Việt, nghĩa tiếng Việt, câu ví dụ Nhật–Việt và ghi chú phân biệt.
+2. **Chuẩn hóa toàn diện 36 bài Ngữ pháp N3 (`src/data/grammarN3LessonsData.js`):**
+   - Đối chiếu đầy đủ **36 ngày học (132 mẫu ngữ pháp)** theo đúng sách **Soumatome N3 Bunpou** kèm cấu trúc kết nối chuẩn, câu ví dụ gốc và lưu ý tránh nhầm lẫn.
+3. **Kế thừa trọn vẹn các tính năng của `Ver.sw01.50`:**
+   - Tự xóa bình luận + phân quyền từ Phó Admin trở lên + xác nhận xóa bình luận/bài đăng.
+   - Chỉnh sửa bài học trong *Học cùng Nhất Tâm* có xác nhận 2 bước và đồng bộ Firestore thời gian thực.
+   - Sổ tay câu làm sai, Công cụ lưu trữ Firestore 90 ngày, Icon `⭐` 3D và giao diện hồ sơ tinh gọn.
