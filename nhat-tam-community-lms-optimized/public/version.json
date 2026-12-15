@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.47",
-  "releasedAt": "2026-12-15T10:04:00.000Z",
-  "headline": "Tự động bảo trì hệ thống hằng ngày (23:30 – 03:59:59 JST) kèm đồng hồ đếm ngược!",
+  "version": "Ver.sw01.52",
+  "releasedAt": "2026-12-15T22:30:00.000Z",
+  "headline": "Khắc phục lỗi hiển thị Cộng đồng & đồng bộ phân quyền toàn hệ thống trên Ver.sw01.52!",
   "highlights": [
     {
       "icon": "🛠️",
-      "title": "Lịch bảo trì tự động hằng ngày theo giờ Nhật Bản (23:30 – 03:59:59 JST)",
-      "desc": "Tự động đăng xuất an toàn toàn bộ tài khoản (trừ Super Admin luongtu1st) vào khung giờ bảo trì và mở lại bình thường từ 04:00."
+      "title": "Sửa triệt để lỗi getEffectiveSystemRole trên trang Cộng đồng",
+      "desc": "Bổ sung đầy đủ khai báo import và kiểm tra an toàn cho bình luận, bài đăng và vai trò quản trị trên toàn hệ thống."
     },
     {
-      "icon": "⏳",
-      "title": "Màn hình “Hệ thống đang bảo trì” kèm đếm ngược trực tiếp",
-      "desc": "Hiển thị đồng hồ giờ Nhật Bản hiện tại và đếm ngược từng giây đến 04:00 JST để thành viên chủ động sắp xếp thời gian học tập."
+      "icon": "📘",
+      "title": "Trọn bộ 36 bài Từ vựng N3 (939 từ) & 36 bài Ngữ pháp N3 (132 mẫu)",
+      "desc": "Chuẩn giáo trình Soumatome N3 kèm Hiragana, Hán Việt, ví dụ Nhật–Việt và chỉnh sửa bài học đồng bộ 2 bước xác nhận."
     },
     {
-      "icon": "🔑",
-      "title": "Bảo toàn quyền truy cập riêng cho ID luongtu1st",
-      "desc": "Tài khoản Super Admin gốc (luongtu1st) vẫn hoạt động bình thường xuyên suốt khung giờ bảo trì để kiểm tra và vận hành hệ thống."
+      "icon": "🗑️",
+      "title": "Tự xóa bình luận có xác nhận & phân quyền từ Phó Admin trở lên",
+      "desc": "Bảo vệ an toàn thao tác xóa bài đăng và bình luận trên Cộng đồng cũng như Lịch sử bài đăng."
     },
     {
-      "icon": "🌐",
-      "title": "Đồng bộ 4 ngôn ngữ (VI / JP / EN / ZH) & Kế thừa trọn vẹn Ver.sw01.46",
-      "desc": "Bao gồm Huy hiệu ⭐ 4 cấp màu lấp lánh, cụm nút xoay dịu mắt, giới hạn 2 thiết bị và toàn bộ đường dẫn trực tiếp các tab."
+      "icon": "⭐",
+      "title": "Vận hành ổn định, tự động làm mới bộ nhớ đệm khi cập nhật",
+      "desc": "Đồng bộ mượt mà trên Web, iOS & Android."
     }
   ]
 }
