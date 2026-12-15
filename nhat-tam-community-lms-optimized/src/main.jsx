@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
+import { MaintenanceGate } from './components/MaintenanceGate.jsx';
 import { GuestLearnEntryGate } from './components/GuestLearnEntryGate.jsx';
 import { AppUrlRouterBridge } from './components/AppUrlRouterBridge.jsx';
 import './index.css';
@@ -23,10 +24,12 @@ if ('serviceWorker' in navigator) {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <AppUrlRouterBridge />
-      <GuestLearnEntryGate>
-        <App />
-      </GuestLearnEntryGate>
+      <MaintenanceGate>
+        <AppUrlRouterBridge />
+        <GuestLearnEntryGate>
+          <App />
+        </GuestLearnEntryGate>
+      </MaintenanceGate>
     </ErrorBoundary>
   </React.StrictMode>
 );

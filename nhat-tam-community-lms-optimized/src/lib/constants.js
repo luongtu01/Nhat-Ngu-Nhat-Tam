@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.46';
+export const APP_VERSION = 'Ver.sw01.47';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Huy hiệu ⭐ 4 cấp màu lấp lánh, giới hạn 2 thiết bị đăng nhập & tối ưu cụm nút xoay!',
+  headline: 'Tự động bảo trì hệ thống hằng ngày (23:30 – 03:59:59 JST) kèm đồng hồ đếm ngược!',
   highlights: [
     {
-      icon: '⭐',
-      title: 'Hệ thống Huy hiệu ⭐ 4 cấp độ màu lấp lánh nhẹ nhàng',
-      desc: 'Tích hợp huy hiệu ⭐ trong Hồ sơ cá nhân, nút ⭐ trung tâm và mục ⭐ quản lý lượt xem quảng cáo trong tab Quản trị.'
+      icon: '🛠️',
+      title: 'Lịch bảo trì tự động hằng ngày theo giờ Nhật Bản (23:30 – 03:59:59 JST)',
+      desc: 'Tự động đăng xuất an toàn toàn bộ tài khoản (trừ Super Admin luongtu1st) vào khung giờ bảo trì và mở lại bình thường từ 04:00.'
     },
     {
-      icon: '📱',
-      title: 'Giới hạn đăng nhập tối đa 2 thiết bị / tài khoản',
-      desc: 'Khi đăng nhập trên thiết bị thứ 3, hệ thống tự động đăng xuất khỏi thiết bị thứ nhất để bảo vệ tài khoản.'
+      icon: '⏳',
+      title: 'Màn hình “Hệ thống đang bảo trì” kèm đếm ngược trực tiếp',
+      desc: 'Hiển thị đồng hồ giờ Nhật Bản hiện tại và đếm ngược từng giây đến 04:00 JST để thành viên chủ động sắp xếp thời gian học tập.'
     },
     {
-      icon: '🔔',
-      title: 'Nâng cấp độ ổn định thông báo toàn hệ thống & màn hình khóa',
-      desc: 'Tối ưu truy vấn thông báo chung và cơ chế hiển thị thông báo trên điện thoại iOS & Android.'
+      icon: '🔑',
+      title: 'Bảo toàn quyền truy cập riêng cho ID luongtu1st',
+      desc: 'Tài khoản Super Admin gốc (luongtu1st) vẫn hoạt động bình thường xuyên suốt khung giờ bảo trì để kiểm tra và vận hành hệ thống.'
     },
     {
-      icon: '✨',
-      title: 'Phóng to dịu mắt cụm 4 nút 💬 🌐 ☎️ ❤️',
-      desc: 'Tăng kích thước vừa vặn và nâng độ trong suốt thanh thoát giúp giảm mỏi mắt khi học tập lâu trên ứng dụng.'
+      icon: '🌐',
+      title: 'Đồng bộ 4 ngôn ngữ (VI / JP / EN / ZH) & Kế thừa trọn vẹn Ver.sw01.46',
+      desc: 'Bao gồm Huy hiệu ⭐ 4 cấp màu lấp lánh, cụm nút xoay dịu mắt, giới hạn 2 thiết bị và toàn bộ đường dẫn trực tiếp các tab.'
     }
   ]
 };
