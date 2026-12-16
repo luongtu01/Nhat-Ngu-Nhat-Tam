@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft, Share2, Copy, Check, X, Sparkles, BookOpen,
   RotateCw, BookmarkPlus, CheckCircle2, ChevronLeft, ChevronRight,
-  Lock, Search, Shuffle, Clock, Lightbulb, Edit3, Plus, Trash2, Loader2
+  Lock, Search, Shuffle, Clock, Lightbulb, Edit3, Plus, Trash2, Loader2, ClipboardCheck, RotateCcw
 } from 'lucide-react';
 import {
   LEARN_LEVELS,
@@ -86,6 +86,9 @@ export function LearnWithNhatTamSection({
   const [cardIdx, setCardIdx] = useState(0);
   const [cardFlipped, setCardFlipped] = useState(false);
   const [knownWordIds, setKnownWordIds] = useState({});
+  const [quickTestQuestions, setQuickTestQuestions] = useState([]);
+  const [quickTestAnswers, setQuickTestAnswers] = useState({});
+  const [quickTestSubmitted, setQuickTestSubmitted] = useState(false);
 
   const [shareTarget, setShareTarget] = useState(null);
   const [copiedMode, setCopiedMode] = useState('');
@@ -137,6 +140,10 @@ export function LearnWithNhatTamSection({
       setFlashcardWords(activeLesson.words || []);
       setCardIdx(0);
       setCardFlipped(false);
+      setStudyMode('list');
+      setQuickTestQuestions([]);
+      setQuickTestAnswers({});
+      setQuickTestSubmitted(false);
     }
   }, [activeLesson]);
 
@@ -194,6 +201,55 @@ export function LearnWithNhatTamSection({
       destinationLabel,
       onConfirm: callbackFn
     });
+  };
+
+  const startQuickTestForLesson = (lessonObj) => {
+    if (!lessonObj) return;
+    const lessonWords = Array.isArray(lessonObj.words) ? lessonObj.words : [];
+    if (lessonWords.length === 0) return;
+
+    // Nguồn đáp án nhiễu từ cùng bài học + các bài khác cùng thư mục
+    const pool = [...lessonWords];
+    if (pool.length < 4 && lessonObj.folderId) {
+      const siblingLessons = getLessonsForSubfolder(lessonObj.folderId);
+      siblingLessons.forEach((sib) => {
+        if (sib.id !== lessonObj.id) {
+          (sib.words || []).forEach((sw) => pool.push(sw));
+        }
+      });
+    }
+
+    const shuffledSource = [...lessonWords].sort(() => Math.random() - 0.5);
+    const chosenItems = shuffledSource.slice(0, Math.min(10, shuffledSource.length));
+
+    const generated = chosenItems.map((item, idx) => {
+      const correctMeaning = getLocalizedLessonField(item.meaning, lang);
+      const distractors = [];
+      const seen = new Set([correctMeaning]);
+      const shuffledPool = [...pool].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < shuffledPool.length && distractors.length < 3; i += 1) {
+        const candMeaning = getLocalizedLessonField(shuffledPool[i].meaning, lang);
+        if (candMeaning && !seen.has(candMeaning)) {
+          seen.add(candMeaning);
+          distractors.push(candMeaning);
+        }
+      }
+      const options = [correctMeaning, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        id: `qt_${item.id}_${idx}`,
+        word: item.word,
+        reading: item.reading || '',
+        hanViet: item.hanViet || '',
+        options,
+        correctIndex: options.indexOf(correctMeaning),
+        correctMeaning
+      };
+    });
+
+    setQuickTestQuestions(generated);
+    setQuickTestAnswers({});
+    setQuickTestSubmitted(false);
+    setStudyMode('quicktest');
   };
 
   const openShareForLesson = (lesson) => {
@@ -963,7 +1019,13 @@ export function LearnWithNhatTamSection({
             {onBackToVocab && (
               <button
                 type="button"
-                onClick={onBackToVocab}
+                onClick={() => {
+                  if (activeLesson && studyMode === 'quicktest') {
+                    requestGoBack(t?.tabs?.vocabOnly || 'Từ vựng', onBackToVocab);
+                  } else {
+                    onBackToVocab();
+                  }
+                }}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -987,11 +1049,18 @@ export function LearnWithNhatTamSection({
                 key={lv}
                 type="button"
                 onClick={() => {
-                  setSelectedLevel(lv);
-                  setSelectedFolderId(null);
-                  setSelectedLessonId(null);
-                  setSelectedWeek(0);
-                  setLessonSearch('');
+                  const doSwitchLevel = () => {
+                    setSelectedLevel(lv);
+                    setSelectedFolderId(null);
+                    setSelectedLessonId(null);
+                    setSelectedWeek(0);
+                    setLessonSearch('');
+                  };
+                  if (activeLesson && studyMode === 'quicktest') {
+                    requestGoBack(`Cấp độ ${lv}`, doSwitchLevel);
+                  } else {
+                    doSwitchLevel();
+                  }
                 }}
                 className={`relative py-2.5 px-1 rounded-xl border-2 text-center font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1 ${
                   active
@@ -1098,10 +1167,19 @@ export function LearnWithNhatTamSection({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="inline-flex bg-white/15 p-1 rounded-xl text-xs font-bold">
+            <div className="inline-flex flex-wrap bg-white/15 p-1 rounded-xl text-xs font-bold gap-0.5">
               <button
                 type="button"
-                onClick={() => setStudyMode('list')}
+                onClick={() => {
+                  if (studyMode === 'quicktest' && !quickTestSubmitted) {
+                    requestGoBack(
+                      isGrammarLesson ? (lt.grammarListModeBtn || 'Cấu trúc ngữ pháp') : (lt.listModeBtn || 'Danh sách từ vựng'),
+                      () => setStudyMode('list')
+                    );
+                  } else {
+                    setStudyMode('list');
+                  }
+                }}
                 className={`px-3 py-1.5 rounded-lg transition ${
                   studyMode === 'list' ? 'bg-white text-slate-900 shadow-xs' : 'text-white/90 hover:text-white'
                 }`}
@@ -1114,14 +1192,31 @@ export function LearnWithNhatTamSection({
               <button
                 type="button"
                 onClick={() => {
-                  setStudyMode('flashcard');
-                  setCardFlipped(false);
+                  const goFlashcard = () => {
+                    setStudyMode('flashcard');
+                    setCardFlipped(false);
+                  };
+                  if (studyMode === 'quicktest' && !quickTestSubmitted) {
+                    requestGoBack(lt.flashcardModeBtn || 'Thẻ ghi nhớ (Flashcard)', goFlashcard);
+                  } else {
+                    goFlashcard();
+                  }
                 }}
                 className={`px-3 py-1.5 rounded-lg transition ${
                   studyMode === 'flashcard' ? 'bg-white text-slate-900 shadow-xs' : 'text-white/90 hover:text-white'
                 }`}
               >
                 {lt.flashcardModeBtn || 'Thẻ ghi nhớ (Flashcard)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => startQuickTestForLesson(activeLesson)}
+                className={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition ${
+                  studyMode === 'quicktest' ? 'bg-amber-300 text-slate-950 shadow-xs' : 'text-white/95 hover:bg-white/15'
+                }`}
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>Test nhanh</span>
               </button>
             </div>
 
@@ -1131,7 +1226,156 @@ export function LearnWithNhatTamSection({
           </div>
         </div>
 
-        {studyMode === 'flashcard' && currentCard ? (
+        {studyMode === 'quicktest' ? (
+          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                  <ClipboardCheck className="w-5 h-5" />
+                </span>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Test nhanh bài học ({quickTestQuestions.length} câu)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Đã chọn: {Object.keys(quickTestAnswers).length}/{quickTestQuestions.length} câu
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => startQuickTestForLesson(activeLesson)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Đổi bộ câu hỏi</span>
+              </button>
+            </div>
+
+            {quickTestSubmitted && (
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-indigo-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                    Kết quả Test nhanh
+                  </p>
+                  <p className="font-black text-lg sm:text-xl text-slate-900">
+                    {quickTestQuestions.filter((q) => quickTestAnswers[q.id] === q.correctIndex).length} / {quickTestQuestions.length} câu đúng
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startQuickTestForLesson(activeLesson)}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Làm lại Test nhanh</span>
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-3.5">
+              {quickTestQuestions.map((q, qIdx) => {
+                const chosen = quickTestAnswers[q.id];
+                const isCorrect = quickTestSubmitted && chosen === q.correctIndex;
+                return (
+                  <div
+                    key={q.id}
+                    className={`p-4 rounded-2xl border space-y-3 ${
+                      quickTestSubmitted
+                        ? isCorrect
+                          ? 'bg-emerald-50/40 border-emerald-200'
+                          : 'bg-rose-50/40 border-rose-200'
+                        : 'bg-slate-50/70 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="text-[11px] font-black px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800">
+                          Câu {qIdx + 1}
+                        </span>
+                        <span className="font-black text-base sm:text-lg text-slate-900">
+                          {q.word}
+                        </span>
+                        {q.reading && (
+                          <span className="text-xs font-semibold text-indigo-700">
+                            ({q.reading})
+                          </span>
+                        )}
+                        {q.hanViet && (
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                            {q.hanViet}
+                          </span>
+                        )}
+                      </div>
+                      {quickTestSubmitted && (
+                        <span
+                          className={`text-xs font-extrabold ${
+                            isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
+                          {isCorrect ? '✓ Chính xác' : '✕ Chưa đúng'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {q.options.map((opt, oIdx) => {
+                        const isPicked = chosen === oIdx;
+                        const isRightOpt = oIdx === q.correctIndex;
+                        let btnCls = 'bg-white border-slate-200 hover:border-indigo-300 text-slate-800';
+                        if (quickTestSubmitted) {
+                          if (isRightOpt) {
+                            btnCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-400';
+                          } else if (isPicked && !isRightOpt) {
+                            btnCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                          }
+                        } else if (isPicked) {
+                          btnCls = 'bg-indigo-600 border-indigo-600 text-white shadow-xs';
+                        }
+
+                        return (
+                          <button
+                            key={oIdx}
+                            type="button"
+                            disabled={quickTestSubmitted}
+                            onClick={() =>
+                              setQuickTestAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
+                            }
+                            className={`text-left p-3 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-start gap-2 ${btnCls}`}
+                          >
+                            <span
+                              className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                                !quickTestSubmitted && isPicked
+                                  ? 'bg-white/25 text-white'
+                                  : 'bg-slate-200/80 text-slate-800'
+                              }`}
+                            >
+                              {['A', 'B', 'C', 'D'][oIdx] || oIdx + 1}
+                            </span>
+                            <span className="leading-snug">{opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {!quickTestSubmitted && quickTestQuestions.length > 0 && (
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setQuickTestSubmitted(true)}
+                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm inline-flex items-center gap-1.5 transition"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Nộp bài & Chấm điểm</span>
+                </button>
+              </div>
+            )}
+          </div>
+        ) : studyMode === 'flashcard' && currentCard ? (
           <div className="max-w-xl mx-auto space-y-3.5">
             <div className="flex items-center justify-between gap-2 px-1">
               <span className="text-xs font-bold text-slate-600">

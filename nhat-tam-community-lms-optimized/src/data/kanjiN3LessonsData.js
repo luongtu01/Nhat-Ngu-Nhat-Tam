@@ -28,13 +28,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MÃN XA",
         "meaning": {
           "vi": "Hết chỗ đỗ xe (bãi xe đã đầy)",
-          "jp": "まんしゃ（MÃN XA）— Hết chỗ đỗ xe (bãi xe đã đầy)",
-          "en": "Hết chỗ đỗ xe (bãi xe đã đầy) (MÃN XA)",
-          "zh": "Hết chỗ đỗ xe (bãi xe đã đầy)（MÃN XA）"
+          "jp": "まんしゃ — Hết chỗ đỗ xe (bãi xe đã đầy)",
+          "en": "Hết chỗ đỗ xe (bãi xe đã đầy)",
+          "zh": "Hết chỗ đỗ xe (bãi xe đã đầy)"
         },
         "exampleJa": "駐車場はただいま満車です。",
         "exampleVi": "Bãi đỗ xe hiện tại đã hết chỗ.",
-        "note": "満 (đầy) + 車 (xe): nơi đỗ xe đã kín chỗ (いっぱいだ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w2",
@@ -43,13 +43,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHÔNG XA",
         "meaning": {
           "vi": "Còn chỗ trống / Taxi chưa có khách",
-          "jp": "くうしゃ（KHÔNG XA）— Còn chỗ trống / Taxi chưa có khách",
-          "en": "Còn chỗ trống / Taxi chưa có khách (KHÔNG XA)",
-          "zh": "Còn chỗ trống / Taxi chưa có khách（KHÔNG XA）"
+          "jp": "くうしゃ — Còn chỗ trống / Taxi chưa có khách",
+          "en": "Còn chỗ trống / Taxi chưa có khách",
+          "zh": "Còn chỗ trống / Taxi chưa có khách"
         },
         "exampleJa": "あそこに空車のタクシーが止まっています。",
         "exampleVi": "Đằng kia có chiếc taxi trống đang đỗ.",
-        "note": "Đọc là くうしゃ, không đọc からしゃ hay あきしゃ."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w3",
@@ -58,13 +58,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRÚ XA",
         "meaning": {
           "vi": "Đỗ xe, đậu xe",
-          "jp": "ちゅうしゃ（TRÚ XA）— Đỗ xe, đậu xe",
-          "en": "Đỗ xe, đậu xe (TRÚ XA)",
-          "zh": "Đỗ xe, đậu xe（TRÚ XA）"
+          "jp": "ちゅうしゃ — Đỗ xe, đậu xe",
+          "en": "Đỗ xe, đậu xe",
+          "zh": "Đỗ xe, đậu xe"
         },
         "exampleJa": "ここは駐車禁止です。",
         "exampleVi": "Ở đây cấm đỗ xe.",
-        "note": "Đọc là ちゅうしゃ (âm trong), chú ý không nhầm với 注射 (tiêm)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w4",
@@ -73,13 +73,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẤM CHỈ",
         "meaning": {
           "vi": "Cấm, không được phép làm",
-          "jp": "きんし（CẤM CHỈ）— Cấm, không được phép làm",
-          "en": "Cấm, không được phép làm (CẤM CHỈ)",
-          "zh": "Cấm, không được phép làm（CẤM CHỈ）"
+          "jp": "きんし — Cấm, không được phép làm",
+          "en": "Cấm, không được phép làm",
+          "zh": "Cấm, không được phép làm"
         },
         "exampleJa": "館内では写真撮影が禁止されています。",
         "exampleVi": "Trong tòa nhà bị cấm chụp ảnh.",
-        "note": "Nghĩa: 何かをしてはいけない."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w5",
@@ -88,13 +88,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÔ LIỆU",
         "meaning": {
           "vi": "Miễn phí (không mất tiền)",
-          "jp": "むりょう（VÔ LIỆU）— Miễn phí (không mất tiền)",
-          "en": "Miễn phí (không mất tiền) (VÔ LIỆU)",
-          "zh": "Miễn phí (không mất tiền)（VÔ LIỆU）"
+          "jp": "むりょう — Miễn phí (không mất tiền)",
+          "en": "Miễn phí (không mất tiền)",
+          "zh": "Miễn phí (không mất tiền)"
         },
         "exampleJa": "1万円以上は送料が無料です。",
         "exampleVi": "Từ 1 vạn yên trở lên miễn phí vận chuyển.",
-        "note": "無 (không) + 料 (phí): 代金はいらない (không cần trả tiền)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w6",
@@ -103,13 +103,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÔ HƯU",
         "meaning": {
           "vi": "Mở cửa không nghỉ",
-          "jp": "むきゅう（VÔ HƯU）— Mở cửa không nghỉ",
-          "en": "Mở cửa không nghỉ (VÔ HƯU)",
-          "zh": "Mở cửa không nghỉ（VÔ HƯU）"
+          "jp": "むきゅう — Mở cửa không nghỉ",
+          "en": "Mở cửa không nghỉ",
+          "zh": "Mở cửa không nghỉ"
         },
         "exampleJa": "このコンビニは年中無休で営業しています。",
         "exampleVi": "Cửa hàng tiện lợi này mở cửa quanh năm không nghỉ.",
-        "note": "無 (không) + 休 (nghỉ). Phân biệt với 未 (vị — chưa)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w7",
@@ -118,13 +118,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÔ ĐOẠN",
         "meaning": {
           "vi": "Tự ý, không xin phép trước",
-          "jp": "むだん（VÔ ĐOẠN）— Tự ý, không xin phép trước",
-          "en": "Tự ý, không xin phép trước (VÔ ĐOẠN)",
-          "zh": "Tự ý, không xin phép trước（VÔ ĐOẠN）"
+          "jp": "むだん — Tự ý, không xin phép trước",
+          "en": "Tự ý, không xin phép trước",
+          "zh": "Tự ý, không xin phép trước"
         },
         "exampleJa": "無断で欠席してはいけません。",
         "exampleVi": "Không được tự ý nghỉ học mà không xin phép.",
-        "note": "許可をもらわないこと (không xin phép trước)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w8",
@@ -133,13 +133,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÔ LÝ",
         "meaning": {
           "vi": "Quá sức, cố quá, vô lý",
-          "jp": "むり（VÔ LÝ）— Quá sức, cố quá, vô lý",
-          "en": "Quá sức, cố quá, vô lý (VÔ LÝ)",
-          "zh": "Quá sức, cố quá, vô lý（VÔ LÝ）"
+          "jp": "むり — Quá sức, cố quá, vô lý",
+          "en": "Quá sức, cố quá, vô lý",
+          "zh": "Quá sức, cố quá, vô lý"
         },
         "exampleJa": "あまり無理しないでください。",
         "exampleVi": "Xin đừng cố quá sức nhé.",
-        "note": "Dùng 無理 (không dùng 不理)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w9",
@@ -148,13 +148,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐOẠN THỦY",
         "meaning": {
           "vi": "Cắt nước, mất nước",
-          "jp": "だんすい（ĐOẠN THỦY）— Cắt nước, mất nước",
-          "en": "Cắt nước, mất nước (ĐOẠN THỦY)",
-          "zh": "Cắt nước, mất nước（ĐOẠN THỦY）"
+          "jp": "だんすい — Cắt nước, mất nước",
+          "en": "Cắt nước, mất nước",
+          "zh": "Cắt nước, mất nước"
         },
         "exampleJa": "工事のため、午後2時から断水になります。",
         "exampleVi": "Do thi công nên từ 2 giờ chiều sẽ bị cắt nước.",
-        "note": "断 (ngắt/cắt) + 水 (nước): 水道が使えなくなる."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w10",
@@ -163,13 +163,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐOẠN",
         "meaning": {
           "vi": "Từ chối, xin miễn (trên biển báo)",
-          "jp": "おことわり（ĐOẠN）— Từ chối, xin miễn (trên biển báo)",
-          "en": "Từ chối, xin miễn (trên biển báo) (ĐOẠN)",
-          "zh": "Từ chối, xin miễn (trên biển báo)（ĐOẠN）"
+          "jp": "おことわり — Từ chối, xin miễn (trên biển báo)",
+          "en": "Từ chối, xin miễn (trên biển báo)",
+          "zh": "Từ chối, xin miễn (trên biển báo)"
         },
         "exampleJa": "関係者以外、立ち入りお断り。",
         "exampleVi": "Người không có phận sự miễn vào.",
-        "note": "Động từ gốc 断る (ことわる — từ chối)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w11",
@@ -178,13 +178,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUAN TÂM",
         "meaning": {
           "vi": "Sự quan tâm, hứng thú",
-          "jp": "かんしん（QUAN TÂM）— Sự quan tâm, hứng thú",
-          "en": "Sự quan tâm, hứng thú (QUAN TÂM)",
-          "zh": "Sự quan tâm, hứng thú（QUAN TÂM）"
+          "jp": "かんしん — Sự quan tâm, hứng thú",
+          "en": "Sự quan tâm, hứng thú",
+          "zh": "Sự quan tâm, hứng thú"
         },
         "exampleJa": "日本文化に関心があります。",
         "exampleVi": "Tôi có sự quan tâm đến văn hóa Nhật Bản.",
-        "note": "Cụm cố định: ～に関心がある (quan tâm đến...)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w12",
@@ -193,13 +193,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUAN HỆ",
         "meaning": {
           "vi": "Mối quan hệ, liên quan",
-          "jp": "かんけい（QUAN HỆ）— Mối quan hệ, liên quan",
-          "en": "Mối quan hệ, liên quan (QUAN HỆ)",
-          "zh": "Mối quan hệ, liên quan（QUAN HỆ）"
+          "jp": "かんけい — Mối quan hệ, liên quan",
+          "en": "Mối quan hệ, liên quan",
+          "zh": "Mối quan hệ, liên quan"
         },
         "exampleJa": "この問題とは関係がありません。",
         "exampleVi": "Không có liên quan gì đến vấn đề này.",
-        "note": "Chú ý chữ 関 (bộ 門 bên ngoài) và 係 (bộ 亻 đứng)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w13",
@@ -208,13 +208,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỆ",
         "meaning": {
           "vi": "Nhân viên phụ trách",
-          "jp": "かかりのひと（HỆ）— Nhân viên phụ trách",
-          "en": "Nhân viên phụ trách (HỆ)",
-          "zh": "Nhân viên phụ trách（HỆ）"
+          "jp": "かかりのひと — Nhân viên phụ trách",
+          "en": "Nhân viên phụ trách",
+          "zh": "Nhân viên phụ trách"
         },
         "exampleJa": "分からないときは係の人に聞いてください。",
         "exampleVi": "Khi không rõ hãy hỏi nhân viên phụ trách.",
-        "note": "係 đứng một mình đọc là かかり, ghép âm On đọc けい (関係)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w14",
@@ -223,13 +223,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HƯỚNG",
         "meaning": {
           "vi": "Phía bên kia, đối diện",
-          "jp": "むこう（HƯỚNG）— Phía bên kia, đối diện",
-          "en": "Phía bên kia, đối diện (HƯỚNG)",
-          "zh": "Phía bên kia, đối diện（HƯỚNG）"
+          "jp": "むこう — Phía bên kia, đối diện",
+          "en": "Phía bên kia, đối diện",
+          "zh": "Phía bên kia, đối diện"
         },
         "exampleJa": "道の向こう側に郵便局があります。",
         "exampleVi": "Phía bên kia đường có bưu điện.",
-        "note": "向 đọc là むこう (phía kia / đối diện)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d1_w15",
@@ -238,13 +238,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÔ",
         "meaning": {
           "vi": "Không có",
-          "jp": "ない（VÔ）— Không có",
-          "en": "Không có (VÔ)",
-          "zh": "Không có（VÔ）"
+          "jp": "ない — Không có",
+          "en": "Không có",
+          "zh": "Không có"
         },
         "exampleJa": "今日は予定が無いので、家で休みます。",
         "exampleVi": "Hôm nay không có lịch nên tôi nghỉ ở nhà.",
-        "note": "Chữ Hán của ない là 無い (âm On đọc む như 無料, 無休)."
+        "note": ""
       }
     ]
   },
@@ -277,13 +277,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỐNG TÍN",
         "meaning": {
           "vi": "Gửi đi (tin nhắn, email, dữ liệu)",
-          "jp": "そうしん（TỐNG TÍN）— Gửi đi (tin nhắn, email, dữ liệu)",
-          "en": "Gửi đi (tin nhắn, email, dữ liệu) (TỐNG TÍN)",
-          "zh": "Gửi đi (tin nhắn, email, dữ liệu)（TỐNG TÍN）"
+          "jp": "そうしん — Gửi đi (tin nhắn, email, dữ liệu)",
+          "en": "Gửi đi (tin nhắn, email, dữ liệu)",
+          "zh": "Gửi đi (tin nhắn, email, dữ liệu)"
         },
         "exampleJa": "確認してからメールを送信してください。",
         "exampleVi": "Hãy kiểm tra kỹ rồi hãy gửi email đi.",
-        "note": "送 (gửi) + 信 (tin): gửi tin đi. Trái nghĩa với 受信 (nhận tin)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w2",
@@ -292,13 +292,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÍN",
         "meaning": {
           "vi": "Tin tưởng",
-          "jp": "しんじる（TÍN）— Tin tưởng",
-          "en": "Tin tưởng (TÍN)",
-          "zh": "Tin tưởng（TÍN）"
+          "jp": "しんじる — Tin tưởng",
+          "en": "Tin tưởng",
+          "zh": "Tin tưởng"
         },
         "exampleJa": "友達の言葉を信じています。",
         "exampleVi": "Tôi tin tưởng lời nói của bạn mình.",
-        "note": "Chữ 信 (nhân đứng + ngôn) = lời người nói đáng tin."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w3",
@@ -307,13 +307,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÍN DỤNG",
         "meaning": {
           "vi": "Sự tín nhiệm, tin cậy",
-          "jp": "しんよう（TÍN DỤNG）— Sự tín nhiệm, tin cậy",
-          "en": "Sự tín nhiệm, tin cậy (TÍN DỤNG)",
-          "zh": "Sự tín nhiệm, tin cậy（TÍN DỤNG）"
+          "jp": "しんよう — Sự tín nhiệm, tin cậy",
+          "en": "Sự tín nhiệm, tin cậy",
+          "zh": "Sự tín nhiệm, tin cậy"
         },
         "exampleJa": "約束を守って周囲の信用を得る。",
         "exampleVi": "Giữ lời hứa để có được sự tín nhiệm xung quanh.",
-        "note": "Tin dùng ai đó; phân biệt với 自信 (tự tin vào bản thân)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w4",
@@ -322,13 +322,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỰ TÍN",
         "meaning": {
           "vi": "Sự tự tin",
-          "jp": "じしん（TỰ TÍN）— Sự tự tin",
-          "en": "Sự tự tin (TỰ TÍN)",
-          "zh": "Sự tự tin（TỰ TÍN）"
+          "jp": "じしん — Sự tự tin",
+          "en": "Sự tự tin",
+          "zh": "Sự tự tin"
         },
         "exampleJa": "自信を持ってスピーチをします。",
         "exampleVi": "Tự tin đứng lên phát biểu.",
-        "note": "Cụm cố định: 自信を持つ (có sự tự tin)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w5",
@@ -337,13 +337,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÍN HIỆU",
         "meaning": {
           "vi": "Đèn giao thông, tín hiệu",
-          "jp": "しんごう（TÍN HIỆU）— Đèn giao thông, tín hiệu",
-          "en": "Đèn giao thông, tín hiệu (TÍN HIỆU)",
-          "zh": "Đèn giao thông, tín hiệu（TÍN HIỆU）"
+          "jp": "しんごう — Đèn giao thông, tín hiệu",
+          "en": "Đèn giao thông, tín hiệu",
+          "zh": "Đèn giao thông, tín hiệu"
         },
         "exampleJa": "次の信号を右に曲がってください。",
         "exampleVi": "Hãy rẽ phải ở đèn giao thông tiếp theo.",
-        "note": "信 (tín) + 号 (hiệu)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w6",
@@ -352,13 +352,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀNH ĐOẠN",
         "meaning": {
           "vi": "Băng qua, đi ngang qua (đường)",
-          "jp": "おうだん（HOÀNH ĐOẠN）— Băng qua, đi ngang qua (đường)",
-          "en": "Băng qua, đi ngang qua (đường) (HOÀNH ĐOẠN)",
-          "zh": "Băng qua, đi ngang qua (đường)（HOÀNH ĐOẠN）"
+          "jp": "おうだん — Băng qua, đi ngang qua (đường)",
+          "en": "Băng qua, đi ngang qua (đường)",
+          "zh": "Băng qua, đi ngang qua (đường)"
         },
         "exampleJa": "横断歩道を渡りましょう。",
         "exampleVi": "Hãy băng qua vạch kẻ đường dành cho người đi bộ.",
-        "note": "横 (ngang) + 断 (cắt ngang): đi băng qua (わたる)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w7",
@@ -367,13 +367,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀNH",
         "meaning": {
           "vi": "Bên cạnh, chiều ngang",
-          "jp": "よこ（HOÀNH）— Bên cạnh, chiều ngang",
-          "en": "Bên cạnh, chiều ngang (HOÀNH)",
-          "zh": "Bên cạnh, chiều ngang（HOÀNH）"
+          "jp": "よこ — Bên cạnh, chiều ngang",
+          "en": "Bên cạnh, chiều ngang",
+          "zh": "Bên cạnh, chiều ngang"
         },
         "exampleJa": "名前を呼ばれると、横を向いた。",
         "exampleVi": "Khi được gọi tên liền quay sang ngang.",
-        "note": "Đọc âm Kun là よこ, âm On là おう (横断)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w8",
@@ -382,13 +382,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẢ HỮU",
         "meaning": {
           "vi": "Trái và phải",
-          "jp": "さゆう（TẢ HỮU）— Trái và phải",
-          "en": "Trái và phải (TẢ HỮU)",
-          "zh": "Trái và phải（TẢ HỮU）"
+          "jp": "さゆう — Trái và phải",
+          "en": "Trái và phải",
+          "zh": "Trái và phải"
         },
         "exampleJa": "道を渡る前に左右を確認しましょう。",
         "exampleVi": "Trước khi sang đường hãy kiểm tra trái phải.",
-        "note": "Đọc là さゆう (không đọc さう)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w9",
@@ -397,13 +397,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHI",
         "meaning": {
           "vi": "Bay, nhảy vọt",
-          "jp": "とぶ（PHI）— Bay, nhảy vọt",
-          "en": "Bay, nhảy vọt (PHI)",
-          "zh": "Bay, nhảy vọt（PHI）"
+          "jp": "とぶ — Bay, nhảy vọt",
+          "en": "Bay, nhảy vọt",
+          "zh": "Bay, nhảy vọt"
         },
         "exampleJa": "鳥が空高く飛んでいます。",
         "exampleVi": "Con chim đang bay cao trên bầu trời.",
-        "note": "Đọc là とぶ; 飛び出し (とびだし — lao ra bất ngờ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w10",
@@ -412,13 +412,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁP",
         "meaning": {
           "vi": "Ấn, đẩy, nhấn (nút)",
-          "jp": "おす（ÁP）— Ấn, đẩy, nhấn (nút)",
-          "en": "Ấn, đẩy, nhấn (nút) (ÁP)",
-          "zh": "Ấn, đẩy, nhấn (nút)（ÁP）"
+          "jp": "おす — Ấn, đẩy, nhấn (nút)",
+          "en": "Ấn, đẩy, nhấn (nút)",
+          "zh": "Ấn, đẩy, nhấn (nút)"
         },
         "exampleJa": "降りるときはボタンを押してください。",
         "exampleVi": "Khi muốn xuống hãy nhấn nút.",
-        "note": "Bộ 扌(tay) + 甲 -> 押す (đẩy/ấn)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w11",
@@ -427,13 +427,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁP NHẬP",
         "meaning": {
           "vi": "Tủ âm tường kiểu Nhật",
-          "jp": "おしいれ（ÁP NHẬP）— Tủ âm tường kiểu Nhật",
-          "en": "Tủ âm tường kiểu Nhật (ÁP NHẬP)",
-          "zh": "Tủ âm tường kiểu Nhật（ÁP NHẬP）"
+          "jp": "おしいれ — Tủ âm tường kiểu Nhật",
+          "en": "Tủ âm tường kiểu Nhật",
+          "zh": "Tủ âm tường kiểu Nhật"
         },
         "exampleJa": "使わない布団を押し入れにしまう。",
         "exampleVi": "Cất chăn nệm không dùng vào tủ âm tường.",
-        "note": "Tủ cửa trượt đặc trưng trong phòng Tatami Nhật Bản."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w12",
@@ -442,13 +442,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XÁC NHẬN",
         "meaning": {
           "vi": "Xác nhận, kiểm tra lại",
-          "jp": "かくにん（XÁC NHẬN）— Xác nhận, kiểm tra lại",
-          "en": "Xác nhận, kiểm tra lại (XÁC NHẬN)",
-          "zh": "Xác nhận, kiểm tra lại（XÁC NHẬN）"
+          "jp": "かくにん — Xác nhận, kiểm tra lại",
+          "en": "Xác nhận, kiểm tra lại",
+          "zh": "Xác nhận, kiểm tra lại"
         },
         "exampleJa": "出発前に安全を確認します。",
         "exampleVi": "Kiểm tra an toàn trước khi xuất phát.",
-        "note": "確 (chắc chắn) + 認 (nhận biết)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w13",
@@ -457,13 +457,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XÁC",
         "meaning": {
           "vi": "Kiểm chứng, xác minh cho chắc",
-          "jp": "たしかめる（XÁC）— Kiểm chứng, xác minh cho chắc",
-          "en": "Kiểm chứng, xác minh cho chắc (XÁC)",
-          "zh": "Kiểm chứng, xác minh cho chắc（XÁC）"
+          "jp": "たしかめる — Kiểm chứng, xác minh cho chắc",
+          "en": "Kiểm chứng, xác minh cho chắc",
+          "zh": "Kiểm chứng, xác minh cho chắc"
         },
         "exampleJa": "ドアに鍵がかかっているか確かめる。",
         "exampleVi": "Kiểm tra lại xem cửa đã khóa chắc chưa.",
-        "note": "Động từ của 確か (たしか — chắc chắn)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w14",
@@ -472,13 +472,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHẬN",
         "meaning": {
           "vi": "Công nhận, thừa nhận",
-          "jp": "みとめる（NHẬN）— Công nhận, thừa nhận",
-          "en": "Công nhận, thừa nhận (NHẬN)",
-          "zh": "Công nhận, thừa nhận（NHẬN）"
+          "jp": "みとめる — Công nhận, thừa nhận",
+          "en": "Công nhận, thừa nhận",
+          "zh": "Công nhận, thừa nhận"
         },
         "exampleJa": "自分の間違いを素直に認める。",
         "exampleVi": "Thẳng thắn thừa nhận lỗi sai của bản thân.",
-        "note": "Đọc là みとめる (không nhầm với 求める もとめる — tìm kiếm)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d2_w15",
@@ -487,13 +487,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỨC",
         "meaning": {
           "vi": "Kiểu, dạng, buổi lễ",
-          "jp": "しき（THỨC）— Kiểu, dạng, buổi lễ",
-          "en": "Kiểu, dạng, buổi lễ (THỨC)",
-          "zh": "Kiểu, dạng, buổi lễ（THỨC）"
+          "jp": "しき — Kiểu, dạng, buổi lễ",
+          "en": "Kiểu, dạng, buổi lễ",
+          "zh": "Kiểu, dạng, buổi lễ"
         },
         "exampleJa": "この信号は押しボタン式です。",
         "exampleVi": "Đèn giao thông này là loại bấm nút.",
-        "note": "Đọc là しき (押しボタン式: kiểu bấm nút; 卒業式: lễ tốt nghiệp)."
+        "note": ""
       }
     ]
   },
@@ -526,13 +526,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHI THƯỜNG",
         "meaning": {
           "vi": "Khẩn cấp, vô cùng, rất",
-          "jp": "ひじょう（PHI THƯỜNG）— Khẩn cấp, vô cùng, rất",
-          "en": "Khẩn cấp, vô cùng, rất (PHI THƯỜNG)",
-          "zh": "Khẩn cấp, vô cùng, rất（PHI THƯỜNG）"
+          "jp": "ひじょう — Khẩn cấp, vô cùng, rất",
+          "en": "Khẩn cấp, vô cùng, rất",
+          "zh": "Khẩn cấp, vô cùng, rất"
         },
         "exampleJa": "午後は非常に風が強くなるでしょう。",
         "exampleVi": "Buổi chiều gió sẽ thổi rất mạnh.",
-        "note": "Dùng 風 (gió), không viết nhầm thành 風邪 (cảm cúm)!"
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w2",
@@ -541,13 +541,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHI THƯỜNG KHẨU",
         "meaning": {
           "vi": "Cửa thoát hiểm khẩn cấp",
-          "jp": "ひじょうぐち（PHI THƯỜNG KHẨU）— Cửa thoát hiểm khẩn cấp",
-          "en": "Cửa thoát hiểm khẩn cấp (PHI THƯỜNG KHẨU)",
-          "zh": "Cửa thoát hiểm khẩn cấp（PHI THƯỜNG KHẨU）"
+          "jp": "ひじょうぐち — Cửa thoát hiểm khẩn cấp",
+          "en": "Cửa thoát hiểm khẩn cấp",
+          "zh": "Cửa thoát hiểm khẩn cấp"
         },
         "exampleJa": "ホテルに泊まったら、非常口を確かめておきましょう。",
         "exampleVi": "Khi ở khách sạn hãy kiểm tra trước lối thoát hiểm.",
-        "note": "Đọc là ひじょうぐち (口 biến âm thành ぐち)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w3",
@@ -556,13 +556,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHẬT THƯỜNG",
         "meaning": {
           "vi": "Hằng ngày, thường nhật",
-          "jp": "にちじょう（NHẬT THƯỜNG）— Hằng ngày, thường nhật",
-          "en": "Hằng ngày, thường nhật (NHẬT THƯỜNG)",
-          "zh": "Hằng ngày, thường nhật（NHẬT THƯỜNG）"
+          "jp": "にちじょう — Hằng ngày, thường nhật",
+          "en": "Hằng ngày, thường nhật",
+          "zh": "Hằng ngày, thường nhật"
         },
         "exampleJa": "日本語の日常会話を習っています。",
         "exampleVi": "Tôi đang học hội thoại tiếng Nhật hằng ngày.",
-        "note": "日 (ngày) + 常 (thường)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w4",
@@ -571,13 +571,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGUY HIỂM",
         "meaning": {
           "vi": "Nguy hiểm",
-          "jp": "きけん（NGUY HIỂM）— Nguy hiểm",
-          "en": "Nguy hiểm (NGUY HIỂM)",
-          "zh": "Nguy hiểm（NGUY HIỂM）"
+          "jp": "きけん — Nguy hiểm",
+          "en": "Nguy hiểm",
+          "zh": "Nguy hiểm"
         },
         "exampleJa": "危険ですから、押さないでください。",
         "exampleVi": "Vì nguy hiểm nên xin đừng xô đẩy.",
-        "note": "Trái nghĩa với 安全 (あんぜん — an toàn)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w5",
@@ -586,13 +586,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGUY",
         "meaning": {
           "vi": "Nguy hiểm (tính từ đuôi い)",
-          "jp": "あぶない（NGUY）— Nguy hiểm (tính từ đuôi い)",
-          "en": "Nguy hiểm (tính từ đuôi い) (NGUY)",
-          "zh": "Nguy hiểm (tính từ đuôi い)（NGUY）"
+          "jp": "あぶない — Nguy hiểm (tính từ đuôi い)",
+          "en": "Nguy hiểm (tính từ đuôi い)",
+          "zh": "Nguy hiểm (tính từ đuôi い)"
         },
         "exampleJa": "危ないですから、ここで遊ばないでください。",
         "exampleVi": "Vì nguy hiểm nên đừng chơi ở đây.",
-        "note": "Âm Kun của 危 đọc là あぶない."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w6",
@@ -601,13 +601,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAI ĐOẠN",
         "meaning": {
           "vi": "Cầu thang bộ",
-          "jp": "かいだん（GIAI ĐOẠN）— Cầu thang bộ",
-          "en": "Cầu thang bộ (GIAI ĐOẠN)",
-          "zh": "Cầu thang bộ（GIAI ĐOẠN）"
+          "jp": "かいだん — Cầu thang bộ",
+          "en": "Cầu thang bộ",
+          "zh": "Cầu thang bộ"
         },
         "exampleJa": "エレベーターを使わずに、階段を使うようにしています。",
         "exampleVi": "Tôi cố gắng đi cầu thang bộ thay vì thang máy.",
-        "note": "Đọc là かいだん (tránh nhầm với けいだん)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w7",
@@ -616,13 +616,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TƯƠNG",
         "meaning": {
           "vi": "Cái hộp, thùng",
-          "jp": "はこ（TƯƠNG）— Cái hộp, thùng",
-          "en": "Cái hộp, thùng (TƯƠNG)",
-          "zh": "Cái hộp, thùng（TƯƠNG）"
+          "jp": "はこ — Cái hộp, thùng",
+          "en": "Cái hộp, thùng",
+          "zh": "Cái hộp, thùng"
         },
         "exampleJa": "その箱の中に何が入っていますか。",
         "exampleVi": "Trong cái hộp đó có gì vậy?",
-        "note": "Đứng một mình đọc はこ; ghép sau danh từ hay biến âm thành ばこ (ゴミ箱)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w8",
@@ -631,13 +631,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XẢ",
         "meaning": {
           "vi": "Vứt bỏ",
-          "jp": "すてる（XẢ）— Vứt bỏ",
-          "en": "Vứt bỏ (XẢ)",
-          "zh": "Vứt bỏ（XẢ）"
+          "jp": "すてる — Vứt bỏ",
+          "en": "Vứt bỏ",
+          "zh": "Vứt bỏ"
         },
         "exampleJa": "ここにゴミを捨てないでください。",
         "exampleVi": "Xin đừng vứt rác ở đây.",
-        "note": "Bộ 扌(tay) + 舎 -> 捨てる (すてる)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w9",
@@ -646,13 +646,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỬ",
         "meaning": {
           "vi": "Ninh, kho, luộc nhừ",
-          "jp": "にる（CHỬ）— Ninh, kho, luộc nhừ",
-          "en": "Ninh, kho, luộc nhừ (CHỬ)",
-          "zh": "Ninh, kho, luộc nhừ（CHỬ）"
+          "jp": "にる — Ninh, kho, luộc nhừ",
+          "en": "Ninh, kho, luộc nhừ",
+          "zh": "Ninh, kho, luộc nhừ"
         },
         "exampleJa": "野菜と肉を弱火でゆっくり煮ます。",
         "exampleVi": "Kho rau và thịt từ từ với lửa nhỏ.",
-        "note": "Đọc là にる (1 âm ngắn, không phải にいる)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w10",
@@ -661,13 +661,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHÍ",
         "meaning": {
           "vi": "Đun sôi (nước)",
-          "jp": "わかす（PHÍ）— Đun sôi (nước)",
-          "en": "Đun sôi (nước) (PHÍ)",
-          "zh": "Đun sôi (nước)（PHÍ）"
+          "jp": "わかす — Đun sôi (nước)",
+          "en": "Đun sôi (nước)",
+          "zh": "Đun sôi (nước)"
         },
         "exampleJa": "お茶を入れるためにお湯を沸かします。",
         "exampleVi": "Đun sôi nước để pha trà.",
-        "note": "Cụm chuẩn: お湯を沸かす (đun sôi nước)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w11",
@@ -676,13 +676,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỎA",
         "meaning": {
           "vi": "Bắc lên bếp (đặt nồi lên lửa)",
-          "jp": "ひにかける（HỎA）— Bắc lên bếp (đặt nồi lên lửa)",
-          "en": "Bắc lên bếp (đặt nồi lên lửa) (HỎA)",
-          "zh": "Bắc lên bếp (đặt nồi lên lửa)（HỎA）"
+          "jp": "ひにかける — Bắc lên bếp (đặt nồi lên lửa)",
+          "en": "Bắc lên bếp (đặt nồi lên lửa)",
+          "zh": "Bắc lên bếp (đặt nồi lên lửa)"
         },
         "exampleJa": "水を入れた鍋を火にかけます。",
         "exampleVi": "Bắc nồi đã đổ nước lên bếp lửa.",
-        "note": "Dùng động từ かける (鍋を火にかける / 鍋に火をかける)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w12",
@@ -691,13 +691,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XÚY",
         "meaning": {
           "vi": "Nấu (cơm)",
-          "jp": "たく（XÚY）— Nấu (cơm)",
-          "en": "Nấu (cơm) (XÚY)",
-          "zh": "Nấu (cơm)（XÚY）"
+          "jp": "たく — Nấu (cơm)",
+          "en": "Nấu (cơm)",
+          "zh": "Nấu (cơm)"
         },
         "exampleJa": "毎朝、家族のためにご飯を炊きます。",
         "exampleVi": "Mỗi sáng tôi nấu cơm cho gia đình.",
-        "note": "Dùng riêng cho nấu cơm: ご飯を炊く (たく)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w13",
@@ -706,13 +706,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VỊ KIẾN",
         "meaning": {
           "vi": "Nếm thử vị món ăn",
-          "jp": "あじをみる（VỊ KIẾN）— Nếm thử vị món ăn",
-          "en": "Nếm thử vị món ăn (VỊ KIẾN)",
-          "zh": "Nếm thử vị món ăn（VỊ KIẾN）"
+          "jp": "あじをみる — Nếm thử vị món ăn",
+          "en": "Nếm thử vị món ăn",
+          "zh": "Nếm thử vị món ăn"
         },
         "exampleJa": "塩を入れる前に、一度味を見てください。",
         "exampleVi": "Trước khi cho muối hãy nếm thử vị một lần.",
-        "note": "Thành ngữ nấu ăn chuẩn: 味を見る (nếm thử)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w14",
@@ -721,13 +721,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHIỆT",
         "meaning": {
           "vi": "Đun nóng (chảo, dầu ăn)",
-          "jp": "ねっする（NHIỆT）— Đun nóng (chảo, dầu ăn)",
-          "en": "Đun nóng (chảo, dầu ăn) (NHIỆT)",
-          "zh": "Đun nóng (chảo, dầu ăn)（NHIỆT）"
+          "jp": "ねっする — Đun nóng (chảo, dầu ăn)",
+          "en": "Đun nóng (chảo, dầu ăn)",
+          "zh": "Đun nóng (chảo, dầu ăn)"
         },
         "exampleJa": "フライパンに油を入れて熱します。",
         "exampleVi": "Cho dầu vào chảo rồi đun nóng lên.",
-        "note": "油を熱する (đun nóng dầu ăn); 油を加える (thêm dầu)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d3_w15",
@@ -736,13 +736,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XÚY PHẠN KHÍ",
         "meaning": {
           "vi": "Nồi cơm điện",
-          "jp": "すいはんき（XÚY PHẠN KHÍ）— Nồi cơm điện",
-          "en": "Nồi cơm điện (XÚY PHẠN KHÍ)",
-          "zh": "Nồi cơm điện（XÚY PHẠN KHÍ）"
+          "jp": "すいはんき — Nồi cơm điện",
+          "en": "Nồi cơm điện",
+          "zh": "Nồi cơm điện"
         },
         "exampleJa": "新しい炊飯器でおいしいご飯を炊きました。",
         "exampleVi": "Tôi đã nấu cơm ngon bằng nồi cơm điện mới.",
-        "note": "Đọc là すいはんき (炊 đọc すい, 飯 đọc はん)."
+        "note": ""
       }
     ]
   },
@@ -775,13 +775,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỔ THÔNG",
         "meaning": {
           "vi": "Bình thường, tàu thường (dừng mọi ga)",
-          "jp": "ふつう（PHỔ THÔNG）— Bình thường, tàu thường (dừng mọi ga)",
-          "en": "Bình thường, tàu thường (dừng mọi ga) (PHỔ THÔNG)",
-          "zh": "Bình thường, tàu thường (dừng mọi ga)（PHỔ THÔNG）"
+          "jp": "ふつう — Bình thường, tàu thường (dừng mọi ga)",
+          "en": "Bình thường, tàu thường (dừng mọi ga)",
+          "zh": "Bình thường, tàu thường (dừng mọi ga)"
         },
         "exampleJa": "普通電車は各駅に止まります。",
         "exampleVi": "Tàu thường dừng ở tất cả các ga.",
-        "note": "普通 (ふつう) — chú ý chữ 普, không nhầm với 不通 (tắc nghẽn)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w2",
@@ -790,13 +790,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÔNG QUÁ",
         "meaning": {
           "vi": "Đi qua, chạy thẳng qua không dừng",
-          "jp": "つうか（THÔNG QUÁ）— Đi qua, chạy thẳng qua không dừng",
-          "en": "Đi qua, chạy thẳng qua không dừng (THÔNG QUÁ)",
-          "zh": "Đi qua, chạy thẳng qua không dừng（THÔNG QUÁ）"
+          "jp": "つうか — Đi qua, chạy thẳng qua không dừng",
+          "en": "Đi qua, chạy thẳng qua không dừng",
+          "zh": "Đi qua, chạy thẳng qua không dừng"
         },
         "exampleJa": "急行電車はこの駅を通過します。",
         "exampleVi": "Tàu tốc hành chạy qua không dừng ở ga này.",
-        "note": "Nghĩa: その駅に止まらないこと."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w3",
@@ -805,13 +805,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUÁ",
         "meaning": {
           "vi": "Đi quá, vượt quá (ga, thời gian)",
-          "jp": "すぎる（QUÁ）— Đi quá, vượt quá (ga, thời gian)",
-          "en": "Đi quá, vượt quá (ga, thời gian) (QUÁ)",
-          "zh": "Đi quá, vượt quá (ga, thời gian)（QUÁ）"
+          "jp": "すぎる — Đi quá, vượt quá (ga, thời gian)",
+          "en": "Đi quá, vượt quá (ga, thời gian)",
+          "zh": "Đi quá, vượt quá (ga, thời gian)"
         },
         "exampleJa": "その駅はもう過ぎましたよ。",
         "exampleVi": "Ga đó đã đi qua mất rồi đấy.",
-        "note": "Đọc là すぎる (không nhầm với つぎ 次)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w4",
@@ -820,13 +820,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUÁ KHỨ",
         "meaning": {
           "vi": "Quá khứ",
-          "jp": "かこ（QUÁ KHỨ）— Quá khứ",
-          "en": "Quá khứ (QUÁ KHỨ)",
-          "zh": "Quá khứ（QUÁ KHỨ）"
+          "jp": "かこ — Quá khứ",
+          "en": "Quá khứ",
+          "zh": "Quá khứ"
         },
         "exampleJa": "過去のことは考えないで前を向こう。",
         "exampleVi": "Đừng nghĩ về chuyện quá khứ mà hãy hướng về phía trước.",
-        "note": "Đọc là かこ (không có âm ghép きょ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w5",
@@ -835,13 +835,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIÊN PHÁT",
         "meaning": {
           "vi": "Xuất phát trước (chuyến tàu chạy trước)",
-          "jp": "せんぱつ（TIÊN PHÁT）— Xuất phát trước (chuyến tàu chạy trước)",
-          "en": "Xuất phát trước (chuyến tàu chạy trước) (TIÊN PHÁT)",
-          "zh": "Xuất phát trước (chuyến tàu chạy trước)（TIÊN PHÁT）"
+          "jp": "せんぱつ — Xuất phát trước (chuyến tàu chạy trước)",
+          "en": "Xuất phát trước (chuyến tàu chạy trước)",
+          "zh": "Xuất phát trước (chuyến tàu chạy trước)"
         },
         "exampleJa": "1番線の電車が先発です。",
         "exampleVi": "Chuyến tàu ở đường ray số 1 xuất phát trước.",
-        "note": "先 (trước) + 発 (xuất phát): 先に出ること."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w6",
@@ -850,13 +850,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỨ",
         "meaning": {
           "vi": "Tiếp theo",
-          "jp": "つぎ（THỨ）— Tiếp theo",
-          "en": "Tiếp theo (THỨ)",
-          "zh": "Tiếp theo（THỨ）"
+          "jp": "つぎ — Tiếp theo",
+          "en": "Tiếp theo",
+          "zh": "Tiếp theo"
         },
         "exampleJa": "次は東京、東京です。",
         "exampleVi": "Ga tiếp theo là Tokyo.",
-        "note": "Đọc âm Kun là つぎ; âm On là じ (次回, 目次)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w7",
@@ -865,13 +865,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỤC THỨ",
         "meaning": {
           "vi": "Mục lục (của sách)",
-          "jp": "もくじ（MỤC THỨ）— Mục lục (của sách)",
-          "en": "Mục lục (của sách) (MỤC THỨ)",
-          "zh": "Mục lục (của sách)（MỤC THỨ）"
+          "jp": "もくじ — Mục lục (của sách)",
+          "en": "Mục lục (của sách)",
+          "zh": "Mục lục (của sách)"
         },
         "exampleJa": "まず本の目次を見て内容を確認する。",
         "exampleVi": "Trước hết xem mục lục sách để nắm nội dung.",
-        "note": "目 (mục) + 次 (thứ tự)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w8",
@@ -880,13 +880,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỌA DIỆN",
         "meaning": {
           "vi": "Màn hình (máy tính, điện thoại)",
-          "jp": "がめん（HỌA DIỆN）— Màn hình (máy tính, điện thoại)",
-          "en": "Màn hình (máy tính, điện thoại) (HỌA DIỆN)",
-          "zh": "Màn hình (máy tính, điện thoại)（HỌA DIỆN）"
+          "jp": "がめん — Màn hình (máy tính, điện thoại)",
+          "en": "Màn hình (máy tính, điện thoại)",
+          "zh": "Màn hình (máy tính, điện thoại)"
         },
         "exampleJa": "ノートパソコンの画面はあまり大きくない。",
         "exampleVi": "Màn hình laptop không lớn lắm.",
-        "note": "画 (hình ảnh) + 面 (bề mặt)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w9",
@@ -895,13 +895,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TOÀN DIỆN",
         "meaning": {
           "vi": "Toàn bộ bề mặt, toàn diện",
-          "jp": "ぜんめん（TOÀN DIỆN）— Toàn bộ bề mặt, toàn diện",
-          "en": "Toàn bộ bề mặt, toàn diện (TOÀN DIỆN)",
-          "zh": "Toàn bộ bề mặt, toàn diện（TOÀN DIỆN）"
+          "jp": "ぜんめん — Toàn bộ bề mặt, toàn diện",
+          "en": "Toàn bộ bề mặt, toàn diện",
+          "zh": "Toàn bộ bề mặt, toàn diện"
         },
         "exampleJa": "この駅ではタバコは全面禁止です。",
         "exampleVi": "Tại ga này cấm hút thuốc hoàn toàn.",
-        "note": "全 (toàn bộ) + 面 (mặt). Phân biệt với 前面 (mặt trước)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w10",
@@ -910,13 +910,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHƯƠNG DIỆN",
         "meaning": {
           "vi": "Hướng đi, phía, lĩnh vực",
-          "jp": "ほうめん（PHƯƠNG DIỆN）— Hướng đi, phía, lĩnh vực",
-          "en": "Hướng đi, phía, lĩnh vực (PHƯƠNG DIỆN)",
-          "zh": "Hướng đi, phía, lĩnh vực（PHƯƠNG DIỆN）"
+          "jp": "ほうめん — Hướng đi, phía, lĩnh vực",
+          "en": "Hướng đi, phía, lĩnh vực",
+          "zh": "Hướng đi, phía, lĩnh vực"
         },
         "exampleJa": "上り方面の電車がまいります。",
         "exampleVi": "Tàu hướng lên trung tâm sắp đến.",
-        "note": "Đọc là ほうめん."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w11",
@@ -925,13 +925,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁC QUỐC",
         "meaning": {
           "vi": "Các nước, mỗi quốc gia",
-          "jp": "かっこく（CÁC QUỐC）— Các nước, mỗi quốc gia",
-          "en": "Các nước, mỗi quốc gia (CÁC QUỐC)",
-          "zh": "Các nước, mỗi quốc gia（CÁC QUỐC）"
+          "jp": "かっこく — Các nước, mỗi quốc gia",
+          "en": "Các nước, mỗi quốc gia",
+          "zh": "Các nước, mỗi quốc gia"
         },
         "exampleJa": "世界各国から多くの人が集まります。",
         "exampleVi": "Rất nhiều người từ khắp các nước trên thế giới tụ họp về.",
-        "note": "各 (mỗi/các) + 国 (nước): biến âm thành かっこく."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w12",
@@ -940,13 +940,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỐC",
         "meaning": {
           "vi": "Nhanh (tốc độ)",
-          "jp": "はやい（TỐC）— Nhanh (tốc độ)",
-          "en": "Nhanh (tốc độ) (TỐC)",
-          "zh": "Nhanh (tốc độ)（TỐC）"
+          "jp": "はやい — Nhanh (tốc độ)",
+          "en": "Nhanh (tốc độ)",
+          "zh": "Nhanh (tốc độ)"
         },
         "exampleJa": "彼は走るのがとても速い。",
         "exampleVi": "Cậu ấy chạy rất nhanh.",
-        "note": "速い chỉ tốc độ (足が速い); 早い chỉ thời gian sớm."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w13",
@@ -955,13 +955,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHOÁI TỐC",
         "meaning": {
           "vi": "Tàu nhanh (Rapid)",
-          "jp": "かいそく（KHOÁI TỐC）— Tàu nhanh (Rapid)",
-          "en": "Tàu nhanh (Rapid) (KHOÁI TỐC)",
-          "zh": "Tàu nhanh (Rapid)（KHOÁI TỐC）"
+          "jp": "かいそく — Tàu nhanh (Rapid)",
+          "en": "Tàu nhanh (Rapid)",
+          "zh": "Tàu nhanh (Rapid)"
         },
         "exampleJa": "快速はこの駅には止まりません。",
         "exampleVi": "Tàu nhanh không dừng ở ga này.",
-        "note": "快 (nhanh nhẹn/sảng khoái) + 速 (tốc độ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w14",
@@ -970,13 +970,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊA HẠ THIẾT",
         "meaning": {
           "vi": "Tàu điện ngầm",
-          "jp": "ちかてつ（ĐỊA HẠ THIẾT）— Tàu điện ngầm",
-          "en": "Tàu điện ngầm (ĐỊA HẠ THIẾT)",
-          "zh": "Tàu điện ngầm（ĐỊA HẠ THIẾT）"
+          "jp": "ちかてつ — Tàu điện ngầm",
+          "en": "Tàu điện ngầm",
+          "zh": "Tàu điện ngầm"
         },
         "exampleJa": "次の駅で地下鉄に乗り換えましょう。",
         "exampleVi": "Hãy đổi sang tàu điện ngầm ở ga tiếp theo.",
-        "note": "Đọc là ちかてつ (âm trong か, không đọc ちがてつ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d4_w15",
@@ -985,13 +985,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẶC CẤP KHOÁN",
         "meaning": {
           "vi": "Vé tàu tốc hành đặc biệt",
-          "jp": "とっきゅうけん（ĐẶC CẤP KHOÁN）— Vé tàu tốc hành đặc biệt",
-          "en": "Vé tàu tốc hành đặc biệt (ĐẶC CẤP KHOÁN)",
-          "zh": "Vé tàu tốc hành đặc biệt（ĐẶC CẤP KHOÁN）"
+          "jp": "とっきゅうけん — Vé tàu tốc hành đặc biệt",
+          "en": "Vé tàu tốc hành đặc biệt",
+          "zh": "Vé tàu tốc hành đặc biệt"
         },
         "exampleJa": "普通の切符と特急券を買います。",
         "exampleVi": "Mua vé thường và vé tàu đặc cấp.",
-        "note": "券 (けん) là vé/phiếu (乗車券, 整理券)."
+        "note": ""
       }
     ]
   },
@@ -1024,13 +1024,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SONG TRẮC",
         "meaning": {
           "vi": "Ghế cạnh cửa sổ",
-          "jp": "まどがわ（SONG TRẮC）— Ghế cạnh cửa sổ",
-          "en": "Ghế cạnh cửa sổ (SONG TRẮC)",
-          "zh": "Ghế cạnh cửa sổ（SONG TRẮC）"
+          "jp": "まどがわ — Ghế cạnh cửa sổ",
+          "en": "Ghế cạnh cửa sổ",
+          "zh": "Ghế cạnh cửa sổ"
         },
         "exampleJa": "外が見えるように窓側に座ります。",
         "exampleVi": "Ngồi phía cửa sổ để nhìn ra bên ngoài.",
-        "note": "側 ghép sau danh từ đọc biến âm がわ (窓側, 通路側, 両側)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w2",
@@ -1039,13 +1039,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SONG",
         "meaning": {
           "vi": "Cửa sổ",
-          "jp": "まど（SONG）— Cửa sổ",
-          "en": "Cửa sổ (SONG)",
-          "zh": "Cửa sổ（SONG）"
+          "jp": "まど — Cửa sổ",
+          "en": "Cửa sổ",
+          "zh": "Cửa sổ"
         },
         "exampleJa": "部屋が暑いので窓を開けます。",
         "exampleVi": "Phòng nóng nên tôi mở cửa sổ.",
-        "note": "Đọc là まど."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w3",
@@ -1054,13 +1054,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÔNG LỘ",
         "meaning": {
           "vi": "Lối đi (trên tàu, máy bay, hành lang)",
-          "jp": "つうろ（THÔNG LỘ）— Lối đi (trên tàu, máy bay, hành lang)",
-          "en": "Lối đi (trên tàu, máy bay, hành lang) (THÔNG LỘ)",
-          "zh": "Lối đi (trên tàu, máy bay, hành lang)（THÔNG LỘ）"
+          "jp": "つうろ — Lối đi (trên tàu, máy bay, hành lang)",
+          "en": "Lối đi (trên tàu, máy bay, hành lang)",
+          "zh": "Lối đi (trên tàu, máy bay, hành lang)"
         },
         "exampleJa": "通路に荷物を置かないでください。",
         "exampleVi": "Xin đừng để hành lý trên lối đi.",
-        "note": "通 (đi qua) + 路 (đường). Phân biệt với 線路 (đường ray)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w4",
@@ -1069,13 +1069,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẠO LỘ",
         "meaning": {
           "vi": "Đường bộ, đường cái",
-          "jp": "どうろ（ĐẠO LỘ）— Đường bộ, đường cái",
-          "en": "Đường bộ, đường cái (ĐẠO LỘ)",
-          "zh": "Đường bộ, đường cái（ĐẠO LỘ）"
+          "jp": "どうろ — Đường bộ, đường cái",
+          "en": "Đường bộ, đường cái",
+          "zh": "Đường bộ, đường cái"
         },
         "exampleJa": "高速道路を車で走ります。",
         "exampleVi": "Lái xe chạy trên đường cao tốc.",
-        "note": "高速道路 (こうそくどうろ): đường cao tốc."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w5",
@@ -1084,13 +1084,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỈ ĐỊNH TỊCH",
         "meaning": {
           "vi": "Ghế đặt trước (có số ghế cố định)",
-          "jp": "していせき（CHỈ ĐỊNH TỊCH）— Ghế đặt trước (có số ghế cố định)",
-          "en": "Ghế đặt trước (có số ghế cố định) (CHỈ ĐỊNH TỊCH)",
-          "zh": "Ghế đặt trước (có số ghế cố định)（CHỈ ĐỊNH TỊCH）"
+          "jp": "していせき — Ghế đặt trước (có số ghế cố định)",
+          "en": "Ghế đặt trước (có số ghế cố định)",
+          "zh": "Ghế đặt trước (có số ghế cố định)"
         },
         "exampleJa": "この電車は全席指定です。",
         "exampleVi": "Chuyến tàu này toàn bộ là ghế đặt trước.",
-        "note": "Đọc là していせき (không đọc ちていせき)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w6",
@@ -1099,13 +1099,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỰ DO TỊCH",
         "meaning": {
           "vi": "Ghế tự do (ngồi đâu cũng được)",
-          "jp": "じゆうせき（TỰ DO TỊCH）— Ghế tự do (ngồi đâu cũng được)",
-          "en": "Ghế tự do (ngồi đâu cũng được) (TỰ DO TỊCH)",
-          "zh": "Ghế tự do (ngồi đâu cũng được)（TỰ DO TỊCH）"
+          "jp": "じゆうせき — Ghế tự do (ngồi đâu cũng được)",
+          "en": "Ghế tự do (ngồi đâu cũng được)",
+          "zh": "Ghế tự do (ngồi đâu cũng được)"
         },
         "exampleJa": "新幹線の自由席の切符を買う。",
         "exampleVi": "Mua vé ghế tự do của tàu Shinkansen.",
-        "note": "Chú ý trường âm じゆうせき (không phải じゆせき)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w7",
@@ -1114,13 +1114,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỈ",
         "meaning": {
           "vi": "Ngón tay",
-          "jp": "ゆび（CHỈ）— Ngón tay",
-          "en": "Ngón tay (CHỈ)",
-          "zh": "Ngón tay（CHỈ）"
+          "jp": "ゆび — Ngón tay",
+          "en": "Ngón tay",
+          "zh": "Ngón tay"
         },
         "exampleJa": "細くて長い指ですね。",
         "exampleVi": "Ngón tay thon và dài quá.",
-        "note": "Đọc âm Kun là ゆび, âm On là し (指定, 指示)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w8",
@@ -1129,13 +1129,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHIÊN TUYẾN",
         "meaning": {
           "vi": "Đường ray số mấy (tại nhà ga)",
-          "jp": "ばんせん（PHIÊN TUYẾN）— Đường ray số mấy (tại nhà ga)",
-          "en": "Đường ray số mấy (tại nhà ga) (PHIÊN TUYẾN)",
-          "zh": "Đường ray số mấy (tại nhà ga)（PHIÊN TUYẾN）"
+          "jp": "ばんせん — Đường ray số mấy (tại nhà ga)",
+          "en": "Đường ray số mấy (tại nhà ga)",
+          "zh": "Đường ray số mấy (tại nhà ga)"
         },
         "exampleJa": "下り電車は2番線から出ます。",
         "exampleVi": "Tàu chiều xuôi xuất phát từ đường ray số 2.",
-        "note": "番線 chỉ đường ray; 号車 (ごうしゃ) chỉ toa số mấy trên tàu."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w9",
@@ -1144,13 +1144,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHIÊN HIỆU",
         "meaning": {
           "vi": "Số hiệu, số điện thoại",
-          "jp": "ばんごう（PHIÊN HIỆU）— Số hiệu, số điện thoại",
-          "en": "Số hiệu, số điện thoại (PHIÊN HIỆU)",
-          "zh": "Số hiệu, số điện thoại（PHIÊN HIỆU）"
+          "jp": "ばんごう — Số hiệu, số điện thoại",
+          "en": "Số hiệu, số điện thoại",
+          "zh": "Số hiệu, số điện thoại"
         },
         "exampleJa": "電話番号を教えてください。",
         "exampleVi": "Xin hãy cho tôi biết số điện thoại.",
-        "note": "番 (thứ tự) + 号 (hiệu)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w10",
@@ -1159,13 +1159,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XUẤT TỊCH",
         "meaning": {
           "vi": "Có mặt, tham dự",
-          "jp": "しゅっせき（XUẤT TỊCH）— Có mặt, tham dự",
-          "en": "Có mặt, tham dự (XUẤT TỊCH)",
-          "zh": "Có mặt, tham dự（XUẤT TỊCH）"
+          "jp": "しゅっせき — Có mặt, tham dự",
+          "en": "Có mặt, tham dự",
+          "zh": "Có mặt, tham dự"
         },
         "exampleJa": "友人のパーティーに出席します。",
         "exampleVi": "Tham dự bữa tiệc của bạn.",
-        "note": "Có âm ngắt: しゅっせき (không đọc しゅせき)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w11",
@@ -1174,13 +1174,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHUYẾT TỊCH",
         "meaning": {
           "vi": "Vắng mặt, nghỉ",
-          "jp": "けっせき（KHUYẾT TỊCH）— Vắng mặt, nghỉ",
-          "en": "Vắng mặt, nghỉ (KHUYẾT TỊCH)",
-          "zh": "Vắng mặt, nghỉ（KHUYẾT TỊCH）"
+          "jp": "けっせき — Vắng mặt, nghỉ",
+          "en": "Vắng mặt, nghỉ",
+          "zh": "Vắng mặt, nghỉ"
         },
         "exampleJa": "田中さんは風邪で欠席です。",
         "exampleVi": "Anh Tanaka bị cảm nên vắng mặt.",
-        "note": "Trái nghĩa với 出席. Chữ 欠 (khuyết — thiếu), không nhầm với 次."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w12",
@@ -1189,13 +1189,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÝ DO",
         "meaning": {
           "vi": "Lý do",
-          "jp": "りゆう（LÝ DO）— Lý do",
-          "en": "Lý do (LÝ DO)",
-          "zh": "Lý do（LÝ DO）"
+          "jp": "りゆう — Lý do",
+          "en": "Lý do",
+          "zh": "Lý do"
         },
         "exampleJa": "欠席の理由を紙に書く。",
         "exampleVi": "Viết lý do vắng mặt vào giấy.",
-        "note": "理 (lý lẽ) + 由 (nguyên do)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w13",
@@ -1204,13 +1204,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯỠNG TRẮC",
         "meaning": {
           "vi": "Cả hai bên",
-          "jp": "りょうがわ（LƯỠNG TRẮC）— Cả hai bên",
-          "en": "Cả hai bên (LƯỠNG TRẮC)",
-          "zh": "Cả hai bên（LƯỠNG TRẮC）"
+          "jp": "りょうがわ — Cả hai bên",
+          "en": "Cả hai bên",
+          "zh": "Cả hai bên"
         },
         "exampleJa": "道の両側に店が並んでいます。",
         "exampleVi": "Hai bên đường có nhiều cửa hàng san sát.",
-        "note": "Đọc là りょうがわ (có biến âm がわ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w14",
@@ -1219,13 +1219,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "AN ĐỊNH",
         "meaning": {
           "vi": "Ổn định",
-          "jp": "あんてい（AN ĐỊNH）— Ổn định",
-          "en": "Ổn định (AN ĐỊNH)",
-          "zh": "Ổn định（AN ĐỊNH）"
+          "jp": "あんてい — Ổn định",
+          "en": "Ổn định",
+          "zh": "Ổn định"
         },
         "exampleJa": "収入が安定して安心しました。",
         "exampleVi": "Thu nhập ổn định nên tôi thấy yên tâm.",
-        "note": "安 (yên) + 定 (định)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d5_w15",
@@ -1234,13 +1234,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BẤT AN ĐỊNH",
         "meaning": {
           "vi": "Bất ổn, không ổn định",
-          "jp": "ふあんてい（BẤT AN ĐỊNH）— Bất ổn, không ổn định",
-          "en": "Bất ổn, không ổn định (BẤT AN ĐỊNH)",
-          "zh": "Bất ổn, không ổn định（BẤT AN ĐỊNH）"
+          "jp": "ふあんてい — Bất ổn, không ổn định",
+          "en": "Bất ổn, không ổn định",
+          "zh": "Bất ổn, không ổn định"
         },
         "exampleJa": "今日の天気は不安定だ。",
         "exampleVi": "Thời tiết hôm nay không ổn định.",
-        "note": "Tiền tố phủ định đi với 安定 là 不 (ふ), không dùng 非."
+        "note": ""
       }
     ]
   },
@@ -1273,13 +1273,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ƯU TIÊN TỊCH",
         "meaning": {
           "vi": "Ghế ưu tiên (cho người già, khuyết tật)",
-          "jp": "ゆうせんせき（ƯU TIÊN TỊCH）— Ghế ưu tiên (cho người già, khuyết tật)",
-          "en": "Ghế ưu tiên (cho người già, khuyết tật) (ƯU TIÊN TỊCH)",
-          "zh": "Ghế ưu tiên (cho người già, khuyết tật)（ƯU TIÊN TỊCH）"
+          "jp": "ゆうせんせき — Ghế ưu tiên (cho người già, khuyết tật)",
+          "en": "Ghế ưu tiên (cho người già, khuyết tật)",
+          "zh": "Ghế ưu tiên (cho người già, khuyết tật)"
         },
         "exampleJa": "お年寄りや体の不自由な人のための優先席。",
         "exampleVi": "Ghế ưu tiên dành cho người cao tuổi và người khuyết tật.",
-        "note": "優 (ưu) + 先 (trước) + 席 (ghế)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w2",
@@ -1288,13 +1288,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ƯU",
         "meaning": {
           "vi": "Hiền lành, tốt bụng, dịu dàng",
-          "jp": "やさしい（ƯU）— Hiền lành, tốt bụng, dịu dàng",
-          "en": "Hiền lành, tốt bụng, dịu dàng (ƯU)",
-          "zh": "Hiền lành, tốt bụng, dịu dàng（ƯU）"
+          "jp": "やさしい — Hiền lành, tốt bụng, dịu dàng",
+          "en": "Hiền lành, tốt bụng, dịu dàng",
+          "zh": "Hiền lành, tốt bụng, dịu dàng"
         },
         "exampleJa": "あの先生はとても優しい人です。",
         "exampleVi": "Thầy giáo đó là người rất tốt bụng.",
-        "note": "Đọc là やさしい; âm On là ゆう (優先, 女優)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w3",
@@ -1303,13 +1303,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NỮ ƯU",
         "meaning": {
           "vi": "Nữ diễn viên",
-          "jp": "じょゆう（NỮ ƯU）— Nữ diễn viên",
-          "en": "Nữ diễn viên (NỮ ƯU)",
-          "zh": "Nữ diễn viên（NỮ ƯU）"
+          "jp": "じょゆう — Nữ diễn viên",
+          "en": "Nữ diễn viên",
+          "zh": "Nữ diễn viên"
         },
         "exampleJa": "きれいな女優さんがテレビに出ている。",
         "exampleVi": "Có nữ diễn viên xinh đẹp xuất hiện trên tivi.",
-        "note": "Đọc ngắn: じょゆう (không có trường âm ở じょ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w4",
@@ -1318,13 +1318,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐÌNH",
         "meaning": {
           "vi": "Trạm dừng xe buýt",
-          "jp": "バスてい（ĐÌNH）— Trạm dừng xe buýt",
-          "en": "Trạm dừng xe buýt (ĐÌNH)",
-          "zh": "Trạm dừng xe buýt（ĐÌNH）"
+          "jp": "バスてい — Trạm dừng xe buýt",
+          "en": "Trạm dừng xe buýt",
+          "zh": "Trạm dừng xe buýt"
         },
         "exampleJa": "バス停で友達を待っています。",
         "exampleVi": "Tôi đang đợi bạn ở trạm xe buýt.",
-        "note": "Viết tắt của バス停留所 (nơi xe buýt dừng)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w5",
@@ -1333,13 +1333,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐÌNH XA",
         "meaning": {
           "vi": "Tàu/xe dừng tạm thời ở ga/trạm",
-          "jp": "ていしゃ（ĐÌNH XA）— Tàu/xe dừng tạm thời ở ga/trạm",
-          "en": "Tàu/xe dừng tạm thời ở ga/trạm (ĐÌNH XA)",
-          "zh": "Tàu/xe dừng tạm thời ở ga/trạm（ĐÌNH XA）"
+          "jp": "ていしゃ — Tàu/xe dừng tạm thời ở ga/trạm",
+          "en": "Tàu/xe dừng tạm thời ở ga/trạm",
+          "zh": "Tàu/xe dừng tạm thời ở ga/trạm"
         },
         "exampleJa": "各駅停車でゆっくり帰ります。",
         "exampleVi": "Đi tàu dừng từng ga về nhà thong thả.",
-        "note": "停車 là dừng tạm (tàu dừng ga); 駐車 là đỗ xe hẳn."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w6",
@@ -1348,13 +1348,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯỠNG THẾ",
         "meaning": {
           "vi": "Đổi tiền (sang tiền lẻ hoặc ngoại tệ)",
-          "jp": "りょうがえ（LƯỠNG THẾ）— Đổi tiền (sang tiền lẻ hoặc ngoại tệ)",
-          "en": "Đổi tiền (sang tiền lẻ hoặc ngoại tệ) (LƯỠNG THẾ)",
-          "zh": "Đổi tiền (sang tiền lẻ hoặc ngoại tệ)（LƯỠNG THẾ）"
+          "jp": "りょうがえ — Đổi tiền (sang tiền lẻ hoặc ngoại tệ)",
+          "en": "Đổi tiền (sang tiền lẻ hoặc ngoại tệ)",
+          "zh": "Đổi tiền (sang tiền lẻ hoặc ngoại tệ)"
         },
         "exampleJa": "空港で円をドルに両替します。",
         "exampleVi": "Đổi yên sang đô la tại sân bay.",
-        "note": "両 (hai bên) + 替 (đổi)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w7",
@@ -1363,13 +1363,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯỠNG THÂN",
         "meaning": {
           "vi": "Bố mẹ",
-          "jp": "りょうしん（LƯỠNG THÂN）— Bố mẹ",
-          "en": "Bố mẹ (LƯỠNG THÂN)",
-          "zh": "Bố mẹ（LƯỠNG THÂN）"
+          "jp": "りょうしん — Bố mẹ",
+          "en": "Bố mẹ",
+          "zh": "Bố mẹ"
         },
         "exampleJa": "夏休みに国の両親に会います。",
         "exampleVi": "Nghỉ hè tôi về gặp bố mẹ ở quê.",
-        "note": "Đọc là りょうしん (không đọc りゅうしん)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w8",
@@ -1378,13 +1378,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRƯỚC THẾ",
         "meaning": {
           "vi": "Thay quần áo",
-          "jp": "きがえる（TRƯỚC THẾ）— Thay quần áo",
-          "en": "Thay quần áo (TRƯỚC THẾ)",
-          "zh": "Thay quần áo（TRƯỚC THẾ）"
+          "jp": "きがえる — Thay quần áo",
+          "en": "Thay quần áo",
+          "zh": "Thay quần áo"
         },
         "exampleJa": "パジャマに着替えて寝ます。",
         "exampleVi": "Thay đồ ngủ rồi đi ngủ.",
-        "note": "着 (mặc) + 替 (đổi): thay trang phục. 取り替える là đổi đồ vật."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w9",
@@ -1393,13 +1393,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH TỌA",
         "meaning": {
           "vi": "Ngồi quỳ kiểu Nhật ngay ngắn",
-          "jp": "せいざ（CHÍNH TỌA）— Ngồi quỳ kiểu Nhật ngay ngắn",
-          "en": "Ngồi quỳ kiểu Nhật ngay ngắn (CHÍNH TỌA)",
-          "zh": "Ngồi quỳ kiểu Nhật ngay ngắn（CHÍNH TỌA）"
+          "jp": "せいざ — Ngồi quỳ kiểu Nhật ngay ngắn",
+          "en": "Ngồi quỳ kiểu Nhật ngay ngắn",
+          "zh": "Ngồi quỳ kiểu Nhật ngay ngắn"
         },
         "exampleJa": "畳の部屋で正座して挨拶する。",
         "exampleVi": "Ngồi quỳ kiểu Nhật trên chiếu Tatami để chào hỏi.",
-        "note": "正 (ngay ngắn) + 座 (ngồi)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w10",
@@ -1408,13 +1408,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỌA",
         "meaning": {
           "vi": "Ngồi xuống",
-          "jp": "すわる（TỌA）— Ngồi xuống",
-          "en": "Ngồi xuống (TỌA)",
-          "zh": "Ngồi xuống（TỌA）"
+          "jp": "すわる — Ngồi xuống",
+          "en": "Ngồi xuống",
+          "zh": "Ngồi xuống"
         },
         "exampleJa": "空いている席に座ってください。",
         "exampleVi": "Xin mời ngồi vào chỗ trống.",
-        "note": "Đọc là すわる (không nhầm với 触る さわる — chạm vào)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w11",
@@ -1423,13 +1423,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HIỆN KIM",
         "meaning": {
           "vi": "Tiền mặt",
-          "jp": "げんきん（HIỆN KIM）— Tiền mặt",
-          "en": "Tiền mặt (HIỆN KIM)",
-          "zh": "Tiền mặt（HIỆN KIM）"
+          "jp": "げんきん — Tiền mặt",
+          "en": "Tiền mặt",
+          "zh": "Tiền mặt"
         },
         "exampleJa": "お支払いはカードでも現金でも結構です。",
         "exampleVi": "Thanh toán bằng thẻ hay tiền mặt đều được.",
-        "note": "現 (hiện tại) + 金 (tiền)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w12",
@@ -1438,13 +1438,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HIỆN",
         "meaning": {
           "vi": "Xuất hiện, lộ diện",
-          "jp": "あらわれる（HIỆN）— Xuất hiện, lộ diện",
-          "en": "Xuất hiện, lộ diện (HIỆN)",
-          "zh": "Xuất hiện, lộ diện（HIỆN）"
+          "jp": "あらわれる — Xuất hiện, lộ diện",
+          "en": "Xuất hiện, lộ diện",
+          "zh": "Xuất hiện, lộ diện"
         },
         "exampleJa": "しばらく待つと、田中さんが現れた。",
         "exampleVi": "Chờ một lát thì anh Tanaka xuất hiện.",
-        "note": "Đọc là あらわれる (chú ý thứ tự ら - わ)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w13",
@@ -1453,13 +1453,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIÁNG",
         "meaning": {
           "vi": "Xuống (xe buýt, tàu, cầu thang)",
-          "jp": "おりる（GIÁNG）— Xuống (xe buýt, tàu, cầu thang)",
-          "en": "Xuống (xe buýt, tàu, cầu thang) (GIÁNG)",
-          "zh": "Xuống (xe buýt, tàu, cầu thang)（GIÁNG）"
+          "jp": "おりる — Xuống (xe buýt, tàu, cầu thang)",
+          "en": "Xuống (xe buýt, tàu, cầu thang)",
+          "zh": "Xuống (xe buýt, tàu, cầu thang)"
         },
         "exampleJa": "次のバス停で降ります。",
         "exampleVi": "Tôi xuống ở trạm xe buýt tiếp theo.",
-        "note": "降りる (おりる — xuống xe); 降る (ふる — mưa/tuyết rơi)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w14",
@@ -1468,13 +1468,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DĨ GIÁNG",
         "meaning": {
           "vi": "Từ (mốc thời gian) trở đi",
-          "jp": "いこう（DĨ GIÁNG）— Từ (mốc thời gian) trở đi",
-          "en": "Từ (mốc thời gian) trở đi (DĨ GIÁNG)",
-          "zh": "Từ (mốc thời gian) trở đi（DĨ GIÁNG）"
+          "jp": "いこう — Từ (mốc thời gian) trở đi",
+          "en": "Từ (mốc thời gian) trở đi",
+          "zh": "Từ (mốc thời gian) trở đi"
         },
         "exampleJa": "午後3時以降に来てください。",
         "exampleVi": "Hãy đến từ sau 3 giờ chiều trở đi.",
-        "note": "以 (lấy mốc) + 降 (trở về sau): 3時以降 (tính cả từ 3 giờ trở đi)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d6_w15",
@@ -1483,13 +1483,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỪA XA KHOÁN",
         "meaning": {
           "vi": "Vé lên tàu/xe",
-          "jp": "じょうしゃけん（THỪA XA KHOÁN）— Vé lên tàu/xe",
-          "en": "Vé lên tàu/xe (THỪA XA KHOÁN)",
-          "zh": "Vé lên tàu/xe（THỪA XA KHOÁN）"
+          "jp": "じょうしゃけん — Vé lên tàu/xe",
+          "en": "Vé lên tàu/xe",
+          "zh": "Vé lên tàu/xe"
         },
         "exampleJa": "券売機で乗車券を買います。",
         "exampleVi": "Mua vé lên tàu ở máy bán vé tự động.",
-        "note": "乗 (lên xe) + 車 (xe) + 券 (vé)."
+        "note": ""
       }
     ]
   },
@@ -1503,10 +1503,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 7 (Ôn tập): Ôn tập tổng hợp Tuần 1 (Ngày 7)",
-      "jp": "第1週 7日目（復習）：Ôn tập tổng hợp Tuần 1 (Ngày 7)",
-      "en": "Week 1 - Day 7 (Review): Ôn tập tổng hợp Tuần 1 (Ngày 7)",
-      "zh": "第1周 第7天（复习）：Ôn tập tổng hợp Tuần 1 (Ngày 7)"
+      "vi": "Tuần 1 - Ngày 7: Ôn tập tổng hợp",
+      "jp": "第1週 7日目：まとめ練習",
+      "en": "Week 1 - Day 7: Review",
+      "zh": "第1周 第7天：综合复习"
     },
     "summary": {
       "vi": "",
@@ -1522,13 +1522,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHI XUẤT CHÚ Ý",
         "meaning": {
           "vi": "Cẩn thận trẻ em/xe lao ra bất ngờ",
-          "jp": "とびだしちゅうい（PHI XUẤT CHÚ Ý）— Cẩn thận trẻ em/xe lao ra bất ngờ",
-          "en": "Cẩn thận trẻ em/xe lao ra bất ngờ (PHI XUẤT CHÚ Ý)",
-          "zh": "Cẩn thận trẻ em/xe lao ra bất ngờ（PHI XUẤT CHÚ Ý）"
+          "jp": "とびだしちゅうい — Cẩn thận trẻ em/xe lao ra bất ngờ",
+          "en": "Cẩn thận trẻ em/xe lao ra bất ngờ",
+          "zh": "Cẩn thận trẻ em/xe lao ra bất ngờ"
         },
         "exampleJa": "道の角に「飛び出し注意」と書いてあります。",
         "exampleVi": "Ở góc đường có ghi biển 'Cẩn thận lao ra bất ngờ'.",
-        "note": "飛び出し (とびだし) + 注意 (ちゅうい)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w2",
@@ -1537,13 +1537,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH XÁC",
         "meaning": {
           "vi": "Chính xác",
-          "jp": "せいかく（CHÍNH XÁC）— Chính xác",
-          "en": "Chính xác (CHÍNH XÁC)",
-          "zh": "Chính xác（CHÍNH XÁC）"
+          "jp": "せいかく — Chính xác",
+          "en": "Chính xác",
+          "zh": "Chính xác"
         },
         "exampleJa": "この時計はとても正確です。",
         "exampleVi": "Chiếc đồng hồ này chạy rất chính xác.",
-        "note": "正 đọc せい, 確 đọc かく."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w3",
@@ -1552,13 +1552,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀNH ĐOẠN BỘ ĐẠO",
         "meaning": {
           "vi": "Lối sang đường cho người đi bộ",
-          "jp": "おうだんほどう（HOÀNH ĐOẠN BỘ ĐẠO）— Lối sang đường cho người đi bộ",
-          "en": "Lối sang đường cho người đi bộ (HOÀNH ĐOẠN BỘ ĐẠO)",
-          "zh": "Lối sang đường cho người đi bộ（HOÀNH ĐOẠN BỘ ĐẠO）"
+          "jp": "おうだんほどう — Lối sang đường cho người đi bộ",
+          "en": "Lối sang đường cho người đi bộ",
+          "zh": "Lối sang đường cho người đi bộ"
         },
         "exampleJa": "横断歩道を渡りましょう。",
         "exampleVi": "Hãy đi qua vạch kẻ sang đường.",
-        "note": "横断 (おうだん) + 歩道 (ほどう)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w4",
@@ -1567,13 +1567,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THIẾT",
         "meaning": {
           "vi": "Sắt (kim loại)",
-          "jp": "てつ（THIẾT）— Sắt (kim loại)",
-          "en": "Sắt (kim loại) (THIẾT)",
-          "zh": "Sắt (kim loại)（THIẾT）"
+          "jp": "てつ — Sắt (kim loại)",
+          "en": "Sắt (kim loại)",
+          "zh": "Sắt (kim loại)"
         },
         "exampleJa": "この鍋は鉄で作られています。",
         "exampleVi": "Chiếc nồi này được làm bằng sắt.",
-        "note": "Đọc là てつ (trong 地下鉄, 鉄道)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w5",
@@ -1582,13 +1582,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUAN HỆ GIẢ DĨ NGOẠI",
         "meaning": {
           "vi": "Ngoài người có liên quan",
-          "jp": "かんけいしゃいがい（QUAN HỆ GIẢ DĨ NGOẠI）— Ngoài người có liên quan",
-          "en": "Ngoài người có liên quan (QUAN HỆ GIẢ DĨ NGOẠI)",
-          "zh": "Ngoài người có liên quan（QUAN HỆ GIẢ DĨ NGOẠI）"
+          "jp": "かんけいしゃいがい — Ngoài người có liên quan",
+          "en": "Ngoài người có liên quan",
+          "zh": "Ngoài người có liên quan"
         },
         "exampleJa": "関係者以外は入らないでください。",
         "exampleVi": "Người không có phận sự xin miễn vào.",
-        "note": "関係 (かんけい) + 者 (しゃ) + 以外 (いがい)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w6",
@@ -1597,13 +1597,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀNH",
         "meaning": {
           "vi": "Bên cạnh cửa",
-          "jp": "ドアのよこ（HOÀNH）— Bên cạnh cửa",
-          "en": "Bên cạnh cửa (HOÀNH)",
-          "zh": "Bên cạnh cửa（HOÀNH）"
+          "jp": "ドアのよこ — Bên cạnh cửa",
+          "en": "Bên cạnh cửa",
+          "zh": "Bên cạnh cửa"
         },
         "exampleJa": "ドアの横にスイッチがあります。",
         "exampleVi": "Bên cạnh cửa có công tắc.",
-        "note": "'ドアの横でスイッチがありま' -> 'ドアの横にスイッチがあります'."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w7",
@@ -1612,13 +1612,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHI HÀNH TRƯỜNG",
         "meaning": {
           "vi": "Sân bay (phi trường)",
-          "jp": "ひこうじょう（PHI HÀNH TRƯỜNG）— Sân bay (phi trường)",
-          "en": "Sân bay (phi trường) (PHI HÀNH TRƯỜNG)",
-          "zh": "Sân bay (phi trường)（PHI HÀNH TRƯỜNG）"
+          "jp": "ひこうじょう — Sân bay (phi trường)",
+          "en": "Sân bay (phi trường)",
+          "zh": "Sân bay (phi trường)"
         },
         "exampleJa": "高速道路から飛行場が見えます。",
         "exampleVi": "Từ đường cao tốc nhìn thấy sân bay.",
-        "note": "Đọc là ひこうじょう (場 đọc じょう, không đọc ば)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w8",
@@ -1627,13 +1627,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÀ PHIÊN",
         "meaning": {
           "vi": "Số mấy",
-          "jp": "なんばん（HÀ PHIÊN）— Số mấy",
-          "en": "Số mấy (HÀ PHIÊN)",
-          "zh": "Số mấy（HÀ PHIÊN）"
+          "jp": "なんばん — Số mấy",
+          "en": "Số mấy",
+          "zh": "Số mấy"
         },
         "exampleJa": "あなたの席は何番ですか。",
         "exampleVi": "Ghế của bạn là số mấy?",
-        "note": "Số ghế dùng 何番 (なんばん), số toa dùng 何号車."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w9",
@@ -1642,13 +1642,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TUYẾN",
         "meaning": {
           "vi": "Vạch kẻ màu vàng (trên sân ga)",
-          "jp": "きいろいせん（TUYẾN）— Vạch kẻ màu vàng (trên sân ga)",
-          "en": "Vạch kẻ màu vàng (trên sân ga) (TUYẾN)",
-          "zh": "Vạch kẻ màu vàng (trên sân ga)（TUYẾN）"
+          "jp": "きいろいせん — Vạch kẻ màu vàng (trên sân ga)",
+          "en": "Vạch kẻ màu vàng (trên sân ga)",
+          "zh": "Vạch kẻ màu vàng (trên sân ga)"
         },
         "exampleJa": "黄色い線まで下がってお待ちください。",
         "exampleVi": "Xin vui lòng lùi lại sau vạch vàng và đợi tàu.",
-        "note": "'お持ちください' -> 'お待ちください'."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w10",
@@ -1657,13 +1657,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BIỂU HIỆN LỰC",
         "meaning": {
           "vi": "Khả năng diễn đạt, biểu cảm",
-          "jp": "ひょうげんりょく（BIỂU HIỆN LỰC）— Khả năng diễn đạt, biểu cảm",
-          "en": "Khả năng diễn đạt, biểu cảm (BIỂU HIỆN LỰC)",
-          "zh": "Khả năng diễn đạt, biểu cảm（BIỂU HIỆN LỰC）"
+          "jp": "ひょうげんりょく — Khả năng diễn đạt, biểu cảm",
+          "en": "Khả năng diễn đạt, biểu cảm",
+          "zh": "Khả năng diễn đạt, biểu cảm"
         },
         "exampleJa": "あの女優は表現力がある。",
         "exampleVi": "Nữ diễn viên đó có khả năng diễn xuất rất tốt.",
-        "note": "表 (bày tỏ) + 現 (thể hiện) + 力 (năng lực)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w11",
@@ -1672,13 +1672,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁC DỊCH",
         "meaning": {
           "vi": "Mỗi ga, tất cả các ga",
-          "jp": "かくえき（CÁC DỊCH）— Mỗi ga, tất cả các ga",
-          "en": "Mỗi ga, tất cả các ga (CÁC DỊCH)",
-          "zh": "Mỗi ga, tất cả các ga（CÁC DỊCH）"
+          "jp": "かくえき — Mỗi ga, tất cả các ga",
+          "en": "Mỗi ga, tất cả các ga",
+          "zh": "Mỗi ga, tất cả các ga"
         },
         "exampleJa": "この電車は各駅に止まります。",
         "exampleVi": "Chuyến tàu này dừng ở tất cả các ga.",
-        "note": "各 (mỗi) đi với 駅 -> 各駅 (かくえき)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w12",
@@ -1687,13 +1687,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRÚ XA TRƯỜNG",
         "meaning": {
           "vi": "Bãi đỗ xe",
-          "jp": "ちゅうしゃじょう（TRÚ XA TRƯỜNG）— Bãi đỗ xe",
-          "en": "Bãi đỗ xe (TRÚ XA TRƯỜNG)",
-          "zh": "Bãi đỗ xe（TRÚ XA TRƯỜNG）"
+          "jp": "ちゅうしゃじょう — Bãi đỗ xe",
+          "en": "Bãi đỗ xe",
+          "zh": "Bãi đỗ xe"
         },
         "exampleJa": "駐車場はただいま満車です。",
         "exampleVi": "Bãi đỗ xe hiện đã hết chỗ.",
-        "note": "'駐車所' -> chuẩn phải viết là '駐車場'."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w13",
@@ -1702,13 +1702,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỈNH LÝ KHOÁN",
         "meaning": {
           "vi": "Phiếu số thứ tự",
-          "jp": "せいりけん（CHỈNH LÝ KHOÁN）— Phiếu số thứ tự",
-          "en": "Phiếu số thứ tự (CHỈNH LÝ KHOÁN)",
-          "zh": "Phiếu số thứ tự（CHỈNH LÝ KHOÁN）"
+          "jp": "せいりけん — Phiếu số thứ tự",
+          "en": "Phiếu số thứ tự",
+          "zh": "Phiếu số thứ tự"
         },
         "exampleJa": "整理券を取ってお待ちください。",
         "exampleVi": "Hãy lấy phiếu số thứ tự rồi chờ.",
-        "note": "'お持ちください' -> 'お待ちください'."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w14",
@@ -1717,13 +1717,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LIỆU KIM TƯƠNG",
         "meaning": {
           "vi": "Hộp đựng tiền vé (trên xe buýt)",
-          "jp": "りょうきんばこ（LIỆU KIM TƯƠNG）— Hộp đựng tiền vé (trên xe buýt)",
-          "en": "Hộp đựng tiền vé (trên xe buýt) (LIỆU KIM TƯƠNG)",
-          "zh": "Hộp đựng tiền vé (trên xe buýt)（LIỆU KIM TƯƠNG）"
+          "jp": "りょうきんばこ — Hộp đựng tiền vé (trên xe buýt)",
+          "en": "Hộp đựng tiền vé (trên xe buýt)",
+          "zh": "Hộp đựng tiền vé (trên xe buýt)"
         },
         "exampleJa": "お金は料金箱に入れてください。",
         "exampleVi": "Hãy bỏ tiền vào hộp thu phí.",
-        "note": "箱 đứng sau danh từ đọc biến âm ばこ."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w15",
@@ -1732,13 +1732,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VỊ LAI",
         "meaning": {
           "vi": "Tương lai",
-          "jp": "みらい（VỊ LAI）— Tương lai",
-          "en": "Tương lai (VỊ LAI)",
-          "zh": "Tương lai（VỊ LAI）"
+          "jp": "みらい — Tương lai",
+          "en": "Tương lai",
+          "zh": "Tương lai"
         },
         "exampleJa": "明るい未来に向かって頑張ろう。",
         "exampleVi": "Hãy cố gắng hướng tới tương lai tươi sáng.",
-        "note": "Phân biệt chữ 未 (nét trên ngắn hơn nét dưới) với 末 (mạt — cuối)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w16",
@@ -1747,13 +1747,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHƯỢC",
         "meaning": {
           "vi": "Trẻ trung",
-          "jp": "わかい（NHƯỢC）— Trẻ trung",
-          "en": "Trẻ trung (NHƯỢC)",
-          "zh": "Trẻ trung（NHƯỢC）"
+          "jp": "わかい — Trẻ trung",
+          "en": "Trẻ trung",
+          "zh": "Trẻ trung"
         },
         "exampleJa": "祖母は80歳ですが、気持ちがとても若い。",
         "exampleVi": "Bà tôi 80 tuổi nhưng tinh thần rất trẻ trung.",
-        "note": "Phân biệt 若い (trẻ — có bộ 右) với 苦い (đắng — có bộ 古)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w17",
@@ -1762,13 +1762,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MÃNH",
         "meaning": {
           "vi": "Cái đĩa",
-          "jp": "さら（MÃNH）— Cái đĩa",
-          "en": "Cái đĩa (MÃNH)",
-          "zh": "Cái đĩa（MÃNH）"
+          "jp": "さら — Cái đĩa",
+          "en": "Cái đĩa",
+          "zh": "Cái đĩa"
         },
         "exampleJa": "料理を白い皿に盛り付けました。",
         "exampleVi": "Tôi bày món ăn ra chiếc đĩa trắng.",
-        "note": "Phân biệt 皿 (cái đĩa) với 血 (ち — máu, có nét phẩy trên đầu)."
+        "note": ""
       },
       {
         "id": "n3_k_w1_d7_w18",
@@ -1777,13 +1777,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỢ",
         "meaning": {
           "vi": "Giúp đỡ, cứu giúp",
-          "jp": "たすける（TRỢ）— Giúp đỡ, cứu giúp",
-          "en": "Giúp đỡ, cứu giúp (TRỢ)",
-          "zh": "Giúp đỡ, cứu giúp（TRỢ）"
+          "jp": "たすける — Giúp đỡ, cứu giúp",
+          "en": "Giúp đỡ, cứu giúp",
+          "zh": "Giúp đỡ, cứu giúp"
         },
         "exampleJa": "困っている人を助けるのは大切なことだ。",
         "exampleVi": "Giúp đỡ người gặp khó khăn là điều quan trọng.",
-        "note": "Phân biệt 助ける (giúp) với 取る (とる — lấy)."
+        "note": ""
       }
     ]
   },
@@ -1816,13 +1816,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DOANH NGHIỆP TRUNG",
         "meaning": {
           "vi": "Đang mở cửa kinh doanh",
-          "jp": "えいぎょうちゅう（DOANH NGHIỆP TRUNG）— Đang mở cửa kinh doanh",
-          "en": "Đang mở cửa kinh doanh (DOANH NGHIỆP TRUNG)",
-          "zh": "Đang mở cửa kinh doanh（DOANH NGHIỆP TRUNG）"
+          "jp": "えいぎょうちゅう — Đang mở cửa kinh doanh",
+          "en": "Đang mở cửa kinh doanh",
+          "zh": "Đang mở cửa kinh doanh"
         },
         "exampleJa": "あのラーメン屋は今、営業中です。",
         "exampleVi": "Quán mì ramen kia hiện đang mở cửa.",
-        "note": "営業 (えいぎょう — kinh doanh): cửa hàng đang mở (あいている)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w2",
@@ -1831,13 +1831,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHUẨN BỊ TRUNG",
         "meaning": {
           "vi": "Đang chuẩn bị (chưa mở cửa)",
-          "jp": "じゅんびちゅう（CHUẨN BỊ TRUNG）— Đang chuẩn bị (chưa mở cửa)",
-          "en": "Đang chuẩn bị (chưa mở cửa) (CHUẨN BỊ TRUNG)",
-          "zh": "Đang chuẩn bị (chưa mở cửa)（CHUẨN BỊ TRUNG）"
+          "jp": "じゅんびちゅう — Đang chuẩn bị (chưa mở cửa)",
+          "en": "Đang chuẩn bị (chưa mở cửa)",
+          "zh": "Đang chuẩn bị (chưa mở cửa)"
         },
         "exampleJa": "ただいま準備中ですので、店に入れません。",
         "exampleVi": "Hiện đang chuẩn bị nên chưa thể vào quán.",
-        "note": "Đọc là じゅんび (âm じゅん)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w3",
@@ -1846,13 +1846,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊNH HƯU NHẬT",
         "meaning": {
           "vi": "Ngày nghỉ cố định trong tuần",
-          "jp": "ていきゅうび（ĐỊNH HƯU NHẬT）— Ngày nghỉ cố định trong tuần",
-          "en": "Ngày nghỉ cố định trong tuần (ĐỊNH HƯU NHẬT)",
-          "zh": "Ngày nghỉ cố định trong tuần（ĐỊNH HƯU NHẬT）"
+          "jp": "ていきゅうび — Ngày nghỉ cố định trong tuần",
+          "en": "Ngày nghỉ cố định trong tuần",
+          "zh": "Ngày nghỉ cố định trong tuần"
         },
         "exampleJa": "この店の定休日は毎週水曜日です。",
         "exampleVi": "Ngày nghỉ cố định của quán là thứ Tư hằng tuần.",
-        "note": "決まった休みの日がある (có ngày nghỉ cố định)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w4",
@@ -1861,13 +1861,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DOANH NGHIỆP ÁN NỘI",
         "meaning": {
           "vi": "Thông tin hướng dẫn giờ hoạt động",
-          "jp": "えいぎょうあんない（DOANH NGHIỆP ÁN NỘI）— Thông tin hướng dẫn giờ hoạt động",
-          "en": "Thông tin hướng dẫn giờ hoạt động (DOANH NGHIỆP ÁN NỘI)",
-          "zh": "Thông tin hướng dẫn giờ hoạt động（DOANH NGHIỆP ÁN NỘI）"
+          "jp": "えいぎょうあんない — Thông tin hướng dẫn giờ hoạt động",
+          "en": "Thông tin hướng dẫn giờ hoạt động",
+          "zh": "Thông tin hướng dẫn giờ hoạt động"
         },
         "exampleJa": "入り口に営業案内が貼ってあります。",
         "exampleVi": "Ở cửa ra vào có dán thông tin giờ mở cửa.",
-        "note": "案内 (あんない) = hướng dẫn, thông tin (インフォメーション)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w5",
@@ -1876,13 +1876,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁN NỘI",
         "meaning": {
           "vi": "Hướng dẫn, chỉ dẫn",
-          "jp": "あんない（ÁN NỘI）— Hướng dẫn, chỉ dẫn",
-          "en": "Hướng dẫn, chỉ dẫn (ÁN NỘI)",
-          "zh": "Hướng dẫn, chỉ dẫn（ÁN NỘI）"
+          "jp": "あんない — Hướng dẫn, chỉ dẫn",
+          "en": "Hướng dẫn, chỉ dẫn",
+          "zh": "Hướng dẫn, chỉ dẫn"
         },
         "exampleJa": "駅までご案内いたします。",
         "exampleVi": "Tôi xin dẫn đường ra nhà ga ạ.",
-        "note": "Đọc đủ 4 âm: あんない."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w6",
@@ -1891,13 +1891,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ ƯỚC",
         "meaning": {
           "vi": "Đặt trước (bàn, vé, lịch hẹn)",
-          "jp": "よやく（DỰ ƯỚC）— Đặt trước (bàn, vé, lịch hẹn)",
-          "en": "Đặt trước (bàn, vé, lịch hẹn) (DỰ ƯỚC)",
-          "zh": "Đặt trước (bàn, vé, lịch hẹn)（DỰ ƯỚC）"
+          "jp": "よやく — Đặt trước (bàn, vé, lịch hẹn)",
+          "en": "Đặt trước (bàn, vé, lịch hẹn)",
+          "zh": "Đặt trước (bàn, vé, lịch hẹn)"
         },
         "exampleJa": "レストランの席を予約しました。",
         "exampleVi": "Tôi đã đặt trước bàn ở nhà hàng.",
-        "note": "「予約承ります」= Có nhận đặt trước (予約できる)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w7",
@@ -1906,13 +1906,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ TẬP",
         "meaning": {
           "vi": "Soạn bài trước giờ học",
-          "jp": "よしゅう（DỰ TẬP）— Soạn bài trước giờ học",
-          "en": "Soạn bài trước giờ học (DỰ TẬP)",
-          "zh": "Soạn bài trước giờ học（DỰ TẬP）"
+          "jp": "よしゅう — Soạn bài trước giờ học",
+          "en": "Soạn bài trước giờ học",
+          "zh": "Soạn bài trước giờ học"
         },
         "exampleJa": "授業の前に新しい漢字を予習します。",
         "exampleVi": "Học trước chữ Hán mới trước giờ lên lớp.",
-        "note": "予 (trước) + 習 (học). Trái nghĩa với 復習 (ôn tập lại)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w8",
@@ -1921,13 +1921,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ỐC THƯỢNG",
         "meaning": {
           "vi": "Sân thượng, tầng mái",
-          "jp": "おくじょう（ỐC THƯỢNG）— Sân thượng, tầng mái",
-          "en": "Sân thượng, tầng mái (ỐC THƯỢNG)",
-          "zh": "Sân thượng, tầng mái（ỐC THƯỢNG）"
+          "jp": "おくじょう — Sân thượng, tầng mái",
+          "en": "Sân thượng, tầng mái",
+          "zh": "Sân thượng, tầng mái"
         },
         "exampleJa": "屋上駐車場は夜9時に閉まります。",
         "exampleVi": "Bãi đỗ xe trên sân thượng đóng cửa lúc 9 giờ tối.",
-        "note": "閉まる (しまる — tự động từ: đóng cửa)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w9",
@@ -1936,13 +1936,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ƯỚC",
         "meaning": {
           "vi": "Khoảng, ước chừng",
-          "jp": "やく（ƯỚC）— Khoảng, ước chừng",
-          "en": "Khoảng, ước chừng (ƯỚC)",
-          "zh": "Khoảng, ước chừng（ƯỚC）"
+          "jp": "やく — Khoảng, ước chừng",
+          "en": "Khoảng, ước chừng",
+          "zh": "Khoảng, ước chừng"
         },
         "exampleJa": "あの店は約50種類のワインを備えている。",
         "exampleVi": "Cửa hàng đó có sẵn khoảng 50 loại rượu vang.",
-        "note": "約 (khoảng) đi trước con số; 各 (mỗi) đi trước danh từ."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w10",
@@ -1951,13 +1951,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỊ",
         "meaning": {
           "vi": "Chuẩn bị sẵn, trang bị",
-          "jp": "そなえる（BỊ）— Chuẩn bị sẵn, trang bị",
-          "en": "Chuẩn bị sẵn, trang bị (BỊ)",
-          "zh": "Chuẩn bị sẵn, trang bị（BỊ）"
+          "jp": "そなえる — Chuẩn bị sẵn, trang bị",
+          "en": "Chuẩn bị sẵn, trang bị",
+          "zh": "Chuẩn bị sẵn, trang bị"
         },
         "exampleJa": "地震に備えて水と食料を用意する。",
         "exampleVi": "Chuẩn bị sẵn nước và thực phẩm đề phòng động đất.",
-        "note": "Động từ của 準備: 備える (そなえる)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w11",
@@ -1966,13 +1966,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHAI BẾ",
         "meaning": {
           "vi": "Đóng và mở",
-          "jp": "かいへい（KHAI BẾ）— Đóng và mở",
-          "en": "Đóng và mở (KHAI BẾ)",
-          "zh": "Đóng và mở（KHAI BẾ）"
+          "jp": "かいへい — Đóng và mở",
+          "en": "Đóng và mở",
+          "zh": "Đóng và mở"
         },
         "exampleJa": "このドアは自動で開閉します。",
         "exampleVi": "Cửa này tự động đóng mở.",
-        "note": "開 (mở) + 閉 (đóng) -> かいへい."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w12",
@@ -1981,13 +1981,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NỘI TRẮC",
         "meaning": {
           "vi": "Phía bên trong",
-          "jp": "うちがわ（NỘI TRẮC）— Phía bên trong",
-          "en": "Phía bên trong (NỘI TRẮC)",
-          "zh": "Phía bên trong（NỘI TRẮC）"
+          "jp": "うちがわ — Phía bên trong",
+          "en": "Phía bên trong",
+          "zh": "Phía bên trong"
         },
         "exampleJa": "黄色い線の内側にお下がりください。",
         "exampleVi": "Xin vui lòng lùi vào phía bên trong vạch vàng.",
-        "note": "内 (うち) + 側 (がわ). Trái với 外側 (そとがわ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d1_w13",
@@ -1996,13 +1996,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BẾ",
         "meaning": {
           "vi": "Đóng lại (tự động từ)",
-          "jp": "しまる（BẾ）— Đóng lại (tự động từ)",
-          "en": "Đóng lại (tự động từ) (BẾ)",
-          "zh": "Đóng lại (tự động từ)（BẾ）"
+          "jp": "しまる — Đóng lại (tự động từ)",
+          "en": "Đóng lại (tự động từ)",
+          "zh": "Đóng lại (tự động từ)"
         },
         "exampleJa": "ドアが閉まります。ご注意ください。",
         "exampleVi": "Cửa sắp đóng. Xin quý khách chú ý.",
-        "note": "閉まる (tự đóng) ↔ 閉める (しめる — mình đóng lại)."
+        "note": ""
       }
     ]
   },
@@ -2035,13 +2035,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐƯƠNG ĐIẾM",
         "meaning": {
           "vi": "Cửa hàng chúng tôi (cửa hàng này)",
-          "jp": "とうてん（ĐƯƠNG ĐIẾM）— Cửa hàng chúng tôi (cửa hàng này)",
-          "en": "Cửa hàng chúng tôi (cửa hàng này) (ĐƯƠNG ĐIẾM)",
-          "zh": "Cửa hàng chúng tôi (cửa hàng này)（ĐƯƠNG ĐIẾM）"
+          "jp": "とうてん — Cửa hàng chúng tôi (cửa hàng này)",
+          "en": "Cửa hàng chúng tôi (cửa hàng này)",
+          "zh": "Cửa hàng chúng tôi (cửa hàng này)"
         },
         "exampleJa": "当店をご利用いただきありがとうございます。",
         "exampleVi": "Cảm ơn quý khách đã sử dụng dịch vụ của cửa hàng chúng tôi.",
-        "note": "当 (này/hiện tại) + 店 (tiệm) = この店."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w2",
@@ -2050,13 +2050,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TOÀN TỊCH CẤM YÊN",
         "meaning": {
           "vi": "Cấm hút thuốc toàn bộ chỗ ngồi",
-          "jp": "ぜんせききんえん（TOÀN TỊCH CẤM YÊN）— Cấm hút thuốc toàn bộ chỗ ngồi",
-          "en": "Cấm hút thuốc toàn bộ chỗ ngồi (TOÀN TỊCH CẤM YÊN)",
-          "zh": "Cấm hút thuốc toàn bộ chỗ ngồi（TOÀN TỊCH CẤM YÊN）"
+          "jp": "ぜんせききんえん — Cấm hút thuốc toàn bộ chỗ ngồi",
+          "en": "Cấm hút thuốc toàn bộ chỗ ngồi",
+          "zh": "Cấm hút thuốc toàn bộ chỗ ngồi"
         },
         "exampleJa": "このレストランは全席禁煙です。",
         "exampleVi": "Nhà hàng này cấm hút thuốc ở mọi chỗ ngồi.",
-        "note": "全部の席でタバコが吸えない."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w3",
@@ -2065,13 +2065,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TOÀN TỊCH",
         "meaning": {
           "vi": "Toàn bộ chỗ ngồi",
-          "jp": "ぜんせき（TOÀN TỊCH）— Toàn bộ chỗ ngồi",
-          "en": "Toàn bộ chỗ ngồi (TOÀN TỊCH)",
-          "zh": "Toàn bộ chỗ ngồi（TOÀN TỊCH）"
+          "jp": "ぜんせき — Toàn bộ chỗ ngồi",
+          "en": "Toàn bộ chỗ ngồi",
+          "zh": "Toàn bộ chỗ ngồi"
         },
         "exampleJa": "この電車は全席指定です。",
         "exampleVi": "Tàu này toàn bộ là ghế đặt trước.",
-        "note": "全 (toàn bộ) + 席 (ghế ngồi)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w4",
@@ -2080,13 +2080,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "YÊN",
         "meaning": {
           "vi": "Khói",
-          "jp": "けむり（YÊN）— Khói",
-          "en": "Khói (YÊN)",
-          "zh": "Khói（YÊN）"
+          "jp": "けむり — Khói",
+          "en": "Khói",
+          "zh": "Khói"
         },
         "exampleJa": "台所から白い煙が出ている。",
         "exampleVi": "Có khói trắng bay ra từ nhà bếp.",
-        "note": "Đọc là けむり; âm On đọc えん (禁煙 きんえん)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w5",
@@ -2095,13 +2095,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "AN TOÀN",
         "meaning": {
           "vi": "An toàn (không nguy hiểm)",
-          "jp": "あんぜん（AN TOÀN）— An toàn (không nguy hiểm)",
-          "en": "An toàn (không nguy hiểm) (AN TOÀN)",
-          "zh": "An toàn (không nguy hiểm)（AN TOÀN）"
+          "jp": "あんぜん — An toàn (không nguy hiểm)",
+          "en": "An toàn (không nguy hiểm)",
+          "zh": "An toàn (không nguy hiểm)"
         },
         "exampleJa": "ここは安全ですから安心してください。",
         "exampleVi": "Ở đây an toàn nên xin hãy yên tâm.",
-        "note": "安全 = 危なくない (không nguy hiểm)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w6",
@@ -2110,13 +2110,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIẢI ĐÁP",
         "meaning": {
           "vi": "Lời giải, đáp án",
-          "jp": "かいとう（GIẢI ĐÁP）— Lời giải, đáp án",
-          "en": "Lời giải, đáp án (GIẢI ĐÁP)",
-          "zh": "Lời giải, đáp án（GIẢI ĐÁP）"
+          "jp": "かいとう — Lời giải, đáp án",
+          "en": "Lời giải, đáp án",
+          "zh": "Lời giải, đáp án"
         },
         "exampleJa": "問題の解答を後ろのページで確認する。",
         "exampleVi": "Kiểm tra đáp án câu hỏi ở trang cuối.",
-        "note": "解 (giải) + 答 (trả lời) = こたえ."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w7",
@@ -2125,13 +2125,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIẢI THUYẾT",
         "meaning": {
           "vi": "Lời giải thích, bình luận chi tiết",
-          "jp": "かいせつ（GIẢI THUYẾT）— Lời giải thích, bình luận chi tiết",
-          "en": "Lời giải thích, bình luận chi tiết (GIẢI THUYẾT)",
-          "zh": "Lời giải thích, bình luận chi tiết（GIẢI THUYẾT）"
+          "jp": "かいせつ — Lời giải thích, bình luận chi tiết",
+          "en": "Lời giải thích, bình luận chi tiết",
+          "zh": "Lời giải thích, bình luận chi tiết"
         },
         "exampleJa": "分からない問題は本の解説を読みます。",
         "exampleVi": "Câu nào không hiểu tôi đọc phần giải thích của sách.",
-        "note": "解 (giải) + 説 (thuyết minh)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w8",
@@ -2140,13 +2140,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÝ GIẢI",
         "meaning": {
           "vi": "Hiểu, thấu hiểu",
-          "jp": "りかい（LÝ GIẢI）— Hiểu, thấu hiểu",
-          "en": "Hiểu, thấu hiểu (LÝ GIẢI)",
-          "zh": "Hiểu, thấu hiểu（LÝ GIẢI）"
+          "jp": "りかい — Hiểu, thấu hiểu",
+          "en": "Hiểu, thấu hiểu",
+          "zh": "Hiểu, thấu hiểu"
         },
         "exampleJa": "先生の説明をよく理解できました。",
         "exampleVi": "Tôi đã hiểu rất rõ lời giải thích của thầy.",
-        "note": "理 (lý) + 解 (hiểu). Phân biệt với 了解 (りょうかい — đã rõ/đồng ý)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w9",
@@ -2155,13 +2155,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHÂN GIẢI",
         "meaning": {
           "vi": "Tháo rời ra từng phần",
-          "jp": "ぶんかい（PHÂN GIẢI）— Tháo rời ra từng phần",
-          "en": "Tháo rời ra từng phần (PHÂN GIẢI)",
-          "zh": "Tháo rời ra từng phần（PHÂN GIẢI）"
+          "jp": "ぶんかい — Tháo rời ra từng phần",
+          "en": "Tháo rời ra từng phần",
+          "zh": "Tháo rời ra từng phần"
         },
         "exampleJa": "時計を分解してまた組み立てる。",
         "exampleVi": "Tháo rời đồng hồ ra rồi lắp ráp lại.",
-        "note": "分 (chia) + 解 (mở ra)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w10",
@@ -2170,13 +2170,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐƯƠNG TIỀN",
         "meaning": {
           "vi": "Đương nhiên, hiển nhiên",
-          "jp": "あたりまえ（ĐƯƠNG TIỀN）— Đương nhiên, hiển nhiên",
-          "en": "Đương nhiên, hiển nhiên (ĐƯƠNG TIỀN)",
-          "zh": "Đương nhiên, hiển nhiên（ĐƯƠNG TIỀN）"
+          "jp": "あたりまえ — Đương nhiên, hiển nhiên",
+          "en": "Đương nhiên, hiển nhiên",
+          "zh": "Đương nhiên, hiển nhiên"
         },
         "exampleJa": "買い物をして代金を払うのは当たり前だ。",
         "exampleVi": "Mua hàng thì trả tiền là chuyện đương nhiên.",
-        "note": "当 đọc あたり + 前 đọc まえ."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w11",
@@ -2185,13 +2185,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐƯƠNG",
         "meaning": {
           "vi": "Trúng (xổ số), chiếu vào",
-          "jp": "あたる（ĐƯƠNG）— Trúng (xổ số), chiếu vào",
-          "en": "Trúng (xổ số), chiếu vào (ĐƯƠNG)",
-          "zh": "Trúng (xổ số), chiếu vào（ĐƯƠNG）"
+          "jp": "あたる — Trúng (xổ số), chiếu vào",
+          "en": "Trúng (xổ số), chiếu vào",
+          "zh": "Trúng (xổ số), chiếu vào"
         },
         "exampleJa": "初めて買った宝くじに当たった！",
         "exampleVi": "Tôi trúng tờ vé số mua lần đầu tiên!",
-        "note": "Dùng trợ từ に/が (宝くじに当たる), không dùng を."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w12",
@@ -2200,13 +2200,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DẠNG TỬ",
         "meaning": {
           "vi": "Tình hình, dáng vẻ, biểu hiện",
-          "jp": "ようす（DẠNG TỬ）— Tình hình, dáng vẻ, biểu hiện",
-          "en": "Tình hình, dáng vẻ, biểu hiện (DẠNG TỬ)",
-          "zh": "Tình hình, dáng vẻ, biểu hiện（DẠNG TỬ）"
+          "jp": "ようす — Tình hình, dáng vẻ, biểu hiện",
+          "en": "Tình hình, dáng vẻ, biểu hiện",
+          "zh": "Tình hình, dáng vẻ, biểu hiện"
         },
         "exampleJa": "子供の様子を見に行きます。",
         "exampleVi": "Đi xem tình hình của bọn trẻ.",
-        "note": "Đọc là ようす (không đọc やうす hay ようし)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w13",
@@ -2215,13 +2215,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HIỆP LỰC",
         "meaning": {
           "vi": "Hợp tác, chung sức",
-          "jp": "きょうりょく（HIỆP LỰC）— Hợp tác, chung sức",
-          "en": "Hợp tác, chung sức (HIỆP LỰC)",
-          "zh": "Hợp tác, chung sức（HIỆP LỰC）"
+          "jp": "きょうりょく — Hợp tác, chung sức",
+          "en": "Hợp tác, chung sức",
+          "zh": "Hợp tác, chung sức"
         },
         "exampleJa": "みんなで協力して部屋を片付けましょう。",
         "exampleVi": "Mọi người cùng hợp sức dọn phòng nhé.",
-        "note": "Đọc là きょうりょく (không đọc こうりょく)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w14",
@@ -2230,13 +2230,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGUYỆN",
         "meaning": {
           "vi": "Lời nhờ vả, mong muốn",
-          "jp": "おねがい（NGUYỆN）— Lời nhờ vả, mong muốn",
-          "en": "Lời nhờ vả, mong muốn (NGUYỆN)",
-          "zh": "Lời nhờ vả, mong muốn（NGUYỆN）"
+          "jp": "おねがい — Lời nhờ vả, mong muốn",
+          "en": "Lời nhờ vả, mong muốn",
+          "zh": "Lời nhờ vả, mong muốn"
         },
         "exampleJa": "一つお願いがあるのですが。",
         "exampleVi": "Tôi có một chuyện muốn nhờ ạ.",
-        "note": "Chữ 願 (nguyện): お願いします."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d2_w15",
@@ -2245,13 +2245,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHÁCH DẠNG",
         "meaning": {
           "vi": "Quý khách",
-          "jp": "おきゃくさま（KHÁCH DẠNG）— Quý khách",
-          "en": "Quý khách (KHÁCH DẠNG)",
-          "zh": "Quý khách（KHÁCH DẠNG）"
+          "jp": "おきゃくさま — Quý khách",
+          "en": "Quý khách",
+          "zh": "Quý khách"
         },
         "exampleJa": "お客様をご案内いたします。",
         "exampleVi": "Xin phép hướng dẫn quý khách ạ.",
-        "note": "客 (khách) + 様 (ngài/vị)."
+        "note": ""
       }
     ]
   },
@@ -2284,13 +2284,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DU VIÊN ĐỊA",
         "meaning": {
           "vi": "Công viên giải trí",
-          "jp": "ゆうえんち（DU VIÊN ĐỊA）— Công viên giải trí",
-          "en": "Công viên giải trí (DU VIÊN ĐỊA)",
-          "zh": "Công viên giải trí（DU VIÊN ĐỊA）"
+          "jp": "ゆうえんち — Công viên giải trí",
+          "en": "Công viên giải trí",
+          "zh": "Công viên giải trí"
         },
         "exampleJa": "休日に家族と遊園地へ遊びに行きました。",
         "exampleVi": "Ngày nghỉ tôi đi công viên giải trí cùng gia đình.",
-        "note": "遊 (chơi) + 園 (vườn) + 地 (đất): あそぶところ."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w2",
@@ -2299,13 +2299,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DU",
         "meaning": {
           "vi": "Vui chơi",
-          "jp": "あそぶ（DU）— Vui chơi",
-          "en": "Vui chơi (DU)",
-          "zh": "Vui chơi（DU）"
+          "jp": "あそぶ — Vui chơi",
+          "en": "Vui chơi",
+          "zh": "Vui chơi"
         },
         "exampleJa": "公園で子供たちが元気に遊んでいる。",
         "exampleVi": "Các em nhỏ đang vui chơi khỏe khoắn ở công viên.",
-        "note": "Chữ 遊 (du), không nhầm với 飛ぶ (bay)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w3",
@@ -2314,13 +2314,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỘNG VẬT VIÊN",
         "meaning": {
           "vi": "Sở thú, vườn bách thú",
-          "jp": "どうぶつえん（ĐỘNG VẬT VIÊN）— Sở thú, vườn bách thú",
-          "en": "Sở thú, vườn bách thú (ĐỘNG VẬT VIÊN)",
-          "zh": "Sở thú, vườn bách thú（ĐỘNG VẬT VIÊN）"
+          "jp": "どうぶつえん — Sở thú, vườn bách thú",
+          "en": "Sở thú, vườn bách thú",
+          "zh": "Sở thú, vườn bách thú"
         },
         "exampleJa": "動物園でパンダを見ました。",
         "exampleVi": "Tôi đã xem gấu trúc ở sở thú.",
-        "note": "動物を見るところ (nơi xem động vật)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w4",
@@ -2329,13 +2329,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢNG",
         "meaning": {
           "vi": "Bến cảng (tàu thuyền cập bến)",
-          "jp": "みなと（CẢNG）— Bến cảng (tàu thuyền cập bến)",
-          "en": "Bến cảng (tàu thuyền cập bến) (CẢNG)",
-          "zh": "Bến cảng (tàu thuyền cập bến)（CẢNG）"
+          "jp": "みなと — Bến cảng (tàu thuyền cập bến)",
+          "en": "Bến cảng (tàu thuyền cập bến)",
+          "zh": "Bến cảng (tàu thuyền cập bến)"
         },
         "exampleJa": "港に大きな船が着きました。",
         "exampleVi": "Một con tàu lớn đã cập bến cảng.",
-        "note": "船が着くところ; còn 空港 (くうこう) là sân bay."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w5",
@@ -2344,13 +2344,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỸ THUẬT",
         "meaning": {
           "vi": "Mỹ thuật, nghệ thuật (Art)",
-          "jp": "びじゅつ（MỸ THUẬT）— Mỹ thuật, nghệ thuật (Art)",
-          "en": "Mỹ thuật, nghệ thuật (Art) (MỸ THUẬT)",
-          "zh": "Mỹ thuật, nghệ thuật (Art)（MỸ THUẬT）"
+          "jp": "びじゅつ — Mỹ thuật, nghệ thuật (Art)",
+          "en": "Mỹ thuật, nghệ thuật (Art)",
+          "zh": "Mỹ thuật, nghệ thuật (Art)"
         },
         "exampleJa": "彼は美術の才能がある。",
         "exampleVi": "Cậu ấy có năng khiếu mỹ thuật.",
-        "note": "美 (đẹp) + 術 (nghệ thuật) = アート."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w6",
@@ -2359,13 +2359,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỸ THUẬT QUÁN",
         "meaning": {
           "vi": "Bảo tàng mỹ thuật",
-          "jp": "びじゅつかん（MỸ THUẬT QUÁN）— Bảo tàng mỹ thuật",
-          "en": "Bảo tàng mỹ thuật (MỸ THUẬT QUÁN)",
-          "zh": "Bảo tàng mỹ thuật（MỸ THUẬT QUÁN）"
+          "jp": "びじゅつかん — Bảo tàng mỹ thuật",
+          "en": "Bảo tàng mỹ thuật",
+          "zh": "Bảo tàng mỹ thuật"
         },
         "exampleJa": "週末に美術館で有名な絵を見ます。",
         "exampleVi": "Cuối tuần đi xem tranh nổi tiếng ở bảo tàng mỹ thuật.",
-        "note": "作品をみるところ (nơi thưởng lãm tác phẩm nghệ thuật)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w7",
@@ -2374,13 +2374,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỸ",
         "meaning": {
           "vi": "Xinh đẹp, đẹp đẽ",
-          "jp": "うつくしい（MỸ）— Xinh đẹp, đẹp đẽ",
-          "en": "Xinh đẹp, đẹp đẽ (MỸ)",
-          "zh": "Xinh đẹp, đẹp đẽ（MỸ）"
+          "jp": "うつくしい — Xinh đẹp, đẹp đẽ",
+          "en": "Xinh đẹp, đẹp đẽ",
+          "zh": "Xinh đẹp, đẹp đẽ"
         },
         "exampleJa": "富士山の形は本当に美しい。",
         "exampleVi": "Dáng hình núi Phú Sĩ thật sự rất đẹp.",
-        "note": "Đọc là うつくしい."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w8",
@@ -2389,13 +2389,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỸ NHÂN",
         "meaning": {
           "vi": "Người đẹp, mỹ nhân",
-          "jp": "びじん（MỸ NHÂN）— Người đẹp, mỹ nhân",
-          "en": "Người đẹp, mỹ nhân (MỸ NHÂN)",
-          "zh": "Người đẹp, mỹ nhân（MỸ NHÂN）"
+          "jp": "びじん — Người đẹp, mỹ nhân",
+          "en": "Người đẹp, mỹ nhân",
+          "zh": "Người đẹp, mỹ nhân"
         },
         "exampleJa": "あのお姉さんはとても美人ですね。",
         "exampleVi": "Chị gái kia xinh đẹp quá nhỉ.",
-        "note": "美 (đẹp) + 人 (người)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w9",
@@ -2404,13 +2404,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ THUẬT",
         "meaning": {
           "vi": "Ca phẫu thuật, mổ",
-          "jp": "しゅじゅつ（THỦ THUẬT）— Ca phẫu thuật, mổ",
-          "en": "Ca phẫu thuật, mổ (THỦ THUẬT)",
-          "zh": "Ca phẫu thuật, mổ（THỦ THUẬT）"
+          "jp": "しゅじゅつ — Ca phẫu thuật, mổ",
+          "en": "Ca phẫu thuật, mổ",
+          "zh": "Ca phẫu thuật, mổ"
         },
         "exampleJa": "祖父の手術は無事に成功しました。",
         "exampleVi": "Ca phẫu thuật của ông tôi đã thành công tốt đẹp.",
-        "note": "Đọc là しゅじゅつ. Phân biệt với 技術 (ぎじゅつ — kỹ thuật)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w10",
@@ -2419,13 +2419,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẦN KINH CHẤT",
         "meaning": {
           "vi": "Nhạy cảm quá mức, hay để tâm chuyện nhỏ",
-          "jp": "しんけいしつ（THẦN KINH CHẤT）— Nhạy cảm quá mức, hay để tâm chuyện nhỏ",
-          "en": "Nhạy cảm quá mức, hay để tâm chuyện nhỏ (THẦN KINH CHẤT)",
-          "zh": "Nhạy cảm quá mức, hay để tâm chuyện nhỏ（THẦN KINH CHẤT）"
+          "jp": "しんけいしつ — Nhạy cảm quá mức, hay để tâm chuyện nhỏ",
+          "en": "Nhạy cảm quá mức, hay để tâm chuyện nhỏ",
+          "zh": "Nhạy cảm quá mức, hay để tâm chuyện nhỏ"
         },
         "exampleJa": "彼は少し神経質で、小さいことも気にする。",
         "exampleVi": "Anh ấy hơi nhạy cảm, chuyện nhỏ cũng hay để tâm.",
-        "note": "Nghĩa: 小さいことを気にする (hay để ý tiểu tiết)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w11",
@@ -2434,13 +2434,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUAN QUANG",
         "meaning": {
           "vi": "Du lịch tham quan",
-          "jp": "かんこう（QUAN QUANG）— Du lịch tham quan",
-          "en": "Du lịch tham quan (QUAN QUANG)",
-          "zh": "Du lịch tham quan（QUAN QUANG）"
+          "jp": "かんこう — Du lịch tham quan",
+          "en": "Du lịch tham quan",
+          "zh": "Du lịch tham quan"
         },
         "exampleJa": "日本へは観光で来ました。",
         "exampleVi": "Tôi đến Nhật để du lịch tham quan.",
-        "note": "観 (ngắm) + 光 (cảnh đẹp): 観光で来る."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w12",
@@ -2449,13 +2449,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUAN KHÁCH",
         "meaning": {
           "vi": "Khán giả",
-          "jp": "かんきゃく（QUAN KHÁCH）— Khán giả",
-          "en": "Khán giả (QUAN KHÁCH)",
-          "zh": "Khán giả（QUAN KHÁCH）"
+          "jp": "かんきゃく — Khán giả",
+          "en": "Khán giả",
+          "zh": "Khán giả"
         },
         "exampleJa": "観客は立って手をたたいた。",
         "exampleVi": "Khán giả đứng dậy vỗ tay.",
-        "note": "Bỏ từ thừa 'あまり' ở đầu câu."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w13",
@@ -2464,13 +2464,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỰ",
         "meaning": {
           "vi": "Ngôi chùa",
-          "jp": "おてら（TỰ）— Ngôi chùa",
-          "en": "Ngôi chùa (TỰ)",
-          "zh": "Ngôi chùa（TỰ）"
+          "jp": "おてら — Ngôi chùa",
+          "en": "Ngôi chùa",
+          "zh": "Ngôi chùa"
         },
         "exampleJa": "京都には古いお寺がたくさんある。",
         "exampleVi": "Ở Kyoto có rất nhiều ngôi chùa cổ.",
-        "note": "Đọc là おてら (không đọc おでら)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w14",
@@ -2479,13 +2479,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẦN XÃ",
         "meaning": {
           "vi": "Đền thờ Thần đạo (Shinto)",
-          "jp": "じんじゃ（THẦN XÃ）— Đền thờ Thần đạo (Shinto)",
-          "en": "Đền thờ Thần đạo (Shinto) (THẦN XÃ)",
-          "zh": "Đền thờ Thần đạo (Shinto)（THẦN XÃ）"
+          "jp": "じんじゃ — Đền thờ Thần đạo (Shinto)",
+          "en": "Đền thờ Thần đạo (Shinto)",
+          "zh": "Đền thờ Thần đạo (Shinto)"
         },
         "exampleJa": "お正月に近くの神社へお参りします。",
         "exampleVi": "Dịp năm mới tôi đi lễ ở đền gần nhà.",
-        "note": "Đọc biến âm: じんじゃ (không đọc しんしゃ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d3_w15",
@@ -2494,13 +2494,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẦN DẠNG",
         "meaning": {
           "vi": "Thần linh, ông trời",
-          "jp": "かみさま（THẦN DẠNG）— Thần linh, ông trời",
-          "en": "Thần linh, ông trời (THẦN DẠNG)",
-          "zh": "Thần linh, ông trời（THẦN DẠNG）"
+          "jp": "かみさま — Thần linh, ông trời",
+          "en": "Thần linh, ông trời",
+          "zh": "Thần linh, ông trời"
         },
         "exampleJa": "神社で神様に合格をお願いした。",
         "exampleVi": "Tôi cầu xin thần linh đỗ kỳ thi ở ngôi đền.",
-        "note": "Chữ 神 (thần), không nhầm với 客 (khách)."
+        "note": ""
       }
     ]
   },
@@ -2533,13 +2533,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SAI XUẤT NHÂN",
         "meaning": {
           "vi": "Người gửi (thư, bưu kiện)",
-          "jp": "さしだしにん（SAI XUẤT NHÂN）— Người gửi (thư, bưu kiện)",
-          "en": "Người gửi (thư, bưu kiện) (SAI XUẤT NHÂN)",
-          "zh": "Người gửi (thư, bưu kiện)（SAI XUẤT NHÂN）"
+          "jp": "さしだしにん — Người gửi (thư, bưu kiện)",
+          "en": "Người gửi (thư, bưu kiện)",
+          "zh": "Người gửi (thư, bưu kiện)"
         },
         "exampleJa": "封筒の裏に差出人の住所を書きます。",
         "exampleVi": "Viết địa chỉ người gửi ở mặt sau phong bì.",
-        "note": "Nghĩa: 手紙や荷物を送る人 (người gửi)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w2",
@@ -2548,13 +2548,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SAI",
         "meaning": {
           "vi": "Sự chênh lệch, hiệu số",
-          "jp": "さ（SAI）— Sự chênh lệch, hiệu số",
-          "en": "Sự chênh lệch, hiệu số (SAI)",
-          "zh": "Sự chênh lệch, hiệu số（SAI）"
+          "jp": "さ — Sự chênh lệch, hiệu số",
+          "en": "Sự chênh lệch, hiệu số",
+          "zh": "Sự chênh lệch, hiệu số"
         },
         "exampleJa": "3と5の差は2です。",
         "exampleVi": "Hiệu số giữa 3 và 5 là 2.",
-        "note": "Đọc âm On là さ (差がある — có sự chênh lệch)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w3",
@@ -2563,13 +2563,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỘ ĐẠO KIỀU",
         "meaning": {
           "vi": "Cầu vượt dành cho người đi bộ",
-          "jp": "ほどうきょう（BỘ ĐẠO KIỀU）— Cầu vượt dành cho người đi bộ",
-          "en": "Cầu vượt dành cho người đi bộ (BỘ ĐẠO KIỀU)",
-          "zh": "Cầu vượt dành cho người đi bộ（BỘ ĐẠO KIỀU）"
+          "jp": "ほどうきょう — Cầu vượt dành cho người đi bộ",
+          "en": "Cầu vượt dành cho người đi bộ",
+          "zh": "Cầu vượt dành cho người đi bộ"
         },
         "exampleJa": "危ないので歩道橋を渡りましょう。",
         "exampleVi": "Vì nguy hiểm nên hãy đi qua cầu vượt bộ hành.",
-        "note": "車は渡れない橋 (cây cầu xe ô tô không đi qua được)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w4",
@@ -2578,13 +2578,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KIỀU",
         "meaning": {
           "vi": "Cây cầu",
-          "jp": "はし（KIỀU）— Cây cầu",
-          "en": "Cây cầu (KIỀU)",
-          "zh": "Cây cầu（KIỀU）"
+          "jp": "はし — Cây cầu",
+          "en": "Cây cầu",
+          "zh": "Cây cầu"
         },
         "exampleJa": "川の上の長い橋を渡ります。",
         "exampleVi": "Đi qua cây cầu dài bắc qua sông.",
-        "note": "Đọc là はし (ngữ điệu hạ ở し; phân biệt với 箸 — đũa)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w5",
@@ -2593,13 +2593,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO PHIÊN",
         "meaning": {
           "vi": "Đồn cảnh sát khu vực",
-          "jp": "こうばん（GIAO PHIÊN）— Đồn cảnh sát khu vực",
-          "en": "Đồn cảnh sát khu vực (GIAO PHIÊN)",
-          "zh": "Đồn cảnh sát khu vực（GIAO PHIÊN）"
+          "jp": "こうばん — Đồn cảnh sát khu vực",
+          "en": "Đồn cảnh sát khu vực",
+          "zh": "Đồn cảnh sát khu vực"
         },
         "exampleJa": "道に迷ったので交番で道を聞いた。",
         "exampleVi": "Bị lạc đường nên tôi hỏi đường ở đồn cảnh sát.",
-        "note": "交 (giao) + 番 (trực gác)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w6",
@@ -2608,13 +2608,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO XOA ĐIỂM",
         "meaning": {
           "vi": "Ngã tư, giao lộ",
-          "jp": "こうさてん（GIAO XOA ĐIỂM）— Ngã tư, giao lộ",
-          "en": "Ngã tư, giao lộ (GIAO XOA ĐIỂM)",
-          "zh": "Ngã tư, giao lộ（GIAO XOA ĐIỂM）"
+          "jp": "こうさてん — Ngã tư, giao lộ",
+          "en": "Ngã tư, giao lộ",
+          "zh": "Ngã tư, giao lộ"
         },
         "exampleJa": "次の交差点を右に曲がってください。",
         "exampleVi": "Hãy rẽ phải ở ngã tư tiếp theo.",
-        "note": "交 + 差 + 点 (điểm giao cắt)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w7",
@@ -2623,13 +2623,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO THÔNG",
         "meaning": {
           "vi": "Giao thông",
-          "jp": "こうつう（GIAO THÔNG）— Giao thông",
-          "en": "Giao thông (GIAO THÔNG)",
-          "zh": "Giao thông（GIAO THÔNG）"
+          "jp": "こうつう — Giao thông",
+          "en": "Giao thông",
+          "zh": "Giao thông"
         },
         "exampleJa": "ここは交通がとても便利です。",
         "exampleVi": "Chỗ này giao thông rất thuận tiện.",
-        "note": "Đọc là こうつう (không đọc きょうつう)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w8",
@@ -2638,13 +2638,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO HOÁN",
         "meaning": {
           "vi": "Trao đổi (danh thiếp, đồ, ý kiến)",
-          "jp": "こうかん（GIAO HOÁN）— Trao đổi (danh thiếp, đồ, ý kiến)",
-          "en": "Trao đổi (danh thiếp, đồ, ý kiến) (GIAO HOÁN)",
-          "zh": "Trao đổi (danh thiếp, đồ, ý kiến)（GIAO HOÁN）"
+          "jp": "こうかん — Trao đổi (danh thiếp, đồ, ý kiến)",
+          "en": "Trao đổi (danh thiếp, đồ, ý kiến)",
+          "zh": "Trao đổi (danh thiếp, đồ, ý kiến)"
         },
         "exampleJa": "友達と連絡先を交換しました。",
         "exampleVi": "Tôi đã trao đổi thông tin liên lạc với bạn.",
-        "note": "交 (giao) + 換 (đổi)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w9",
@@ -2653,13 +2653,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỊCH LẬP",
         "meaning": {
           "vi": "Có ích, hữu dụng",
-          "jp": "やくにたつ（DỊCH LẬP）— Có ích, hữu dụng",
-          "en": "Có ích, hữu dụng (DỊCH LẬP)",
-          "zh": "Có ích, hữu dụng（DỊCH LẬP）"
+          "jp": "やくにたつ — Có ích, hữu dụng",
+          "en": "Có ích, hữu dụng",
+          "zh": "Có ích, hữu dụng"
         },
         "exampleJa": "この本は日本語の勉強の役に立つ。",
         "exampleVi": "Cuốn sách này có ích cho việc học tiếng Nhật.",
-        "note": "Dùng chữ 役 (không nhầm với 約)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w10",
@@ -2668,13 +2668,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỊCH VIÊN",
         "meaning": {
           "vi": "Ủy viên, thành viên ban đại diện",
-          "jp": "やくいん（DỊCH VIÊN）— Ủy viên, thành viên ban đại diện",
-          "en": "Ủy viên, thành viên ban đại diện (DỊCH VIÊN)",
-          "zh": "Ủy viên, thành viên ban đại diện（DỊCH VIÊN）"
+          "jp": "やくいん — Ủy viên, thành viên ban đại diện",
+          "en": "Ủy viên, thành viên ban đại diện",
+          "zh": "Ủy viên, thành viên ban đại diện"
         },
         "exampleJa": "クラスの役員を選びます。",
         "exampleVi": "Bầu ra ban cán sự của lớp.",
-        "note": "役 (vai trò) + 員 (thành viên)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w11",
@@ -2683,13 +2683,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỊ DỊCH SỞ",
         "meaning": {
           "vi": "Tòa thị chính, ủy ban thành phố",
-          "jp": "しやくしょ（THỊ DỊCH SỞ）— Tòa thị chính, ủy ban thành phố",
-          "en": "Tòa thị chính, ủy ban thành phố (THỊ DỊCH SỞ)",
-          "zh": "Tòa thị chính, ủy ban thành phố（THỊ DỊCH SỞ）"
+          "jp": "しやくしょ — Tòa thị chính, ủy ban thành phố",
+          "en": "Tòa thị chính, ủy ban thành phố",
+          "zh": "Tòa thị chính, ủy ban thành phố"
         },
         "exampleJa": "引っ越したら市役所で手続きをします。",
         "exampleVi": "Khi chuyển nhà sẽ làm thủ tục ở tòa thị chính.",
-        "note": "Đọc chuẩn 4 âm: しやくしょ (không đọc しゃくしょ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w12",
@@ -2698,13 +2698,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BƯU TIỆN",
         "meaning": {
           "vi": "Bưu chính, bưu điện",
-          "jp": "ゆうびん（BƯU TIỆN）— Bưu chính, bưu điện",
-          "en": "Bưu chính, bưu điện (BƯU TIỆN)",
-          "zh": "Bưu chính, bưu điện（BƯU TIỆN）"
+          "jp": "ゆうびん — Bưu chính, bưu điện",
+          "en": "Bưu chính, bưu điện",
+          "zh": "Bưu chính, bưu điện"
         },
         "exampleJa": "50円の郵便切手を買いました。",
         "exampleVi": "Tôi đã mua tem bưu chính 50 yên.",
-        "note": "Đọc là ゆうびん (không đọc ゆうべん)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w13",
@@ -2713,13 +2713,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỂM SỐ",
         "meaning": {
           "vi": "Điểm số",
-          "jp": "てんすう（ĐIỂM SỐ）— Điểm số",
-          "en": "Điểm số (ĐIỂM SỐ)",
-          "zh": "Điểm số（ĐIỂM SỐ）"
+          "jp": "てんすう — Điểm số",
+          "en": "Điểm số",
+          "zh": "Điểm số"
         },
         "exampleJa": "テストの点数が前回より上がりました。",
         "exampleVi": "Điểm bài kiểm tra tăng hơn lần trước.",
-        "note": "点 (điểm) + 数 (số)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w14",
@@ -2728,13 +2728,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DƯỢC CỤC",
         "meaning": {
           "vi": "Hiệu thuốc, nhà thuốc",
-          "jp": "やっきょく（DƯỢC CỤC）— Hiệu thuốc, nhà thuốc",
-          "en": "Hiệu thuốc, nhà thuốc (DƯỢC CỤC)",
-          "zh": "Hiệu thuốc, nhà thuốc（DƯỢC CỤC）"
+          "jp": "やっきょく — Hiệu thuốc, nhà thuốc",
+          "en": "Hiệu thuốc, nhà thuốc",
+          "zh": "Hiệu thuốc, nhà thuốc"
         },
         "exampleJa": "病院の帰りに薬局で薬をもらう。",
         "exampleVi": "Trên đường từ bệnh viện về ghé nhà thuốc lấy thuốc.",
-        "note": "Đọc có âm ngắt: やっきょく. Chữ 薬 có bộ thảo 艹 ở trên."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d4_w15",
@@ -2743,13 +2743,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÔNG VIÊN",
         "meaning": {
           "vi": "Công viên",
-          "jp": "こうえん（CÔNG VIÊN）— Công viên",
-          "en": "Công viên (CÔNG VIÊN)",
-          "zh": "Công viên（CÔNG VIÊN）"
+          "jp": "こうえん — Công viên",
+          "en": "Công viên",
+          "zh": "Công viên"
         },
         "exampleJa": "日曜日に公園を散歩します。",
         "exampleVi": "Chủ Nhật tôi đi dạo ở công viên.",
-        "note": "公 (công cộng) + 園 (vườn)."
+        "note": ""
       }
     ]
   },
@@ -2782,13 +2782,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỤ NGHIỆM",
         "meaning": {
           "vi": "Dự thi, tham gia kỳ thi",
-          "jp": "じゅけん（THỤ NGHIỆM）— Dự thi, tham gia kỳ thi",
-          "en": "Dự thi, tham gia kỳ thi (THỤ NGHIỆM)",
-          "zh": "Dự thi, tham gia kỳ thi（THỤ NGHIỆM）"
+          "jp": "じゅけん — Dự thi, tham gia kỳ thi",
+          "en": "Dự thi, tham gia kỳ thi",
+          "zh": "Dự thi, tham gia kỳ thi"
         },
         "exampleJa": "今年の12月にN3を受験します。",
         "exampleVi": "Tháng 12 năm nay tôi sẽ dự thi N3.",
-        "note": "試験を受けること (dùng trợ từ を, không dùng に)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w2",
@@ -2797,13 +2797,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỤ TÍN",
         "meaning": {
           "vi": "Nhận (email, tin nhắn, sóng)",
-          "jp": "じゅしん（THỤ TÍN）— Nhận (email, tin nhắn, sóng)",
-          "en": "Nhận (email, tin nhắn, sóng) (THỤ TÍN)",
-          "zh": "Nhận (email, tin nhắn, sóng)（THỤ TÍN）"
+          "jp": "じゅしん — Nhận (email, tin nhắn, sóng)",
+          "en": "Nhận (email, tin nhắn, sóng)",
+          "zh": "Nhận (email, tin nhắn, sóng)"
         },
         "exampleJa": "先生からのメールを受信しました。",
         "exampleVi": "Tôi đã nhận được email từ thầy.",
-        "note": "メールなどをもらうこと (trái với 送信 — gửi đi)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w3",
@@ -2812,13 +2812,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CỐT CHIẾT",
         "meaning": {
           "vi": "Gãy xương",
-          "jp": "こっせつ（CỐT CHIẾT）— Gãy xương",
-          "en": "Gãy xương (CỐT CHIẾT)",
-          "zh": "Gãy xương（CỐT CHIẾT）"
+          "jp": "こっせつ — Gãy xương",
+          "en": "Gãy xương",
+          "zh": "Gãy xương"
         },
         "exampleJa": "階段から落ちて足を骨折した。",
         "exampleVi": "Ngã cầu thang bị gãy xương chân.",
-        "note": "骨が折れること (xương bị gãy)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w4",
@@ -2827,13 +2827,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CỐT",
         "meaning": {
           "vi": "Xương",
-          "jp": "ほね（CỐT）— Xương",
-          "en": "Xương (CỐT)",
-          "zh": "Xương（CỐT）"
+          "jp": "ほね — Xương",
+          "en": "Xương",
+          "zh": "Xương"
         },
         "exampleJa": "魚の骨に気をつけて食べてください。",
         "exampleVi": "Hãy ăn cá cẩn thận kẻo hóc xương.",
-        "note": "Đọc âm Kun là ほね; âm On đọc こつ (骨折)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w5",
@@ -2842,13 +2842,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỮU CHIẾT",
         "meaning": {
           "vi": "Rẽ phải",
-          "jp": "うせつ（HỮU CHIẾT）— Rẽ phải",
-          "en": "Rẽ phải (HỮU CHIẾT)",
-          "zh": "Rẽ phải（HỮU CHIẾT）"
+          "jp": "うせつ — Rẽ phải",
+          "en": "Rẽ phải",
+          "zh": "Rẽ phải"
         },
         "exampleJa": "この交差点は右折禁止です。",
         "exampleVi": "Ngã tư này cấm rẽ phải.",
-        "note": "右 (phải) + 折 (bẻ góc) = rẽ phải. 左折 (させつ) là rẽ trái."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w6",
@@ -2857,13 +2857,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHIẾT CHỈ",
         "meaning": {
           "vi": "Nghệ thuật gấp giấy Origami",
-          "jp": "おりがみ（CHIẾT CHỈ）— Nghệ thuật gấp giấy Origami",
-          "en": "Nghệ thuật gấp giấy Origami (CHIẾT CHỈ)",
-          "zh": "Nghệ thuật gấp giấy Origami（CHIẾT CHỈ）"
+          "jp": "おりがみ — Nghệ thuật gấp giấy Origami",
+          "en": "Nghệ thuật gấp giấy Origami",
+          "zh": "Nghệ thuật gấp giấy Origami"
         },
         "exampleJa": "子供と一緒に折り紙で鶴を折った。",
         "exampleVi": "Gấp hạc bằng giấy Origami cùng trẻ nhỏ.",
-        "note": "Đọc có biến âm: おりがみ (không đọc おりかみ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w7",
@@ -2872,13 +2872,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỤ NHÂN",
         "meaning": {
           "vi": "Phụ nữ (cách gọi trang trọng)",
-          "jp": "ふじん（PHỤ NHÂN）— Phụ nữ (cách gọi trang trọng)",
-          "en": "Phụ nữ (cách gọi trang trọng) (PHỤ NHÂN)",
-          "zh": "Phụ nữ (cách gọi trang trọng)（PHỤ NHÂN）"
+          "jp": "ふじん — Phụ nữ (cách gọi trang trọng)",
+          "en": "Phụ nữ (cách gọi trang trọng)",
+          "zh": "Phụ nữ (cách gọi trang trọng)"
         },
         "exampleJa": "デパートの3階は婦人服売り場です。",
         "exampleVi": "Tầng 3 trung tâm thương mại là khu thời trang nữ.",
-        "note": "Nghĩa: 女の人 (người phụ nữ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w8",
@@ -2887,13 +2887,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỦ PHỤ",
         "meaning": {
           "vi": "Người nội trợ (nữ)",
-          "jp": "しゅふ（CHỦ PHỤ）— Người nội trợ (nữ)",
-          "en": "Người nội trợ (nữ) (CHỦ PHỤ)",
-          "zh": "Người nội trợ (nữ)（CHỦ PHỤ）"
+          "jp": "しゅふ — Người nội trợ (nữ)",
+          "en": "Người nội trợ (nữ)",
+          "zh": "Người nội trợ (nữ)"
         },
         "exampleJa": "母は専業主婦として家を支えている。",
         "exampleVi": "Mẹ tôi là nội trợ toàn thời gian chăm lo gia đình.",
-        "note": "主 (chủ) + 婦 (phụ nữ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w9",
@@ -2902,13 +2902,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIÁO KHOA THƯ",
         "meaning": {
           "vi": "Sách giáo khoa",
-          "jp": "きょうかしょ（GIÁO KHOA THƯ）— Sách giáo khoa",
-          "en": "Sách giáo khoa (GIÁO KHOA THƯ)",
-          "zh": "Sách giáo khoa（GIÁO KHOA THƯ）"
+          "jp": "きょうかしょ — Sách giáo khoa",
+          "en": "Sách giáo khoa",
+          "zh": "Sách giáo khoa"
         },
         "exampleJa": "授業で使う教科書を机の上に出す。",
         "exampleVi": "Lấy sách giáo khoa dùng trong giờ học đặt lên bàn.",
-        "note": "Nghĩa: 授業で使う本."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w10",
@@ -2917,13 +2917,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHÓ",
         "meaning": {
           "vi": "Dính vào, bám vào",
-          "jp": "つく（PHÓ）— Dính vào, bám vào",
-          "en": "Dính vào, bám vào (PHÓ)",
-          "zh": "Dính vào, bám vào（PHÓ）"
+          "jp": "つく — Dính vào, bám vào",
+          "en": "Dính vào, bám vào",
+          "zh": "Dính vào, bám vào"
         },
         "exampleJa": "何か顔に付いていますよ。",
         "exampleVi": "Có cái gì đó dính trên mặt bạn kìa.",
-        "note": "付いています (đang dính vào). 向く là quay hướng về."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w11",
@@ -2932,13 +2932,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỒ HÌNH",
         "meaning": {
           "vi": "Hình vẽ, hình học",
-          "jp": "ずけい（ĐỒ HÌNH）— Hình vẽ, hình học",
-          "en": "Hình vẽ, hình học (ĐỒ HÌNH)",
-          "zh": "Hình vẽ, hình học（ĐỒ HÌNH）"
+          "jp": "ずけい — Hình vẽ, hình học",
+          "en": "Hình vẽ, hình học",
+          "zh": "Hình vẽ, hình học"
         },
         "exampleJa": "定規やコンパスで図形をかきます。",
         "exampleVi": "Dùng thước kẻ và compa để vẽ hình.",
-        "note": "図 (hình vẽ) + 形 (dạng)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w12",
@@ -2947,13 +2947,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÌNH",
         "meaning": {
           "vi": "Hình dáng, hình thù",
-          "jp": "かたち（HÌNH）— Hình dáng, hình thù",
-          "en": "Hình dáng, hình thù (HÌNH)",
-          "zh": "Hình dáng, hình thù（HÌNH）"
+          "jp": "かたち — Hình dáng, hình thù",
+          "en": "Hình dáng, hình thù",
+          "zh": "Hình dáng, hình thù"
         },
         "exampleJa": "雲が面白い形をしていますね。",
         "exampleVi": "Đám mây có hình thù thú vị quá.",
-        "note": "Đọc là かたち; âm On là けい (図形) hoặc ぎょう (人形)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w13",
@@ -2962,13 +2962,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHÂN HÌNH",
         "meaning": {
           "vi": "Búp bê",
-          "jp": "にんぎょう（NHÂN HÌNH）— Búp bê",
-          "en": "Búp bê (NHÂN HÌNH)",
-          "zh": "Búp bê（NHÂN HÌNH）"
+          "jp": "にんぎょう — Búp bê",
+          "en": "Búp bê",
+          "zh": "Búp bê"
         },
         "exampleJa": "誕生日にかわいい人形をもらった。",
         "exampleVi": "Tôi được tặng búp bê dễ thương vào ngày sinh nhật.",
-        "note": "Đọc đặc biệt: にんぎょう (không nhầm với 人間 にんげん — con người)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w14",
@@ -2977,13 +2977,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGOẠI KHOA",
         "meaning": {
           "vi": "Khoa ngoại (bệnh viện)",
-          "jp": "げか（NGOẠI KHOA）— Khoa ngoại (bệnh viện)",
-          "en": "Khoa ngoại (bệnh viện) (NGOẠI KHOA)",
-          "zh": "Khoa ngoại (bệnh viện)（NGOẠI KHOA）"
+          "jp": "げか — Khoa ngoại (bệnh viện)",
+          "en": "Khoa ngoại (bệnh viện)",
+          "zh": "Khoa ngoại (bệnh viện)"
         },
         "exampleJa": "けがをしたので外科へ行きます。",
         "exampleVi": "Vì bị thương nên tôi đi khám khoa ngoại.",
-        "note": "Đọc là げか (không đọc がいか)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d5_w15",
@@ -2992,13 +2992,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHĨ TỴ KHOA",
         "meaning": {
           "vi": "Khoa Tai - Mũi - Họng",
-          "jp": "じびか（NHĨ TỴ KHOA）— Khoa Tai - Mũi - Họng",
-          "en": "Khoa Tai - Mũi - Họng (NHĨ TỴ KHOA)",
-          "zh": "Khoa Tai - Mũi - Họng（NHĨ TỴ KHOA）"
+          "jp": "じびか — Khoa Tai - Mũi - Họng",
+          "en": "Khoa Tai - Mũi - Họng",
+          "zh": "Khoa Tai - Mũi - Họng"
         },
         "exampleJa": "喉と鼻が痛いので耳鼻科で診てもらった。",
         "exampleVi": "Đau họng và mũi nên tôi đi khám khoa Tai-Mũi-Họng.",
-        "note": "耳 (tai) + 鼻 (mũi) + 科 (khoa) -> じびか."
+        "note": ""
       }
     ]
   },
@@ -3031,13 +3031,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CỐ CHƯỚNG",
         "meaning": {
           "vi": "Hỏng hóc (máy móc, thiết bị)",
-          "jp": "こしょう（CỐ CHƯỚNG）— Hỏng hóc (máy móc, thiết bị)",
-          "en": "Hỏng hóc (máy móc, thiết bị) (CỐ CHƯỚNG)",
-          "zh": "Hỏng hóc (máy móc, thiết bị)（CỐ CHƯỚNG）"
+          "jp": "こしょう — Hỏng hóc (máy móc, thiết bị)",
+          "en": "Hỏng hóc (máy móc, thiết bị)",
+          "zh": "Hỏng hóc (máy móc, thiết bị)"
         },
         "exampleJa": "コピー機が故障して動きません。",
         "exampleVi": "Máy photocopy bị hỏng nên không chạy.",
-        "note": "Nghĩa: 壊れている (bị hỏng)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w2",
@@ -3046,13 +3046,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SỰ CỐ",
         "meaning": {
           "vi": "Tai nạn, sự cố",
-          "jp": "じこ（SỰ CỐ）— Tai nạn, sự cố",
-          "en": "Tai nạn, sự cố (SỰ CỐ)",
-          "zh": "Tai nạn, sự cố（SỰ CỐ）"
+          "jp": "じこ — Tai nạn, sự cố",
+          "en": "Tai nạn, sự cố",
+          "zh": "Tai nạn, sự cố"
         },
         "exampleJa": "雨の日は交通事故に気をつけましょう。",
         "exampleVi": "Ngày mưa hãy cẩn thận tai nạn giao thông.",
-        "note": "事 (việc) + 故 (cố)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w3",
@@ -3061,13 +3061,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRUYỀN NGÔN",
         "meaning": {
           "vi": "Lời nhắn lại",
-          "jp": "でんごん（TRUYỀN NGÔN）— Lời nhắn lại",
-          "en": "Lời nhắn lại (TRUYỀN NGÔN)",
-          "zh": "Lời nhắn lại（TRUYỀN NGÔN）"
+          "jp": "でんごん — Lời nhắn lại",
+          "en": "Lời nhắn lại",
+          "zh": "Lời nhắn lại"
         },
         "exampleJa": "留守番電話に伝言を残しました。",
         "exampleVi": "Tôi đã để lại lời nhắn vào hộp thư thoại.",
-        "note": "Nghĩa: メッセージ (lời nhắn), không nhầm với マッサージ (mát-xa)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w4",
@@ -3076,13 +3076,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRUYỀN",
         "meaning": {
           "vi": "Truyền đạt, nhắn lại",
-          "jp": "つたえる（TRUYỀN）— Truyền đạt, nhắn lại",
-          "en": "Truyền đạt, nhắn lại (TRUYỀN)",
-          "zh": "Truyền đạt, nhắn lại（TRUYỀN）"
+          "jp": "つたえる — Truyền đạt, nhắn lại",
+          "en": "Truyền đạt, nhắn lại",
+          "zh": "Truyền đạt, nhắn lại"
         },
         "exampleJa": "皆さんによろしくお伝えください。",
         "exampleVi": "Xin gửi lời hỏi thăm của tôi tới mọi người nhé.",
-        "note": "'みんなさん' -> 'みなさん (皆さん)'."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w5",
@@ -3091,13 +3091,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ TRUYỀN",
         "meaning": {
           "vi": "Giúp đỡ (một tay)",
-          "jp": "てつだう（THỦ TRUYỀN）— Giúp đỡ (một tay)",
-          "en": "Giúp đỡ (một tay) (THỦ TRUYỀN)",
-          "zh": "Giúp đỡ (một tay)（THỦ TRUYỀN）"
+          "jp": "てつだう — Giúp đỡ (một tay)",
+          "en": "Giúp đỡ (một tay)",
+          "zh": "Giúp đỡ (một tay)"
         },
         "exampleJa": "重い荷物を運ぶのを手伝いました。",
         "exampleVi": "Tôi đã giúp khiêng hành lý nặng.",
-        "note": "手 (tay) + 伝 (truyền/phụ) -> てつだう."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w6",
@@ -3106,13 +3106,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CỨU CẤP XA",
         "meaning": {
           "vi": "Xe cấp cứu",
-          "jp": "きゅうきゅうしゃ（CỨU CẤP XA）— Xe cấp cứu",
-          "en": "Xe cấp cứu (CỨU CẤP XA)",
-          "zh": "Xe cấp cứu（CỨU CẤP XA）"
+          "jp": "きゅうきゅうしゃ — Xe cấp cứu",
+          "en": "Xe cấp cứu",
+          "zh": "Xe cấp cứu"
         },
         "exampleJa": "けが人が出たのですぐ救急車を呼んだ。",
         "exampleVi": "Có người bị thương nên đã gọi ngay xe cấp cứu.",
-        "note": "Nghĩa: 病人やけが人を運ぶ車."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w7",
@@ -3121,13 +3121,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CỨU",
         "meaning": {
           "vi": "Cứu giúp, giải cứu",
-          "jp": "すくう（CỨU）— Cứu giúp, giải cứu",
-          "en": "Cứu giúp, giải cứu (CỨU)",
-          "zh": "Cứu giúp, giải cứu（CỨU）"
+          "jp": "すくう — Cứu giúp, giải cứu",
+          "en": "Cứu giúp, giải cứu",
+          "zh": "Cứu giúp, giải cứu"
         },
         "exampleJa": "医師は多くの人の命を救っている。",
         "exampleVi": "Bác sĩ đang cứu sống rất nhiều người.",
-        "note": "Đọc âm Kun là すくう; âm On là きゅう (救急車)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w8",
@@ -3136,13 +3136,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIÊU PHÒNG XA",
         "meaning": {
           "vi": "Xe cứu hỏa",
-          "jp": "しょうぼうしゃ（TIÊU PHÒNG XA）— Xe cứu hỏa",
-          "en": "Xe cứu hỏa (TIÊU PHÒNG XA)",
-          "zh": "Xe cứu hỏa（TIÊU PHÒNG XA）"
+          "jp": "しょうぼうしゃ — Xe cứu hỏa",
+          "en": "Xe cứu hỏa",
+          "zh": "Xe cứu hỏa"
         },
         "exampleJa": "火事の現場に消防車が到着した。",
         "exampleVi": "Xe cứu hỏa đã đến hiện trường vụ cháy.",
-        "note": "Nghĩa: 火事を消す車 (xe dập lửa)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w9",
@@ -3151,13 +3151,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIÊU",
         "meaning": {
           "vi": "Tắt đi, biến mất (tự động từ)",
-          "jp": "きえる（TIÊU）— Tắt đi, biến mất (tự động từ)",
-          "en": "Tắt đi, biến mất (tự động từ) (TIÊU)",
-          "zh": "Tắt đi, biến mất (tự động từ)（TIÊU）"
+          "jp": "きえる — Tắt đi, biến mất (tự động từ)",
+          "en": "Tắt đi, biến mất (tự động từ)",
+          "zh": "Tắt đi, biến mất (tự động từ)"
         },
         "exampleJa": "停電で部屋の電気が消えました。",
         "exampleVi": "Mất điện nên đèn trong phòng tắt ngấm.",
-        "note": "消える (tự tắt) ↔ 消す (けす — mình tắt)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w10",
@@ -3166,13 +3166,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHÒNG",
         "meaning": {
           "vi": "Phòng chống, ngăn chặn",
-          "jp": "ふせぐ（PHÒNG）— Phòng chống, ngăn chặn",
-          "en": "Phòng chống, ngăn chặn (PHÒNG)",
-          "zh": "Phòng chống, ngăn chặn（PHÒNG）"
+          "jp": "ふせぐ — Phòng chống, ngăn chặn",
+          "en": "Phòng chống, ngăn chặn",
+          "zh": "Phòng chống, ngăn chặn"
         },
         "exampleJa": "手洗いで病気を防ぎましょう。",
         "exampleVi": "Hãy rửa tay để phòng bệnh.",
-        "note": "Đọc là ふせぐ (không đọc ふぜぐ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w11",
@@ -3181,13 +3181,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ PHÒNG",
         "meaning": {
           "vi": "Phòng ngừa (bệnh tật, tai nạn)",
-          "jp": "よぼう（DỰ PHÒNG）— Phòng ngừa (bệnh tật, tai nạn)",
-          "en": "Phòng ngừa (bệnh tật, tai nạn) (DỰ PHÒNG)",
-          "zh": "Phòng ngừa (bệnh tật, tai nạn)（DỰ PHÒNG）"
+          "jp": "よぼう — Phòng ngừa (bệnh tật, tai nạn)",
+          "en": "Phòng ngừa (bệnh tật, tai nạn)",
+          "zh": "Phòng ngừa (bệnh tật, tai nạn)"
         },
         "exampleJa": "毎年冬前にインフルエンザの予防接種を受ける。",
         "exampleVi": "Hằng năm trước mùa đông tôi đều tiêm phòng cúm.",
-        "note": "予 (trước) + 防 (phòng) -> よぼう."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w12",
@@ -3196,13 +3196,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢNH SÁT",
         "meaning": {
           "vi": "Cơ quan cảnh sát / Cảnh sát",
-          "jp": "けいさつ（CẢNH SÁT）— Cơ quan cảnh sát / Cảnh sát",
-          "en": "Cơ quan cảnh sát / Cảnh sát (CẢNH SÁT)",
-          "zh": "Cơ quan cảnh sát / Cảnh sát（CẢNH SÁT）"
+          "jp": "けいさつ — Cơ quan cảnh sát / Cảnh sát",
+          "en": "Cơ quan cảnh sát / Cảnh sát",
+          "zh": "Cơ quan cảnh sát / Cảnh sát"
         },
         "exampleJa": "財布を拾ったので警察に届けた。",
         "exampleVi": "Nhặt được ví nên tôi nộp cho cảnh sát.",
-        "note": "Đọc là けいさつ (phân biệt với 改札 かいさつ — cửa soát vé)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w13",
@@ -3211,13 +3211,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢNH QUAN",
         "meaning": {
           "vi": "Cảnh sát viên (cá nhân người làm nghề)",
-          "jp": "けいかん（CẢNH QUAN）— Cảnh sát viên (cá nhân người làm nghề)",
-          "en": "Cảnh sát viên (cá nhân người làm nghề) (CẢNH QUAN)",
-          "zh": "Cảnh sát viên (cá nhân người làm nghề)（CẢNH QUAN）"
+          "jp": "けいかん — Cảnh sát viên (cá nhân người làm nghề)",
+          "en": "Cảnh sát viên (cá nhân người làm nghề)",
+          "zh": "Cảnh sát viên (cá nhân người làm nghề)"
         },
         "exampleJa": "将来、警官になって街を守りたい。",
         "exampleVi": "Tương lai tôi muốn làm cảnh sát viên bảo vệ thành phố.",
-        "note": "Chỉ nghề nghiệp cá nhân dùng 警官 (hoặc 警察官) chính xác nhất."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w14",
@@ -3226,13 +3226,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHỐN",
         "meaning": {
           "vi": "Gặp khó khăn, bối rối, rắc rối",
-          "jp": "こまる（KHỐN）— Gặp khó khăn, bối rối, rắc rối",
-          "en": "Gặp khó khăn, bối rối, rắc rối (KHỐN)",
-          "zh": "Gặp khó khăn, bối rối, rắc rối（KHỐN）"
+          "jp": "こまる — Gặp khó khăn, bối rối, rắc rối",
+          "en": "Gặp khó khăn, bối rối, rắc rối",
+          "zh": "Gặp khó khăn, bối rối, rắc rối"
         },
         "exampleJa": "日本語が分からなくて困っています。",
         "exampleVi": "Không hiểu tiếng Nhật nên tôi đang rất bối rối.",
-        "note": "Chữ 困 (cây 木 bị vây trong khung 囗) = khốn đốn."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d6_w15",
@@ -3241,13 +3241,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KINH PHÍ",
         "meaning": {
           "vi": "Kinh phí, chi phí hoạt động/công việc",
-          "jp": "けいひ（KINH PHÍ）— Kinh phí, chi phí hoạt động/công việc",
-          "en": "Kinh phí, chi phí hoạt động/công việc (KINH PHÍ)",
-          "zh": "Kinh phí, chi phí hoạt động/công việc（KINH PHÍ）"
+          "jp": "けいひ — Kinh phí, chi phí hoạt động/công việc",
+          "en": "Kinh phí, chi phí hoạt động/công việc",
+          "zh": "Kinh phí, chi phí hoạt động/công việc"
         },
         "exampleJa": "イベントの経費を計算して報告する。",
         "exampleVi": "Tính toán và báo cáo kinh phí tổ chức sự kiện.",
-        "note": "経費 là chi phí công việc/tổ chức; còn tiền ăn uống là 食費 (しょくひ)!"
+        "note": ""
       }
     ]
   },
@@ -3261,10 +3261,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 7 (Ôn tập): Ôn tập tổng hợp Tuần 2 (Ngày 7)",
-      "jp": "第2週 7日目（復習）：Ôn tập tổng hợp Tuần 2 (Ngày 7)",
-      "en": "Week 2 - Day 7 (Review): Ôn tập tổng hợp Tuần 2 (Ngày 7)",
-      "zh": "第2周 第7天（复习）：Ôn tập tổng hợp Tuần 2 (Ngày 7)"
+      "vi": "Tuần 2 - Ngày 7: Ôn tập tổng hợp",
+      "jp": "第2週 7日目：まとめ練習",
+      "en": "Week 2 - Day 7: Review",
+      "zh": "第2周 第7天：综合复习"
     },
     "summary": {
       "vi": "",
@@ -3280,13 +3280,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHÔNG CẢNG",
         "meaning": {
           "vi": "Sân bay",
-          "jp": "くうこう（KHÔNG CẢNG）— Sân bay",
-          "en": "Sân bay (KHÔNG CẢNG)",
-          "zh": "Sân bay（KHÔNG CẢNG）"
+          "jp": "くうこう — Sân bay",
+          "en": "Sân bay",
+          "zh": "Sân bay"
         },
         "exampleJa": "友達を迎えに空港へ行きます。",
         "exampleVi": "Tôi đi ra sân bay đón bạn.",
-        "note": "空 (bầu trời) + 港 (cảng) -> くうこう."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w2",
@@ -3295,13 +3295,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẢI",
         "meaning": {
           "vi": "Cho mượn",
-          "jp": "かす（THẢI）— Cho mượn",
-          "en": "Cho mượn (THẢI)",
-          "zh": "Cho mượn（THẢI）"
+          "jp": "かす — Cho mượn",
+          "en": "Cho mượn",
+          "zh": "Cho mượn"
         },
         "exampleJa": "消しゴムを貸してくれませんか。",
         "exampleVi": "Bạn cho tôi mượn cục tẩy được không?",
-        "note": "Phân biệt 貸す (かす — cho mượn) với 借す (sai) / 借りる (かりる — mượn)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w3",
@@ -3310,13 +3310,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐƯƠNG DỊCH",
         "meaning": {
           "vi": "Nhà ga này (cách nói lịch sự)",
-          "jp": "とうえき（ĐƯƠNG DỊCH）— Nhà ga này (cách nói lịch sự)",
-          "en": "Nhà ga này (cách nói lịch sự) (ĐƯƠNG DỊCH)",
-          "zh": "Nhà ga này (cách nói lịch sự)（ĐƯƠNG DỊCH）"
+          "jp": "とうえき — Nhà ga này (cách nói lịch sự)",
+          "en": "Nhà ga này (cách nói lịch sự)",
+          "zh": "Nhà ga này (cách nói lịch sự)"
         },
         "exampleJa": "当駅では終日禁煙となっております。",
         "exampleVi": "Tại nhà ga này cấm hút thuốc suốt cả ngày.",
-        "note": "当 (này) ghép với 駅/店/社: 当駅, 当店, 当社."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w4",
@@ -3325,13 +3325,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO XOA ĐIỂM NỘI",
         "meaning": {
           "vi": "Bên trong khu vực ngã tư",
-          "jp": "こうさてんない（GIAO XOA ĐIỂM NỘI）— Bên trong khu vực ngã tư",
-          "en": "Bên trong khu vực ngã tư (GIAO XOA ĐIỂM NỘI)",
-          "zh": "Bên trong khu vực ngã tư（GIAO XOA ĐIỂM NỘI）"
+          "jp": "こうさてんない — Bên trong khu vực ngã tư",
+          "en": "Bên trong khu vực ngã tư",
+          "zh": "Bên trong khu vực ngã tư"
         },
         "exampleJa": "交差点内に車を止めてはいけません。",
         "exampleVi": "Không được dừng đỗ xe bên trong khu vực ngã tư.",
-        "note": "内 (ない) chỉ phạm vi bên trong."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w5",
@@ -3340,13 +3340,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SẢN PHỤ NHÂN KHOA",
         "meaning": {
           "vi": "Khoa Phụ sản",
-          "jp": "さんふじんか（SẢN PHỤ NHÂN KHOA）— Khoa Phụ sản",
-          "en": "Khoa Phụ sản (SẢN PHỤ NHÂN KHOA)",
-          "zh": "Khoa Phụ sản（SẢN PHỤ NHÂN KHOA）"
+          "jp": "さんふじんか — Khoa Phụ sản",
+          "en": "Khoa Phụ sản",
+          "zh": "Khoa Phụ sản"
         },
         "exampleJa": "産婦人科の受付で診察券を出します。",
         "exampleVi": "Xuất trình thẻ khám bệnh tại quầy tiếp nhận khoa Phụ sản.",
-        "note": "科 (か) dùng cho các chuyên khoa bệnh viện (内科, 外科, 耳鼻科, 産婦人科)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w6",
@@ -3355,13 +3355,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁN",
         "meaning": {
           "vi": "Phương án A",
-          "jp": "エーあん（ÁN）— Phương án A",
-          "en": "Phương án A (ÁN)",
-          "zh": "Phương án A（ÁN）"
+          "jp": "エーあん — Phương án A",
+          "en": "Phương án A",
+          "zh": "Phương án A"
         },
         "exampleJa": "私はA案に賛成です。",
         "exampleVi": "Tôi tán thành phương án A.",
-        "note": "案 (あん) nghĩa là dự thảo, phương án đề xuất."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w7",
@@ -3370,13 +3370,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ƯỚC",
         "meaning": {
           "vi": "Khoảng 20 vạn người",
-          "jp": "やくにじゅうまんにん（ƯỚC）— Khoảng 20 vạn người",
-          "en": "Khoảng 20 vạn người (ƯỚC)",
-          "zh": "Khoảng 20 vạn người（ƯỚC）"
+          "jp": "やくにじゅうまんにん — Khoảng 20 vạn người",
+          "en": "Khoảng 20 vạn người",
+          "zh": "Khoảng 20 vạn người"
         },
         "exampleJa": "この町の人口は約20万人です。",
         "exampleVi": "Dân số thị trấn này vào khoảng 200.000 người.",
-        "note": "約 đứng trước số lượng để chỉ con số ước chừng."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w8",
@@ -3385,13 +3385,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHỐN",
         "meaning": {
           "vi": "Đang gặp rắc rối / lúng túng",
-          "jp": "こまっている（KHỐN）— Đang gặp rắc rối / lúng túng",
-          "en": "Đang gặp rắc rối / lúng túng (KHỐN)",
-          "zh": "Đang gặp rắc rối / lúng túng（KHỐN）"
+          "jp": "こまっている — Đang gặp rắc rối / lúng túng",
+          "en": "Đang gặp rắc rối / lúng túng",
+          "zh": "Đang gặp rắc rối / lúng túng"
         },
         "exampleJa": "道が分からなくて困っている人を助けた。",
         "exampleVi": "Tôi đã giúp người đang lúng túng vì không biết đường.",
-        "note": "Dạng Vている của 困る."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w9",
@@ -3400,13 +3400,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỊ",
         "meaning": {
           "vi": "Phòng bị, chuẩn bị trước",
-          "jp": "そなえる（BỊ）— Phòng bị, chuẩn bị trước",
-          "en": "Phòng bị, chuẩn bị trước (BỊ)",
-          "zh": "Phòng bị, chuẩn bị trước（BỊ）"
+          "jp": "そなえる — Phòng bị, chuẩn bị trước",
+          "en": "Phòng bị, chuẩn bị trước",
+          "zh": "Phòng bị, chuẩn bị trước"
         },
         "exampleJa": "地震に備えていろいろなことをしています。",
         "exampleVi": "Tôi đang làm nhiều việc để phòng bị cho động đất.",
-        "note": "Cụm cố định: ～に備える (chuẩn bị ứng phó với...)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w10",
@@ -3415,13 +3415,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ PHÒNG",
         "meaning": {
           "vi": "Phòng ngừa",
-          "jp": "よぼうする（DỰ PHÒNG）— Phòng ngừa",
-          "en": "Phòng ngừa (DỰ PHÒNG)",
-          "zh": "Phòng ngừa（DỰ PHÒNG）"
+          "jp": "よぼうする — Phòng ngừa",
+          "en": "Phòng ngừa",
+          "zh": "Phòng ngừa"
         },
         "exampleJa": "マスクと手洗いでインフルエンザを予防する。",
         "exampleVi": "Phòng ngừa cúm bằng khẩu trang và rửa tay.",
-        "note": "Đọc ngắn よぼう (không có trường âm ở よ)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w11",
@@ -3430,13 +3430,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ TRUYỀN",
         "meaning": {
           "vi": "Giúp đỡ",
-          "jp": "てつだう（THỦ TRUYỀN）— Giúp đỡ",
-          "en": "Giúp đỡ (THỦ TRUYỀN)",
-          "zh": "Giúp đỡ（THỦ TRUYỀN）"
+          "jp": "てつだう — Giúp đỡ",
+          "en": "Giúp đỡ",
+          "zh": "Giúp đỡ"
         },
         "exampleJa": "すみません、少し手伝ってくれませんか。",
         "exampleVi": "Xin lỗi, bạn có thể giúp tôi một chút được không?",
-        "note": "Chú ý chia thể て: 手伝って (てつだって)."
+        "note": ""
       },
       {
         "id": "n3_k_w2_d7_w12",
@@ -3445,13 +3445,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÌNH",
         "meaning": {
           "vi": "Hình dáng núi Phú Sĩ",
-          "jp": "ふじさんのかたち（HÌNH）— Hình dáng núi Phú Sĩ",
-          "en": "Hình dáng núi Phú Sĩ (HÌNH)",
-          "zh": "Hình dáng núi Phú Sĩ（HÌNH）"
+          "jp": "ふじさんのかたち — Hình dáng núi Phú Sĩ",
+          "en": "Hình dáng núi Phú Sĩ",
+          "zh": "Hình dáng núi Phú Sĩ"
         },
         "exampleJa": "富士山の形はどの季節に見ても美しい。",
         "exampleVi": "Hình dáng núi Phú Sĩ nhìn vào mùa nào cũng đẹp.",
-        "note": "形 (かたち — hình dáng bên ngoài) khác 型 (かた — khuôn mẫu/kiểu loại)."
+        "note": ""
       }
     ]
   },
@@ -3484,13 +3484,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "YẾU LÃNH TÀNG",
         "meaning": {
           "vi": "Cần bảo quản lạnh",
-          "jp": "ようれいぞう（YẾU LÃNH TÀNG）— Cần bảo quản lạnh",
-          "en": "Cần bảo quản lạnh (YẾU LÃNH TÀNG)",
-          "zh": "Cần bảo quản lạnh（YẾU LÃNH TÀNG）"
+          "jp": "ようれいぞう — Cần bảo quản lạnh",
+          "en": "Cần bảo quản lạnh",
+          "zh": "Cần bảo quản lạnh"
         },
         "exampleJa": "この牛乳は要冷蔵ですから、冷蔵庫に入れてください。",
         "exampleVi": "Sữa này cần bảo quản lạnh nên hãy cất vào tủ lạnh.",
-        "note": "冷蔵する必要がある (cần phải bảo quản lạnh)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w2",
@@ -3499,13 +3499,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH TÀNG",
         "meaning": {
           "vi": "Bảo quản lạnh (ngăn mát)",
-          "jp": "れいぞう（LÃNH TÀNG）— Bảo quản lạnh (ngăn mát)",
-          "en": "Bảo quản lạnh (ngăn mát) (LÃNH TÀNG)",
-          "zh": "Bảo quản lạnh (ngăn mát)（LÃNH TÀNG）"
+          "jp": "れいぞう — Bảo quản lạnh (ngăn mát)",
+          "en": "Bảo quản lạnh (ngăn mát)",
+          "zh": "Bảo quản lạnh (ngăn mát)"
         },
         "exampleJa": "買った肉を冷蔵庫に保存します。",
         "exampleVi": "Bảo quản thịt mới mua trong tủ lạnh.",
-        "note": "冷 (lạnh) + 蔵 (cất giữ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w3",
@@ -3514,13 +3514,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH ĐỐNG THỰC PHẨM",
         "meaning": {
           "vi": "Thực phẩm đông lạnh",
-          "jp": "れいとうしょくひん（LÃNH ĐỐNG THỰC PHẨM）— Thực phẩm đông lạnh",
-          "en": "Thực phẩm đông lạnh (LÃNH ĐỐNG THỰC PHẨM)",
-          "zh": "Thực phẩm đông lạnh（LÃNH ĐỐNG THỰC PHẨM）"
+          "jp": "れいとうしょくひん — Thực phẩm đông lạnh",
+          "en": "Thực phẩm đông lạnh",
+          "zh": "Thực phẩm đông lạnh"
         },
         "exampleJa": "忙しい日は冷凍食品が便利です。",
         "exampleVi": "Những ngày bận rộn thì thực phẩm đông lạnh rất tiện.",
-        "note": "Nghĩa: 凍った食品 (thực phẩm đã được cấp đông)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w4",
@@ -3529,13 +3529,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỐNG",
         "meaning": {
           "vi": "Đóng băng, đông cứng",
-          "jp": "こおる（ĐỐNG）— Đóng băng, đông cứng",
-          "en": "Đóng băng, đông cứng (ĐỐNG)",
-          "zh": "Đóng băng, đông cứng（ĐỐNG）"
+          "jp": "こおる — Đóng băng, đông cứng",
+          "en": "Đóng băng, đông cứng",
+          "zh": "Đóng băng, đông cứng"
         },
         "exampleJa": "寒い朝に池の水が凍りました。",
         "exampleVi": "Vào buổi sáng lạnh, nước hồ đã đóng băng.",
-        "note": "Đọc là こおる (không đọc こうる hay こごる)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w5",
@@ -3544,13 +3544,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH",
         "meaning": {
           "vi": "Trở nên lạnh đi (tự động từ)",
-          "jp": "ひえる（LÃNH）— Trở nên lạnh đi (tự động từ)",
-          "en": "Trở nên lạnh đi (tự động từ) (LÃNH)",
-          "zh": "Trở nên lạnh đi (tự động từ)（LÃNH）"
+          "jp": "ひえる — Trở nên lạnh đi (tự động từ)",
+          "en": "Trở nên lạnh đi (tự động từ)",
+          "zh": "Trở nên lạnh đi (tự động từ)"
         },
         "exampleJa": "夜になって急に部屋が冷えてきました。",
         "exampleVi": "Về đêm căn phòng bỗng trở nên lạnh hẳn.",
-        "note": "Đọc là ひえる."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w6",
@@ -3559,13 +3559,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH",
         "meaning": {
           "vi": "Lạnh lẽo, mát lạnh (cảm giác chạm/uống)",
-          "jp": "つめたい（LÃNH）— Lạnh lẽo, mát lạnh (cảm giác chạm/uống)",
-          "en": "Lạnh lẽo, mát lạnh (cảm giác chạm/uống) (LÃNH)",
-          "zh": "Lạnh lẽo, mát lạnh (cảm giác chạm/uống)（LÃNH）"
+          "jp": "つめたい — Lạnh lẽo, mát lạnh (cảm giác chạm/uống)",
+          "en": "Lạnh lẽo, mát lạnh (cảm giác chạm/uống)",
+          "zh": "Lạnh lẽo, mát lạnh (cảm giác chạm/uống)"
         },
         "exampleJa": "夏は冷たいお茶がおいしいです。",
         "exampleVi": "Mùa hè uống trà lạnh rất ngon.",
-        "note": "Âm Kun của 冷 là つめたい."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w7",
@@ -3574,13 +3574,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH",
         "meaning": {
           "vi": "Làm nguội đi (tha động từ)",
-          "jp": "さます（LÃNH）— Làm nguội đi (tha động từ)",
-          "en": "Làm nguội đi (tha động từ) (LÃNH)",
-          "zh": "Làm nguội đi (tha động từ)（LÃNH）"
+          "jp": "さます — Làm nguội đi (tha động từ)",
+          "en": "Làm nguội đi (tha động từ)",
+          "zh": "Làm nguội đi (tha động từ)"
         },
         "exampleJa": "熱いですから、少し冷ましてお飲みください。",
         "exampleVi": "Vì còn nóng nên hãy để nguội bớt rồi uống nhé.",
-        "note": "冷ます (mình làm nguội) ↔ 冷める (さめる — tự nguội đi)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w8",
@@ -3589,13 +3589,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BẢO TỒN",
         "meaning": {
           "vi": "Bảo quản, lưu trữ",
-          "jp": "ほぞん（BẢO TỒN）— Bảo quản, lưu trữ",
-          "en": "Bảo quản, lưu trữ (BẢO TỒN)",
-          "zh": "Bảo quản, lưu trữ（BẢO TỒN）"
+          "jp": "ほぞん — Bảo quản, lưu trữ",
+          "en": "Bảo quản, lưu trữ",
+          "zh": "Bảo quản, lưu trữ"
         },
         "exampleJa": "大切な書類をファイルに保存しました。",
         "exampleVi": "Tôi đã lưu tài liệu quan trọng vào tệp.",
-        "note": "Đọc ngắn: ほぞん (không đọc ほうぞん)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w9",
@@ -3604,13 +3604,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XA KHỐ",
         "meaning": {
           "vi": "Nhà để xe, gara ô tô",
-          "jp": "しゃこ（XA KHỐ）— Nhà để xe, gara ô tô",
-          "en": "Nhà để xe, gara ô tô (XA KHỐ)",
-          "zh": "Nhà để xe, gara ô tô（XA KHỐ）"
+          "jp": "しゃこ — Nhà để xe, gara ô tô",
+          "en": "Nhà để xe, gara ô tô",
+          "zh": "Nhà để xe, gara ô tô"
         },
         "exampleJa": "車を車庫にしまいます。",
         "exampleVi": "Cất ô tô vào gara.",
-        "note": "車 (xe) + 庫 (kho): 車をしまうところ."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w10",
@@ -3619,13 +3619,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KIM KHỐ",
         "meaning": {
           "vi": "Két sắt",
-          "jp": "きんこ（KIM KHỐ）— Két sắt",
-          "en": "Két sắt (KIM KHỐ)",
-          "zh": "Két sắt（KIM KHỐ）"
+          "jp": "きんこ — Két sắt",
+          "en": "Két sắt",
+          "zh": "Két sắt"
         },
         "exampleJa": "大切な印鑑を金庫にしまっておく。",
         "exampleVi": "Cất con dấu quan trọng vào két sắt.",
-        "note": "金 (tiền/vàng) + 庫 (kho chứa) -> きんこ."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w11",
@@ -3634,13 +3634,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "YẾU",
         "meaning": {
           "vi": "Không cần thiết",
-          "jp": "いらない（YẾU）— Không cần thiết",
-          "en": "Không cần thiết (YẾU)",
-          "zh": "Không cần thiết（YẾU）"
+          "jp": "いらない — Không cần thiết",
+          "en": "Không cần thiết",
+          "zh": "Không cần thiết"
         },
         "exampleJa": "レジ袋は要りません。",
         "exampleVi": "Tôi không cần túi nilon đâu ạ.",
-        "note": "Động từ 要る (いる — cần) chia phủ định thành 要らない."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w12",
@@ -3649,13 +3649,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẤT",
         "meaning": {
           "vi": "Nhất định, chắc chắn (không quên)",
-          "jp": "かならず（TẤT）— Nhất định, chắc chắn (không quên)",
-          "en": "Nhất định, chắc chắn (không quên) (TẤT)",
-          "zh": "Nhất định, chắc chắn (không quên)（TẤT）"
+          "jp": "かならず — Nhất định, chắc chắn (không quên)",
+          "en": "Nhất định, chắc chắn (không quên)",
+          "zh": "Nhất định, chắc chắn (không quên)"
         },
         "exampleJa": "薬は食後に必ず飲んでください。",
         "exampleVi": "Nhất định hãy uống thuốc sau bữa ăn (đừng quên).",
-        "note": "Nghĩa: 忘れずに (đừng quên / nhất định)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w13",
@@ -3664,13 +3664,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẤT TỬ",
         "meaning": {
           "vi": "Hết sức, dốc hết sức mình",
-          "jp": "ひっしに（TẤT TỬ）— Hết sức, dốc hết sức mình",
-          "en": "Hết sức, dốc hết sức mình (TẤT TỬ)",
-          "zh": "Hết sức, dốc hết sức mình（TẤT TỬ）"
+          "jp": "ひっしに — Hết sức, dốc hết sức mình",
+          "en": "Hết sức, dốc hết sức mình",
+          "zh": "Hết sức, dốc hết sức mình"
         },
         "exampleJa": "必死に頑張ったらN3に合格した。",
         "exampleVi": "Cố gắng hết sức mình nên tôi đã đỗ N3.",
-        "note": "必 (chắc chắn) + 死 (chết) = cố sống cố chết, nỗ lực hết mình."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w14",
@@ -3679,13 +3679,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRIỆU THƯỢNG",
         "meaning": {
           "vi": "Xin mời quý khách dùng (ăn/uống)",
-          "jp": "おめしあがりください（TRIỆU THƯỢNG）— Xin mời quý khách dùng (ăn/uống)",
-          "en": "Xin mời quý khách dùng (ăn/uống) (TRIỆU THƯỢNG)",
-          "zh": "Xin mời quý khách dùng (ăn/uống)（TRIỆU THƯỢNG）"
+          "jp": "おめしあがりください — Xin mời quý khách dùng (ăn/uống)",
+          "en": "Xin mời quý khách dùng (ăn/uống)",
+          "zh": "Xin mời quý khách dùng (ăn/uống)"
         },
         "exampleJa": "温かいうちにお召し上がりください。",
         "exampleVi": "Xin mời dùng khi món ăn còn ấm ạ.",
-        "note": "Tôn kính ngữ lịch sự của 食べてください / 飲んでください."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d1_w15",
@@ -3694,13 +3694,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỒN TRI",
         "meaning": {
           "vi": "Quý vị có biết không ạ?",
-          "jp": "ごぞんじですか（TỒN TRI）— Quý vị có biết không ạ?",
-          "en": "Quý vị có biết không ạ? (TỒN TRI)",
-          "zh": "Quý vị có biết không ạ?（TỒN TRI）"
+          "jp": "ごぞんじですか — Quý vị có biết không ạ?",
+          "en": "Quý vị có biết không ạ?",
+          "zh": "Quý vị có biết không ạ?"
         },
         "exampleJa": "この近くに郵便局があるかご存知ですか。",
         "exampleVi": "Anh/chị có biết gần đây có bưu điện không ạ?",
-        "note": "Tôn kính ngữ của 知っていますか. Khiêm nhường ngữ là 存じません (ぞんじません)."
+        "note": ""
       }
     ]
   },
@@ -3733,13 +3733,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHẾ TẠO NIÊN NGUYỆT NHẬT",
         "meaning": {
           "vi": "Ngày tháng năm sản xuất",
-          "jp": "せいぞうねんがっぴ（CHẾ TẠO NIÊN NGUYỆT NHẬT）— Ngày tháng năm sản xuất",
-          "en": "Ngày tháng năm sản xuất (CHẾ TẠO NIÊN NGUYỆT NHẬT)",
-          "zh": "Ngày tháng năm sản xuất（CHẾ TẠO NIÊN NGUYỆT NHẬT）"
+          "jp": "せいぞうねんがっぴ — Ngày tháng năm sản xuất",
+          "en": "Ngày tháng năm sản xuất",
+          "zh": "Ngày tháng năm sản xuất"
         },
         "exampleJa": "袋の裏に製造年月日が書いてあります。",
         "exampleVi": "Mặt sau bao bì có ghi ngày tháng năm sản xuất.",
-        "note": "Nghĩa: この日に作られた (được sản xuất vào ngày này)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w2",
@@ -3748,13 +3748,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẠO",
         "meaning": {
           "vi": "Chế tạo, xây dựng (quy mô lớn)",
-          "jp": "つくる（TẠO）— Chế tạo, xây dựng (quy mô lớn)",
-          "en": "Chế tạo, xây dựng (quy mô lớn) (TẠO)",
-          "zh": "Chế tạo, xây dựng (quy mô lớn)（TẠO）"
+          "jp": "つくる — Chế tạo, xây dựng (quy mô lớn)",
+          "en": "Chế tạo, xây dựng (quy mô lớn)",
+          "zh": "Chế tạo, xây dựng (quy mô lớn)"
         },
         "exampleJa": "この工場では自動車を造っています。",
         "exampleVi": "Nhà máy này chế tạo ô tô.",
-        "note": "Đọc là つくる; dùng cho sản xuất/chế tạo công nghiệp."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w3",
@@ -3763,13 +3763,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHẾ PHẨM",
         "meaning": {
           "vi": "Sản phẩm (chế tạo ra)",
-          "jp": "せいひん（CHẾ PHẨM）— Sản phẩm (chế tạo ra)",
-          "en": "Sản phẩm (chế tạo ra) (CHẾ PHẨM)",
-          "zh": "Sản phẩm (chế tạo ra)（CHẾ PHẨM）"
+          "jp": "せいひん — Sản phẩm (chế tạo ra)",
+          "en": "Sản phẩm (chế tạo ra)",
+          "zh": "Sản phẩm (chế tạo ra)"
         },
         "exampleJa": "日本の電気製品は品質が高い。",
         "exampleVi": "Sản phẩm điện tử Nhật Bản có chất lượng cao.",
-        "note": "製 (chế tạo) + 品 (đồ vật) -> せいひん."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w4",
@@ -3778,13 +3778,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯỞNG VỊ KỲ HẠN",
         "meaning": {
           "vi": "Hạn dùng ngon nhất của thực phẩm",
-          "jp": "しょうみきげん（THƯỞNG VỊ KỲ HẠN）— Hạn dùng ngon nhất của thực phẩm",
-          "en": "Hạn dùng ngon nhất của thực phẩm (THƯỞNG VỊ KỲ HẠN)",
-          "zh": "Hạn dùng ngon nhất của thực phẩm（THƯỞNG VỊ KỲ HẠN）"
+          "jp": "しょうみきげん — Hạn dùng ngon nhất của thực phẩm",
+          "en": "Hạn dùng ngon nhất của thực phẩm",
+          "zh": "Hạn dùng ngon nhất của thực phẩm"
         },
         "exampleJa": "買う前に必ず賞味期限を確認します。",
         "exampleVi": "Trước khi mua luôn kiểm tra hạn sử dụng ngon nhất.",
-        "note": "Hạn dùng để thưởng thức thực phẩm ngon nhất (おいしく食べられる期限)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w5",
@@ -3793,13 +3793,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯỜNG ÔN",
         "meaning": {
           "vi": "Nhiệt độ phòng (không cần tủ lạnh)",
-          "jp": "じょうおん（THƯỜNG ÔN）— Nhiệt độ phòng (không cần tủ lạnh)",
-          "en": "Nhiệt độ phòng (không cần tủ lạnh) (THƯỜNG ÔN)",
-          "zh": "Nhiệt độ phòng (không cần tủ lạnh)（THƯỜNG ÔN）"
+          "jp": "じょうおん — Nhiệt độ phòng (không cần tủ lạnh)",
+          "en": "Nhiệt độ phòng (không cần tủ lạnh)",
+          "zh": "Nhiệt độ phòng (không cần tủ lạnh)"
         },
         "exampleJa": "このお菓子は常温で保存できます。",
         "exampleVi": "Bánh kẹo này có thể bảo quản ở nhiệt độ phòng.",
-        "note": "冷蔵庫に入れなくていい (không cần cho vào tủ lạnh)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w6",
@@ -3808,13 +3808,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÔN ĐỘ",
         "meaning": {
           "vi": "Nhiệt độ",
-          "jp": "おんど（ÔN ĐỘ）— Nhiệt độ",
-          "en": "Nhiệt độ (ÔN ĐỘ)",
-          "zh": "Nhiệt độ（ÔN ĐỘ）"
+          "jp": "おんど — Nhiệt độ",
+          "en": "Nhiệt độ",
+          "zh": "Nhiệt độ"
         },
         "exampleJa": "エアコンの温度を25度に設定した。",
         "exampleVi": "Tôi cài nhiệt độ điều hòa ở mức 25 độ.",
-        "note": "温 (ấm/nhiệt) + 度 (độ) -> おんど."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w7",
@@ -3823,13 +3823,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÔN",
         "meaning": {
           "vi": "Ấm áp (đồ ăn, nước, tấm lòng)",
-          "jp": "あたたかい（ÔN）— Ấm áp (đồ ăn, nước, tấm lòng)",
-          "en": "Ấm áp (đồ ăn, nước, tấm lòng) (ÔN)",
-          "zh": "Ấm áp (đồ ăn, nước, tấm lòng)（ÔN）"
+          "jp": "あたたかい — Ấm áp (đồ ăn, nước, tấm lòng)",
+          "en": "Ấm áp (đồ ăn, nước, tấm lòng)",
+          "zh": "Ấm áp (đồ ăn, nước, tấm lòng)"
         },
         "exampleJa": "寒い日は温かいスープが飲みたい。",
         "exampleVi": "Ngày lạnh tôi muốn uống súp ấm.",
-        "note": "温 dùng cho đồ vật/tình cảm; 暖 dùng cho thời tiết/không khí."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w8",
@@ -3838,13 +3838,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỘI PHÍ",
         "meaning": {
           "vi": "Hội phí, tiền đóng góp buổi họp mặt",
-          "jp": "かいひ（HỘI PHÍ）— Hội phí, tiền đóng góp buổi họp mặt",
-          "en": "Hội phí, tiền đóng góp buổi họp mặt (HỘI PHÍ)",
-          "zh": "Hội phí, tiền đóng góp buổi họp mặt（HỘI PHÍ）"
+          "jp": "かいひ — Hội phí, tiền đóng góp buổi họp mặt",
+          "en": "Hội phí, tiền đóng góp buổi họp mặt",
+          "zh": "Hội phí, tiền đóng góp buổi họp mặt"
         },
         "exampleJa": "同窓会の会費を集めます。",
         "exampleVi": "Thu tiền hội phí cho buổi họp lớp.",
-        "note": "Dùng tha động từ 集める (thu gom), không dùng 集まる."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w9",
@@ -3853,13 +3853,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯỞNG PHẨM",
         "meaning": {
           "vi": "Phần thưởng, giải thưởng (bằng hiện vật)",
-          "jp": "しょうひん（THƯỞNG PHẨM）— Phần thưởng, giải thưởng (bằng hiện vật)",
-          "en": "Phần thưởng, giải thưởng (bằng hiện vật) (THƯỞNG PHẨM)",
-          "zh": "Phần thưởng, giải thưởng (bằng hiện vật)（THƯỞNG PHẨM）"
+          "jp": "しょうひん — Phần thưởng, giải thưởng (bằng hiện vật)",
+          "en": "Phần thưởng, giải thưởng (bằng hiện vật)",
+          "zh": "Phần thưởng, giải thưởng (bằng hiện vật)"
         },
         "exampleJa": "優勝の賞品は10万円の旅行券です。",
         "exampleVi": "Giải thưởng vô địch là phiếu du lịch 10 vạn yên.",
-        "note": "Phân biệt 賞品 (phần thưởng) với 商品 (hàng hóa bán ở tiệm)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w10",
@@ -3868,13 +3868,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊNH KỲ KHOÁN",
         "meaning": {
           "vi": "Vé tháng (tàu điện, xe buýt)",
-          "jp": "ていきけん（ĐỊNH KỲ KHOÁN）— Vé tháng (tàu điện, xe buýt)",
-          "en": "Vé tháng (tàu điện, xe buýt) (ĐỊNH KỲ KHOÁN)",
-          "zh": "Vé tháng (tàu điện, xe buýt)（ĐỊNH KỲ KHOÁN）"
+          "jp": "ていきけん — Vé tháng (tàu điện, xe buýt)",
+          "en": "Vé tháng (tàu điện, xe buýt)",
+          "zh": "Vé tháng (tàu điện, xe buýt)"
         },
         "exampleJa": "毎日通う人は定期券が便利で得です。",
         "exampleVi": "Người đi học/đi làm mỗi ngày dùng vé tháng vừa tiện vừa lợi.",
-        "note": "定期 (định kỳ) + 券 (vé)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w11",
@@ -3883,13 +3883,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HẠN",
         "meaning": {
           "vi": "Giới hạn, hạn định",
-          "jp": "かぎる（HẠN）— Giới hạn, hạn định",
-          "en": "Giới hạn, hạn định (HẠN)",
-          "zh": "Giới hạn, hạn định（HẠN）"
+          "jp": "かぎる — Giới hạn, hạn định",
+          "en": "Giới hạn, hạn định",
+          "zh": "Giới hạn, hạn định"
         },
         "exampleJa": "参加人数は20名に限ります。",
         "exampleVi": "Số người tham gia giới hạn trong 20 người.",
-        "note": "Đọc là かぎる (không đọc かにる)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w12",
@@ -3898,13 +3898,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KỲ GIAN HẠN ĐỊNH",
         "meaning": {
           "vi": "Giới hạn trong một khoảng thời gian",
-          "jp": "きかんげんてい（KỲ GIAN HẠN ĐỊNH）— Giới hạn trong một khoảng thời gian",
-          "en": "Giới hạn trong một khoảng thời gian (KỲ GIAN HẠN ĐỊNH)",
-          "zh": "Giới hạn trong một khoảng thời gian（KỲ GIAN HẠN ĐỊNH）"
+          "jp": "きかんげんてい — Giới hạn trong một khoảng thời gian",
+          "en": "Giới hạn trong một khoảng thời gian",
+          "zh": "Giới hạn trong một khoảng thời gian"
         },
         "exampleJa": "春だけの期間限定メニューを食べた。",
         "exampleVi": "Tôi đã ăn món giới hạn chỉ có vào mùa xuân.",
-        "note": "Sửa chuẩn từ gốc '期間限度' -> 期間限定 (chỉ áp dụng trong khoảng thời gian đó — その期間だけ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w13",
@@ -3913,13 +3913,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRƯỜNG KỲ",
         "meaning": {
           "vi": "Dài hạn, lâu dài",
-          "jp": "ちょうき（TRƯỜNG KỲ）— Dài hạn, lâu dài",
-          "en": "Dài hạn, lâu dài (TRƯỜNG KỲ)",
-          "zh": "Dài hạn, lâu dài（TRƯỜNG KỲ）"
+          "jp": "ちょうき — Dài hạn, lâu dài",
+          "en": "Dài hạn, lâu dài",
+          "zh": "Dài hạn, lâu dài"
         },
         "exampleJa": "長期の休みを取って海外旅行へ行く。",
         "exampleVi": "Xin nghỉ dài ngày để đi du lịch nước ngoài.",
-        "note": "長 (dài) + 期 (kỳ). Trái nghĩa với 短期 (ngắn hạn)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w14",
@@ -3928,13 +3928,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHƯƠNG PHÁP",
         "meaning": {
           "vi": "Phương pháp, cách thức",
-          "jp": "ほうほう（PHƯƠNG PHÁP）— Phương pháp, cách thức",
-          "en": "Phương pháp, cách thức (PHƯƠNG PHÁP)",
-          "zh": "Phương pháp, cách thức（PHƯƠNG PHÁP）"
+          "jp": "ほうほう — Phương pháp, cách thức",
+          "en": "Phương pháp, cách thức",
+          "zh": "Phương pháp, cách thức"
         },
         "exampleJa": "効率のいい勉強方法を教えてもらった。",
         "exampleVi": "Tôi được chỉ cho phương pháp học hiệu quả.",
-        "note": "方 (phương) + 法 (pháp) -> ほうほう."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d2_w15",
@@ -3943,13 +3943,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIÊU PHÍ GIẢ",
         "meaning": {
           "vi": "Người tiêu dùng",
-          "jp": "しょうひしゃ（TIÊU PHÍ GIẢ）— Người tiêu dùng",
-          "en": "Người tiêu dùng (TIÊU PHÍ GIẢ)",
-          "zh": "Người tiêu dùng（TIÊU PHÍ GIẢ）"
+          "jp": "しょうひしゃ — Người tiêu dùng",
+          "en": "Người tiêu dùng",
+          "zh": "Người tiêu dùng"
         },
         "exampleJa": "消費者の声を聞いて商品を改善する。",
         "exampleVi": "Lắng nghe tiếng nói người tiêu dùng để cải tiến sản phẩm.",
-        "note": "Đọc là しょうひしゃ (消 đọc しょう)."
+        "note": ""
       }
     ]
   },
@@ -3982,13 +3982,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHIẾN MẠI",
         "meaning": {
           "vi": "Bán hàng, bày bán",
-          "jp": "はんばい（PHIẾN MẠI）— Bán hàng, bày bán",
-          "en": "Bán hàng, bày bán (PHIẾN MẠI)",
-          "zh": "Bán hàng, bày bán（PHIẾN MẠI）"
+          "jp": "はんばい — Bán hàng, bày bán",
+          "en": "Bán hàng, bày bán",
+          "zh": "Bán hàng, bày bán"
         },
         "exampleJa": "駅前で新しいお弁当を販売しています。",
         "exampleVi": "Trước ga đang bán loại cơm hộp mới.",
-        "note": "Nghĩa: 売ること (bán). 自動販売機: máy bán hàng tự động."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w2",
@@ -3997,13 +3997,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỰ ĐỘNG",
         "meaning": {
           "vi": "Tự động (Automatic)",
-          "jp": "じどう（TỰ ĐỘNG）— Tự động (Automatic)",
-          "en": "Tự động (Automatic) (TỰ ĐỘNG)",
-          "zh": "Tự động (Automatic)（TỰ ĐỘNG）"
+          "jp": "じどう — Tự động (Automatic)",
+          "en": "Tự động (Automatic)",
+          "zh": "Tự động (Automatic)"
         },
         "exampleJa": "このドアは自動で開きます。",
         "exampleVi": "Cửa này mở tự động.",
-        "note": "自 (tự mình) + 動 (chuyển động) = オートマチック."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w3",
@@ -4012,13 +4012,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CƠ HỘI",
         "meaning": {
           "vi": "Cơ hội, dịp",
-          "jp": "きかい（CƠ HỘI）— Cơ hội, dịp",
-          "en": "Cơ hội, dịp (CƠ HỘI)",
-          "zh": "Cơ hội, dịp（CƠ HỘI）"
+          "jp": "きかい — Cơ hội, dịp",
+          "en": "Cơ hội, dịp",
+          "zh": "Cơ hội, dịp"
         },
         "exampleJa": "また機会があればぜひお会いしましょう。",
         "exampleVi": "Nếu có dịp nhất định chúng ta hãy gặp lại nhé.",
-        "note": "機会 = チャンス (cơ hội)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w4",
@@ -4027,13 +4027,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CƠ GIỚI",
         "meaning": {
           "vi": "Máy móc (Machine)",
-          "jp": "きかい（CƠ GIỚI）— Máy móc (Machine)",
-          "en": "Máy móc (Machine) (CƠ GIỚI)",
-          "zh": "Máy móc (Machine)（CƠ GIỚI）"
+          "jp": "きかい — Máy móc (Machine)",
+          "en": "Máy móc (Machine)",
+          "zh": "Máy móc (Machine)"
         },
         "exampleJa": "工場で大きな機械を操作している。",
         "exampleVi": "Đang vận hành cỗ máy lớn trong nhà máy.",
-        "note": "Cùng đọc きかい nhưng 機械 (bộ Mộc 木) là máy móc!"
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w5",
@@ -4042,13 +4042,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẢN SỰ",
         "meaning": {
           "vi": "Lời trả lời, hồi đáp",
-          "jp": "へんじ（PHẢN SỰ）— Lời trả lời, hồi đáp",
-          "en": "Lời trả lời, hồi đáp (PHẢN SỰ)",
-          "zh": "Lời trả lời, hồi đáp（PHẢN SỰ）"
+          "jp": "へんじ — Lời trả lời, hồi đáp",
+          "en": "Lời trả lời, hồi đáp",
+          "zh": "Lời trả lời, hồi đáp"
         },
         "exampleJa": "名前を呼ばれたら大きな声で返事をする。",
         "exampleVi": "Khi được gọi tên hãy trả lời thật to rõ.",
-        "note": "Nghĩa: こたえること (trả lời lại)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w6",
@@ -4057,13 +4057,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẢN",
         "meaning": {
           "vi": "Trả lại (đồ đã mượn)",
-          "jp": "かえす（PHẢN）— Trả lại (đồ đã mượn)",
-          "en": "Trả lại (đồ đã mượn) (PHẢN)",
-          "zh": "Trả lại (đồ đã mượn)（PHẢN）"
+          "jp": "かえす — Trả lại (đồ đã mượn)",
+          "en": "Trả lại (đồ đã mượn)",
+          "zh": "Trả lại (đồ đã mượn)"
         },
         "exampleJa": "借りた本を図書館に返しました。",
         "exampleVi": "Tôi đã trả lại sách mượn cho thư viện.",
-        "note": "Đọc là かえす (trả đồ) ↔ 帰す (đưa người về)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w7",
@@ -4072,13 +4072,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẢN KHƯỚC",
         "meaning": {
           "vi": "Nút hoàn tiền thừa (trên máy bán tự động)",
-          "jp": "へんきゃくボタン（PHẢN KHƯỚC）— Nút hoàn tiền thừa (trên máy bán tự động)",
-          "en": "Nút hoàn tiền thừa (trên máy bán tự động) (PHẢN KHƯỚC)",
-          "zh": "Nút hoàn tiền thừa (trên máy bán tự động)（PHẢN KHƯỚC）"
+          "jp": "へんきゃくボタン — Nút hoàn tiền thừa (trên máy bán tự động)",
+          "en": "Nút hoàn tiền thừa (trên máy bán tự động)",
+          "zh": "Nút hoàn tiền thừa (trên máy bán tự động)"
         },
         "exampleJa": "おつりをもらうときは、返却ボタンを押す。",
         "exampleVi": "Khi lấy tiền thừa thì nhấn nút trả lại tiền.",
-        "note": "返却 (へんきゃく — hoàn trả lại)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w8",
@@ -4087,13 +4087,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHI HÀNH",
         "meaning": {
           "vi": "Bay (trên bầu trời)",
-          "jp": "ひこう（PHI HÀNH）— Bay (trên bầu trời)",
-          "en": "Bay (trên bầu trời) (PHI HÀNH)",
-          "zh": "Bay (trên bầu trời)（PHI HÀNH）"
+          "jp": "ひこう — Bay (trên bầu trời)",
+          "en": "Bay (trên bầu trời)",
+          "zh": "Bay (trên bầu trời)"
         },
         "exampleJa": "飛行機が雲の上を飛行しています。",
         "exampleVi": "Máy bay đang bay phía trên những đám mây.",
-        "note": "Nghĩa: 空を飛ぶこと (bay trên trời)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w9",
@@ -4102,13 +4102,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIẢM THIỂU",
         "meaning": {
           "vi": "Giảm đi, sụt giảm (dân số, số lượng)",
-          "jp": "げんしょう（GIẢM THIỂU）— Giảm đi, sụt giảm (dân số, số lượng)",
-          "en": "Giảm đi, sụt giảm (dân số, số lượng) (GIẢM THIỂU)",
-          "zh": "Giảm đi, sụt giảm (dân số, số lượng)（GIẢM THIỂU）"
+          "jp": "げんしょう — Giảm đi, sụt giảm (dân số, số lượng)",
+          "en": "Giảm đi, sụt giảm (dân số, số lượng)",
+          "zh": "Giảm đi, sụt giảm (dân số, số lượng)"
         },
         "exampleJa": "日本の人口は年々減少している。",
         "exampleVi": "Dân số Nhật Bản đang giảm dần qua từng năm.",
-        "note": "Dùng cho số lượng/dân số: 人口が減少する."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w10",
@@ -4117,13 +4117,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIẢM LƯỢNG",
         "meaning": {
           "vi": "Giảm cân, giảm khối lượng",
-          "jp": "げんりょう（GIẢM LƯỢNG）— Giảm cân, giảm khối lượng",
-          "en": "Giảm cân, giảm khối lượng (GIẢM LƯỢNG)",
-          "zh": "Giảm cân, giảm khối lượng（GIẢM LƯỢNG）"
+          "jp": "げんりょう — Giảm cân, giảm khối lượng",
+          "en": "Giảm cân, giảm khối lượng",
+          "zh": "Giảm cân, giảm khối lượng"
         },
         "exampleJa": "ボクサーは試合前に減量する。",
         "exampleVi": "Võ sĩ quyền anh giảm cân trước trận đấu.",
-        "note": "Dùng cho trọng lượng/lượng nguyên liệu."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w11",
@@ -4132,13 +4132,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIẢM",
         "meaning": {
           "vi": "Giảm xuống, vơi đi",
-          "jp": "へる（GIẢM）— Giảm xuống, vơi đi",
-          "en": "Giảm xuống, vơi đi (GIẢM)",
-          "zh": "Giảm xuống, vơi đi（GIẢM）"
+          "jp": "へる — Giảm xuống, vơi đi",
+          "en": "Giảm xuống, vơi đi",
+          "zh": "Giảm xuống, vơi đi"
         },
         "exampleJa": "お腹が減ったので何か食べましょう。",
         "exampleVi": "Đói bụng rồi nên hãy ăn gì đó nhé.",
-        "note": "Đọc là へる (tự động từ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w12",
@@ -4147,13 +4147,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TĂNG LƯỢNG",
         "meaning": {
           "vi": "Tăng thêm lượng (gia vị, dung tích)",
-          "jp": "ぞうりょう（TĂNG LƯỢNG）— Tăng thêm lượng (gia vị, dung tích)",
-          "en": "Tăng thêm lượng (gia vị, dung tích) (TĂNG LƯỢNG)",
-          "zh": "Tăng thêm lượng (gia vị, dung tích)（TĂNG LƯỢNG）"
+          "jp": "ぞうりょう — Tăng thêm lượng (gia vị, dung tích)",
+          "en": "Tăng thêm lượng (gia vị, dung tích)",
+          "zh": "Tăng thêm lượng (gia vị, dung tích)"
         },
         "exampleJa": "甘くしたいので砂糖を増量します。",
         "exampleVi": "Muốn ngọt hơn nên tôi tăng thêm lượng đường.",
-        "note": "増量 (tăng lượng cụ thể) ↔ 増加 (tăng số lượng/quy mô)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w13",
@@ -4162,13 +4162,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TĂNG",
         "meaning": {
           "vi": "Tăng lên (tự động từ)",
-          "jp": "ふえる（TĂNG）— Tăng lên (tự động từ)",
-          "en": "Tăng lên (tự động từ) (TĂNG)",
-          "zh": "Tăng lên (tự động từ)（TĂNG）"
+          "jp": "ふえる — Tăng lên (tự động từ)",
+          "en": "Tăng lên (tự động từ)",
+          "zh": "Tăng lên (tự động từ)"
         },
         "exampleJa": "最近、日本語を学ぶ仲間が増えました。",
         "exampleVi": "Gần đây bạn bè cùng học tiếng Nhật đã tăng lên.",
-        "note": "Đọc là ふえる."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w14",
@@ -4177,13 +4177,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯỢNG",
         "meaning": {
           "vi": "Số lượng, khối lượng",
-          "jp": "りょう（LƯỢNG）— Số lượng, khối lượng",
-          "en": "Số lượng, khối lượng (LƯỢNG)",
-          "zh": "Số lượng, khối lượng（LƯỢNG）"
+          "jp": "りょう — Số lượng, khối lượng",
+          "en": "Số lượng, khối lượng",
+          "zh": "Số lượng, khối lượng"
         },
         "exampleJa": "自分の食べられる量だけ取ってください。",
         "exampleVi": "Hãy lấy lượng vừa đủ sức mình ăn thôi.",
-        "note": "Đọc là りょう."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d3_w15",
@@ -4192,13 +4192,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH THỦY",
         "meaning": {
           "vi": "Nước lạnh",
-          "jp": "れいすい（LÃNH THỦY）— Nước lạnh",
-          "en": "Nước lạnh (LÃNH THỦY)",
-          "zh": "Nước lạnh（LÃNH THỦY）"
+          "jp": "れいすい — Nước lạnh",
+          "en": "Nước lạnh",
+          "zh": "Nước lạnh"
         },
         "exampleJa": "運動したあと、冷水を飲んで一息つく。",
         "exampleVi": "Sau khi vận động, uống nước lạnh nghỉ lấy hơi.",
-        "note": "Đọc âm On là れいすい; 湯 (ゆ) là nước nóng."
+        "note": ""
       }
     ]
   },
@@ -4231,13 +4231,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỖN TẠP",
         "meaning": {
           "vi": "Đông đúc, ùn tắc",
-          "jp": "こんざつ（HỖN TẠP）— Đông đúc, ùn tắc",
-          "en": "Đông đúc, ùn tắc (HỖN TẠP)",
-          "zh": "Đông đúc, ùn tắc（HỖN TẠP）"
+          "jp": "こんざつ — Đông đúc, ùn tắc",
+          "en": "Đông đúc, ùn tắc",
+          "zh": "Đông đúc, ùn tắc"
         },
         "exampleJa": "朝の通勤電車は毎日混雑している。",
         "exampleVi": "Tàu đi làm buổi sáng ngày nào cũng đông nghịt.",
-        "note": "Nghĩa: 人などでいっぱいの様子."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w2",
@@ -4246,13 +4246,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỖN",
         "meaning": {
           "vi": "Trộn lẫn vào nhau",
-          "jp": "まぜる（HỖN）— Trộn lẫn vào nhau",
-          "en": "Trộn lẫn vào nhau (HỖN)",
-          "zh": "Trộn lẫn vào nhau（HỖN）"
+          "jp": "まぜる — Trộn lẫn vào nhau",
+          "en": "Trộn lẫn vào nhau",
+          "zh": "Trộn lẫn vào nhau"
         },
         "exampleJa": "卵と小麦粉をよく混ぜてください。",
         "exampleVi": "Hãy trộn đều trứng và bột mì.",
-        "note": "Đọc là まぜる (tha động từ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w3",
@@ -4261,13 +4261,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHÁT BIỂU",
         "meaning": {
           "vi": "Phát biểu, công bố",
-          "jp": "はっぴょう（PHÁT BIỂU）— Phát biểu, công bố",
-          "en": "Phát biểu, công bố (PHÁT BIỂU)",
-          "zh": "Phát biểu, công bố（PHÁT BIỂU）"
+          "jp": "はっぴょう — Phát biểu, công bố",
+          "en": "Phát biểu, công bố",
+          "zh": "Phát biểu, công bố"
         },
         "exampleJa": "クラスのみんなの前で意見を発表した。",
         "exampleVi": "Tôi đã phát biểu ý kiến trước cả lớp.",
-        "note": "Nghĩa: みんなに知らせること (thông báo/trình bày cho mọi người)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w4",
@@ -4276,13 +4276,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BIỂU",
         "meaning": {
           "vi": "Biểu thị, thể hiện (bằng số liệu, lời nói)",
-          "jp": "あらわす（BIỂU）— Biểu thị, thể hiện (bằng số liệu, lời nói)",
-          "en": "Biểu thị, thể hiện (bằng số liệu, lời nói) (BIỂU)",
-          "zh": "Biểu thị, thể hiện (bằng số liệu, lời nói)（BIỂU）"
+          "jp": "あらわす — Biểu thị, thể hiện (bằng số liệu, lời nói)",
+          "en": "Biểu thị, thể hiện (bằng số liệu, lời nói)",
+          "zh": "Biểu thị, thể hiện (bằng số liệu, lời nói)"
         },
         "exampleJa": "調査のデータをグラフに表します。",
         "exampleVi": "Thể hiện dữ liệu khảo sát lên biểu đồ.",
-        "note": "表す (biểu đạt/thể hiện) ↔ 現す (làm hiện hình ra)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w5",
@@ -4291,13 +4291,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẠI BIỂU",
         "meaning": {
           "vi": "Đại diện",
-          "jp": "だいひょう（ĐẠI BIỂU）— Đại diện",
-          "en": "Đại diện (ĐẠI BIỂU)",
-          "zh": "Đại diện（ĐẠI BIỂU）"
+          "jp": "だいひょう — Đại diện",
+          "en": "Đại diện",
+          "zh": "Đại diện"
         },
         "exampleJa": "オリンピックの代表に選ばれました。",
         "exampleVi": "Được chọn làm đại diện tham dự Olympic.",
-        "note": "代 (thay mặt) + 表 (biểu thị)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w6",
@@ -4306,13 +4306,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BIỂU",
         "meaning": {
           "vi": "Mặt trước, mặt phải, bên ngoài",
-          "jp": "おもて（BIỂU）— Mặt trước, mặt phải, bên ngoài",
-          "en": "Mặt trước, mặt phải, bên ngoài (BIỂU)",
-          "zh": "Mặt trước, mặt phải, bên ngoài（BIỂU）"
+          "jp": "おもて — Mặt trước, mặt phải, bên ngoài",
+          "en": "Mặt trước, mặt phải, bên ngoài",
+          "zh": "Mặt trước, mặt phải, bên ngoài"
         },
         "exampleJa": "はがきの表に相手の住所を書きます。",
         "exampleVi": "Viết địa chỉ người nhận ở mặt trước bưu thiếp.",
-        "note": "Trái nghĩa với 裏 (うら — mặt sau/mặt trái)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w7",
@@ -4321,13 +4321,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HẬU",
         "meaning": {
           "vi": "Phía sau (vị trí)",
-          "jp": "うしろ（HẬU）— Phía sau (vị trí)",
-          "en": "Phía sau (vị trí) (HẬU)",
-          "zh": "Phía sau (vị trí)（HẬU）"
+          "jp": "うしろ — Phía sau (vị trí)",
+          "en": "Phía sau (vị trí)",
+          "zh": "Phía sau (vị trí)"
         },
         "exampleJa": "田中君の席は私の後ろです。",
         "exampleVi": "Chỗ ngồi của bạn Tanaka ở phía sau tôi.",
-        "note": "Phân biệt 後ろ (vị trí phía sau) với 裏 (mặt trái/mặt sau của vật)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w8",
@@ -4336,13 +4336,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÝ PHẢN",
         "meaning": {
           "vi": "Bị lộn trái, lật ngược lại (tự động từ)",
-          "jp": "うらがえる（LÝ PHẢN）— Bị lộn trái, lật ngược lại (tự động từ)",
-          "en": "Bị lộn trái, lật ngược lại (tự động từ) (LÝ PHẢN)",
-          "zh": "Bị lộn trái, lật ngược lại (tự động từ)（LÝ PHẢN）"
+          "jp": "うらがえる — Bị lộn trái, lật ngược lại (tự động từ)",
+          "en": "Bị lộn trái, lật ngược lại (tự động từ)",
+          "zh": "Bị lộn trái, lật ngược lại (tự động từ)"
         },
         "exampleJa": "強い風で傘が裏返ってしまった。",
         "exampleVi": "Gió mạnh làm chiếc ô bị lật ngược lại.",
-        "note": "裏返る đọc là うらがえる (tự động từ); còn 裏返す đọc là うらがえす (tha động từ — tự tay lật ngược)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w9",
@@ -4351,13 +4351,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẠI",
         "meaning": {
           "vi": "Cái túi, bao",
-          "jp": "ふくろ（ĐẠI）— Cái túi, bao",
-          "en": "Cái túi, bao (ĐẠI)",
-          "zh": "Cái túi, bao（ĐẠI）"
+          "jp": "ふくろ — Cái túi, bao",
+          "en": "Cái túi, bao",
+          "zh": "Cái túi, bao"
         },
         "exampleJa": "カンガルーのおなかには袋がある。",
         "exampleVi": "Bụng con chuột túi có chiếc túi.",
-        "note": "Đứng một mình đọc ふくろ; ghép sau danh từ hay biến âm thành ぶくろ."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w10",
@@ -4366,13 +4366,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ ĐẠI",
         "meaning": {
           "vi": "Găng tay",
-          "jp": "てぶくろ（THỦ ĐẠI）— Găng tay",
-          "en": "Găng tay (THỦ ĐẠI)",
-          "zh": "Găng tay（THỦ ĐẠI）"
+          "jp": "てぶくろ — Găng tay",
+          "en": "Găng tay",
+          "zh": "Găng tay"
         },
         "exampleJa": "冬は手が冷たいので手袋をはめます。",
         "exampleVi": "Mùa đông lạnh tay nên tôi đeo găng tay.",
-        "note": "Đọc là てぶくろ."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w11",
@@ -4381,13 +4381,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÚC ĐẠI",
         "meaning": {
           "vi": "Tất xỏ ngón kiểu Nhật (đi cùng Kimono)",
-          "jp": "たび（TÚC ĐẠI）— Tất xỏ ngón kiểu Nhật (đi cùng Kimono)",
-          "en": "Tất xỏ ngón kiểu Nhật (đi cùng Kimono) (TÚC ĐẠI)",
-          "zh": "Tất xỏ ngón kiểu Nhật (đi cùng Kimono)（TÚC ĐẠI）"
+          "jp": "たび — Tất xỏ ngón kiểu Nhật (đi cùng Kimono)",
+          "en": "Tất xỏ ngón kiểu Nhật (đi cùng Kimono)",
+          "zh": "Tất xỏ ngón kiểu Nhật (đi cùng Kimono)"
         },
         "exampleJa": "着物を着るときは足袋をはきます。",
         "exampleVi": "Khi mặc Kimono thì đi tất Tabi.",
-        "note": "Đọc đặc biệt là たび; dùng động từ はく (đi/xỏ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w12",
@@ -4396,13 +4396,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THIÊU",
         "meaning": {
           "vi": "Nướng (bánh, thịt, cá)",
-          "jp": "やく（THIÊU）— Nướng (bánh, thịt, cá)",
-          "en": "Nướng (bánh, thịt, cá) (THIÊU)",
-          "zh": "Nướng (bánh, thịt, cá)（THIÊU）"
+          "jp": "やく — Nướng (bánh, thịt, cá)",
+          "en": "Nướng (bánh, thịt, cá)",
+          "zh": "Nướng (bánh, thịt, cá)"
         },
         "exampleJa": "毎朝トースターでパンを焼きます。",
         "exampleVi": "Mỗi sáng tôi nướng bánh mì bằng lò nướng.",
-        "note": "焼く (tha động từ: mình nướng) ↔ 焼ける (tự động từ: chín/cháy)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w13",
@@ -4411,13 +4411,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGƯU NHŨ",
         "meaning": {
           "vi": "Sữa bò tươi",
-          "jp": "ぎゅうにゅう（NGƯU NHŨ）— Sữa bò tươi",
-          "en": "Sữa bò tươi (NGƯU NHŨ)",
-          "zh": "Sữa bò tươi（NGƯU NHŨ）"
+          "jp": "ぎゅうにゅう — Sữa bò tươi",
+          "en": "Sữa bò tươi",
+          "zh": "Sữa bò tươi"
         },
         "exampleJa": "朝ごはんにパンと牛乳を食べます。",
         "exampleVi": "Bữa sáng tôi ăn bánh mì và uống sữa bò.",
-        "note": "Đọc là ぎゅうにゅう (cả hai âm đều có trường âm ゅう)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w14",
@@ -4426,13 +4426,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIỂU MẠCH PHẤN",
         "meaning": {
           "vi": "Bột mì",
-          "jp": "こむぎこ（TIỂU MẠCH PHẤN）— Bột mì",
-          "en": "Bột mì (TIỂU MẠCH PHẤN)",
-          "zh": "Bột mì（TIỂU MẠCH PHẤN）"
+          "jp": "こむぎこ — Bột mì",
+          "en": "Bột mì",
+          "zh": "Bột mì"
         },
         "exampleJa": "お好み焼きには小麦粉と卵を使います。",
         "exampleVi": "Bánh xèo Nhật dùng bột mì và trứng.",
-        "note": "Đọc là こむぎこ."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w15",
@@ -4441,13 +4441,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NOÃN",
         "meaning": {
           "vi": "Quả trứng",
-          "jp": "たまご（NOÃN）— Quả trứng",
-          "en": "Quả trứng (NOÃN)",
-          "zh": "Quả trứng（NOÃN）"
+          "jp": "たまご — Quả trứng",
+          "en": "Quả trứng",
+          "zh": "Quả trứng"
         },
         "exampleJa": "冷蔵庫に卵が3個残っています。",
         "exampleVi": "Trong tủ lạnh còn lại 3 quả trứng.",
-        "note": "Đọc là たまご (chú ý 2 dấu chấm bên trong chữ 卵)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d4_w16",
@@ -4456,13 +4456,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÀI LIỆU",
         "meaning": {
           "vi": "Nguyên liệu, vật liệu",
-          "jp": "ざいりょう（TÀI LIỆU）— Nguyên liệu, vật liệu",
-          "en": "Nguyên liệu, vật liệu (TÀI LIỆU)",
-          "zh": "Nguyên liệu, vật liệu（TÀI LIỆU）"
+          "jp": "ざいりょう — Nguyên liệu, vật liệu",
+          "en": "Nguyên liệu, vật liệu",
+          "zh": "Nguyên liệu, vật liệu"
         },
         "exampleJa": "カレーの材料をスーパーで買ってきた。",
         "exampleVi": "Tôi vừa mua nguyên liệu nấu cà ri ở siêu thị về.",
-        "note": "材 (vật liệu) + 料 (liệu) -> ざいりょう."
+        "note": ""
       }
     ]
   },
@@ -4495,13 +4495,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯU HỌC",
         "meaning": {
           "vi": "Du học",
-          "jp": "りゅうがく（LƯU HỌC）— Du học",
-          "en": "Du học (LƯU HỌC)",
-          "zh": "Du học（LƯU HỌC）"
+          "jp": "りゅうがく — Du học",
+          "en": "Du học",
+          "zh": "Du học"
         },
         "exampleJa": "来年、日本へ留学する予定です。",
         "exampleVi": "Năm sau tôi dự định đi du học Nhật Bản.",
-        "note": "Nghĩa: 外国へ勉強に行くこと."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w2",
@@ -4510,13 +4510,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯU THỦ PHIÊN",
         "meaning": {
           "vi": "Trông nhà (khi người khác đi vắng)",
-          "jp": "るすばん（LƯU THỦ PHIÊN）— Trông nhà (khi người khác đi vắng)",
-          "en": "Trông nhà (khi người khác đi vắng) (LƯU THỦ PHIÊN)",
-          "zh": "Trông nhà (khi người khác đi vắng)（LƯU THỦ PHIÊN）"
+          "jp": "るすばん — Trông nhà (khi người khác đi vắng)",
+          "en": "Trông nhà (khi người khác đi vắng)",
+          "zh": "Trông nhà (khi người khác đi vắng)"
         },
         "exampleJa": "両親が出かけて、私は留守番をした。",
         "exampleVi": "Bố mẹ ra ngoài nên tôi ở nhà trông nhà.",
-        "note": "留守 (đi vắng) + 番 (trực trông) -> 留守番をする."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w3",
@@ -4525,13 +4525,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯ LƯU",
         "meaning": {
           "vi": "Thư bảo đảm (gửi bưu điện an toàn)",
-          "jp": "かきとめ（THƯ LƯU）— Thư bảo đảm (gửi bưu điện an toàn)",
-          "en": "Thư bảo đảm (gửi bưu điện an toàn) (THƯ LƯU)",
-          "zh": "Thư bảo đảm (gửi bưu điện an toàn)（THƯ LƯU）"
+          "jp": "かきとめ — Thư bảo đảm (gửi bưu điện an toàn)",
+          "en": "Thư bảo đảm (gửi bưu điện an toàn)",
+          "zh": "Thư bảo đảm (gửi bưu điện an toàn)"
         },
         "exampleJa": "重要な書類を書留で送ります。",
         "exampleVi": "Gửi giấy tờ quan trọng bằng thư bảo đảm.",
-        "note": "書 (viết/thư) + 留 (lưu lại ghi nhận)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w4",
@@ -4540,13 +4540,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BẢO LƯU",
         "meaning": {
           "vi": "Tạm hoãn, giữ nguyên chờ quyết định",
-          "jp": "ほりゅう（BẢO LƯU）— Tạm hoãn, giữ nguyên chờ quyết định",
-          "en": "Tạm hoãn, giữ nguyên chờ quyết định (BẢO LƯU)",
-          "zh": "Tạm hoãn, giữ nguyên chờ quyết định（BẢO LƯU）"
+          "jp": "ほりゅう — Tạm hoãn, giữ nguyên chờ quyết định",
+          "en": "Tạm hoãn, giữ nguyên chờ quyết định",
+          "zh": "Tạm hoãn, giữ nguyên chờ quyết định"
         },
         "exampleJa": "その件は結論を出さず保留にしました。",
         "exampleVi": "Việc đó tạm thời giữ nguyên chưa kết luận.",
-        "note": "Nghĩa: しばらくそのままにすること."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w5",
@@ -4555,13 +4555,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỤNG KIỆN",
         "meaning": {
           "vi": "Việc cần nhắn, nội dung công việc",
-          "jp": "ようけん（DỤNG KIỆN）— Việc cần nhắn, nội dung công việc",
-          "en": "Việc cần nhắn, nội dung công việc (DỤNG KIỆN)",
-          "zh": "Việc cần nhắn, nội dung công việc（DỤNG KIỆN）"
+          "jp": "ようけん — Việc cần nhắn, nội dung công việc",
+          "en": "Việc cần nhắn, nội dung công việc",
+          "zh": "Việc cần nhắn, nội dung công việc"
         },
         "exampleJa": "電話で用件を簡潔に伝えました。",
         "exampleVi": "Tôi truyền đạt ngắn gọn việc cần nói qua điện thoại.",
-        "note": "Nghĩa: 伝えたいこと (điều muốn truyền đạt)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w6",
@@ -4570,13 +4570,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KIỆN DANH",
         "meaning": {
           "vi": "Tiêu đề (Subject của email)",
-          "jp": "けんめい（KIỆN DANH）— Tiêu đề (Subject của email)",
-          "en": "Tiêu đề (Subject của email) (KIỆN DANH)",
-          "zh": "Tiêu đề (Subject của email)（KIỆN DANH）"
+          "jp": "けんめい — Tiêu đề (Subject của email)",
+          "en": "Tiêu đề (Subject của email)",
+          "zh": "Tiêu đề (Subject của email)"
         },
         "exampleJa": "メールを送るときは必ず件名を入れましょう。",
         "exampleVi": "Khi gửi email nhất định phải ghi tiêu đề.",
-        "note": "Nghĩa: 電子メールなどのタイトル."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w7",
@@ -4585,13 +4585,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SỰ KIỆN",
         "meaning": {
           "vi": "Vụ án, vụ việc nghiêm trọng",
-          "jp": "じけん（SỰ KIỆN）— Vụ án, vụ việc nghiêm trọng",
-          "en": "Vụ án, vụ việc nghiêm trọng (SỰ KIỆN)",
-          "zh": "Vụ án, vụ việc nghiêm trọng（SỰ KIỆN）"
+          "jp": "じけん — Vụ án, vụ việc nghiêm trọng",
+          "en": "Vụ án, vụ việc nghiêm trọng",
+          "zh": "Vụ án, vụ việc nghiêm trọng"
         },
         "exampleJa": "昨日、駅の近くで大きな事件があった。",
         "exampleVi": "Hôm qua có một vụ việc lớn xảy ra gần nhà ga.",
-        "note": "Phân biệt với 事故 (tai nạn) và 試験 (kỳ thi)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w8",
@@ -4600,13 +4600,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ",
         "meaning": {
           "vi": "Tuân thủ (lời hứa, luật), bảo vệ",
-          "jp": "まもる（THỦ）— Tuân thủ (lời hứa, luật), bảo vệ",
-          "en": "Tuân thủ (lời hứa, luật), bảo vệ (THỦ)",
-          "zh": "Tuân thủ (lời hứa, luật), bảo vệ（THỦ）"
+          "jp": "まもる — Tuân thủ (lời hứa, luật), bảo vệ",
+          "en": "Tuân thủ (lời hứa, luật), bảo vệ",
+          "zh": "Tuân thủ (lời hứa, luật), bảo vệ"
         },
         "exampleJa": "約束や時間をしっかり守ることは大切だ。",
         "exampleVi": "Tuân thủ nghiêm túc lời hứa và giờ giấc rất quan trọng.",
-        "note": "Đọc là まもる (âm On đọc しゅ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w9",
@@ -4615,13 +4615,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ BỊ",
         "meaning": {
           "vi": "Phòng thủ (trong thể thao)",
-          "jp": "しゅび（THỦ BỊ）— Phòng thủ (trong thể thao)",
-          "en": "Phòng thủ (trong thể thao) (THỦ BỊ)",
-          "zh": "Phòng thủ (trong thể thao)（THỦ BỊ）"
+          "jp": "しゅび — Phòng thủ (trong thể thao)",
+          "en": "Phòng thủ (trong thể thao)",
+          "zh": "Phòng thủ (trong thể thao)"
         },
         "exampleJa": "あの選手はとても守備がうまい。",
         "exampleVi": "Vận động viên kia phòng thủ rất giỏi.",
-        "note": "守 (giữ) + 備 (phòng bị) -> しゅび."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w10",
@@ -4630,13 +4630,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÁI LAI CHU",
         "meaning": {
           "vi": "Tuần sau nữa (2 tuần nữa)",
-          "jp": "さらいしゅう（TÁI LAI CHU）— Tuần sau nữa (2 tuần nữa)",
-          "en": "Tuần sau nữa (2 tuần nữa) (TÁI LAI CHU)",
-          "zh": "Tuần sau nữa (2 tuần nữa)（TÁI LAI CHU）"
+          "jp": "さらいしゅう — Tuần sau nữa (2 tuần nữa)",
+          "en": "Tuần sau nữa (2 tuần nữa)",
+          "zh": "Tuần sau nữa (2 tuần nữa)"
         },
         "exampleJa": "再来週の土曜日にテストがあります。",
         "exampleVi": "Thứ Bảy tuần sau nữa có bài kiểm tra.",
-        "note": "Đọc đặc biệt: さらいしゅう (không đọc さいらいしゅう)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w11",
@@ -4645,13 +4645,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SỐ",
         "meaning": {
           "vi": "Đếm số lượng",
-          "jp": "かぞえる（SỐ）— Đếm số lượng",
-          "en": "Đếm số lượng (SỐ)",
-          "zh": "Đếm số lượng（SỐ）"
+          "jp": "かぞえる — Đếm số lượng",
+          "en": "Đếm số lượng",
+          "zh": "Đếm số lượng"
         },
         "exampleJa": "出席者の人数を1から数えます。",
         "exampleVi": "Đếm số người tham dự từ 1.",
-        "note": "Đọc là かぞえる (không đọc かずえる)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w12",
@@ -4660,13 +4660,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỘ ỐC",
         "meaning": {
           "vi": "Căn phòng",
-          "jp": "へや（BỘ ỐC）— Căn phòng",
-          "en": "Căn phòng (BỘ ỐC)",
-          "zh": "Căn phòng（BỘ ỐC）"
+          "jp": "へや — Căn phòng",
+          "en": "Căn phòng",
+          "zh": "Căn phòng"
         },
         "exampleJa": "毎日自分の部屋をきれいに掃除します。",
         "exampleVi": "Mỗi ngày tôi dọn phòng mình sạch sẽ.",
-        "note": "Đọc đặc biệt: へや."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w13",
@@ -4675,13 +4675,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỘ PHẬN",
         "meaning": {
           "vi": "Bộ phận, một phần",
-          "jp": "ぶぶん（BỘ PHẬN）— Bộ phận, một phần",
-          "en": "Bộ phận, một phần (BỘ PHẬN)",
-          "zh": "Bộ phận, một phần（BỘ PHẬN）"
+          "jp": "ぶぶん — Bộ phận, một phần",
+          "en": "Bộ phận, một phần",
+          "zh": "Bộ phận, một phần"
         },
         "exampleJa": "分からない部分があれば質問してください。",
         "exampleVi": "Nếu có phần nào chưa hiểu hãy đặt câu hỏi.",
-        "note": "部 (bộ) + 分 (phần) -> ぶぶん."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w14",
@@ -4690,13 +4690,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NỒNG",
         "meaning": {
           "vi": "Đậm (vị, màu sắc)",
-          "jp": "こい（NỒNG）— Đậm (vị, màu sắc)",
-          "en": "Đậm (vị, màu sắc) (NỒNG)",
-          "zh": "Đậm (vị, màu sắc)（NỒNG）"
+          "jp": "こい — Đậm (vị, màu sắc)",
+          "en": "Đậm (vị, màu sắc)",
+          "zh": "Đậm (vị, màu sắc)"
         },
         "exampleJa": "私は濃いコーヒーが好きです。",
         "exampleVi": "Tôi thích cà phê đậm vị.",
-        "note": "Đọc là こい (chú ý bộ 氵 3 chấm thủy)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d5_w15",
@@ -4705,13 +4705,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BẠC",
         "meaning": {
           "vi": "Nhạt (vị/màu), mỏng (sách/áo)",
-          "jp": "うすい（BẠC）— Nhạt (vị/màu), mỏng (sách/áo)",
-          "en": "Nhạt (vị/màu), mỏng (sách/áo) (BẠC)",
-          "zh": "Nhạt (vị/màu), mỏng (sách/áo)（BẠC）"
+          "jp": "うすい — Nhạt (vị/màu), mỏng (sách/áo)",
+          "en": "Nhạt (vị/màu), mỏng (sách/áo)",
+          "zh": "Nhạt (vị/màu), mỏng (sách/áo)"
         },
         "exampleJa": "この本は薄くて読みやすいです。",
         "exampleVi": "Cuốn sách này mỏng và dễ đọc.",
-        "note": "Trái nghĩa với 濃い (đậm) và 厚い (dày)."
+        "note": ""
       }
     ]
   },
@@ -4744,13 +4744,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIẾP TỤC",
         "meaning": {
           "vi": "Kết nối (mạng, thiết bị, nối câu)",
-          "jp": "せつぞく（TIẾP TỤC）— Kết nối (mạng, thiết bị, nối câu)",
-          "en": "Kết nối (mạng, thiết bị, nối câu) (TIẾP TỤC)",
-          "zh": "Kết nối (mạng, thiết bị, nối câu)（TIẾP TỤC）"
+          "jp": "せつぞく — Kết nối (mạng, thiết bị, nối câu)",
+          "en": "Kết nối (mạng, thiết bị, nối câu)",
+          "zh": "Kết nối (mạng, thiết bị, nối câu)"
         },
         "exampleJa": "パソコンをWi-Fiに接続しました。",
         "exampleVi": "Tôi đã kết nối máy tính với Wi-Fi.",
-        "note": "Nghĩa: つなぐこと (nối lại). Đọc せつぞく (âm đục ぞく)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w2",
@@ -4759,13 +4759,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DIỆN TIẾP",
         "meaning": {
           "vi": "Phỏng vấn (gặp trực tiếp để tìm hiểu)",
-          "jp": "めんせつ（DIỆN TIẾP）— Phỏng vấn (gặp trực tiếp để tìm hiểu)",
-          "en": "Phỏng vấn (gặp trực tiếp để tìm hiểu) (DIỆN TIẾP)",
-          "zh": "Phỏng vấn (gặp trực tiếp để tìm hiểu)（DIỆN TIẾP）"
+          "jp": "めんせつ — Phỏng vấn (gặp trực tiếp để tìm hiểu)",
+          "en": "Phỏng vấn (gặp trực tiếp để tìm hiểu)",
+          "zh": "Phỏng vấn (gặp trực tiếp để tìm hiểu)"
         },
         "exampleJa": "来週、アルバイトの面接があります。",
         "exampleVi": "Tuần sau tôi có buổi phỏng vấn việc làm thêm.",
-        "note": "Nghĩa: その人を知るために会うこと."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w3",
@@ -4774,13 +4774,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀN TOÀN",
         "meaning": {
           "vi": "Hoàn hảo, hoàn toàn (Perfect)",
-          "jp": "かんぜん（HOÀN TOÀN）— Hoàn hảo, hoàn toàn (Perfect)",
-          "en": "Hoàn hảo, hoàn toàn (Perfect) (HOÀN TOÀN)",
-          "zh": "Hoàn hảo, hoàn toàn (Perfect)（HOÀN TOÀN）"
+          "jp": "かんぜん — Hoàn hảo, hoàn toàn (Perfect)",
+          "en": "Hoàn hảo, hoàn toàn (Perfect)",
+          "zh": "Hoàn hảo, hoàn toàn (Perfect)"
         },
         "exampleJa": "風邪が完全に治りました。",
         "exampleVi": "Cảm cúm đã khỏi hoàn toàn rồi.",
-        "note": "完 (xong) + 全 (trọn vẹn) = パーフェクト."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w4",
@@ -4789,13 +4789,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀN LIỄU",
         "meaning": {
           "vi": "Hoàn tất (quy trình, thủ tục, cài đặt)",
-          "jp": "かんりょう（HOÀN LIỄU）— Hoàn tất (quy trình, thủ tục, cài đặt)",
-          "en": "Hoàn tất (quy trình, thủ tục, cài đặt) (HOÀN LIỄU)",
-          "zh": "Hoàn tất (quy trình, thủ tục, cài đặt)（HOÀN LIỄU）"
+          "jp": "かんりょう — Hoàn tất (quy trình, thủ tục, cài đặt)",
+          "en": "Hoàn tất (quy trình, thủ tục, cài đặt)",
+          "zh": "Hoàn tất (quy trình, thủ tục, cài đặt)"
         },
         "exampleJa": "アプリの登録が完了しました。",
         "exampleVi": "Việc đăng ký ứng dụng đã hoàn tất.",
-        "note": "Đọc là かんりょう."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w5",
@@ -4804,13 +4804,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHUNG LIỄU",
         "meaning": {
           "vi": "Kết thúc (giờ mở cửa, buổi học, sự kiện)",
-          "jp": "しゅうりょう（CHUNG LIỄU）— Kết thúc (giờ mở cửa, buổi học, sự kiện)",
-          "en": "Kết thúc (giờ mở cửa, buổi học, sự kiện) (CHUNG LIỄU)",
-          "zh": "Kết thúc (giờ mở cửa, buổi học, sự kiện)（CHUNG LIỄU）"
+          "jp": "しゅうりょう — Kết thúc (giờ mở cửa, buổi học, sự kiện)",
+          "en": "Kết thúc (giờ mở cửa, buổi học, sự kiện)",
+          "zh": "Kết thúc (giờ mở cửa, buổi học, sự kiện)"
         },
         "exampleJa": "本日の営業は終了しました。",
         "exampleVi": "Giờ kinh doanh hôm nay đã kết thúc.",
-        "note": "終了 dùng cho sự kiện/thời gian kết thúc; 完了 dùng cho tác vụ xong."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w6",
@@ -4819,13 +4819,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LIỄU GIẢI",
         "meaning": {
           "vi": "Đã rõ, đồng ý (trong công việc/giao tiếp)",
-          "jp": "りょうかい（LIỄU GIẢI）— Đã rõ, đồng ý (trong công việc/giao tiếp)",
-          "en": "Đã rõ, đồng ý (trong công việc/giao tiếp) (LIỄU GIẢI)",
-          "zh": "Đã rõ, đồng ý (trong công việc/giao tiếp)（LIỄU GIẢI）"
+          "jp": "りょうかい — Đã rõ, đồng ý (trong công việc/giao tiếp)",
+          "en": "Đã rõ, đồng ý (trong công việc/giao tiếp)",
+          "zh": "Đã rõ, đồng ý (trong công việc/giao tiếp)"
         },
         "exampleJa": "「3時に駅に着きます」「了解です」",
         "exampleVi": "'3 giờ tôi đến ga' — 'Đã rõ!'",
-        "note": "Khác với 理解 (hiểu sâu kiến thức)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w7",
@@ -4834,13 +4834,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KÝ LỤC",
         "meaning": {
           "vi": "Ghi chép, lưu lại (kỷ lục/sổ sách)",
-          "jp": "きろく（KÝ LỤC）— Ghi chép, lưu lại (kỷ lục/sổ sách)",
-          "en": "Ghi chép, lưu lại (kỷ lục/sổ sách) (KÝ LỤC)",
-          "zh": "Ghi chép, lưu lại (kỷ lục/sổ sách)（KÝ LỤC）"
+          "jp": "きろく — Ghi chép, lưu lại (kỷ lục/sổ sách)",
+          "en": "Ghi chép, lưu lại (kỷ lục/sổ sách)",
+          "zh": "Ghi chép, lưu lại (kỷ lục/sổ sách)"
         },
         "exampleJa": "仕事の内容をノートに記録します。",
         "exampleVi": "Ghi chép lại nội dung công việc vào sổ.",
-        "note": "記 (ghi) + 録 (chép)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w8",
@@ -4849,13 +4849,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐĂNG LỤC",
         "meaning": {
           "vi": "Đăng ký (tài khoản, thông tin vào hệ thống)",
-          "jp": "とうろく（ĐĂNG LỤC）— Đăng ký (tài khoản, thông tin vào hệ thống)",
-          "en": "Đăng ký (tài khoản, thông tin vào hệ thống) (ĐĂNG LỤC)",
-          "zh": "Đăng ký (tài khoản, thông tin vào hệ thống)（ĐĂNG LỤC）"
+          "jp": "とうろく — Đăng ký (tài khoản, thông tin vào hệ thống)",
+          "en": "Đăng ký (tài khoản, thông tin vào hệ thống)",
+          "zh": "Đăng ký (tài khoản, thông tin vào hệ thống)"
         },
         "exampleJa": "新しいアカウントを登録しました。",
         "exampleVi": "Tôi đã đăng ký tài khoản mới.",
-        "note": "登 (đưa lên) + 録 (ghi vào danh sách) -> とうろく."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w9",
@@ -4864,13 +4864,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐĂNG SƠN",
         "meaning": {
           "vi": "Leo núi",
-          "jp": "とざん（ĐĂNG SƠN）— Leo núi",
-          "en": "Leo núi (ĐĂNG SƠN)",
-          "zh": "Leo núi（ĐĂNG SƠN）"
+          "jp": "とざん — Leo núi",
+          "en": "Leo núi",
+          "zh": "Leo núi"
         },
         "exampleJa": "休日に友達と富士山へ登山に行きます。",
         "exampleVi": "Ngày nghỉ tôi đi leo núi Phú Sĩ cùng bạn.",
-        "note": "Đọc ngắn とざん (không có trường âm ở と)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w10",
@@ -4879,13 +4879,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐĂNG",
         "meaning": {
           "vi": "Leo lên (núi, dốc)",
-          "jp": "のぼる（ĐĂNG）— Leo lên (núi, dốc)",
-          "en": "Leo lên (núi, dốc) (ĐĂNG)",
-          "zh": "Leo lên (núi, dốc)（ĐĂNG）"
+          "jp": "のぼる — Leo lên (núi, dốc)",
+          "en": "Leo lên (núi, dốc)",
+          "zh": "Leo lên (núi, dốc)"
         },
         "exampleJa": "高い山に登ってきれいな景色を見た。",
         "exampleVi": "Leo lên núi cao ngắm phong cảnh tuyệt đẹp.",
-        "note": "Đọc là のぼる."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w11",
@@ -4894,13 +4894,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LỆ",
         "meaning": {
           "vi": "Quay trở lại (vị trí cũ)",
-          "jp": "もどる（LỆ）— Quay trở lại (vị trí cũ)",
-          "en": "Quay trở lại (vị trí cũ) (LỆ)",
-          "zh": "Quay trở lại (vị trí cũ)（LỆ）"
+          "jp": "もどる — Quay trở lại (vị trí cũ)",
+          "en": "Quay trở lại (vị trí cũ)",
+          "zh": "Quay trở lại (vị trí cũ)"
         },
         "exampleJa": "使い終わったら元の場所に戻してください。",
         "exampleVi": "Dùng xong hãy trả về đúng chỗ cũ.",
-        "note": "戻る (tự quay lại) ↔ 戻す (もどす — đặt trở lại)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w12",
@@ -4909,13 +4909,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỈ THỊ",
         "meaning": {
           "vi": "Sự chỉ thị, hướng dẫn",
-          "jp": "しじ（CHỈ THỊ）— Sự chỉ thị, hướng dẫn",
-          "en": "Sự chỉ thị, hướng dẫn (CHỈ THỊ)",
-          "zh": "Sự chỉ thị, hướng dẫn（CHỈ THỊ）"
+          "jp": "しじ — Sự chỉ thị, hướng dẫn",
+          "en": "Sự chỉ thị, hướng dẫn",
+          "zh": "Sự chỉ thị, hướng dẫn"
         },
         "exampleJa": "医者の指示に従って薬を飲みます。",
         "exampleVi": "Uống thuốc tuân theo chỉ dẫn của bác sĩ.",
-        "note": "指 (chỉ) + 示 (cho thấy) -> しじ."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w13",
@@ -4924,13 +4924,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỊ",
         "meaning": {
           "vi": "Chỉ ra, biểu thị, cho thấy",
-          "jp": "しめす（THỊ）— Chỉ ra, biểu thị, cho thấy",
-          "en": "Chỉ ra, biểu thị, cho thấy (THỊ)",
-          "zh": "Chỉ ra, biểu thị, cho thấy（THỊ）"
+          "jp": "しめす — Chỉ ra, biểu thị, cho thấy",
+          "en": "Chỉ ra, biểu thị, cho thấy",
+          "zh": "Chỉ ra, biểu thị, cho thấy"
         },
         "exampleJa": "グラフで人口の変化を示します。",
         "exampleVi": "Cho thấy sự thay đổi dân số bằng biểu đồ.",
-        "note": "Đọc là しめす."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d6_w14",
@@ -4939,13 +4939,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BIỂU THỊ",
         "meaning": {
           "vi": "Hiển thị (trên màn hình, nhãn mác)",
-          "jp": "ひょうじ（BIỂU THỊ）— Hiển thị (trên màn hình, nhãn mác)",
-          "en": "Hiển thị (trên màn hình, nhãn mác) (BIỂU THỊ)",
-          "zh": "Hiển thị (trên màn hình, nhãn mác)（BIỂU THỊ）"
+          "jp": "ひょうじ — Hiển thị (trên màn hình, nhãn mác)",
+          "en": "Hiển thị (trên màn hình, nhãn mác)",
+          "zh": "Hiển thị (trên màn hình, nhãn mác)"
         },
         "exampleJa": "画面にエラーが表示されました。",
         "exampleVi": "Trên màn hình hiển thị thông báo lỗi.",
-        "note": "表 (bày ra) + 示 (thấy) -> ひょうじ."
+        "note": ""
       }
     ]
   },
@@ -4959,10 +4959,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 7 (Ôn tập): Ôn tập tổng hợp Tuần 3 (Ngày 7)",
-      "jp": "第3週 7日目（復習）：Ôn tập tổng hợp Tuần 3 (Ngày 7)",
-      "en": "Week 3 - Day 7 (Review): Ôn tập tổng hợp Tuần 3 (Ngày 7)",
-      "zh": "第3周 第7天（复习）：Ôn tập tổng hợp Tuần 3 (Ngày 7)"
+      "vi": "Tuần 3 - Ngày 7: Ôn tập tổng hợp",
+      "jp": "第3週 7日目：まとめ練習",
+      "en": "Week 3 - Day 7: Review",
+      "zh": "第3周 第7天：综合复习"
     },
     "summary": {
       "vi": "",
@@ -4978,13 +4978,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỰ ĐỘNG PHIẾN MẠI CƠ",
         "meaning": {
           "vi": "Máy bán hàng tự động",
-          "jp": "じどうはんばいき（TỰ ĐỘNG PHIẾN MẠI CƠ）— Máy bán hàng tự động",
-          "en": "Máy bán hàng tự động (TỰ ĐỘNG PHIẾN MẠI CƠ)",
-          "zh": "Máy bán hàng tự động（TỰ ĐỘNG PHIẾN MẠI CƠ）"
+          "jp": "じどうはんばいき — Máy bán hàng tự động",
+          "en": "Máy bán hàng tự động",
+          "zh": "Máy bán hàng tự động"
         },
         "exampleJa": "自動販売機で冷たい飲み物を買います。",
         "exampleVi": "Mua đồ uống lạnh ở máy bán hàng tự động.",
-        "note": "販売 đọc là はんばい (không đọc はんまい)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w2",
@@ -4993,13 +4993,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIÁO TÀI",
         "meaning": {
           "vi": "Giáo trình, tài liệu giảng dạy",
-          "jp": "きょうざい（GIÁO TÀI）— Giáo trình, tài liệu giảng dạy",
-          "en": "Giáo trình, tài liệu giảng dạy (GIÁO TÀI)",
-          "zh": "Giáo trình, tài liệu giảng dạy（GIÁO TÀI）"
+          "jp": "きょうざい — Giáo trình, tài liệu giảng dạy",
+          "en": "Giáo trình, tài liệu giảng dạy",
+          "zh": "Giáo trình, tài liệu giảng dạy"
         },
         "exampleJa": "本屋で日本語の教材を探しています。",
         "exampleVi": "Tôi đang tìm giáo trình tiếng Nhật ở hiệu sách.",
-        "note": "Đọc là きょうざい (không đọc きょうぜい)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w3",
@@ -5008,13 +5008,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẤN",
         "meaning": {
           "vi": "Bột (bột mì, bột gia vị)",
-          "jp": "こな（PHẤN）— Bột (bột mì, bột gia vị)",
-          "en": "Bột (bột mì, bột gia vị) (PHẤN)",
-          "zh": "Bột (bột mì, bột gia vị)（PHẤN）"
+          "jp": "こな — Bột (bột mì, bột gia vị)",
+          "en": "Bột (bột mì, bột gia vị)",
+          "zh": "Bột (bột mì, bột gia vị)"
         },
         "exampleJa": "ボウルに粉を入れてよく混ぜます。",
         "exampleVi": "Cho bột vào bát rồi trộn đều.",
-        "note": "Đọc là こな (phân biệt với 砂 すな — cát)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w4",
@@ -5023,13 +5023,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NOÃN THIÊU",
         "meaning": {
           "vi": "Trứng cuộn chiên kiểu Nhật",
-          "jp": "たまごやき（NOÃN THIÊU）— Trứng cuộn chiên kiểu Nhật",
-          "en": "Trứng cuộn chiên kiểu Nhật (NOÃN THIÊU)",
-          "zh": "Trứng cuộn chiên kiểu Nhật（NOÃN THIÊU）"
+          "jp": "たまごやき — Trứng cuộn chiên kiểu Nhật",
+          "en": "Trứng cuộn chiên kiểu Nhật",
+          "zh": "Trứng cuộn chiên kiểu Nhật"
         },
         "exampleJa": "お弁当に甘い卵焼きが入っている。",
         "exampleVi": "Trong hộp cơm Bento có món trứng cuộn ngọt.",
-        "note": "Đọc là たまごやき."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w5",
@@ -5038,13 +5038,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SỐ",
         "meaning": {
           "vi": "Số lượng, con số",
-          "jp": "かず（SỐ）— Số lượng, con số",
-          "en": "Số lượng, con số (SỐ)",
-          "zh": "Số lượng, con số（SỐ）"
+          "jp": "かず — Số lượng, con số",
+          "en": "Số lượng, con số",
+          "zh": "Số lượng, con số"
         },
         "exampleJa": "参加する人の数を教えてください。",
         "exampleVi": "Hãy cho tôi biết số lượng người tham gia.",
-        "note": "'教えください' -> '教えてください'."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w6",
@@ -5053,13 +5053,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THANG",
         "meaning": {
           "vi": "Nước nóng",
-          "jp": "おゆ（THANG）— Nước nóng",
-          "en": "Nước nóng (THANG)",
-          "zh": "Nước nóng（THANG）"
+          "jp": "おゆ — Nước nóng",
+          "en": "Nước nóng",
+          "zh": "Nước nóng"
         },
         "exampleJa": "お湯を入れて3分待てば出来上がりです。",
         "exampleVi": "Đổ nước nóng vào chờ 3 phút là xong.",
-        "note": "湯 đọc là ゆ (nước nóng)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w7",
@@ -5068,13 +5068,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÁI SINH",
         "meaning": {
           "vi": "Phát lại (âm thanh/video), tái chế",
-          "jp": "さいせい（TÁI SINH）— Phát lại (âm thanh/video), tái chế",
-          "en": "Phát lại (âm thanh/video), tái chế (TÁI SINH)",
-          "zh": "Phát lại (âm thanh/video), tái chế（TÁI SINH）"
+          "jp": "さいせい — Phát lại (âm thanh/video), tái chế",
+          "en": "Phát lại (âm thanh/video), tái chế",
+          "zh": "Phát lại (âm thanh/video), tái chế"
         },
         "exampleJa": "録音された伝言を再生します。",
         "exampleVi": "Phát lại lời nhắn đã được ghi âm.",
-        "note": "再 (lại) + 生 (sống/phát) -> さいせい."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w8",
@@ -5083,13 +5083,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LÃNH PHÒNG",
         "meaning": {
           "vi": "Điều hòa làm mát (máy lạnh)",
-          "jp": "れいぼう（LÃNH PHÒNG）— Điều hòa làm mát (máy lạnh)",
-          "en": "Điều hòa làm mát (máy lạnh) (LÃNH PHÒNG)",
-          "zh": "Điều hòa làm mát (máy lạnh)（LÃNH PHÒNG）"
+          "jp": "れいぼう — Điều hòa làm mát (máy lạnh)",
+          "en": "Điều hòa làm mát (máy lạnh)",
+          "zh": "Điều hòa làm mát (máy lạnh)"
         },
         "exampleJa": "冷房が強すぎて少し寒いです。",
         "exampleVi": "Điều hòa lạnh quá nên hơi rét.",
-        "note": "Trái nghĩa với 暖房 (だんぼう — máy sưởi)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w9",
@@ -5098,13 +5098,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỤC",
         "meaning": {
           "vi": "Phần tiếp theo",
-          "jp": "つづき（TỤC）— Phần tiếp theo",
-          "en": "Phần tiếp theo (TỤC)",
-          "zh": "Phần tiếp theo（TỤC）"
+          "jp": "つづき — Phần tiếp theo",
+          "en": "Phần tiếp theo",
+          "zh": "Phần tiếp theo"
         },
         "exampleJa": "今日はここまで。続きはまた来週。",
         "exampleVi": "Hôm nay đến đây thôi. Phần tiếp theo để tuần sau.",
-        "note": "Danh từ của 続く (つづく — tiếp tục)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w10",
@@ -5113,13 +5113,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO THÔNG PHÍ",
         "meaning": {
           "vi": "Chi phí đi lại",
-          "jp": "こうつうひ（GIAO THÔNG PHÍ）— Chi phí đi lại",
-          "en": "Chi phí đi lại (GIAO THÔNG PHÍ)",
-          "zh": "Chi phí đi lại（GIAO THÔNG PHÍ）"
+          "jp": "こうつうひ — Chi phí đi lại",
+          "en": "Chi phí đi lại",
+          "zh": "Chi phí đi lại"
         },
         "exampleJa": "会社までの交通費はいくらですか。",
         "exampleVi": "Chi phí đi lại đến công ty là bao nhiêu?",
-        "note": "Chi phí dùng hậu tố 費 (ひ): 交通費, 食費, 会費."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w11",
@@ -5128,13 +5128,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỘ",
         "meaning": {
           "vi": "Bản, bộ (đơn vị đếm tài liệu in ấn)",
-          "jp": "ぶ（BỘ）— Bản, bộ (đơn vị đếm tài liệu in ấn)",
-          "en": "Bản, bộ (đơn vị đếm tài liệu in ấn) (BỘ)",
-          "zh": "Bản, bộ (đơn vị đếm tài liệu in ấn)（BỘ）"
+          "jp": "ぶ — Bản, bộ (đơn vị đếm tài liệu in ấn)",
+          "en": "Bản, bộ (đơn vị đếm tài liệu in ấn)",
+          "zh": "Bản, bộ (đơn vị đếm tài liệu in ấn)"
         },
         "exampleJa": "この資料を30部コピーしてください。",
         "exampleVi": "Hãy photo tài liệu này thành 30 bản.",
-        "note": "Tài liệu nhiều trang ghép bộ đếm bằng 部 (ぶ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w12",
@@ -5143,13 +5143,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỈ ĐẠI",
         "meaning": {
           "vi": "Túi giấy",
-          "jp": "かみぶくろ（CHỈ ĐẠI）— Túi giấy",
-          "en": "Túi giấy (CHỈ ĐẠI)",
-          "zh": "Túi giấy（CHỈ ĐẠI）"
+          "jp": "かみぶくろ — Túi giấy",
+          "en": "Túi giấy",
+          "zh": "Túi giấy"
         },
         "exampleJa": "商品は紙袋にお入れしましょうか。",
         "exampleVi": "Tôi bỏ sản phẩm vào túi giấy giúp quý khách nhé?",
-        "note": "紙 (giấy) + 袋 (túi, biến âm ぶくろ)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w13",
@@ -5158,13 +5158,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÁI",
         "meaning": {
           "vi": "Gọi lại số vừa gọi (Redial)",
-          "jp": "さいダイヤル（TÁI）— Gọi lại số vừa gọi (Redial)",
-          "en": "Gọi lại số vừa gọi (Redial) (TÁI)",
-          "zh": "Gọi lại số vừa gọi (Redial)（TÁI）"
+          "jp": "さいダイヤル — Gọi lại số vừa gọi (Redial)",
+          "en": "Gọi lại số vừa gọi (Redial)",
+          "zh": "Gọi lại số vừa gọi (Redial)"
         },
         "exampleJa": "再ダイヤルボタンを押してもう一度かける。",
         "exampleVi": "Nhấn nút gọi lại để quay số thêm lần nữa.",
-        "note": "Tiền tố 再 (さい — làm lại lần nữa)."
+        "note": ""
       },
       {
         "id": "n3_k_w3_d7_w14",
@@ -5173,13 +5173,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐOẢN KỲ LƯU HỌC",
         "meaning": {
           "vi": "Du học ngắn hạn",
-          "jp": "たんきりゅうがく（ĐOẢN KỲ LƯU HỌC）— Du học ngắn hạn",
-          "en": "Du học ngắn hạn (ĐOẢN KỲ LƯU HỌC)",
-          "zh": "Du học ngắn hạn（ĐOẢN KỲ LƯU HỌC）"
+          "jp": "たんきりゅうがく — Du học ngắn hạn",
+          "en": "Du học ngắn hạn",
+          "zh": "Du học ngắn hạn"
         },
         "exampleJa": "夏休みを利用して短期留学をします。",
         "exampleVi": "Tận dụng kỳ nghỉ hè để đi du học ngắn hạn.",
-        "note": "短 (ngắn) + 期 (kỳ) + 留学 (du học)."
+        "note": ""
       }
     ]
   },
@@ -5212,13 +5212,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐĂNG DU",
         "meaning": {
           "vi": "Dầu hỏa (dùng cho máy sưởi)",
-          "jp": "とうゆ（ĐĂNG DU）— Dầu hỏa (dùng cho máy sưởi)",
-          "en": "Dầu hỏa (dùng cho máy sưởi) (ĐĂNG DU)",
-          "zh": "Dầu hỏa (dùng cho máy sưởi)（ĐĂNG DU）"
+          "jp": "とうゆ — Dầu hỏa (dùng cho máy sưởi)",
+          "en": "Dầu hỏa (dùng cho máy sưởi)",
+          "zh": "Dầu hỏa (dùng cho máy sưởi)"
         },
         "exampleJa": "冬はヒーターに使う灯油を買います。",
         "exampleVi": "Mùa đông tôi mua dầu hỏa dùng cho máy sưởi.",
-        "note": "灯 (đèn/sưởi) + 油 (dầu) -> とうゆ."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w2",
@@ -5227,13 +5227,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẠCH DU",
         "meaning": {
           "vi": "Dầu mỏ",
-          "jp": "せきゆ（THẠCH DU）— Dầu mỏ",
-          "en": "Dầu mỏ (THẠCH DU)",
-          "zh": "Dầu mỏ（THẠCH DU）"
+          "jp": "せきゆ — Dầu mỏ",
+          "en": "Dầu mỏ",
+          "zh": "Dầu mỏ"
         },
         "exampleJa": "日本は石油の多くを輸入している。",
         "exampleVi": "Nhật Bản nhập khẩu phần lớn dầu mỏ.",
-        "note": "石 (đá) + 油 (dầu) -> せきゆ."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w3",
@@ -5242,13 +5242,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DU",
         "meaning": {
           "vi": "Dầu ăn, dầu mỡ",
-          "jp": "あぶら（DU）— Dầu ăn, dầu mỡ",
-          "en": "Dầu ăn, dầu mỡ (DU)",
-          "zh": "Dầu ăn, dầu mỡ（DU）"
+          "jp": "あぶら — Dầu ăn, dầu mỡ",
+          "en": "Dầu ăn, dầu mỡ",
+          "zh": "Dầu ăn, dầu mỡ"
         },
         "exampleJa": "フライパンに油を少し引いて焼く。",
         "exampleVi": "Láng một chút dầu lên chảo rồi chiên.",
-        "note": "Đọc âm Kun là あぶら (bộ 氵 + 由)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w4",
@@ -5257,13 +5257,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁ NHÂN",
         "meaning": {
           "vi": "Cá nhân, từng người một",
-          "jp": "こじん（CÁ NHÂN）— Cá nhân, từng người một",
-          "en": "Cá nhân, từng người một (CÁ NHÂN)",
-          "zh": "Cá nhân, từng người một（CÁ NHÂN）"
+          "jp": "こじん — Cá nhân, từng người một",
+          "en": "Cá nhân, từng người một",
+          "zh": "Cá nhân, từng người một"
         },
         "exampleJa": "個人のプライバシーを大切に守る。",
         "exampleVi": "Bảo vệ cẩn thận quyền riêng tư của cá nhân.",
-        "note": "Nghĩa: 一人一人の人 (từng người một). Đọc こじん."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w5",
@@ -5272,13 +5272,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁ",
         "meaning": {
           "vi": "Cái, quả (đơn vị đếm đồ vật nhỏ)",
-          "jp": "こ（CÁ）— Cái, quả (đơn vị đếm đồ vật nhỏ)",
-          "en": "Cái, quả (đơn vị đếm đồ vật nhỏ) (CÁ)",
-          "zh": "Cái, quả (đơn vị đếm đồ vật nhỏ)（CÁ）"
+          "jp": "こ — Cái, quả (đơn vị đếm đồ vật nhỏ)",
+          "en": "Cái, quả (đơn vị đếm đồ vật nhỏ)",
+          "zh": "Cái, quả (đơn vị đếm đồ vật nhỏ)"
         },
         "exampleJa": "1個200円のりんごを3個買いました。",
         "exampleVi": "Tôi mua 3 quả táo giá 200 yên một quả.",
-        "note": "Chữ 個 (nhân đứng 亻 + 固), không viết nhầm thành 固."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w6",
@@ -5287,13 +5287,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MAI",
         "meaning": {
           "vi": "Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD)",
-          "jp": "まい（MAI）— Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD)",
-          "en": "Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD) (MAI)",
-          "zh": "Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD)（MAI）"
+          "jp": "まい — Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD)",
+          "en": "Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD)",
+          "zh": "Tờ, chiếc (vật mỏng dẹt: tem, giấy, đĩa CD)"
         },
         "exampleJa": "80円の切手を10枚ください。",
         "exampleVi": "Cho tôi 10 con tem 80 yên.",
-        "note": "Đếm vật mỏng: 切手, 紙, シャツ, CD."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w7",
@@ -5302,13 +5302,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỘ SỐ",
         "meaning": {
           "vi": "Số bản in / số lượng bản copy",
-          "jp": "ぶすう（BỘ SỐ）— Số bản in / số lượng bản copy",
-          "en": "Số bản in / số lượng bản copy (BỘ SỐ)",
-          "zh": "Số bản in / số lượng bản copy（BỘ SỐ）"
+          "jp": "ぶすう — Số bản in / số lượng bản copy",
+          "en": "Số bản in / số lượng bản copy",
+          "zh": "Số bản in / số lượng bản copy"
         },
         "exampleJa": "会議に必要な資料の部数を数える。",
         "exampleVi": "Đếm số bản tài liệu cần thiết cho cuộc họp.",
-        "note": "部 (bản) + 数 (số lượng) -> ぶすう."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w8",
@@ -5317,13 +5317,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHẨU HỒNG",
         "meaning": {
           "vi": "Son môi",
-          "jp": "くちべに（KHẨU HỒNG）— Son môi",
-          "en": "Son môi (KHẨU HỒNG)",
-          "zh": "Son môi（KHẨU HỒNG）"
+          "jp": "くちべに — Son môi",
+          "en": "Son môi",
+          "zh": "Son môi"
         },
         "exampleJa": "口紅は化粧品の一つです。",
         "exampleVi": "Son môi là một loại mỹ phẩm.",
-        "note": "口 (miệng) + 紅 (đỏ hồng) -> くちべに."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w9",
@@ -5332,13 +5332,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỒNG TRÀ",
         "meaning": {
           "vi": "Hồng trà (trà đen)",
-          "jp": "こうちゃ（HỒNG TRÀ）— Hồng trà (trà đen)",
-          "en": "Hồng trà (trà đen) (HỒNG TRÀ)",
-          "zh": "Hồng trà (trà đen)（HỒNG TRÀ）"
+          "jp": "こうちゃ — Hồng trà (trà đen)",
+          "en": "Hồng trà (trà đen)",
+          "zh": "Hồng trà (trà đen)"
         },
         "exampleJa": "紅茶にミルクと砂糖を入れて飲む。",
         "exampleVi": "Pha sữa và đường vào hồng trà để uống.",
-        "note": "紅 đọc âm On là こう (紅茶)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w10",
@@ -5347,13 +5347,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỰC DIÊM",
         "meaning": {
           "vi": "Muối ăn",
-          "jp": "しょくえん（THỰC DIÊM）— Muối ăn",
-          "en": "Muối ăn (THỰC DIÊM)",
-          "zh": "Muối ăn（THỰC DIÊM）"
+          "jp": "しょくえん — Muối ăn",
+          "en": "Muối ăn",
+          "zh": "Muối ăn"
         },
         "exampleJa": "食塩は料理に味を付けるために使う。",
         "exampleVi": "Muối ăn dùng để nêm nếm gia vị cho món ăn.",
-        "note": "料理に味を付ける物 (gia vị tạo vị mặn)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w11",
@@ -5362,13 +5362,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DIÊM",
         "meaning": {
           "vi": "Muối",
-          "jp": "しお（DIÊM）— Muối",
-          "en": "Muối (DIÊM)",
-          "zh": "Muối（DIÊM）"
+          "jp": "しお — Muối",
+          "en": "Muối",
+          "zh": "Muối"
         },
         "exampleJa": "スープに塩を少し入れました。",
         "exampleVi": "Tôi cho thêm một chút muối vào súp.",
-        "note": "Đọc âm Kun là しお."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w12",
@@ -5377,13 +5377,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SA ĐƯỜNG",
         "meaning": {
           "vi": "Đường ăn",
-          "jp": "さとう（SA ĐƯỜNG）— Đường ăn",
-          "en": "Đường ăn (SA ĐƯỜNG)",
-          "zh": "Đường ăn（SA ĐƯỜNG）"
+          "jp": "さとう — Đường ăn",
+          "en": "Đường ăn",
+          "zh": "Đường ăn"
         },
         "exampleJa": "コーヒーに砂糖を入れますか。",
         "exampleVi": "Bạn có cho đường vào cà phê không?",
-        "note": "Đọc là さとう (không đọc しゃとう)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w13",
@@ -5392,13 +5392,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SA",
         "meaning": {
           "vi": "Cát",
-          "jp": "すな（SA）— Cát",
-          "en": "Cát (SA)",
-          "zh": "Cát（SA）"
+          "jp": "すな — Cát",
+          "en": "Cát",
+          "zh": "Cát"
         },
         "exampleJa": "夏休みに海岸で砂遊びをした。",
         "exampleVi": "Nghỉ hè tôi chơi nghịch cát ngoài bãi biển.",
-        "note": "Đọc âm Kun là すな (phân biệt với 粉 こな — bột)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w14",
@@ -5407,13 +5407,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LỤC",
         "meaning": {
           "vi": "Màu xanh lá cây, cây xanh",
-          "jp": "みどり（LỤC）— Màu xanh lá cây, cây xanh",
-          "en": "Màu xanh lá cây, cây xanh (LỤC)",
-          "zh": "Màu xanh lá cây, cây xanh（LỤC）"
+          "jp": "みどり — Màu xanh lá cây, cây xanh",
+          "en": "Màu xanh lá cây, cây xanh",
+          "zh": "Màu xanh lá cây, cây xanh"
         },
         "exampleJa": "この公園は緑が多くて気持ちがいい。",
         "exampleVi": "Công viên này nhiều cây xanh nên rất dễ chịu.",
-        "note": "Đọc là みどり (bộ 糸 bên trái)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d1_w15",
@@ -5422,13 +5422,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÓA TRANG PHẨM",
         "meaning": {
           "vi": "Mỹ phẩm",
-          "jp": "けしょうひん（HÓA TRANG PHẨM）— Mỹ phẩm",
-          "en": "Mỹ phẩm (HÓA TRANG PHẨM)",
-          "zh": "Mỹ phẩm（HÓA TRANG PHẨM）"
+          "jp": "けしょうひん — Mỹ phẩm",
+          "en": "Mỹ phẩm",
+          "zh": "Mỹ phẩm"
         },
         "exampleJa": "デパートの1階で化粧品を買いました。",
         "exampleVi": "Tôi mua mỹ phẩm ở tầng 1 trung tâm thương mại.",
-        "note": "化粧 (けしょう — trang điểm) + 品 (sản phẩm)."
+        "note": ""
       }
     ]
   },
@@ -5461,13 +5461,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUẢNG CÁO",
         "meaning": {
           "vi": "Quảng cáo, tờ rơi thông báo",
-          "jp": "こうこく（QUẢNG CÁO）— Quảng cáo, tờ rơi thông báo",
-          "en": "Quảng cáo, tờ rơi thông báo (QUẢNG CÁO)",
-          "zh": "Quảng cáo, tờ rơi thông báo（QUẢNG CÁO）"
+          "jp": "こうこく — Quảng cáo, tờ rơi thông báo",
+          "en": "Quảng cáo, tờ rơi thông báo",
+          "zh": "Quảng cáo, tờ rơi thông báo"
         },
         "exampleJa": "新聞の広告でセールを知りました。",
         "exampleVi": "Tôi biết đợt giảm giá qua quảng cáo trên báo.",
-        "note": "商品などについてのお知らせ."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w2",
@@ -5476,13 +5476,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁT DẪN",
         "meaning": {
           "vi": "Giảm giá 10% (1 phần 10)",
-          "jp": "いちわりびき（CÁT DẪN）— Giảm giá 10% (1 phần 10)",
-          "en": "Giảm giá 10% (1 phần 10) (CÁT DẪN)",
-          "zh": "Giảm giá 10% (1 phần 10)（CÁT DẪN）"
+          "jp": "いちわりびき — Giảm giá 10% (1 phần 10)",
+          "en": "Giảm giá 10% (1 phần 10)",
+          "zh": "Giảm giá 10% (1 phần 10)"
         },
         "exampleJa": "今日は野菜が全品1割引です。",
         "exampleVi": "Hôm nay tất cả rau củ đều giảm giá 10%.",
-        "note": "1割 = 10%, 割引 (わりびき) = giảm giá (10%安くなること)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w3",
@@ -5491,13 +5491,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁT HỢP",
         "meaning": {
           "vi": "Tỷ lệ, phần trăm",
-          "jp": "わりあい（CÁT HỢP）— Tỷ lệ, phần trăm",
-          "en": "Tỷ lệ, phần trăm (CÁT HỢP)",
-          "zh": "Tỷ lệ, phần trăm（CÁT HỢP）"
+          "jp": "わりあい — Tỷ lệ, phần trăm",
+          "en": "Tỷ lệ, phần trăm",
+          "zh": "Tỷ lệ, phần trăm"
         },
         "exampleJa": "卵とスープは1対3の割合にします。",
         "exampleVi": "Pha trứng và nước súp theo tỷ lệ 1:3.",
-        "note": "割 (chia phần) + 合 (gộp lại) -> わりあい."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w4",
@@ -5506,13 +5506,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁT",
         "meaning": {
           "vi": "Bị vỡ (tự động từ)",
-          "jp": "われる（CÁT）— Bị vỡ (tự động từ)",
-          "en": "Bị vỡ (tự động từ) (CÁT)",
-          "zh": "Bị vỡ (tự động từ)（CÁT）"
+          "jp": "われる — Bị vỡ (tự động từ)",
+          "en": "Bị vỡ (tự động từ)",
+          "zh": "Bị vỡ (tự động từ)"
         },
         "exampleJa": "ボールが当たって窓ガラスが割れた。",
         "exampleVi": "Quả bóng bay trúng làm kính cửa sổ bị vỡ.",
-        "note": "割れる (tự vỡ) ↔ 割る (わる — mình làm vỡ/chia)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w5",
@@ -5521,13 +5521,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỔN ĐIẾM",
         "meaning": {
           "vi": "Cửa hàng chính, trụ sở chính",
-          "jp": "ほんてん（BỔN ĐIẾM）— Cửa hàng chính, trụ sở chính",
-          "en": "Cửa hàng chính, trụ sở chính (BỔN ĐIẾM)",
-          "zh": "Cửa hàng chính, trụ sở chính（BỔN ĐIẾM）"
+          "jp": "ほんてん — Cửa hàng chính, trụ sở chính",
+          "en": "Cửa hàng chính, trụ sở chính",
+          "zh": "Cửa hàng chính, trụ sở chính"
         },
         "exampleJa": "この店の本店は東京にあります。",
         "exampleVi": "Cửa hàng chính của tiệm này nằm ở Tokyo.",
-        "note": "Phân biệt 本店 (trụ sở chính) với 支店 (chi nhánh)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w6",
@@ -5536,13 +5536,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHI XÃ",
         "meaning": {
           "vi": "Chi nhánh công ty",
-          "jp": "ししゃ（CHI XÃ）— Chi nhánh công ty",
-          "en": "Chi nhánh công ty (CHI XÃ)",
-          "zh": "Chi nhánh công ty（CHI XÃ）"
+          "jp": "ししゃ — Chi nhánh công ty",
+          "en": "Chi nhánh công ty",
+          "zh": "Chi nhánh công ty"
         },
         "exampleJa": "来年、大阪支社へ転勤する予定です。",
         "exampleVi": "Năm sau tôi dự định chuyển công tác tới chi nhánh Osaka.",
-        "note": "支 (nhánh) + 社 (công ty) -> ししゃ (âm trong し)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w7",
@@ -5551,13 +5551,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LỢI DỤNG",
         "meaning": {
           "vi": "Sự sử dụng (kính ngữ dành cho khách hàng)",
-          "jp": "ごりよう（LỢI DỤNG）— Sự sử dụng (kính ngữ dành cho khách hàng)",
-          "en": "Sự sử dụng (kính ngữ dành cho khách hàng) (LỢI DỤNG)",
-          "zh": "Sự sử dụng (kính ngữ dành cho khách hàng)（LỢI DỤNG）"
+          "jp": "ごりよう — Sự sử dụng (kính ngữ dành cho khách hàng)",
+          "en": "Sự sử dụng (kính ngữ dành cho khách hàng)",
+          "zh": "Sự sử dụng (kính ngữ dành cho khách hàng)"
         },
         "exampleJa": "毎度ご利用ありがとうございます。",
         "exampleVi": "Cảm ơn quý khách đã luôn sử dụng dịch vụ.",
-        "note": "Cụm chào lịch sự quen thuộc tại cửa hàng/nhà ga Nhật."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w8",
@@ -5566,13 +5566,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHI PHẤT",
         "meaning": {
           "vi": "Việc thanh toán (lịch sự)",
-          "jp": "おしはらい（CHI PHẤT）— Việc thanh toán (lịch sự)",
-          "en": "Việc thanh toán (lịch sự) (CHI PHẤT)",
-          "zh": "Việc thanh toán (lịch sự)（CHI PHẤT）"
+          "jp": "おしはらい — Việc thanh toán (lịch sự)",
+          "en": "Việc thanh toán (lịch sự)",
+          "zh": "Việc thanh toán (lịch sự)"
         },
         "exampleJa": "お支払い方法をお選びください。",
         "exampleVi": "Xin quý khách chọn phương thức thanh toán.",
-        "note": "Dùng お支払い (không dùng お払い trong thanh toán mua bán)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w9",
@@ -5581,13 +5581,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẤT",
         "meaning": {
           "vi": "Trả tiền, thanh toán",
-          "jp": "はらう（PHẤT）— Trả tiền, thanh toán",
-          "en": "Trả tiền, thanh toán (PHẤT)",
-          "zh": "Trả tiền, thanh toán（PHẤT）"
+          "jp": "はらう — Trả tiền, thanh toán",
+          "en": "Trả tiền, thanh toán",
+          "zh": "Trả tiền, thanh toán"
         },
         "exampleJa": "レジで代金を払います。",
         "exampleVi": "Thanh toán tiền hàng tại quầy thu ngân.",
-        "note": "Đọc là はらう (chú ý bộ 扌 + 厶)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w10",
@@ -5596,13 +5596,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BỘI",
         "meaning": {
           "vi": "Gấp mấy lần",
-          "jp": "ばい（BỘI）— Gấp mấy lần",
-          "en": "Gấp mấy lần (BỘI)",
-          "zh": "Gấp mấy lần（BỘI）"
+          "jp": "ばい — Gấp mấy lần",
+          "en": "Gấp mấy lần",
+          "zh": "Gấp mấy lần"
         },
         "exampleJa": "その町の観光客は前の年の3倍に増加した。",
         "exampleVi": "Khách du lịch thị trấn đó tăng gấp 3 lần năm trước.",
-        "note": "3倍 (さんばい — gấp 3 lần)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w11",
@@ -5611,13 +5611,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỊ THƯỢNG",
         "meaning": {
           "vi": "Tăng giá",
-          "jp": "ねあげ（TRỊ THƯỢNG）— Tăng giá",
-          "en": "Tăng giá (TRỊ THƯỢNG)",
-          "zh": "Tăng giá（TRỊ THƯỢNG）"
+          "jp": "ねあげ — Tăng giá",
+          "en": "Tăng giá",
+          "zh": "Tăng giá"
         },
         "exampleJa": "原料の高騰で商品の値上げが決まった。",
         "exampleVi": "Do nguyên liệu tăng nên quyết định tăng giá sản phẩm.",
-        "note": "値上げ đọc là ねあげ (tăng giá)!"
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w12",
@@ -5626,13 +5626,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỊ HẠ",
         "meaning": {
           "vi": "Giảm giá, hạ giá",
-          "jp": "ねさげ（TRỊ HẠ）— Giảm giá, hạ giá",
-          "en": "Giảm giá, hạ giá (TRỊ HẠ)",
-          "zh": "Giảm giá, hạ giá（TRỊ HẠ）"
+          "jp": "ねさげ — Giảm giá, hạ giá",
+          "en": "Giảm giá, hạ giá",
+          "zh": "Giảm giá, hạ giá"
         },
         "exampleJa": "閉店前にお弁当が値下げされます。",
         "exampleVi": "Trước giờ đóng cửa cơm hộp sẽ được giảm giá.",
-        "note": "Đọc là ねさげ (trái nghĩa với 値上げ ねあげ)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w13",
@@ -5641,13 +5641,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỊ ĐOẠN",
         "meaning": {
           "vi": "Giá cả, giá tiền",
-          "jp": "ねだん（TRỊ ĐOẠN）— Giá cả, giá tiền",
-          "en": "Giá cả, giá tiền (TRỊ ĐOẠN)",
-          "zh": "Giá cả, giá tiền（TRỊ ĐOẠN）"
+          "jp": "ねだん — Giá cả, giá tiền",
+          "en": "Giá cả, giá tiền",
+          "zh": "Giá cả, giá tiền"
         },
         "exampleJa": "このコートの値段はいくらですか。",
         "exampleVi": "Giá chiếc áo khoác này là bao nhiêu?",
-        "note": "値 (giá trị) + 段 (mức bậc) -> ねだん."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w14",
@@ -5656,13 +5656,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯƠNG PHẨM",
         "meaning": {
           "vi": "Hàng hóa, sản phẩm bày bán",
-          "jp": "しょうひん（THƯƠNG PHẨM）— Hàng hóa, sản phẩm bày bán",
-          "en": "Hàng hóa, sản phẩm bày bán (THƯƠNG PHẨM)",
-          "zh": "Hàng hóa, sản phẩm bày bán（THƯƠNG PHẨM）"
+          "jp": "しょうひん — Hàng hóa, sản phẩm bày bán",
+          "en": "Hàng hóa, sản phẩm bày bán",
+          "zh": "Hàng hóa, sản phẩm bày bán"
         },
         "exampleJa": "棚に新しい商品が並んでいます。",
         "exampleVi": "Trên kệ bày các mặt hàng mới.",
-        "note": "Đọc là しょうひん (không đọc せいひん — đó là 製品)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d2_w15",
@@ -5671,13 +5671,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIỆN LỢI",
         "meaning": {
           "vi": "Tiện lợi, thuận tiện",
-          "jp": "べんり（TIỆN LỢI）— Tiện lợi, thuận tiện",
-          "en": "Tiện lợi, thuận tiện (TIỆN LỢI)",
-          "zh": "Tiện lợi, thuận tiện（TIỆN LỢI）"
+          "jp": "べんり — Tiện lợi, thuận tiện",
+          "en": "Tiện lợi, thuận tiện",
+          "zh": "Tiện lợi, thuận tiện"
         },
         "exampleJa": "駅の近くに住むと通勤に便利です。",
         "exampleVi": "Sống gần nhà ga thì đi làm rất tiện lợi.",
-        "note": "便 (tiện) + 利 (lợi ích) -> べんり."
+        "note": ""
       }
     ]
   },
@@ -5710,13 +5710,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỄ QUỐC",
         "meaning": {
           "vi": "Nước Mỹ (Hoa Kỳ)",
-          "jp": "べいこく（MỄ QUỐC）— Nước Mỹ (Hoa Kỳ)",
-          "en": "Nước Mỹ (Hoa Kỳ) (MỄ QUỐC)",
-          "zh": "Nước Mỹ (Hoa Kỳ)（MỄ QUỐC）"
+          "jp": "べいこく — Nước Mỹ (Hoa Kỳ)",
+          "en": "Nước Mỹ (Hoa Kỳ)",
+          "zh": "Nước Mỹ (Hoa Kỳ)"
         },
         "exampleJa": "米国へ留学して英語を学びたい。",
         "exampleVi": "Tôi muốn đi du học Mỹ để học tiếng Anh.",
-        "note": "Đọc là べいこく = アメリカ."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w2",
@@ -5725,13 +5725,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỄ",
         "meaning": {
           "vi": "Gạo",
-          "jp": "こめ（MỄ）— Gạo",
-          "en": "Gạo (MỄ)",
-          "zh": "Gạo（MỄ）"
+          "jp": "こめ — Gạo",
+          "en": "Gạo",
+          "zh": "Gạo"
         },
         "exampleJa": "スーパーで新潟のお米を買いました。",
         "exampleVi": "Tôi mua gạo Niigata ở siêu thị.",
-        "note": "Đọc âm Kun là こめ; âm On là べい (米国)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w3",
@@ -5740,13 +5740,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THUẾ NHẬP",
         "meaning": {
           "vi": "Đã bao gồm thuế",
-          "jp": "ぜいこみ（THUẾ NHẬP）— Đã bao gồm thuế",
-          "en": "Đã bao gồm thuế (THUẾ NHẬP)",
-          "zh": "Đã bao gồm thuế（THUẾ NHẬP）"
+          "jp": "ぜいこみ — Đã bao gồm thuế",
+          "en": "Đã bao gồm thuế",
+          "zh": "Đã bao gồm thuế"
         },
         "exampleJa": "この商品は税込1,100円です。",
         "exampleVi": "Sản phẩm này có giá 1.100 yên đã gồm thuế.",
-        "note": "Nghĩa: 税金が含まれている. Trái với 税抜 (ぜいぬき — chưa gồm thuế)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w4",
@@ -5755,13 +5755,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THUẾ KIM",
         "meaning": {
           "vi": "Tiền thuế",
-          "jp": "ぜいきん（THUẾ KIM）— Tiền thuế",
-          "en": "Tiền thuế (THUẾ KIM)",
-          "zh": "Tiền thuế（THUẾ KIM）"
+          "jp": "ぜいきん — Tiền thuế",
+          "en": "Tiền thuế",
+          "zh": "Tiền thuế"
         },
         "exampleJa": "毎年、期限までに税金を納めます。",
         "exampleVi": "Hằng năm đều nộp thuế trước thời hạn.",
-        "note": "Đọc là ぜいきん (không nhầm với 貯金 — tiết kiệm)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w5",
@@ -5770,13 +5770,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIÊU PHÍ THUẾ",
         "meaning": {
           "vi": "Thuế tiêu dùng",
-          "jp": "しょうひぜい（TIÊU PHÍ THUẾ）— Thuế tiêu dùng",
-          "en": "Thuế tiêu dùng (TIÊU PHÍ THUẾ)",
-          "zh": "Thuế tiêu dùng（TIÊU PHÍ THUẾ）"
+          "jp": "しょうひぜい — Thuế tiêu dùng",
+          "en": "Thuế tiêu dùng",
+          "zh": "Thuế tiêu dùng"
         },
         "exampleJa": "日本の消費税は現在何パーセントですか。",
         "exampleVi": "Thuế tiêu dùng của Nhật hiện nay là bao nhiêu phần trăm?",
-        "note": "消 (tiêu) + 費 (phí) + 税 (thuế) -> しょうひぜい."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w6",
@@ -5785,13 +5785,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỢP CÁCH",
         "meaning": {
           "vi": "Thi đỗ, đạt chuẩn",
-          "jp": "ごうかく（HỢP CÁCH）— Thi đỗ, đạt chuẩn",
-          "en": "Thi đỗ, đạt chuẩn (HỢP CÁCH)",
-          "zh": "Thi đỗ, đạt chuẩn（HỢP CÁCH）"
+          "jp": "ごうかく — Thi đỗ, đạt chuẩn",
+          "en": "Thi đỗ, đạt chuẩn",
+          "zh": "Thi đỗ, đạt chuẩn"
         },
         "exampleJa": "努力のおかげでN3に合格しました。",
         "exampleVi": "Nhờ nỗ lực tôi đã thi đỗ N3.",
-        "note": "Nghĩa: 試験に受かること (thi đỗ)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w7",
@@ -5800,13 +5800,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÀN NGHIỆP",
         "meaning": {
           "vi": "Làm thêm giờ, tăng ca",
-          "jp": "ざんぎょう（TÀN NGHIỆP）— Làm thêm giờ, tăng ca",
-          "en": "Làm thêm giờ, tăng ca (TÀN NGHIỆP)",
-          "zh": "Làm thêm giờ, tăng ca（TÀN NGHIỆP）"
+          "jp": "ざんぎょう — Làm thêm giờ, tăng ca",
+          "en": "Làm thêm giờ, tăng ca",
+          "zh": "Làm thêm giờ, tăng ca"
         },
         "exampleJa": "今週は忙しいので毎日残業している。",
         "exampleVi": "Tuần này bận nên ngày nào tôi cũng tăng ca.",
-        "note": "終わりの時間が過ぎても仕事をすること. Đọc ざんぎょう."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w8",
@@ -5815,13 +5815,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÀN",
         "meaning": {
           "vi": "Còn sót lại, ở lại",
-          "jp": "のこる（TÀN）— Còn sót lại, ở lại",
-          "en": "Còn sót lại, ở lại (TÀN)",
-          "zh": "Còn sót lại, ở lại（TÀN）"
+          "jp": "のこる — Còn sót lại, ở lại",
+          "en": "Còn sót lại, ở lại",
+          "zh": "Còn sót lại, ở lại"
         },
         "exampleJa": "会議が終わった後も部屋に残って話した。",
         "exampleVi": "Sau khi họp xong tôi vẫn ở lại phòng nói chuyện.",
-        "note": "Đọc âm Kun là のこる; âm On là ざん (残業)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w9",
@@ -5830,13 +5830,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHẬP",
         "meaning": {
           "vi": "Đông đúc, chật kín",
-          "jp": "こむ（NHẬP）— Đông đúc, chật kín",
-          "en": "Đông đúc, chật kín (NHẬP)",
-          "zh": "Đông đúc, chật kín（NHẬP）"
+          "jp": "こむ — Đông đúc, chật kín",
+          "en": "Đông đúc, chật kín",
+          "zh": "Đông đúc, chật kín"
         },
         "exampleJa": "休日の午後は道がとても込んでいる。",
         "exampleVi": "Chiều ngày nghỉ đường rất đông đúc.",
-        "note": "道が込む / 混む (đường đông tắc)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w10",
@@ -5845,13 +5845,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHẤN NHẬP",
         "meaning": {
           "vi": "Chuyển khoản (tiền qua ngân hàng)",
-          "jp": "ふりこむ（CHẤN NHẬP）— Chuyển khoản (tiền qua ngân hàng)",
-          "en": "Chuyển khoản (tiền qua ngân hàng) (CHẤN NHẬP)",
-          "zh": "Chuyển khoản (tiền qua ngân hàng)（CHẤN NHẬP）"
+          "jp": "ふりこむ — Chuyển khoản (tiền qua ngân hàng)",
+          "en": "Chuyển khoản (tiền qua ngân hàng)",
+          "zh": "Chuyển khoản (tiền qua ngân hàng)"
         },
         "exampleJa": "銀行から家賃を振り込みます。",
         "exampleVi": "Chuyển khoản tiền nhà qua ngân hàng.",
-        "note": "振り込む (ふりこむ — chuyển khoản); danh từ 振り込み (ふりこみ)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w11",
@@ -5860,13 +5860,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊNH GIÁ",
         "meaning": {
           "vi": "Giá niêm yết chính thức",
-          "jp": "ていか（ĐỊNH GIÁ）— Giá niêm yết chính thức",
-          "en": "Giá niêm yết chính thức (ĐỊNH GIÁ)",
-          "zh": "Giá niêm yết chính thức（ĐỊNH GIÁ）"
+          "jp": "ていか — Giá niêm yết chính thức",
+          "en": "Giá niêm yết chính thức",
+          "zh": "Giá niêm yết chính thức"
         },
         "exampleJa": "定価1万円の商品が5千円で買えました。",
         "exampleVi": "Món hàng giá niêm yết 1 vạn yên mua được với giá 5 nghìn yên.",
-        "note": "定 (cố định) + 価 (giá trị) -> ていか."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w12",
@@ -5875,13 +5875,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁCH AN",
         "meaning": {
           "vi": "Siêu rẻ, giá rẻ bất ngờ",
-          "jp": "かくやす（CÁCH AN）— Siêu rẻ, giá rẻ bất ngờ",
-          "en": "Siêu rẻ, giá rẻ bất ngờ (CÁCH AN)",
-          "zh": "Siêu rẻ, giá rẻ bất ngờ（CÁCH AN）"
+          "jp": "かくやす — Siêu rẻ, giá rẻ bất ngờ",
+          "en": "Siêu rẻ, giá rẻ bất ngờ",
+          "zh": "Siêu rẻ, giá rẻ bất ngờ"
         },
         "exampleJa": "格安の航空券をネットで見つけた。",
         "exampleVi": "Tôi tìm thấy vé máy bay siêu rẻ trên mạng.",
-        "note": "格 (mức) + 安 (rẻ) -> かくやす."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w13",
@@ -5890,13 +5890,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIỂU HÌNH",
         "meaning": {
           "vi": "Cỡ nhỏ, loại nhỏ",
-          "jp": "こがた（TIỂU HÌNH）— Cỡ nhỏ, loại nhỏ",
-          "en": "Cỡ nhỏ, loại nhỏ (TIỂU HÌNH)",
-          "zh": "Cỡ nhỏ, loại nhỏ（TIỂU HÌNH）"
+          "jp": "こがた — Cỡ nhỏ, loại nhỏ",
+          "en": "Cỡ nhỏ, loại nhỏ",
+          "zh": "Cỡ nhỏ, loại nhỏ"
         },
         "exampleJa": "持ち運びしやすい小型のパソコンを買う。",
         "exampleVi": "Mua chiếc máy tính cỡ nhỏ dễ mang theo.",
-        "note": "Đọc là こがた (trái với 大型 おおがた — cỡ lớn)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d3_w14",
@@ -5905,13 +5905,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẠI HÌNH",
         "meaning": {
           "vi": "Cỡ lớn, hạng nặng",
-          "jp": "おおがた（ĐẠI HÌNH）— Cỡ lớn, hạng nặng",
-          "en": "Cỡ lớn, hạng nặng (ĐẠI HÌNH)",
-          "zh": "Cỡ lớn, hạng nặng（ĐẠI HÌNH）"
+          "jp": "おおがた — Cỡ lớn, hạng nặng",
+          "en": "Cỡ lớn, hạng nặng",
+          "zh": "Cỡ lớn, hạng nặng"
         },
         "exampleJa": "大型トラックが高速道路を走っている。",
         "exampleVi": "Xe tải cỡ lớn đang chạy trên đường cao tốc.",
-        "note": "Đọc là おおがた (chữ 型 là kiểu loại/kích cỡ)."
+        "note": ""
       }
     ]
   },
@@ -5944,13 +5944,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LIÊN HƯU",
         "meaning": {
           "vi": "Kỳ nghỉ lễ kéo dài liên tiếp",
-          "jp": "れんきゅう（LIÊN HƯU）— Kỳ nghỉ lễ kéo dài liên tiếp",
-          "en": "Kỳ nghỉ lễ kéo dài liên tiếp (LIÊN HƯU)",
-          "zh": "Kỳ nghỉ lễ kéo dài liên tiếp（LIÊN HƯU）"
+          "jp": "れんきゅう — Kỳ nghỉ lễ kéo dài liên tiếp",
+          "en": "Kỳ nghỉ lễ kéo dài liên tiếp",
+          "zh": "Kỳ nghỉ lễ kéo dài liên tiếp"
         },
         "exampleJa": "次の連休は北海道へ旅行に行く予定です。",
         "exampleVi": "Kỳ nghỉ dài sắp tới tôi dự định du lịch Hokkaido.",
-        "note": "Nghĩa: 休日が続いていること."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w2",
@@ -5959,13 +5959,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LIÊN LẠC",
         "meaning": {
           "vi": "Liên lạc, báo tin",
-          "jp": "れんらく（LIÊN LẠC）— Liên lạc, báo tin",
-          "en": "Liên lạc, báo tin (LIÊN LẠC)",
-          "zh": "Liên lạc, báo tin（LIÊN LẠC）"
+          "jp": "れんらく — Liên lạc, báo tin",
+          "en": "Liên lạc, báo tin",
+          "zh": "Liên lạc, báo tin"
         },
         "exampleJa": "遅れるときは必ず会社に連絡してください。",
         "exampleVi": "Khi đến muộn nhất định phải liên lạc cho công ty.",
-        "note": "連 (nối liền) + 絡 (buộc/nối) -> れんらく."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w3",
@@ -5974,13 +5974,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KÝ NHẬP",
         "meaning": {
           "vi": "Điền vào (biểu mẫu, giấy tờ)",
-          "jp": "きにゅう（KÝ NHẬP）— Điền vào (biểu mẫu, giấy tờ)",
-          "en": "Điền vào (biểu mẫu, giấy tờ) (KÝ NHẬP)",
-          "zh": "Điền vào (biểu mẫu, giấy tờ)（KÝ NHẬP）"
+          "jp": "きにゅう — Điền vào (biểu mẫu, giấy tờ)",
+          "en": "Điền vào (biểu mẫu, giấy tờ)",
+          "zh": "Điền vào (biểu mẫu, giấy tờ)"
         },
         "exampleJa": "申込書に名前と住所を記入してください。",
         "exampleVi": "Hãy điền họ tên và địa chỉ vào đơn đăng ký.",
-        "note": "Nghĩa: 書き入れること (viết điền vào)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w4",
@@ -5989,13 +5989,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KÝ HIỆU",
         "meaning": {
           "vi": "Ký hiệu, biểu tượng",
-          "jp": "きごう（KÝ HIỆU）— Ký hiệu, biểu tượng",
-          "en": "Ký hiệu, biểu tượng (KÝ HIỆU)",
-          "zh": "Ký hiệu, biểu tượng（KÝ HIỆU）"
+          "jp": "きごう — Ký hiệu, biểu tượng",
+          "en": "Ký hiệu, biểu tượng",
+          "zh": "Ký hiệu, biểu tượng"
         },
         "exampleJa": "地図の記号の意味を覚えました。",
         "exampleVi": "Tôi đã nhớ ý nghĩa các ký hiệu trên bản đồ.",
-        "note": "記 (ghi) + 号 (hiệu) -> きごう."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w5",
@@ -6004,13 +6004,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KÝ SỰ",
         "meaning": {
           "vi": "Bài báo, tin bài",
-          "jp": "きじ（KÝ SỰ）— Bài báo, tin bài",
-          "en": "Bài báo, tin bài (KÝ SỰ)",
-          "zh": "Bài báo, tin bài（KÝ SỰ）"
+          "jp": "きじ — Bài báo, tin bài",
+          "en": "Bài báo, tin bài",
+          "zh": "Bài báo, tin bài"
         },
         "exampleJa": "毎朝、新聞の記事を読んで勉強している。",
         "exampleVi": "Mỗi sáng tôi đọc bài báo để học tiếng Nhật.",
-        "note": "新聞記事 (しんぶんきじ — bài báo)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w6",
@@ -6019,13 +6019,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHẬT KÝ",
         "meaning": {
           "vi": "Nhật ký",
-          "jp": "にっき（NHẬT KÝ）— Nhật ký",
-          "en": "Nhật ký (NHẬT KÝ)",
-          "zh": "Nhật ký（NHẬT KÝ）"
+          "jp": "にっき — Nhật ký",
+          "en": "Nhật ký",
+          "zh": "Nhật ký"
         },
         "exampleJa": "毎日日本語で日記を書くようにしている。",
         "exampleVi": "Tôi cố gắng viết nhật ký bằng tiếng Nhật mỗi ngày.",
-        "note": "日 (ngày) + 記 (ghi chép) -> にっき."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w7",
@@ -6034,13 +6034,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CAO LINH",
         "meaning": {
           "vi": "Tuổi cao, cao tuổi",
-          "jp": "こうれい（CAO LINH）— Tuổi cao, cao tuổi",
-          "en": "Tuổi cao, cao tuổi (CAO LINH)",
-          "zh": "Tuổi cao, cao tuổi（CAO LINH）"
+          "jp": "こうれい — Tuổi cao, cao tuổi",
+          "en": "Tuổi cao, cao tuổi",
+          "zh": "Tuổi cao, cao tuổi"
         },
         "exampleJa": "祖父は高齢のため、一人で外出できません。",
         "exampleVi": "Vì ông tôi tuổi cao nên không thể tự ra ngoài một mình.",
-        "note": "高 (cao) + 齢 (tuổi). 高齢者 (người cao tuổi)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w8",
@@ -6049,13 +6049,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NIÊN LINH",
         "meaning": {
           "vi": "Tuổi tác, độ tuổi",
-          "jp": "ねんれい（NIÊN LINH）— Tuổi tác, độ tuổi",
-          "en": "Tuổi tác, độ tuổi (NIÊN LINH)",
-          "zh": "Tuổi tác, độ tuổi（NIÊN LINH）"
+          "jp": "ねんれい — Tuổi tác, độ tuổi",
+          "en": "Tuổi tác, độ tuổi",
+          "zh": "Tuổi tác, độ tuổi"
         },
         "exampleJa": "この仕事は年齢に関係なく応募できます。",
         "exampleVi": "Công việc này có thể ứng tuyển không phân biệt tuổi tác.",
-        "note": "Đọc là ねんれい (không đọc れんれい)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w9",
@@ -6064,13 +6064,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHỊ THẬP TUẾ",
         "meaning": {
           "vi": "20 tuổi (tuổi trưởng thành)",
-          "jp": "はたち（NHỊ THẬP TUẾ）— 20 tuổi (tuổi trưởng thành)",
-          "en": "20 tuổi (tuổi trưởng thành) (NHỊ THẬP TUẾ)",
-          "zh": "20 tuổi (tuổi trưởng thành)（NHỊ THẬP TUẾ）"
+          "jp": "はたち — 20 tuổi (tuổi trưởng thành)",
+          "en": "20 tuổi (tuổi trưởng thành)",
+          "zh": "20 tuổi (tuổi trưởng thành)"
         },
         "exampleJa": "妹は来年、二十歳になります。",
         "exampleVi": "Em gái tôi sang năm sẽ tròn 20 tuổi.",
-        "note": "Đọc đặc biệt là はたち (phân biệt với 二十日 はつか — ngày 20)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w10",
@@ -6079,13 +6079,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÂN CÁO",
         "meaning": {
           "vi": "Khai báo (thuế, hải quan)",
-          "jp": "しんこく（THÂN CÁO）— Khai báo (thuế, hải quan)",
-          "en": "Khai báo (thuế, hải quan) (THÂN CÁO)",
-          "zh": "Khai báo (thuế, hải quan)（THÂN CÁO）"
+          "jp": "しんこく — Khai báo (thuế, hải quan)",
+          "en": "Khai báo (thuế, hải quan)",
+          "zh": "Khai báo (thuế, hải quan)"
         },
         "exampleJa": "毎年3月までに税金を申告します。",
         "exampleVi": "Hằng năm khai báo thuế trước tháng 3.",
-        "note": "申 (trình bày) + 告 (báo) -> 申告する."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w11",
@@ -6094,13 +6094,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÂN NHẬP THƯ",
         "meaning": {
           "vi": "Đơn đăng ký",
-          "jp": "もうしこみしょ（THÂN NHẬP THƯ）— Đơn đăng ký",
-          "en": "Đơn đăng ký (THÂN NHẬP THƯ)",
-          "zh": "Đơn đăng ký（THÂN NHẬP THƯ）"
+          "jp": "もうしこみしょ — Đơn đăng ký",
+          "en": "Đơn đăng ký",
+          "zh": "Đơn đăng ký"
         },
         "exampleJa": "受付で申込書をもらって記入しました。",
         "exampleVi": "Tôi nhận đơn đăng ký ở quầy lễ tân rồi điền vào.",
-        "note": "Đọc là もうしこみしょ (申 đọc もうし)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w12",
@@ -6109,13 +6109,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LIÊN HÀNH",
         "meaning": {
           "vi": "Dẫn theo (người, thú cưng)",
-          "jp": "つれていく（LIÊN HÀNH）— Dẫn theo (người, thú cưng)",
-          "en": "Dẫn theo (người, thú cưng) (LIÊN HÀNH)",
-          "zh": "Dẫn theo (người, thú cưng)（LIÊN HÀNH）"
+          "jp": "つれていく — Dẫn theo (người, thú cưng)",
+          "en": "Dẫn theo (người, thú cưng)",
+          "zh": "Dẫn theo (người, thú cưng)"
         },
         "exampleJa": "夕方、犬を公園へ散歩に連れて行く。",
         "exampleVi": "Chiều tối dắt chó ra công viên đi dạo.",
-        "note": "Người/động vật dùng 連れて行く; đồ vật mới dùng 持って行く."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w13",
@@ -6124,13 +6124,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÍNH CÁCH",
         "meaning": {
           "vi": "Tính cách",
-          "jp": "せいかく（TÍNH CÁCH）— Tính cách",
-          "en": "Tính cách (TÍNH CÁCH)",
-          "zh": "Tính cách（TÍNH CÁCH）"
+          "jp": "せいかく — Tính cách",
+          "en": "Tính cách",
+          "zh": "Tính cách"
         },
         "exampleJa": "彼女は明るくてとても性格がいい。",
         "exampleVi": "Cô ấy vui vẻ và tính cách rất tốt.",
-        "note": "Phân biệt 性格 (tính cách) với 性別 (giới tính)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w14",
@@ -6139,13 +6139,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NAM TÍNH",
         "meaning": {
           "vi": "Nam giới",
-          "jp": "だんせい（NAM TÍNH）— Nam giới",
-          "en": "Nam giới (NAM TÍNH)",
-          "zh": "Nam giới（NAM TÍNH）"
+          "jp": "だんせい — Nam giới",
+          "en": "Nam giới",
+          "zh": "Nam giới"
         },
         "exampleJa": "このクラスには男性が5人います。",
         "exampleVi": "Lớp này có 5 học viên nam.",
-        "note": "男 + 性 -> だんせい (nữ giới là 女性 じょせい)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d4_w15",
@@ -6154,13 +6154,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LỆ",
         "meaning": {
           "vi": "Ví dụ như",
-          "jp": "たとえば（LỆ）— Ví dụ như",
-          "en": "Ví dụ như (LỆ)",
-          "zh": "Ví dụ như（LỆ）"
+          "jp": "たとえば — Ví dụ như",
+          "en": "Ví dụ như",
+          "zh": "Ví dụ như"
         },
         "exampleJa": "日本の食べ物、例えば寿司やラーメンが好きです。",
         "exampleVi": "Đồ ăn Nhật, ví dụ như sushi hay ramen tôi rất thích.",
-        "note": "Đọc là たとえば."
+        "note": ""
       }
     ]
   },
@@ -6193,13 +6193,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BÁN NGẠCH",
         "meaning": {
           "vi": "Giảm một nửa giá (50% OFF)",
-          "jp": "はんがく（BÁN NGẠCH）— Giảm một nửa giá (50% OFF)",
-          "en": "Giảm một nửa giá (50% OFF) (BÁN NGẠCH)",
-          "zh": "Giảm một nửa giá (50% OFF)（BÁN NGẠCH）"
+          "jp": "はんがく — Giảm một nửa giá (50% OFF)",
+          "en": "Giảm một nửa giá (50% OFF)",
+          "zh": "Giảm một nửa giá (50% OFF)"
         },
         "exampleJa": "夕方になると弁当が半額になります。",
         "exampleVi": "Đến chiều tối cơm hộp được giảm nửa giá.",
-        "note": "Nghĩa: 5割引 (giảm 50%)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w2",
@@ -6208,13 +6208,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KIM NGẠCH",
         "meaning": {
           "vi": "Số tiền, mức giá",
-          "jp": "きんがく（KIM NGẠCH）— Số tiền, mức giá",
-          "en": "Số tiền, mức giá (KIM NGẠCH)",
-          "zh": "Số tiền, mức giá（KIM NGẠCH）"
+          "jp": "きんがく — Số tiền, mức giá",
+          "en": "Số tiền, mức giá",
+          "zh": "Số tiền, mức giá"
         },
         "exampleJa": "レシートで合計の金額を確認する。",
         "exampleVi": "Kiểm tra tổng số tiền trên hóa đơn.",
-        "note": "Nghĩa: 値段・お金の額 (số tiền)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w3",
@@ -6223,13 +6223,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẤT VỌNG",
         "meaning": {
           "vi": "Thất vọng, chán nản",
-          "jp": "しつぼう（THẤT VỌNG）— Thất vọng, chán nản",
-          "en": "Thất vọng, chán nản (THẤT VỌNG)",
-          "zh": "Thất vọng, chán nản（THẤT VỌNG）"
+          "jp": "しつぼう — Thất vọng, chán nản",
+          "en": "Thất vọng, chán nản",
+          "zh": "Thất vọng, chán nản"
         },
         "exampleJa": "試合に負けて少し失望しましたが、次頑張ります。",
         "exampleVi": "Thua trận hơi thất vọng chút nhưng lần sau tôi sẽ cố.",
-        "note": "Nghĩa: がっかりすること."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w4",
@@ -6238,13 +6238,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HY VỌNG",
         "meaning": {
           "vi": "Hy vọng, nguyện vọng",
-          "jp": "きぼう（HY VỌNG）— Hy vọng, nguyện vọng",
-          "en": "Hy vọng, nguyện vọng (HY VỌNG)",
-          "zh": "Hy vọng, nguyện vọng（HY VỌNG）"
+          "jp": "きぼう — Hy vọng, nguyện vọng",
+          "en": "Hy vọng, nguyện vọng",
+          "zh": "Hy vọng, nguyện vọng"
         },
         "exampleJa": "希望の大学に合格できるように勉強する。",
         "exampleVi": "Học tập để đỗ vào trường đại học mong muốn.",
-        "note": "希 (mong) + 望 (trông đợi) -> きぼう."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w5",
@@ -6253,13 +6253,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VỌNG",
         "meaning": {
           "vi": "Mong muốn, ước mong",
-          "jp": "のぞむ（VỌNG）— Mong muốn, ước mong",
-          "en": "Mong muốn, ước mong (VỌNG)",
-          "zh": "Mong muốn, ước mong（VỌNG）"
+          "jp": "のぞむ — Mong muốn, ước mong",
+          "en": "Mong muốn, ước mong",
+          "zh": "Mong muốn, ước mong"
         },
         "exampleJa": "世界中の人々が平和を望んでいる。",
         "exampleVi": "Mọi người trên thế giới đều mong ước hòa bình.",
-        "note": "Đọc âm Kun là のぞむ; âm On là ぼう (希望, 失望)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w6",
@@ -6268,13 +6268,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẠI DẪN",
         "meaning": {
           "vi": "Thanh toán khi nhận hàng (COD)",
-          "jp": "だいびき（ĐẠI DẪN）— Thanh toán khi nhận hàng (COD)",
-          "en": "Thanh toán khi nhận hàng (COD) (ĐẠI DẪN)",
-          "zh": "Thanh toán khi nhận hàng (COD)（ĐẠI DẪN）"
+          "jp": "だいびき — Thanh toán khi nhận hàng (COD)",
+          "en": "Thanh toán khi nhận hàng (COD)",
+          "zh": "Thanh toán khi nhận hàng (COD)"
         },
         "exampleJa": "ネットショッピングで代引きを選びました。",
         "exampleVi": "Tôi chọn thanh toán khi nhận hàng lúc mua online.",
-        "note": "Nghĩa: 品物と代金を交換すること."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w7",
@@ -6283,13 +6283,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIAO HOÁN",
         "meaning": {
           "vi": "Đổi (kích cỡ, hàng lỗi), trao đổi",
-          "jp": "こうかん（GIAO HOÁN）— Đổi (kích cỡ, hàng lỗi), trao đổi",
-          "en": "Đổi (kích cỡ, hàng lỗi), trao đổi (GIAO HOÁN)",
-          "zh": "Đổi (kích cỡ, hàng lỗi), trao đổi（GIAO HOÁN）"
+          "jp": "こうかん — Đổi (kích cỡ, hàng lỗi), trao đổi",
+          "en": "Đổi (kích cỡ, hàng lỗi), trao đổi",
+          "zh": "Đổi (kích cỡ, hàng lỗi), trao đổi"
         },
         "exampleJa": "服のサイズが合わなかったので交換してもらった。",
         "exampleVi": "Áo không vừa cỡ nên tôi nhờ đổi sang cỡ khác.",
-        "note": "Đổi đồ dùng 交換; đổi tiền dùng 両替."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w8",
@@ -6298,13 +6298,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIỚI",
         "meaning": {
           "vi": "Được giao tới, đến nơi (tự động từ)",
-          "jp": "とどく（GIỚI）— Được giao tới, đến nơi (tự động từ)",
-          "en": "Được giao tới, đến nơi (tự động từ) (GIỚI)",
-          "zh": "Được giao tới, đến nơi (tự động từ)（GIỚI）"
+          "jp": "とどく — Được giao tới, đến nơi (tự động từ)",
+          "en": "Được giao tới, đến nơi (tự động từ)",
+          "zh": "Được giao tới, đến nơi (tự động từ)"
         },
         "exampleJa": "昨日注文した商品がもう届きました。",
         "exampleVi": "Món hàng đặt hôm qua đã giao tới rồi.",
-        "note": "届く (tự đến tay) ↔ 届ける (とどける — mình mang đi giao/nộp)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w9",
@@ -6313,13 +6313,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỐI ĐẠT",
         "meaning": {
           "vi": "Giao hàng, phát thư",
-          "jp": "はいたつ（PHỐI ĐẠT）— Giao hàng, phát thư",
-          "en": "Giao hàng, phát thư (PHỐI ĐẠT)",
-          "zh": "Giao hàng, phát thư（PHỐI ĐẠT）"
+          "jp": "はいたつ — Giao hàng, phát thư",
+          "en": "Giao hàng, phát thư",
+          "zh": "Giao hàng, phát thư"
         },
         "exampleJa": "荷物の配達時間を午後に指定しました。",
         "exampleVi": "Tôi chọn giờ giao hàng vào buổi chiều.",
-        "note": "Đọc là はいたつ (không đọc はいたち)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w10",
@@ -6328,13 +6328,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỐI",
         "meaning": {
           "vi": "Phân phát (tài liệu, tờ rơi)",
-          "jp": "くばる（PHỐI）— Phân phát (tài liệu, tờ rơi)",
-          "en": "Phân phát (tài liệu, tờ rơi) (PHỐI)",
-          "zh": "Phân phát (tài liệu, tờ rơi)（PHỐI）"
+          "jp": "くばる — Phân phát (tài liệu, tờ rơi)",
+          "en": "Phân phát (tài liệu, tờ rơi)",
+          "zh": "Phân phát (tài liệu, tờ rơi)"
         },
         "exampleJa": "先生が生徒全員にプリントを配った。",
         "exampleVi": "Thầy giáo phát bài tập cho toàn bộ học sinh.",
-        "note": "Đọc âm Kun là くばる; âm On là はい (配達, 心配)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w11",
@@ -6343,13 +6343,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÂM PHỐI",
         "meaning": {
           "vi": "Lo lắng",
-          "jp": "しんぱい（TÂM PHỐI）— Lo lắng",
-          "en": "Lo lắng (TÂM PHỐI)",
-          "zh": "Lo lắng（TÂM PHỐI）"
+          "jp": "しんぱい — Lo lắng",
+          "en": "Lo lắng",
+          "zh": "Lo lắng"
         },
         "exampleJa": "風邪が治ったので、もう心配しないでください。",
         "exampleVi": "Cảm khỏi rồi nên đừng lo lắng nữa nhé.",
-        "note": "心 (lòng) + 配 (bận tâm) -> しんぱい."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w12",
@@ -6358,13 +6358,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ HÀ VẬT",
         "meaning": {
           "vi": "Hành lý xách tay",
-          "jp": "てにもつ（THỦ HÀ VẬT）— Hành lý xách tay",
-          "en": "Hành lý xách tay (THỦ HÀ VẬT)",
-          "zh": "Hành lý xách tay（THỦ HÀ VẬT）"
+          "jp": "てにもつ — Hành lý xách tay",
+          "en": "Hành lý xách tay",
+          "zh": "Hành lý xách tay"
         },
         "exampleJa": "空港では搭乗前に手荷物検査がある。",
         "exampleVi": "Ở sân bay có kiểm tra hành lý xách tay trước khi lên máy bay.",
-        "note": "手 (tay) + 荷物 (hành lý)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w13",
@@ -6373,13 +6373,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÀ VẬT",
         "meaning": {
           "vi": "Hành lý, bưu kiện",
-          "jp": "にもつ（HÀ VẬT）— Hành lý, bưu kiện",
-          "en": "Hành lý, bưu kiện (HÀ VẬT)",
-          "zh": "Hành lý, bưu kiện（HÀ VẬT）"
+          "jp": "にもつ — Hành lý, bưu kiện",
+          "en": "Hành lý, bưu kiện",
+          "zh": "Hành lý, bưu kiện"
         },
         "exampleJa": "重い荷物を持ってくれてありがとう。",
         "exampleVi": "Cảm ơn bạn đã xách giúp hành lý nặng.",
-        "note": "Đọc là にもつ (không đọc にもの)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w14",
@@ -6388,13 +6388,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỰ TRẠCH",
         "meaning": {
           "vi": "Nhà riêng của mình",
-          "jp": "じたく（TỰ TRẠCH）— Nhà riêng của mình",
-          "en": "Nhà riêng của mình (TỰ TRẠCH)",
-          "zh": "Nhà riêng của mình（TỰ TRẠCH）"
+          "jp": "じたく — Nhà riêng của mình",
+          "en": "Nhà riêng của mình",
+          "zh": "Nhà riêng của mình"
         },
         "exampleJa": "台風が来ているので自宅で仕事をします。",
         "exampleVi": "Vì có bão nên tôi làm việc tại nhà riêng.",
-        "note": "自 (của mình) + 宅 (nhà) -> じたく."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d5_w15",
@@ -6403,13 +6403,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRẠCH PHỐI",
         "meaning": {
           "vi": "Giao hàng tận nhà",
-          "jp": "たくはい（TRẠCH PHỐI）— Giao hàng tận nhà",
-          "en": "Giao hàng tận nhà (TRẠCH PHỐI)",
-          "zh": "Giao hàng tận nhà（TRẠCH PHỐI）"
+          "jp": "たくはい — Giao hàng tận nhà",
+          "en": "Giao hàng tận nhà",
+          "zh": "Giao hàng tận nhà"
         },
         "exampleJa": "宅配便で国へ荷物を送りました。",
         "exampleVi": "Tôi gửi đồ về quê bằng dịch vụ chuyển phát tận nhà.",
-        "note": "宅 (nhà) + 配 (giao) -> たくはい."
+        "note": ""
       }
     ]
   },
@@ -6442,13 +6442,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BẤT TẠI",
         "meaning": {
           "vi": "Vắng mặt, không có ở nhà/công ty",
-          "jp": "ふざい（BẤT TẠI）— Vắng mặt, không có ở nhà/công ty",
-          "en": "Vắng mặt, không có ở nhà/công ty (BẤT TẠI)",
-          "zh": "Vắng mặt, không có ở nhà/công ty（BẤT TẠI）"
+          "jp": "ふざい — Vắng mặt, không có ở nhà/công ty",
+          "en": "Vắng mặt, không có ở nhà/công ty",
+          "zh": "Vắng mặt, không có ở nhà/công ty"
         },
         "exampleJa": "配達の時、不在だったので再配達を頼んだ。",
         "exampleVi": "Lúc giao hàng tôi không có ở nhà nên đã hẹn giao lại.",
-        "note": "Nghĩa: いないこと (không có mặt)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w2",
@@ -6457,13 +6457,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HIỆN TẠI",
         "meaning": {
           "vi": "Hiện tại, bây giờ",
-          "jp": "げんざい（HIỆN TẠI）— Hiện tại, bây giờ",
-          "en": "Hiện tại, bây giờ (HIỆN TẠI)",
-          "zh": "Hiện tại, bây giờ（HIỆN TẠI）"
+          "jp": "げんざい — Hiện tại, bây giờ",
+          "en": "Hiện tại, bây giờ",
+          "zh": "Hiện tại, bây giờ"
         },
         "exampleJa": "現在、日本の会社で働いています。",
         "exampleVi": "Hiện tại tôi đang làm việc tại công ty Nhật.",
-        "note": "Đọc là げんざい (âm đục げん, không đọc けんざい)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w3",
@@ -6472,13 +6472,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÔNG CẦN",
         "meaning": {
           "vi": "Đi làm hằng ngày",
-          "jp": "つうきん（THÔNG CẦN）— Đi làm hằng ngày",
-          "en": "Đi làm hằng ngày (THÔNG CẦN)",
-          "zh": "Đi làm hằng ngày（THÔNG CẦN）"
+          "jp": "つうきん — Đi làm hằng ngày",
+          "en": "Đi làm hằng ngày",
+          "zh": "Đi làm hằng ngày"
         },
         "exampleJa": "家から会社まで電車で通勤しています。",
         "exampleVi": "Tôi đi làm hằng ngày từ nhà đến công ty bằng tàu.",
-        "note": "仕事をする場所へ通うこと."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w4",
@@ -6487,13 +6487,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẦN",
         "meaning": {
           "vi": "Làm việc, công tác tại (một cơ quan/công ty)",
-          "jp": "つとめる（CẦN）— Làm việc, công tác tại (một cơ quan/công ty)",
-          "en": "Làm việc, công tác tại (một cơ quan/công ty) (CẦN)",
-          "zh": "Làm việc, công tác tại (một cơ quan/công ty)（CẦN）"
+          "jp": "つとめる — Làm việc, công tác tại (một cơ quan/công ty)",
+          "en": "Làm việc, công tác tại (một cơ quan/công ty)",
+          "zh": "Làm việc, công tác tại (một cơ quan/công ty)"
         },
         "exampleJa": "父は銀行に30年間勤めています。",
         "exampleVi": "Bố tôi công tác tại ngân hàng suốt 30 năm.",
-        "note": "Cụm chuẩn: 会社に勤める (dùng trợ từ に); 働く dùng trợ từ で (会社で働く)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w5",
@@ -6502,13 +6502,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HUỀ ĐỚI ĐIỆN THOẠI",
         "meaning": {
           "vi": "Điện thoại di động",
-          "jp": "けいたいでんわ（HUỀ ĐỚI ĐIỆN THOẠI）— Điện thoại di động",
-          "en": "Điện thoại di động (HUỀ ĐỚI ĐIỆN THOẠI)",
-          "zh": "Điện thoại di động（HUỀ ĐỚI ĐIỆN THOẠI）"
+          "jp": "けいたいでんわ — Điện thoại di động",
+          "en": "Điện thoại di động",
+          "zh": "Điện thoại di động"
         },
         "exampleJa": "携帯電話は持ち運びができて便利です。",
         "exampleVi": "Điện thoại di động có thể mang theo bên mình rất tiện.",
-        "note": "携帯 = 持ち運びできる (mang theo bên người được)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w6",
@@ -6517,13 +6517,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỜI GIAN ĐỚI",
         "meaning": {
           "vi": "Khung giờ",
-          "jp": "じかんたい（THỜI GIAN ĐỚI）— Khung giờ",
-          "en": "Khung giờ (THỜI GIAN ĐỚI)",
-          "zh": "Khung giờ（THỜI GIAN ĐỚI）"
+          "jp": "じかんたい — Khung giờ",
+          "en": "Khung giờ",
+          "zh": "Khung giờ"
         },
         "exampleJa": "朝のこの時間帯の電車はとても混みます。",
         "exampleVi": "Tàu điện khung giờ buổi sáng này rất đông.",
-        "note": "時間 + 帯 (dải/khung) -> じかんたい."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w7",
@@ -6532,13 +6532,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỚI",
         "meaning": {
           "vi": "Đai lưng (Kimono)",
-          "jp": "おび（ĐỚI）— Đai lưng (Kimono)",
-          "en": "Đai lưng (Kimono) (ĐỚI)",
-          "zh": "Đai lưng (Kimono)（ĐỚI）"
+          "jp": "おび — Đai lưng (Kimono)",
+          "en": "Đai lưng (Kimono)",
+          "zh": "Đai lưng (Kimono)"
         },
         "exampleJa": "着物を着るときにきれいな帯を結びます。",
         "exampleVi": "Khi mặc Kimono thì thắt đai Obi rất đẹp.",
-        "note": "Đọc âm Kun là おび; âm On là たい (携帯, 時間帯)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w8",
@@ -6547,13 +6547,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "Y LOẠI",
         "meaning": {
           "vi": "Quần áo, trang phục (nói chung)",
-          "jp": "いるい（Y LOẠI）— Quần áo, trang phục (nói chung)",
-          "en": "Quần áo, trang phục (nói chung) (Y LOẠI)",
-          "zh": "Quần áo, trang phục (nói chung)（Y LOẠI）"
+          "jp": "いるい — Quần áo, trang phục (nói chung)",
+          "en": "Quần áo, trang phục (nói chung)",
+          "zh": "Quần áo, trang phục (nói chung)"
         },
         "exampleJa": "季節が変わったので衣類を整理した。",
         "exampleVi": "Đổi mùa nên tôi sắp xếp lại quần áo.",
-        "note": "'依類' -> chuẩn là '衣類' (着るもの — đồ mặc)!"
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w9",
@@ -6562,13 +6562,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯỢNG ĐẠT",
         "meaning": {
           "vi": "Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ)",
-          "jp": "じょうたつ（THƯỢNG ĐẠT）— Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ)",
-          "en": "Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ) (THƯỢNG ĐẠT)",
-          "zh": "Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ)（THƯỢNG ĐẠT）"
+          "jp": "じょうたつ — Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ)",
+          "en": "Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ)",
+          "zh": "Tiến bộ, giỏi lên (kỹ năng, ngoại ngữ)"
         },
         "exampleJa": "毎日練習して日本語がずいぶん上達した。",
         "exampleVi": "Luyện tập mỗi ngày nên tiếng Nhật đã tiến bộ rõ rệt.",
-        "note": "Cụm chuẩn: 日本語が上達する (không nói 上手する)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w10",
@@ -6577,13 +6577,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỮU ĐẠT",
         "meaning": {
           "vi": "Bạn bè",
-          "jp": "ともだち（HỮU ĐẠT）— Bạn bè",
-          "en": "Bạn bè (HỮU ĐẠT)",
-          "zh": "Bạn bè（HỮU ĐẠT）"
+          "jp": "ともだち — Bạn bè",
+          "en": "Bạn bè",
+          "zh": "Bạn bè"
         },
         "exampleJa": "日本でたくさんの友達ができました。",
         "exampleVi": "Tôi đã kết thêm được rất nhiều bạn bè ở Nhật.",
-        "note": "Đọc biến âm: ともだち (chữ 達 âm On là たつ trong 上達, 配達)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w11",
@@ -6592,13 +6592,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỮ KIM",
         "meaning": {
           "vi": "Tiết kiệm tiền",
-          "jp": "ちょきん（TRỮ KIM）— Tiết kiệm tiền",
-          "en": "Tiết kiệm tiền (TRỮ KIM)",
-          "zh": "Tiết kiệm tiền（TRỮ KIM）"
+          "jp": "ちょきん — Tiết kiệm tiền",
+          "en": "Tiết kiệm tiền",
+          "zh": "Tiết kiệm tiền"
         },
         "exampleJa": "将来のために毎月少しずつ貯金している。",
         "exampleVi": "Tôi tiết kiệm từng chút mỗi tháng cho tương lai.",
-        "note": "Đọc là ちょきん (không nhầm với 預金 よきん — tiền gửi ngân hàng)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w12",
@@ -6607,13 +6607,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ",
         "meaning": {
           "vi": "Gửi giữ (tiền vào ngân hàng, đồ vào tủ)",
-          "jp": "あずける（DỰ）— Gửi giữ (tiền vào ngân hàng, đồ vào tủ)",
-          "en": "Gửi giữ (tiền vào ngân hàng, đồ vào tủ) (DỰ)",
-          "zh": "Gửi giữ (tiền vào ngân hàng, đồ vào tủ)（DỰ）"
+          "jp": "あずける — Gửi giữ (tiền vào ngân hàng, đồ vào tủ)",
+          "en": "Gửi giữ (tiền vào ngân hàng, đồ vào tủ)",
+          "zh": "Gửi giữ (tiền vào ngân hàng, đồ vào tủ)"
         },
         "exampleJa": "駅のロッカーに重い荷物を預けました。",
         "exampleVi": "Tôi gửi hành lý nặng vào tủ giữ đồ ở ga.",
-        "note": "Đọc là あずける (không đọc あつける)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w13",
@@ -6622,13 +6622,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THAM GIA",
         "meaning": {
           "vi": "Tham gia (sự kiện, lớp học)",
-          "jp": "さんか（THAM GIA）— Tham gia (sự kiện, lớp học)",
-          "en": "Tham gia (sự kiện, lớp học) (THAM GIA)",
-          "zh": "Tham gia (sự kiện, lớp học)（THAM GIA）"
+          "jp": "さんか — Tham gia (sự kiện, lớp học)",
+          "en": "Tham gia (sự kiện, lớp học)",
+          "zh": "Tham gia (sự kiện, lớp học)"
         },
         "exampleJa": "今度の交流会にぜひ参加したいです。",
         "exampleVi": "Tôi rất muốn tham gia buổi giao lưu lần tới.",
-        "note": "Đọc là さんか (âm trong か)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w14",
@@ -6637,13 +6637,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THAM",
         "meaning": {
           "vi": "Đi / Đến (Khiêm nhường ngữ của 行く・来る)",
-          "jp": "まいる（THAM）— Đi / Đến (Khiêm nhường ngữ của 行く・来る)",
-          "en": "Đi / Đến (Khiêm nhường ngữ của 行く・来る) (THAM)",
-          "zh": "Đi / Đến (Khiêm nhường ngữ của 行く・来る)（THAM）"
+          "jp": "まいる — Đi / Đến (Khiêm nhường ngữ của 行く・来る)",
+          "en": "Đi / Đến (Khiêm nhường ngữ của 行く・来る)",
+          "zh": "Đi / Đến (Khiêm nhường ngữ của 行く・来る)"
         },
         "exampleJa": "明日10時に御社へ参ります。",
         "exampleVi": "10 giờ ngày mai tôi sẽ đến quý công ty ạ.",
-        "note": "Khiêm nhường ngữ trang trọng: 参る (まいる)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d6_w15",
@@ -6652,13 +6652,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ",
         "meaning": {
           "vi": "Lấy, cầm, nhận (bằng cấp, liên lạc)",
-          "jp": "とる（THỦ）— Lấy, cầm, nhận (bằng cấp, liên lạc)",
-          "en": "Lấy, cầm, nhận (bằng cấp, liên lạc) (THỦ)",
-          "zh": "Lấy, cầm, nhận (bằng cấp, liên lạc)（THỦ）"
+          "jp": "とる — Lấy, cầm, nhận (bằng cấp, liên lạc)",
+          "en": "Lấy, cầm, nhận (bằng cấp, liên lạc)",
+          "zh": "Lấy, cầm, nhận (bằng cấp, liên lạc)"
         },
         "exampleJa": "N3の資格を取るために毎日勉強している。",
         "exampleVi": "Tôi học mỗi ngày để lấy chứng chỉ N3.",
-        "note": "Đọc là とる (cùng âm với 通る — đi qua, nhưng khác chữ Hán)."
+        "note": ""
       }
     ]
   },
@@ -6672,10 +6672,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 7 (Ôn tập): Ôn tập tổng hợp Tuần 4 (Ngày 7)",
-      "jp": "第4週 7日目（復習）：Ôn tập tổng hợp Tuần 4 (Ngày 7)",
-      "en": "Week 4 - Day 7 (Review): Ôn tập tổng hợp Tuần 4 (Ngày 7)",
-      "zh": "第4周 第7天（复习）：Ôn tập tổng hợp Tuần 4 (Ngày 7)"
+      "vi": "Tuần 4 - Ngày 7: Ôn tập tổng hợp",
+      "jp": "第4週 7日目：まとめ練習",
+      "en": "Week 4 - Day 7: Review",
+      "zh": "第4周 第7天：综合复习"
     },
     "summary": {
       "vi": "",
@@ -6691,13 +6691,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÂN",
         "meaning": {
           "vi": "Tên là / Thưa rằng (Khiêm nhường ngữ)",
-          "jp": "もうします（THÂN）— Tên là / Thưa rằng (Khiêm nhường ngữ)",
-          "en": "Tên là / Thưa rằng (Khiêm nhường ngữ) (THÂN)",
-          "zh": "Tên là / Thưa rằng (Khiêm nhường ngữ)（THÂN）"
+          "jp": "もうします — Tên là / Thưa rằng (Khiêm nhường ngữ)",
+          "en": "Tên là / Thưa rằng (Khiêm nhường ngữ)",
+          "zh": "Tên là / Thưa rằng (Khiêm nhường ngữ)"
         },
         "exampleJa": "初めまして。グエンと申します。",
         "exampleVi": "Xin chào lần đầu gặp mặt. Tôi tên là Nguyễn.",
-        "note": "Đọc là もうします (khiêm nhường ngữ của 言います)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w2",
@@ -6706,13 +6706,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRUNG CẤP",
         "meaning": {
           "vi": "Trình độ Trung cấp (N3–N2)",
-          "jp": "ちゅうきゅう（TRUNG CẤP）— Trình độ Trung cấp (N3–N2)",
-          "en": "Trình độ Trung cấp (N3–N2) (TRUNG CẤP)",
-          "zh": "Trình độ Trung cấp (N3–N2)（TRUNG CẤP）"
+          "jp": "ちゅうきゅう — Trình độ Trung cấp (N3–N2)",
+          "en": "Trình độ Trung cấp (N3–N2)",
+          "zh": "Trình độ Trung cấp (N3–N2)"
         },
         "exampleJa": "来月から日本語の中級クラスに入ります。",
         "exampleVi": "Từ tháng sau tôi vào lớp tiếng Nhật Trung cấp.",
-        "note": "中 đọc ちゅう, 級 đọc きゅう (初級・中級・上級)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w3",
@@ -6721,13 +6721,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHẬP HÀ",
         "meaning": {
           "vi": "Nhập hàng về kho/cửa hàng",
-          "jp": "にゅうか（NHẬP HÀ）— Nhập hàng về kho/cửa hàng",
-          "en": "Nhập hàng về kho/cửa hàng (NHẬP HÀ)",
-          "zh": "Nhập hàng về kho/cửa hàng（NHẬP HÀ）"
+          "jp": "にゅうか — Nhập hàng về kho/cửa hàng",
+          "en": "Nhập hàng về kho/cửa hàng",
+          "zh": "Nhập hàng về kho/cửa hàng"
         },
         "exampleJa": "人気の商品が明日入荷する予定です。",
         "exampleVi": "Mặt hàng được ưa chuộng dự kiến ngày mai sẽ về hàng.",
-        "note": "入 (vào) + 荷 (hàng) -> にゅうか."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w4",
@@ -6736,13 +6736,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHẤN NHẬP",
         "meaning": {
           "vi": "Việc chuyển khoản ngân hàng",
-          "jp": "ふりこみ（CHẤN NHẬP）— Việc chuyển khoản ngân hàng",
-          "en": "Việc chuyển khoản ngân hàng (CHẤN NHẬP)",
-          "zh": "Việc chuyển khoản ngân hàng（CHẤN NHẬP）"
+          "jp": "ふりこみ — Việc chuyển khoản ngân hàng",
+          "en": "Việc chuyển khoản ngân hàng",
+          "zh": "Việc chuyển khoản ngân hàng"
         },
         "exampleJa": "授業料の振り込みが完了しました。",
         "exampleVi": "Đã hoàn tất việc chuyển khoản học phí.",
-        "note": "Đọc là ふりこみ."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w5",
@@ -6751,13 +6751,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỢP CÁCH",
         "meaning": {
           "vi": "Thi đỗ",
-          "jp": "ごうかく（HỢP CÁCH）— Thi đỗ",
-          "en": "Thi đỗ (HỢP CÁCH)",
-          "zh": "Thi đỗ（HỢP CÁCH）"
+          "jp": "ごうかく — Thi đỗ",
+          "en": "Thi đỗ",
+          "zh": "Thi đỗ"
         },
         "exampleJa": "全員がJLPTに合格できるよう応援しています。",
         "exampleVi": "Chúc tất cả mọi người đều thi đỗ JLPT.",
-        "note": "Đọc có trường âm: ごうかく (không đọc ごかく)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w6",
@@ -6766,13 +6766,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẤT",
         "meaning": {
           "vi": "Trả tiền",
-          "jp": "はらう（PHẤT）— Trả tiền",
-          "en": "Trả tiền (PHẤT)",
-          "zh": "Trả tiền（PHẤT）"
+          "jp": "はらう — Trả tiền",
+          "en": "Trả tiền",
+          "zh": "Trả tiền"
         },
         "exampleJa": "クレジットカードで代金を払う。",
         "exampleVi": "Thanh toán tiền bằng thẻ tín dụng.",
-        "note": "Nhớ bộ tay 扌 ở bên trái chữ 払."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w7",
@@ -6781,13 +6781,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRẠCH PHỐI",
         "meaning": {
           "vi": "Giao hàng tận nhà",
-          "jp": "たくはい（TRẠCH PHỐI）— Giao hàng tận nhà",
-          "en": "Giao hàng tận nhà (TRẠCH PHỐI)",
-          "zh": "Giao hàng tận nhà（TRẠCH PHỐI）"
+          "jp": "たくはい — Giao hàng tận nhà",
+          "en": "Giao hàng tận nhà",
+          "zh": "Giao hàng tận nhà"
         },
         "exampleJa": "スーパーの宅配サービスを利用する。",
         "exampleVi": "Sử dụng dịch vụ giao hàng tận nhà của siêu thị.",
-        "note": "宅 + 配 -> たくはい."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w8",
@@ -6796,13 +6796,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ",
         "meaning": {
           "vi": "Gửi giữ (tiền, hành lý, trẻ em)",
-          "jp": "あずける（DỰ）— Gửi giữ (tiền, hành lý, trẻ em)",
-          "en": "Gửi giữ (tiền, hành lý, trẻ em) (DỰ)",
-          "zh": "Gửi giữ (tiền, hành lý, trẻ em)（DỰ）"
+          "jp": "あずける — Gửi giữ (tiền, hành lý, trẻ em)",
+          "en": "Gửi giữ (tiền, hành lý, trẻ em)",
+          "zh": "Gửi giữ (tiền, hành lý, trẻ em)"
         },
         "exampleJa": "フロントに貴重品を預けました。",
         "exampleVi": "Tôi đã gửi đồ quý giá ở quầy lễ tân.",
-        "note": "預ける (mình gửi) ↔ 預かる (あずかる — mình nhận giữ hộ)."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w9",
@@ -6811,13 +6811,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊNH GIÁ",
         "meaning": {
           "vi": "Giá gốc niêm yết",
-          "jp": "ていか（ĐỊNH GIÁ）— Giá gốc niêm yết",
-          "en": "Giá gốc niêm yết (ĐỊNH GIÁ)",
-          "zh": "Giá gốc niêm yết（ĐỊNH GIÁ）"
+          "jp": "ていか — Giá gốc niêm yết",
+          "en": "Giá gốc niêm yết",
+          "zh": "Giá gốc niêm yết"
         },
         "exampleJa": "定価の半額以下で買うことができた。",
         "exampleVi": "Tôi đã mua được với giá chưa tới một nửa giá niêm yết.",
-        "note": "定価の半額以下: thấp hơn nửa giá niêm yết."
+        "note": ""
       },
       {
         "id": "n3_k_w4_d7_w10",
@@ -6826,13 +6826,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LIÊN HƯU",
         "meaning": {
           "vi": "Kỳ nghỉ dài ngày",
-          "jp": "れんきゅう（LIÊN HƯU）— Kỳ nghỉ dài ngày",
-          "en": "Kỳ nghỉ dài ngày (LIÊN HƯU)",
-          "zh": "Kỳ nghỉ dài ngày（LIÊN HƯU）"
+          "jp": "れんきゅう — Kỳ nghỉ dài ngày",
+          "en": "Kỳ nghỉ dài ngày",
+          "zh": "Kỳ nghỉ dài ngày"
         },
         "exampleJa": "今年の連休は田舎へ帰省する予定です。",
         "exampleVi": "Kỳ nghỉ dài năm nay tôi dự định về quê.",
-        "note": "連 (liên tiếp) + 休 (nghỉ)."
+        "note": ""
       }
     ]
   },
@@ -6865,13 +6865,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRÌ KHẮC",
         "meaning": {
           "vi": "Đi muộn, trễ giờ",
-          "jp": "ちこく（TRÌ KHẮC）— Đi muộn, trễ giờ",
-          "en": "Đi muộn, trễ giờ (TRÌ KHẮC)",
-          "zh": "Đi muộn, trễ giờ（TRÌ KHẮC）"
+          "jp": "ちこく — Đi muộn, trễ giờ",
+          "en": "Đi muộn, trễ giờ",
+          "zh": "Đi muộn, trễ giờ"
         },
         "exampleJa": "電車が遅れて授業に遅刻してしまった。",
         "exampleVi": "Tàu bị trễ nên tôi lỡ đi học muộn.",
-        "note": "Nghĩa: 間に合わないこと (không kịp giờ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w2",
@@ -6880,13 +6880,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRÌ",
         "meaning": {
           "vi": "Bị muộn, trễ",
-          "jp": "おくれる（TRÌ）— Bị muộn, trễ",
-          "en": "Bị muộn, trễ (TRÌ)",
-          "zh": "Bị muộn, trễ（TRÌ）"
+          "jp": "おくれる — Bị muộn, trễ",
+          "en": "Bị muộn, trễ",
+          "zh": "Bị muộn, trễ"
         },
         "exampleJa": "約束の時間に5分遅れてすみません。",
         "exampleVi": "Xin lỗi tôi đến trễ 5 phút so với giờ hẹn.",
-        "note": "Đọc âm Kun là おくれる; âm On là ち (遅刻)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w3",
@@ -6895,13 +6895,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LỄ",
         "meaning": {
           "vi": "Lời cảm ơn, quà cảm ơn",
-          "jp": "おれい（LỄ）— Lời cảm ơn, quà cảm ơn",
-          "en": "Lời cảm ơn, quà cảm ơn (LỄ)",
-          "zh": "Lời cảm ơn, quà cảm ơn（LỄ）"
+          "jp": "おれい — Lời cảm ơn, quà cảm ơn",
+          "en": "Lời cảm ơn, quà cảm ơn",
+          "zh": "Lời cảm ơn, quà cảm ơn"
         },
         "exampleJa": "お世話になった先生にお礼を言いました。",
         "exampleVi": "Tôi đã nói lời cảm ơn tới thầy giáo đã giúp đỡ mình.",
-        "note": "Nghĩa: 「ありがとう」という気持ち."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w4",
@@ -6910,13 +6910,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẤT LỄ",
         "meaning": {
           "vi": "Thất lễ, xin phép (khi ra vào/hỏi)",
-          "jp": "しつれい（THẤT LỄ）— Thất lễ, xin phép (khi ra vào/hỏi)",
-          "en": "Thất lễ, xin phép (khi ra vào/hỏi) (THẤT LỄ)",
-          "zh": "Thất lễ, xin phép (khi ra vào/hỏi)（THẤT LỄ）"
+          "jp": "しつれい — Thất lễ, xin phép (khi ra vào/hỏi)",
+          "en": "Thất lễ, xin phép (khi ra vào/hỏi)",
+          "zh": "Thất lễ, xin phép (khi ra vào/hỏi)"
         },
         "exampleJa": "失礼ですが、お名前を伺ってもよろしいでしょうか。",
         "exampleVi": "Xin lỗi thất lễ, cho phép tôi hỏi tên anh/chị được không ạ?",
-        "note": "失 (mất) + 礼 (lễ phép) -> しつれい."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w5",
@@ -6925,13 +6925,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẤT BẠI",
         "meaning": {
           "vi": "Thất bại, làm hỏng",
-          "jp": "しっぱい（THẤT BẠI）— Thất bại, làm hỏng",
-          "en": "Thất bại, làm hỏng (THẤT BẠI)",
-          "zh": "Thất bại, làm hỏng（THẤT BẠI）"
+          "jp": "しっぱい — Thất bại, làm hỏng",
+          "en": "Thất bại, làm hỏng",
+          "zh": "Thất bại, làm hỏng"
         },
         "exampleJa": "失敗しても諦めずに何度でも挑戦しよう。",
         "exampleVi": "Dù thất bại cũng đừng bỏ cuộc, hãy thử lại nhiều lần.",
-        "note": "Nghĩa: うまくいかないこと (không suôn sẻ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w6",
@@ -6940,13 +6940,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÃN",
         "meaning": {
           "vi": "Mồ hôi",
-          "jp": "あせ（HÃN）— Mồ hôi",
-          "en": "Mồ hôi (HÃN)",
-          "zh": "Mồ hôi（HÃN）"
+          "jp": "あせ — Mồ hôi",
+          "en": "Mồ hôi",
+          "zh": "Mồ hôi"
         },
         "exampleJa": "暑い日に走ったので、たくさん汗をかいた。",
         "exampleVi": "Chạy vào ngày nóng nên tôi đổ rất nhiều mồ hôi.",
-        "note": "Đọc là あせ (chú ý cụm 汗をかく — đổ mồ hôi)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w7",
@@ -6955,13 +6955,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KỶ NIỆM",
         "meaning": {
           "vi": "Kỷ niệm",
-          "jp": "きねん（KỶ NIỆM）— Kỷ niệm",
-          "en": "Kỷ niệm (KỶ NIỆM)",
-          "zh": "Kỷ niệm（KỶ NIỆM）"
+          "jp": "きねん — Kỷ niệm",
+          "en": "Kỷ niệm",
+          "zh": "Kỷ niệm"
         },
         "exampleJa": "卒業式で友達と記念写真を撮りました。",
         "exampleVi": "Tôi chụp ảnh kỷ niệm với bạn trong lễ tốt nghiệp.",
-        "note": "記念写真 (きねんしゃしん — ảnh kỷ niệm)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w8",
@@ -6970,13 +6970,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÀN NIỆM",
         "meaning": {
           "vi": "Đáng tiếc, lấy làm tiếc",
-          "jp": "ざんねん（TÀN NIỆM）— Đáng tiếc, lấy làm tiếc",
-          "en": "Đáng tiếc, lấy làm tiếc (TÀN NIỆM)",
-          "zh": "Đáng tiếc, lấy làm tiếc（TÀN NIỆM）"
+          "jp": "ざんねん — Đáng tiếc, lấy làm tiếc",
+          "en": "Đáng tiếc, lấy làm tiếc",
+          "zh": "Đáng tiếc, lấy làm tiếc"
         },
         "exampleJa": "パーティーに出席できなくて本当に残念です。",
         "exampleVi": "Không thể tham dự bữa tiệc thật sự rất đáng tiếc.",
-        "note": "Đọc là ざんねん (không đọc さんねん)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w9",
@@ -6985,13 +6985,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIẾU NHAN",
         "meaning": {
           "vi": "Khuôn mặt tươi cười",
-          "jp": "えがお（TIẾU NHAN）— Khuôn mặt tươi cười",
-          "en": "Khuôn mặt tươi cười (TIẾU NHAN)",
-          "zh": "Khuôn mặt tươi cười（TIẾU NHAN）"
+          "jp": "えがお — Khuôn mặt tươi cười",
+          "en": "Khuôn mặt tươi cười",
+          "zh": "Khuôn mặt tươi cười"
         },
         "exampleJa": "いつも笑顔で挨拶すると気持ちがいい。",
         "exampleVi": "Luôn chào hỏi với nụ cười tươi thật dễ chịu.",
-        "note": "Đọc biến âm: えがお (không đọc えかお)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w10",
@@ -7000,13 +7000,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TIẾU",
         "meaning": {
           "vi": "Cười",
-          "jp": "わらう（TIẾU）— Cười",
-          "en": "Cười (TIẾU)",
-          "zh": "Cười（TIẾU）"
+          "jp": "わらう — Cười",
+          "en": "Cười",
+          "zh": "Cười"
         },
         "exampleJa": "面白い話を聞いてみんなで笑いました。",
         "exampleVi": "Nghe chuyện thú vị cả nhóm cùng cười.",
-        "note": "Đọc là わらう (bộ Trúc 竹 trên đầu chữ 笑)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w11",
@@ -7015,13 +7015,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỨ",
         "meaning": {
           "vi": "Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ)",
-          "jp": "うかがう（TỨ）— Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ)",
-          "en": "Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ) (TỨ)",
-          "zh": "Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ)（TỨ）"
+          "jp": "うかがう — Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ)",
+          "en": "Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ)",
+          "zh": "Hỏi / Nghe / Ghé thăm (Khiêm nhường ngữ)"
         },
         "exampleJa": "一つお伺いしたいことがあります。",
         "exampleVi": "Tôi có một điều muốn xin hỏi ạ.",
-        "note": "Đọc là うかがう (chữ 伺 gồm 亻 + 司)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d1_w12",
@@ -7030,13 +7030,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KÝ ỨC",
         "meaning": {
           "vi": "Trí nhớ, ký ức",
-          "jp": "きおく（KÝ ỨC）— Trí nhớ, ký ức",
-          "en": "Trí nhớ, ký ức (KÝ ỨC)",
-          "zh": "Trí nhớ, ký ức（KÝ ỨC）"
+          "jp": "きおく — Trí nhớ, ký ức",
+          "en": "Trí nhớ, ký ức",
+          "zh": "Trí nhớ, ký ức"
         },
         "exampleJa": "子供のころの楽しい記憶が残っている。",
         "exampleVi": "Những ký ức vui thời thơ ấu vẫn còn đọng lại.",
-        "note": "Phân biệt 記憶 (trí nhớ) với 記念 (kỷ niệm) và 記入 (điền vào)."
+        "note": ""
       }
     ]
   },
@@ -7069,13 +7069,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỀU TỬ",
         "meaning": {
           "vi": "Tình trạng (sức khỏe, máy móc)",
-          "jp": "ちょうし（ĐIỀU TỬ）— Tình trạng (sức khỏe, máy móc)",
-          "en": "Tình trạng (sức khỏe, máy móc) (ĐIỀU TỬ)",
-          "zh": "Tình trạng (sức khỏe, máy móc)（ĐIỀU TỬ）"
+          "jp": "ちょうし — Tình trạng (sức khỏe, máy móc)",
+          "en": "Tình trạng (sức khỏe, máy móc)",
+          "zh": "Tình trạng (sức khỏe, máy móc)"
         },
         "exampleJa": "最近、パソコンの調子が少し悪い。",
         "exampleVi": "Gần đây tình trạng máy tính hơi trục trặc.",
-        "note": "Đọc là ちょうし (không đọc ちょし)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w2",
@@ -7084,13 +7084,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỀU",
         "meaning": {
           "vi": "Tra cứu, tìm hiểu, kiểm tra",
-          "jp": "しらべる（ĐIỀU）— Tra cứu, tìm hiểu, kiểm tra",
-          "en": "Tra cứu, tìm hiểu, kiểm tra (ĐIỀU)",
-          "zh": "Tra cứu, tìm hiểu, kiểm tra（ĐIỀU）"
+          "jp": "しらべる — Tra cứu, tìm hiểu, kiểm tra",
+          "en": "Tra cứu, tìm hiểu, kiểm tra",
+          "zh": "Tra cứu, tìm hiểu, kiểm tra"
         },
         "exampleJa": "分からない言葉はすぐ辞書で調べます。",
         "exampleVi": "Từ nào không biết tôi tra ngay trong từ điển.",
-        "note": "Đọc âm Kun là しらべる; âm On là ちょう (調査, 調子)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w3",
@@ -7099,13 +7099,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỀU TRA",
         "meaning": {
           "vi": "Cuộc điều tra, khảo sát",
-          "jp": "ちょうさ（ĐIỀU TRA）— Cuộc điều tra, khảo sát",
-          "en": "Cuộc điều tra, khảo sát (ĐIỀU TRA)",
-          "zh": "Cuộc điều tra, khảo sát（ĐIỀU TRA）"
+          "jp": "ちょうさ — Cuộc điều tra, khảo sát",
+          "en": "Cuộc điều tra, khảo sát",
+          "zh": "Cuộc điều tra, khảo sát"
         },
         "exampleJa": "アンケートを使って生活実態を調査する。",
         "exampleVi": "Dùng bảng hỏi để khảo sát tình hình đời sống.",
-        "note": "Đọc là ちょうさ (không đọc しょうさ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w4",
@@ -7114,13 +7114,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DI ĐỘNG",
         "meaning": {
           "vi": "Di chuyển, chuyển chỗ",
-          "jp": "いどう（DI ĐỘNG）— Di chuyển, chuyển chỗ",
-          "en": "Di chuyển, chuyển chỗ (DI ĐỘNG)",
-          "zh": "Di chuyển, chuyển chỗ（DI ĐỘNG）"
+          "jp": "いどう — Di chuyển, chuyển chỗ",
+          "en": "Di chuyển, chuyển chỗ",
+          "zh": "Di chuyển, chuyển chỗ"
         },
         "exampleJa": "次の駅までバスで移動します。",
         "exampleVi": "Di chuyển sang ga tiếp theo bằng xe buýt.",
-        "note": "Đọc là いどう (không nhầm với 自動 じどう)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w5",
@@ -7129,13 +7129,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DI",
         "meaning": {
           "vi": "Chuyển sang (vị trí, nơi khác)",
-          "jp": "うつす（DI）— Chuyển sang (vị trí, nơi khác)",
-          "en": "Chuyển sang (vị trí, nơi khác) (DI)",
-          "zh": "Chuyển sang (vị trí, nơi khác)（DI）"
+          "jp": "うつす — Chuyển sang (vị trí, nơi khác)",
+          "en": "Chuyển sang (vị trí, nơi khác)",
+          "zh": "Chuyển sang (vị trí, nơi khác)"
         },
         "exampleJa": "重い荷物を別の部屋へ移しました。",
         "exampleVi": "Tôi đã chuyển hành lý nặng sang phòng khác.",
-        "note": "Đọc là うつす (tha động từ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w6",
@@ -7144,13 +7144,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢM ĐỘNG",
         "meaning": {
           "vi": "Cảm động, xúc động",
-          "jp": "かんどう（CẢM ĐỘNG）— Cảm động, xúc động",
-          "en": "Cảm động, xúc động (CẢM ĐỘNG)",
-          "zh": "Cảm động, xúc động（CẢM ĐỘNG）"
+          "jp": "かんどう — Cảm động, xúc động",
+          "en": "Cảm động, xúc động",
+          "zh": "Cảm động, xúc động"
         },
         "exampleJa": "素晴らしい映画を見て深く感動した。",
         "exampleVi": "Xem bộ phim tuyệt vời tôi đã vô cùng cảm động.",
-        "note": "Nghĩa: 心が動くこと (trái tim rung động)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w7",
@@ -7159,13 +7159,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢM",
         "meaning": {
           "vi": "Cảm thấy, cảm nhận",
-          "jp": "かんじる（CẢM）— Cảm thấy, cảm nhận",
-          "en": "Cảm thấy, cảm nhận (CẢM)",
-          "zh": "Cảm thấy, cảm nhận（CẢM）"
+          "jp": "かんじる — Cảm thấy, cảm nhận",
+          "en": "Cảm thấy, cảm nhận",
+          "zh": "Cảm thấy, cảm nhận"
         },
         "exampleJa": "春が近づいて温かさを感じるようになった。",
         "exampleVi": "Xuân gần đến nên đã bắt đầu cảm nhận được hơi ấm.",
-        "note": "Đọc là かんじる (chữ 感 gồm 咸 + 心)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w8",
@@ -7174,13 +7174,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ TƯỞNG",
         "meaning": {
           "vi": "Dự đoán, dự tính",
-          "jp": "よそう（DỰ TƯỞNG）— Dự đoán, dự tính",
-          "en": "Dự đoán, dự tính (DỰ TƯỞNG)",
-          "zh": "Dự đoán, dự tính（DỰ TƯỞNG）"
+          "jp": "よそう — Dự đoán, dự tính",
+          "en": "Dự đoán, dự tính",
+          "zh": "Dự đoán, dự tính"
         },
         "exampleJa": "天気の予想が外れて雨が降ってきた。",
         "exampleVi": "Dự đoán thời tiết sai nên trời đổ mưa.",
-        "note": "Đọc là よそう (không đọc ようそう)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w9",
@@ -7189,13 +7189,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHỐN NAN",
         "meaning": {
           "vi": "Khó khăn, gian nan",
-          "jp": "こんなん（KHỐN NAN）— Khó khăn, gian nan",
-          "en": "Khó khăn, gian nan (KHỐN NAN)",
-          "zh": "Khó khăn, gian nan（KHỐN NAN）"
+          "jp": "こんなん — Khó khăn, gian nan",
+          "en": "Khó khăn, gian nan",
+          "zh": "Khó khăn, gian nan"
         },
         "exampleJa": "どんな困難があっても諦めずに進む。",
         "exampleVi": "Dù có khó khăn thế nào cũng không bỏ cuộc.",
-        "note": "Đọc là こんなん (không đọc かんなん)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w10",
@@ -7204,13 +7204,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NAN VẤN",
         "meaning": {
           "vi": "Câu hỏi khó, bài toán hóc búa",
-          "jp": "なんもん（NAN VẤN）— Câu hỏi khó, bài toán hóc búa",
-          "en": "Câu hỏi khó, bài toán hóc búa (NAN VẤN)",
-          "zh": "Câu hỏi khó, bài toán hóc búa（NAN VẤN）"
+          "jp": "なんもん — Câu hỏi khó, bài toán hóc búa",
+          "en": "Câu hỏi khó, bài toán hóc búa",
+          "zh": "Câu hỏi khó, bài toán hóc búa"
         },
         "exampleJa": "テストの難問にチャレンジしました。",
         "exampleVi": "Tôi đã thử sức với câu hỏi khó trong đề thi.",
-        "note": "難 (khó) + 問 (câu hỏi)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w11",
@@ -7219,13 +7219,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NAN",
         "meaning": {
           "vi": "Khó (tính từ đuôi い)",
-          "jp": "むずかしい（NAN）— Khó (tính từ đuôi い)",
-          "en": "Khó (tính từ đuôi い) (NAN)",
-          "zh": "Khó (tính từ đuôi い)（NAN）"
+          "jp": "むずかしい — Khó (tính từ đuôi い)",
+          "en": "Khó (tính từ đuôi い)",
+          "zh": "Khó (tính từ đuôi い)"
         },
         "exampleJa": "日本語の敬語は少し難しいですが面白い。",
         "exampleVi": "Kính ngữ tiếng Nhật hơi khó nhưng rất thú vị.",
-        "note": "Đọc là むずかしい."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w12",
@@ -7234,13 +7234,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "GIẢN ĐƠN",
         "meaning": {
           "vi": "Đơn giản, dễ dàng",
-          "jp": "かんたん（GIẢN ĐƠN）— Đơn giản, dễ dàng",
-          "en": "Đơn giản, dễ dàng (GIẢN ĐƠN)",
-          "zh": "Đơn giản, dễ dàng（GIẢN ĐƠN）"
+          "jp": "かんたん — Đơn giản, dễ dàng",
+          "en": "Đơn giản, dễ dàng",
+          "zh": "Đơn giản, dễ dàng"
         },
         "exampleJa": "このアプリの使い方はとても簡単です。",
         "exampleVi": "Cách sử dụng ứng dụng này rất đơn giản.",
-        "note": "Trái nghĩa với 難しい và 複雑 (phức tạp)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d2_w13",
@@ -7249,13 +7249,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ TƯỞNG KHỐN NAN",
         "meaning": {
           "vi": "Khó mà dự đoán được",
-          "jp": "よそうがこんなん（DỰ TƯỞNG KHỐN NAN）— Khó mà dự đoán được",
-          "en": "Khó mà dự đoán được (DỰ TƯỞNG KHỐN NAN)",
-          "zh": "Khó mà dự đoán được（DỰ TƯỞNG KHỐN NAN）"
+          "jp": "よそうがこんなん — Khó mà dự đoán được",
+          "en": "Khó mà dự đoán được",
+          "zh": "Khó mà dự đoán được"
         },
         "exampleJa": "今年の台風の動きは予想が困難だ。",
         "exampleVi": "Hướng đi của cơn bão năm nay rất khó dự đoán.",
-        "note": "Cụm kết hợp tự nhiên: 予想が困難だ."
+        "note": ""
       }
     ]
   },
@@ -7288,13 +7288,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỰC TUYẾN",
         "meaning": {
           "vi": "Đường thẳng",
-          "jp": "ちょくせん（TRỰC TUYẾN）— Đường thẳng",
-          "en": "Đường thẳng (TRỰC TUYẾN)",
-          "zh": "Đường thẳng（TRỰC TUYẾN）"
+          "jp": "ちょくせん — Đường thẳng",
+          "en": "Đường thẳng",
+          "zh": "Đường thẳng"
         },
         "exampleJa": "定規を使ってまっすぐな直線を引く。",
         "exampleVi": "Dùng thước kẻ vẽ một đường thẳng tắp.",
-        "note": "Nghĩa: まっすぐな線 (đường thẳng)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w2",
@@ -7303,13 +7303,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỤC TẬP",
         "meaning": {
           "vi": "Ôn tập lại bài đã học",
-          "jp": "ふくしゅう（PHỤC TẬP）— Ôn tập lại bài đã học",
-          "en": "Ôn tập lại bài đã học (PHỤC TẬP)",
-          "zh": "Ôn tập lại bài đã học（PHỤC TẬP）"
+          "jp": "ふくしゅう — Ôn tập lại bài đã học",
+          "en": "Ôn tập lại bài đã học",
+          "zh": "Ôn tập lại bài đã học"
         },
         "exampleJa": "毎日寝る前にその日習った漢字を復習する。",
         "exampleVi": "Mỗi tối trước khi ngủ ôn lại Hán tự đã học trong ngày.",
-        "note": "Nghĩa: 習ったことを勉強すること."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w3",
@@ -7318,13 +7318,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỒI PHỤC",
         "meaning": {
           "vi": "Hồi phục (sức khỏe, thời tiết)",
-          "jp": "かいふく（HỒI PHỤC）— Hồi phục (sức khỏe, thời tiết)",
-          "en": "Hồi phục (sức khỏe, thời tiết) (HỒI PHỤC)",
-          "zh": "Hồi phục (sức khỏe, thời tiết)（HỒI PHỤC）"
+          "jp": "かいふく — Hồi phục (sức khỏe, thời tiết)",
+          "en": "Hồi phục (sức khỏe, thời tiết)",
+          "zh": "Hồi phục (sức khỏe, thời tiết)"
         },
         "exampleJa": "ゆっくり休んだおかげで体調が回復した。",
         "exampleVi": "Nhờ nghỉ ngơi đầy đủ sức khỏe đã hồi phục.",
-        "note": "Nghĩa: 天気や病気などがよくなること."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w4",
@@ -7333,13 +7333,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÃNG PHỤC",
         "meaning": {
           "vi": "Khứ hồi (đi và về)",
-          "jp": "おうふく（VÃNG PHỤC）— Khứ hồi (đi và về)",
-          "en": "Khứ hồi (đi và về) (VÃNG PHỤC)",
-          "zh": "Khứ hồi (đi và về)（VÃNG PHỤC）"
+          "jp": "おうふく — Khứ hồi (đi và về)",
+          "en": "Khứ hồi (đi và về)",
+          "zh": "Khứ hồi (đi và về)"
         },
         "exampleJa": "新幹線の往復切符を買いました。",
         "exampleVi": "Tôi đã mua vé tàu Shinkansen khứ hồi.",
-        "note": "Nghĩa: 行きと帰り (lượt đi và lượt về)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w5",
@@ -7348,13 +7348,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHOÁI THÍCH",
         "meaning": {
           "vi": "Thoải mái, dễ chịu",
-          "jp": "かいてき（KHOÁI THÍCH）— Thoải mái, dễ chịu",
-          "en": "Thoải mái, dễ chịu (KHOÁI THÍCH)",
-          "zh": "Thoải mái, dễ chịu（KHOÁI THÍCH）"
+          "jp": "かいてき — Thoải mái, dễ chịu",
+          "en": "Thoải mái, dễ chịu",
+          "zh": "Thoải mái, dễ chịu"
         },
         "exampleJa": "エアコンのおかげで部屋がとても快適だ。",
         "exampleVi": "Nhờ điều hòa mà căn phòng rất dễ chịu.",
-        "note": "Nghĩa: とても気分がいいこと."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w6",
@@ -7363,13 +7363,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỐI CẬN",
         "meaning": {
           "vi": "Gần đây, dạo này",
-          "jp": "さいきん（TỐI CẬN）— Gần đây, dạo này",
-          "en": "Gần đây, dạo này (TỐI CẬN)",
-          "zh": "Gần đây, dạo này（TỐI CẬN）"
+          "jp": "さいきん — Gần đây, dạo này",
+          "en": "Gần đây, dạo này",
+          "zh": "Gần đây, dạo này"
         },
         "exampleJa": "最近、毎日欠かさず日本語を勉強している。",
         "exampleVi": "Dạo này ngày nào tôi cũng học tiếng Nhật không nghỉ.",
-        "note": "Nghĩa: このごろ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w7",
@@ -7378,13 +7378,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH TRỰC",
         "meaning": {
           "vi": "Thật thà, thành thật mà nói",
-          "jp": "しょうじき（CHÍNH TRỰC）— Thật thà, thành thật mà nói",
-          "en": "Thật thà, thành thật mà nói (CHÍNH TRỰC)",
-          "zh": "Thật thà, thành thật mà nói（CHÍNH TRỰC）"
+          "jp": "しょうじき — Thật thà, thành thật mà nói",
+          "en": "Thật thà, thành thật mà nói",
+          "zh": "Thật thà, thành thật mà nói"
         },
         "exampleJa": "正直に言うと、まだ少し自信がありません。",
         "exampleVi": "Thành thật mà nói, tôi vẫn còn hơi thiếu tự tin.",
-        "note": "Dùng 正直に言うと (thành thật mà nói), không viết 'ということ'."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w8",
@@ -7393,13 +7393,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÀI HƯỚC",
         "meaning": {
           "vi": "Có khiếu hài hước",
-          "jp": "ユーモアのある（HÀI HƯỚC）— Có khiếu hài hước",
-          "en": "Có khiếu hài hước (HÀI HƯỚC)",
-          "zh": "Có khiếu hài hước（HÀI HƯỚC）"
+          "jp": "ユーモアのある — Có khiếu hài hước",
+          "en": "Có khiếu hài hước",
+          "zh": "Có khiếu hài hước"
         },
         "exampleJa": "ユーモアのある彼はいつもみんなを笑わせている。",
         "exampleVi": "Anh ấy có khiếu hài hước nên luôn làm mọi người cười.",
-        "note": "Từ ngoại lai quen thuộc khi miêu tả tính cách."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w9",
@@ -7408,13 +7408,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LUỘM THUỘM",
         "meaning": {
           "vi": "Bừa bộn, lôi thôi, thiếu kỷ luật",
-          "jp": "だらしない（LUỘM THUỘM）— Bừa bộn, lôi thôi, thiếu kỷ luật",
-          "en": "Bừa bộn, lôi thôi, thiếu kỷ luật (LUỘM THUỘM)",
-          "zh": "Bừa bộn, lôi thôi, thiếu kỷ luật（LUỘM THUỘM）"
+          "jp": "だらしない — Bừa bộn, lôi thôi, thiếu kỷ luật",
+          "en": "Bừa bộn, lôi thôi, thiếu kỷ luật",
+          "zh": "Bừa bộn, lôi thôi, thiếu kỷ luật"
         },
         "exampleJa": "部屋が散らかっていて、だらしない格好をしている。",
         "exampleVi": "Phòng bừa bộn và ăn mặc lôi thôi.",
-        "note": "Miêu tả lối sống/tác phong thiếu gọn gàng."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w10",
@@ -7423,13 +7423,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHỪNG MỰC",
         "meaning": {
           "vi": "Dừng lại đi / vừa phải thôi",
-          "jp": "いいかげんにする（CHỪNG MỰC）— Dừng lại đi / vừa phải thôi",
-          "en": "Dừng lại đi / vừa phải thôi (CHỪNG MỰC)",
-          "zh": "Dừng lại đi / vừa phải thôi（CHỪNG MỰC）"
+          "jp": "いいかげんにする — Dừng lại đi / vừa phải thôi",
+          "en": "Dừng lại đi / vừa phải thôi",
+          "zh": "Dừng lại đi / vừa phải thôi"
         },
         "exampleJa": "まだテレビ見てるの？いいかげんにしなさい。",
         "exampleVi": "Vẫn còn xem tivi à? Thôi ngay đi (ngày mai thi rồi đấy).",
-        "note": "Cụm nhắc nhở quen thuộc: いいかげんにしなさい."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w11",
@@ -7438,13 +7438,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DAI DẲNG",
         "meaning": {
           "vi": "Dai dẳng, lải nhải (nói đi nói lại)",
-          "jp": "しつこい（DAI DẲNG）— Dai dẳng, lải nhải (nói đi nói lại)",
-          "en": "Dai dẳng, lải nhải (nói đi nói lại) (DAI DẲNG)",
-          "zh": "Dai dẳng, lải nhải (nói đi nói lại)（DAI DẲNG）"
+          "jp": "しつこい — Dai dẳng, lải nhải (nói đi nói lại)",
+          "en": "Dai dẳng, lải nhải (nói đi nói lại)",
+          "zh": "Dai dẳng, lải nhải (nói đi nói lại)"
         },
         "exampleJa": "母に忘れ物をするなとしつこく注意された。",
         "exampleVi": "Tôi bị mẹ nhắc đi nhắc lại mãi chuyện đừng quên đồ.",
-        "note": "Dùng cho thái độ đeo bám hoặc vị đồ ăn quá ngấy."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w12",
@@ -7453,13 +7453,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÔ TRÁCH NHIỆM",
         "meaning": {
           "vi": "Vô trách nhiệm",
-          "jp": "むせきにん（VÔ TRÁCH NHIỆM）— Vô trách nhiệm",
-          "en": "Vô trách nhiệm (VÔ TRÁCH NHIỆM)",
-          "zh": "Vô trách nhiệm（VÔ TRÁCH NHIỆM）"
+          "jp": "むせきにん — Vô trách nhiệm",
+          "en": "Vô trách nhiệm",
+          "zh": "Vô trách nhiệm"
         },
         "exampleJa": "親は子供に無責任な態度をとってはいけない。",
         "exampleVi": "Cha mẹ không được tỏ thái độ vô trách nhiệm với con cái.",
-        "note": "無 (không) + 責任 (trách nhiệm)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w13",
@@ -7468,13 +7468,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRƠ TRÁO",
         "meaning": {
           "vi": "Mặt dày, trơ trẽn (không biết ngại)",
-          "jp": "ずうずうしい（TRƠ TRÁO）— Mặt dày, trơ trẽn (không biết ngại)",
-          "en": "Mặt dày, trơ trẽn (không biết ngại) (TRƠ TRÁO)",
-          "zh": "Mặt dày, trơ trẽn (không biết ngại)（TRƠ TRÁO）"
+          "jp": "ずうずうしい — Mặt dày, trơ trẽn (không biết ngại)",
+          "en": "Mặt dày, trơ trẽn (không biết ngại)",
+          "zh": "Mặt dày, trơ trẽn (không biết ngại)"
         },
         "exampleJa": "毎回人におごらせるなんて、ずうずうしい人だ。",
         "exampleVi": "Lần nào cũng bắt người khác trả tiền thật là người mặt dày.",
-        "note": "Tính từ đuôi い hay gặp ở N3."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w14",
@@ -7483,13 +7483,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LỄ NGHI CHÍNH",
         "meaning": {
           "vi": "Lễ phép, lịch sự, đúng mực",
-          "jp": "れいぎただしい（LỄ NGHI CHÍNH）— Lễ phép, lịch sự, đúng mực",
-          "en": "Lễ phép, lịch sự, đúng mực (LỄ NGHI CHÍNH)",
-          "zh": "Lễ phép, lịch sự, đúng mực（LỄ NGHI CHÍNH）"
+          "jp": "れいぎただしい — Lễ phép, lịch sự, đúng mực",
+          "en": "Lễ phép, lịch sự, đúng mực",
+          "zh": "Lễ phép, lịch sự, đúng mực"
         },
         "exampleJa": "田中さんの息子はしっかり挨拶ができる礼儀正しい子供だ。",
         "exampleVi": "Con trai anh Tanaka là đứa trẻ rất lễ phép, biết chào hỏi đàng hoàng.",
-        "note": "礼儀 (lễ nghi) + 正しい (đúng mực)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w15",
@@ -7498,13 +7498,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÚC",
         "meaning": {
           "vi": "Nhà trọ, chỗ nghỉ chân",
-          "jp": "やど（TÚC）— Nhà trọ, chỗ nghỉ chân",
-          "en": "Nhà trọ, chỗ nghỉ chân (TÚC)",
-          "zh": "Nhà trọ, chỗ nghỉ chân（TÚC）"
+          "jp": "やど — Nhà trọ, chỗ nghỉ chân",
+          "en": "Nhà trọ, chỗ nghỉ chân",
+          "zh": "Nhà trọ, chỗ nghỉ chân"
         },
         "exampleJa": "旅行先の温泉で静かな宿を予約した。",
         "exampleVi": "Tôi đã đặt một nhà trọ yên tĩnh ở khu suối nước nóng.",
-        "note": "Đọc âm Kun là やど (âm On là しゅく trong 宿題 — bài tập)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d3_w16",
@@ -7513,13 +7513,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỪ",
         "meaning": {
           "vi": "Nghỉ việc, từ chức, thôi học",
-          "jp": "やめる（TỪ）— Nghỉ việc, từ chức, thôi học",
-          "en": "Nghỉ việc, từ chức, thôi học (TỪ)",
-          "zh": "Nghỉ việc, từ chức, thôi học（TỪ）"
+          "jp": "やめる — Nghỉ việc, từ chức, thôi học",
+          "en": "Nghỉ việc, từ chức, thôi học",
+          "zh": "Nghỉ việc, từ chức, thôi học"
         },
         "exampleJa": "個人的な理由で会社を辞めました。",
         "exampleVi": "Tôi đã nghỉ việc vì lý do cá nhân.",
-        "note": "Đọc là やめる (dùng chữ 辞 khi bỏ hẳn công việc/vị trí)."
+        "note": ""
       }
     ]
   },
@@ -7552,13 +7552,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẨM PHƯỜNG",
         "meaning": {
           "vi": "Ngủ quên, ngủ dậy muộn",
-          "jp": "ねぼう（TẨM PHƯỜNG）— Ngủ quên, ngủ dậy muộn",
-          "en": "Ngủ quên, ngủ dậy muộn (TẨM PHƯỜNG)",
-          "zh": "Ngủ quên, ngủ dậy muộn（TẨM PHƯỜNG）"
+          "jp": "ねぼう — Ngủ quên, ngủ dậy muộn",
+          "en": "Ngủ quên, ngủ dậy muộn",
+          "zh": "Ngủ quên, ngủ dậy muộn"
         },
         "exampleJa": "朝寝坊して電車に乗り遅れそうになった。",
         "exampleVi": "Sáng ngủ quên nên suýt nữa trễ tàu.",
-        "note": "Nghĩa: 起きる時間に起きないこと."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w2",
@@ -7567,13 +7567,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRÚ TẨM",
         "meaning": {
           "vi": "Ngủ trưa",
-          "jp": "ひるね（TRÚ TẨM）— Ngủ trưa",
-          "en": "Ngủ trưa (TRÚ TẨM)",
-          "zh": "Ngủ trưa（TRÚ TẨM）"
+          "jp": "ひるね — Ngủ trưa",
+          "en": "Ngủ trưa",
+          "zh": "Ngủ trưa"
         },
         "exampleJa": "日曜日の午後は30分だけ昼寝をします。",
         "exampleVi": "Chiều Chủ Nhật tôi chỉ ngủ trưa 30 phút.",
-        "note": "Đọc là ひるね."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w3",
@@ -7582,13 +7582,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KẾT HÔN",
         "meaning": {
           "vi": "Kết hôn, lập gia đình",
-          "jp": "けっこん（KẾT HÔN）— Kết hôn, lập gia đình",
-          "en": "Kết hôn, lập gia đình (KẾT HÔN)",
-          "zh": "Kết hôn, lập gia đình（KẾT HÔN）"
+          "jp": "けっこん — Kết hôn, lập gia đình",
+          "en": "Kết hôn, lập gia đình",
+          "zh": "Kết hôn, lập gia đình"
         },
         "exampleJa": "姉は来年の春に結婚することになった。",
         "exampleVi": "Chị gái tôi sẽ kết hôn vào mùa xuân năm sau.",
-        "note": "Đọc có âm ngắt: けっこん (không đọc けこん)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w4",
@@ -7597,13 +7597,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÔN ƯỚC",
         "meaning": {
           "vi": "Đính hôn, hứa hôn",
-          "jp": "こんやく（HÔN ƯỚC）— Đính hôn, hứa hôn",
-          "en": "Đính hôn, hứa hôn (HÔN ƯỚC)",
-          "zh": "Đính hôn, hứa hôn（HÔN ƯỚC）"
+          "jp": "こんやく — Đính hôn, hứa hôn",
+          "en": "Đính hôn, hứa hôn",
+          "zh": "Đính hôn, hứa hôn"
         },
         "exampleJa": "二人は先日婚約を発表した。",
         "exampleVi": "Hai người vừa thông báo đính hôn hôm trước.",
-        "note": "Nghĩa: 結婚の約束・予約."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w5",
@@ -7612,13 +7612,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KẾT",
         "meaning": {
           "vi": "Buộc, thắt (dây giày), kết nối",
-          "jp": "むすぶ（KẾT）— Buộc, thắt (dây giày), kết nối",
-          "en": "Buộc, thắt (dây giày), kết nối (KẾT)",
-          "zh": "Buộc, thắt (dây giày), kết nối（KẾT）"
+          "jp": "むすぶ — Buộc, thắt (dây giày), kết nối",
+          "en": "Buộc, thắt (dây giày), kết nối",
+          "zh": "Buộc, thắt (dây giày), kết nối"
         },
         "exampleJa": "走る前に靴ひもをしっかり結ぶ。",
         "exampleVi": "Buộc chặt dây giày trước khi chạy.",
-        "note": "Đọc là むすぶ (chữ 結 gồm bộ 糸 + 吉)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w6",
@@ -7627,13 +7627,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KẾT CẤU",
         "meaning": {
           "vi": "Đủ rồi / Không cần đâu ạ / Khá tốt",
-          "jp": "けっこう（KẾT CẤU）— Đủ rồi / Không cần đâu ạ / Khá tốt",
-          "en": "Đủ rồi / Không cần đâu ạ / Khá tốt (KẾT CẤU)",
-          "zh": "Đủ rồi / Không cần đâu ạ / Khá tốt（KẾT CẤU）"
+          "jp": "けっこう — Đủ rồi / Không cần đâu ạ / Khá tốt",
+          "en": "Đủ rồi / Không cần đâu ạ / Khá tốt",
+          "zh": "Đủ rồi / Không cần đâu ạ / Khá tốt"
         },
         "exampleJa": "「袋は結構です」（スーパーのレジで）",
         "exampleVi": "'Tôi không cần túi đâu ạ' (cách từ chối lịch sự ở quầy thu ngân).",
-        "note": "Cụm từ lịch sự dùng cực nhiều tại Nhật."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w7",
@@ -7642,13 +7642,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KẾT CỤC",
         "meaning": {
           "vi": "Rốt cuộc, cuối cùng thì",
-          "jp": "けっきょく（KẾT CỤC）— Rốt cuộc, cuối cùng thì",
-          "en": "Rốt cuộc, cuối cùng thì (KẾT CỤC)",
-          "zh": "Rốt cuộc, cuối cùng thì（KẾT CỤC）"
+          "jp": "けっきょく — Rốt cuộc, cuối cùng thì",
+          "en": "Rốt cuộc, cuối cùng thì",
+          "zh": "Rốt cuộc, cuối cùng thì"
         },
         "exampleJa": "行くかどうか迷ったが、結局行かなかった。",
         "exampleVi": "Phân vân mãi có đi hay không nhưng cuối cùng không đi.",
-        "note": "結 (kết) + 局 (cục diện) -> けっきょく."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w8",
@@ -7657,13 +7657,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHÚC",
         "meaning": {
           "vi": "Bản nhạc, bài hát",
-          "jp": "きょく（KHÚC）— Bản nhạc, bài hát",
-          "en": "Bản nhạc, bài hát (KHÚC)",
-          "zh": "Bản nhạc, bài hát（KHÚC）"
+          "jp": "きょく — Bản nhạc, bài hát",
+          "en": "Bản nhạc, bài hát",
+          "zh": "Bản nhạc, bài hát"
         },
         "exampleJa": "この曲を聞くと故郷を思い出す。",
         "exampleVi": "Nghe bản nhạc này tôi lại nhớ về quê hương.",
-        "note": "Phân biệt 曲 (bản nhạc) với 局 (cục/nhà thuốc 薬局)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w9",
@@ -7672,13 +7672,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHÚC",
         "meaning": {
           "vi": "Rẽ (trái/phải), bị cong",
-          "jp": "まがる（KHÚC）— Rẽ (trái/phải), bị cong",
-          "en": "Rẽ (trái/phải), bị cong (KHÚC)",
-          "zh": "Rẽ (trái/phải), bị cong（KHÚC）"
+          "jp": "まがる — Rẽ (trái/phải), bị cong",
+          "en": "Rẽ (trái/phải), bị cong",
+          "zh": "Rẽ (trái/phải), bị cong"
         },
         "exampleJa": "次の信号を右に曲がってください。",
         "exampleVi": "Hãy rẽ phải ở đèn tín hiệu tiếp theo.",
-        "note": "曲がる (rẽ/tự cong) ↔ 曲げる (まげる — bẻ cong)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w10",
@@ -7687,13 +7687,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁO",
         "meaning": {
           "vi": "Sâu bên trong, góc trong cùng",
-          "jp": "おく（ÁO）— Sâu bên trong, góc trong cùng",
-          "en": "Sâu bên trong, góc trong cùng (ÁO)",
-          "zh": "Sâu bên trong, góc trong cùng（ÁO）"
+          "jp": "おく — Sâu bên trong, góc trong cùng",
+          "en": "Sâu bên trong, góc trong cùng",
+          "zh": "Sâu bên trong, góc trong cùng"
         },
         "exampleJa": "使わない物を押し入れの奥にしまう。",
         "exampleVi": "Cất đồ không dùng vào sâu trong tủ âm tường.",
-        "note": "Đọc là おく."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w11",
@@ -7702,13 +7702,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁO",
         "meaning": {
           "vi": "Vợ (của người khác — cách gọi lịch sự)",
-          "jp": "おくさん（ÁO）— Vợ (của người khác — cách gọi lịch sự)",
-          "en": "Vợ (của người khác — cách gọi lịch sự) (ÁO)",
-          "zh": "Vợ (của người khác — cách gọi lịch sự)（ÁO）"
+          "jp": "おくさん — Vợ (của người khác — cách gọi lịch sự)",
+          "en": "Vợ (của người khác — cách gọi lịch sự)",
+          "zh": "Vợ (của người khác — cách gọi lịch sự)"
         },
         "exampleJa": "課長の奥さんはとても料理が上手です。",
         "exampleVi": "Vợ anh trưởng phòng nấu ăn rất ngon.",
-        "note": "Gọi vợ người khác là 奥さん; vợ mình là 妻 (つま) / 家内."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w12",
@@ -7717,13 +7717,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÚC NHẬT",
         "meaning": {
           "vi": "Ngày lễ quốc gia (ngày nghỉ đỏ)",
-          "jp": "しゅくじつ（CHÚC NHẬT）— Ngày lễ quốc gia (ngày nghỉ đỏ)",
-          "en": "Ngày lễ quốc gia (ngày nghỉ đỏ) (CHÚC NHẬT)",
-          "zh": "Ngày lễ quốc gia (ngày nghỉ đỏ)（CHÚC NHẬT）"
+          "jp": "しゅくじつ — Ngày lễ quốc gia (ngày nghỉ đỏ)",
+          "en": "Ngày lễ quốc gia (ngày nghỉ đỏ)",
+          "zh": "Ngày lễ quốc gia (ngày nghỉ đỏ)"
         },
         "exampleJa": "明日は祝日なので学校も会社も休みです。",
         "exampleVi": "Ngày mai là ngày lễ nên trường học và công ty đều nghỉ.",
-        "note": "祝 (chúc mừng) + 日 (ngày) -> しゅくじつ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w13",
@@ -7732,13 +7732,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÚC",
         "meaning": {
           "vi": "Lời chúc mừng, quà mừng",
-          "jp": "おいわい（CHÚC）— Lời chúc mừng, quà mừng",
-          "en": "Lời chúc mừng, quà mừng (CHÚC)",
-          "zh": "Lời chúc mừng, quà mừng（CHÚC）"
+          "jp": "おいわい — Lời chúc mừng, quà mừng",
+          "en": "Lời chúc mừng, quà mừng",
+          "zh": "Lời chúc mừng, quà mừng"
         },
         "exampleJa": "友達の結婚のお祝いにプレゼントを贈った。",
         "exampleVi": "Tôi tặng quà mừng đám cưới cho bạn.",
-        "note": "Động từ 祝う (いわう — chúc mừng)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w14",
@@ -7747,13 +7747,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẠC DẠ",
         "meaning": {
           "vi": "Đêm qua, tối hôm qua",
-          "jp": "さくや（TẠC DẠ）— Đêm qua, tối hôm qua",
-          "en": "Đêm qua, tối hôm qua (TẠC DẠ)",
-          "zh": "Đêm qua, tối hôm qua（TẠC DẠ）"
+          "jp": "さくや — Đêm qua, tối hôm qua",
+          "en": "Đêm qua, tối hôm qua",
+          "zh": "Đêm qua, tối hôm qua"
         },
         "exampleJa": "昨夜は雨が激しく降っていた。",
         "exampleVi": "Đêm qua trời mưa rất to.",
-        "note": "Đọc là さくや (昨晩 さくばん cũng nghĩa tối qua)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w15",
@@ -7762,13 +7762,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẠC NHẬT",
         "meaning": {
           "vi": "Hôm qua",
-          "jp": "きのう（TẠC NHẬT）— Hôm qua",
-          "en": "Hôm qua (TẠC NHẬT)",
-          "zh": "Hôm qua（TẠC NHẬT）"
+          "jp": "きのう — Hôm qua",
+          "en": "Hôm qua",
+          "zh": "Hôm qua"
         },
         "exampleJa": "昨日は図書館で3時間勉強しました。",
         "exampleVi": "Hôm qua tôi đã học 3 tiếng ở thư viện.",
-        "note": "Đọc thông dụng きのう (trang trọng đọc さくじつ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d4_w16",
@@ -7777,13 +7777,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUÂN",
         "meaning": {
           "vi": "Cậu, em (cách gọi thân mật/ngang vai)",
-          "jp": "きみ（QUÂN）— Cậu, em (cách gọi thân mật/ngang vai)",
-          "en": "Cậu, em (cách gọi thân mật/ngang vai) (QUÂN)",
-          "zh": "Cậu, em (cách gọi thân mật/ngang vai)（QUÂN）"
+          "jp": "きみ — Cậu, em (cách gọi thân mật/ngang vai)",
+          "en": "Cậu, em (cách gọi thân mật/ngang vai)",
+          "zh": "Cậu, em (cách gọi thân mật/ngang vai)"
         },
         "exampleJa": "君の夢がかなうように応援しているよ。",
         "exampleVi": "Tôi luôn ủng hộ để ước mơ của cậu thành hiện thực.",
-        "note": "Đọc âm Kun là きみ."
+        "note": ""
       }
     ]
   },
@@ -7816,13 +7816,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÃN",
         "meaning": {
           "vi": "Có mùi mồ hôi",
-          "jp": "あせくさい（HÃN）— Có mùi mồ hôi",
-          "en": "Có mùi mồ hôi (HÃN)",
-          "zh": "Có mùi mồ hôi（HÃN）"
+          "jp": "あせくさい — Có mùi mồ hôi",
+          "en": "Có mùi mồ hôi",
+          "zh": "Có mùi mồ hôi"
         },
         "exampleJa": "運動した後の体は汗くさいのでシャワーを浴びる。",
         "exampleVi": "Sau khi vận động cơ thể có mùi mồ hôi nên đi tắm.",
-        "note": "汗 (mồ hôi) + くさい (có mùi)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w2",
@@ -7831,13 +7831,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGÁP",
         "meaning": {
           "vi": "Cái ngáp",
-          "jp": "あくび（NGÁP）— Cái ngáp",
-          "en": "Cái ngáp (NGÁP)",
-          "zh": "Cái ngáp（NGÁP）"
+          "jp": "あくび — Cái ngáp",
+          "en": "Cái ngáp",
+          "zh": "Cái ngáp"
         },
         "exampleJa": "眠くて大きなあくびが出た。",
         "exampleVi": "Buồn ngủ quá nên ngáp một cái thật to.",
-        "note": "Cụm chuẩn: あくびが出る (ngáp)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w3",
@@ -7846,13 +7846,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HẮT HƠI",
         "meaning": {
           "vi": "Cơn hắt hơi, nhảy mũi",
-          "jp": "くしゃみ（HẮT HƠI）— Cơn hắt hơi, nhảy mũi",
-          "en": "Cơn hắt hơi, nhảy mũi (HẮT HƠI)",
-          "zh": "Cơn hắt hơi, nhảy mũi（HẮT HƠI）"
+          "jp": "くしゃみ — Cơn hắt hơi, nhảy mũi",
+          "en": "Cơn hắt hơi, nhảy mũi",
+          "zh": "Cơn hắt hơi, nhảy mũi"
         },
         "exampleJa": "風邪をひいたのか、くしゃみが止まらない。",
         "exampleVi": "Chẳng hiểu có phải bị cảm không mà hắt hơi không ngừng.",
-        "note": "Dùng trợ từ を (風邪をひく — bị cảm), không dùng が!"
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w4",
@@ -7861,13 +7861,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "RUN RẨY",
         "meaning": {
           "vi": "Run lên (vì lạnh hoặc sợ)",
-          "jp": "ふるえる（RUN RẨY）— Run lên (vì lạnh hoặc sợ)",
-          "en": "Run lên (vì lạnh hoặc sợ) (RUN RẨY)",
-          "zh": "Run lên (vì lạnh hoặc sợ)（RUN RẨY）"
+          "jp": "ふるえる — Run lên (vì lạnh hoặc sợ)",
+          "en": "Run lên (vì lạnh hoặc sợ)",
+          "zh": "Run lên (vì lạnh hoặc sợ)"
         },
         "exampleJa": "寒さで体がぶるぶるふるえる。",
         "exampleVi": "Cơ thể run cầm cập vì lạnh.",
-        "note": "ふるえる (run rẩy) khác ふえる (tăng lên)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w5",
@@ -7876,13 +7876,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÊ CỨNG",
         "meaning": {
           "vi": "Bị tê (chân tay do ngồi lâu)",
-          "jp": "しびれる（TÊ CỨNG）— Bị tê (chân tay do ngồi lâu)",
-          "en": "Bị tê (chân tay do ngồi lâu) (TÊ CỨNG)",
-          "zh": "Bị tê (chân tay do ngồi lâu)（TÊ CỨNG）"
+          "jp": "しびれる — Bị tê (chân tay do ngồi lâu)",
+          "en": "Bị tê (chân tay do ngồi lâu)",
+          "zh": "Bị tê (chân tay do ngồi lâu)"
         },
         "exampleJa": "長時間畳に正座していて、足がしびれた。",
         "exampleVi": "Ngồi quỳ trên chiếu Tatami quá lâu nên chân bị tê cứng.",
-        "note": "Cụm quen thuộc: 足がしびれる (tê chân)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w6",
@@ -7891,13 +7891,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NẾP NHĂN",
         "meaning": {
           "vi": "Nếp nhăn (trên mặt, quần áo)",
-          "jp": "しわ（NẾP NHĂN）— Nếp nhăn (trên mặt, quần áo)",
-          "en": "Nếp nhăn (trên mặt, quần áo) (NẾP NHĂN)",
-          "zh": "Nếp nhăn (trên mặt, quần áo)（NẾP NHĂN）"
+          "jp": "しわ — Nếp nhăn (trên mặt, quần áo)",
+          "en": "Nếp nhăn (trên mặt, quần áo)",
+          "zh": "Nếp nhăn (trên mặt, quần áo)"
         },
         "exampleJa": "シャツのしわをアイロンで伸ばします。",
         "exampleVi": "Là phẳng nếp nhăn trên áo sơ mi bằng bàn là.",
-        "note": "Đọc là しわ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w7",
@@ -7906,13 +7906,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỨC",
         "meaning": {
           "vi": "Tiếng thở dài",
-          "jp": "ためいき（TỨC）— Tiếng thở dài",
-          "en": "Tiếng thở dài (TỨC)",
-          "zh": "Tiếng thở dài（TỨC）"
+          "jp": "ためいき — Tiếng thở dài",
+          "en": "Tiếng thở dài",
+          "zh": "Tiếng thở dài"
         },
         "exampleJa": "どうしていいか分からなくて、ため息が出た。",
         "exampleVi": "Không biết làm thế nào nên bật ra tiếng thở dài.",
-        "note": "Cụm chuẩn: ため息が出る / ため息をつく (thở dài)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w8",
@@ -7921,13 +7921,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGÁY",
         "meaning": {
           "vi": "Ngáy khi ngủ",
-          "jp": "いびきをかく（NGÁY）— Ngáy khi ngủ",
-          "en": "Ngáy khi ngủ (NGÁY)",
-          "zh": "Ngáy khi ngủ（NGÁY）"
+          "jp": "いびきをかく — Ngáy khi ngủ",
+          "en": "Ngáy khi ngủ",
+          "zh": "Ngáy khi ngủ"
         },
         "exampleJa": "父は疲れて寝ると大きないびきをかく。",
         "exampleVi": "Bố tôi hễ mệt đi ngủ là ngáy rất to.",
-        "note": "Cụm động từ cố định: いびきをかく (ngáy ngủ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w9",
@@ -7936,13 +7936,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "Y LIỆU",
         "meaning": {
           "vi": "Y tế, điều trị y khoa",
-          "jp": "いりょう（Y LIỆU）— Y tế, điều trị y khoa",
-          "en": "Y tế, điều trị y khoa (Y LIỆU)",
-          "zh": "Y tế, điều trị y khoa（Y LIỆU）"
+          "jp": "いりょう — Y tế, điều trị y khoa",
+          "en": "Y tế, điều trị y khoa",
+          "zh": "Y tế, điều trị y khoa"
         },
         "exampleJa": "日本の医療技術は年々進歩している。",
         "exampleVi": "Kỹ thuật y tế Nhật Bản đang tiến bộ từng năm.",
-        "note": "Nghĩa: 病気やけがを治すこと."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w10",
@@ -7951,13 +7951,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XỈ Y GIẢ",
         "meaning": {
           "vi": "Bác sĩ nha khoa, phòng khám răng",
-          "jp": "はいしゃ（XỈ Y GIẢ）— Bác sĩ nha khoa, phòng khám răng",
-          "en": "Bác sĩ nha khoa, phòng khám răng (XỈ Y GIẢ)",
-          "zh": "Bác sĩ nha khoa, phòng khám răng（XỈ Y GIẢ）"
+          "jp": "はいしゃ — Bác sĩ nha khoa, phòng khám răng",
+          "en": "Bác sĩ nha khoa, phòng khám răng",
+          "zh": "Bác sĩ nha khoa, phòng khám răng"
         },
         "exampleJa": "虫歯が痛いので歯医者へ行きます。",
         "exampleVi": "Đau răng sâu nên tôi đi nha sĩ.",
-        "note": "Nghề nghiệp bác sĩ dùng 歯医者; chuyên khoa dùng 歯科 (しか)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w11",
@@ -7966,13 +7966,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỊNH",
         "meaning": {
           "vi": "Xếp hàng, bày biện ra (tha động từ)",
-          "jp": "ならべる（TỊNH）— Xếp hàng, bày biện ra (tha động từ)",
-          "en": "Xếp hàng, bày biện ra (tha động từ) (TỊNH)",
-          "zh": "Xếp hàng, bày biện ra (tha động từ)（TỊNH）"
+          "jp": "ならべる — Xếp hàng, bày biện ra (tha động từ)",
+          "en": "Xếp hàng, bày biện ra (tha động từ)",
+          "zh": "Xếp hàng, bày biện ra (tha động từ)"
         },
         "exampleJa": "店の前に新鮮な野菜を並べます。",
         "exampleVi": "Bày rau tươi ra trước cửa hàng.",
-        "note": "並べる (mình xếp ra) ↔ 並ぶ (ならぶ — tự xếp hàng)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w12",
@@ -7981,13 +7981,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỰC",
         "meaning": {
           "vi": "Sửa chữa (lỗi sai, đồ hỏng)",
-          "jp": "なおす（TRỰC）— Sửa chữa (lỗi sai, đồ hỏng)",
-          "en": "Sửa chữa (lỗi sai, đồ hỏng) (TRỰC)",
-          "zh": "Sửa chữa (lỗi sai, đồ hỏng)（TRỰC）"
+          "jp": "なおす — Sửa chữa (lỗi sai, đồ hỏng)",
+          "en": "Sửa chữa (lỗi sai, đồ hỏng)",
+          "zh": "Sửa chữa (lỗi sai, đồ hỏng)"
         },
         "exampleJa": "間違えた漢字を赤ペンで直しました。",
         "exampleVi": "Tôi sửa chữ Hán viết sai bằng bút đỏ.",
-        "note": "Sửa chữ sai/đồ vật dùng 直す; chữa bệnh/vết thương dùng 治す."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w13",
@@ -7996,13 +7996,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "Ô",
         "meaning": {
           "vi": "Bị bẩn (tự động từ)",
-          "jp": "よごれる（Ô）— Bị bẩn (tự động từ)",
-          "en": "Bị bẩn (tự động từ) (Ô)",
-          "zh": "Bị bẩn (tự động từ)（Ô）"
+          "jp": "よごれる — Bị bẩn (tự động từ)",
+          "en": "Bị bẩn (tự động từ)",
+          "zh": "Bị bẩn (tự động từ)"
         },
         "exampleJa": "雨の日に白い靴が泥で汚れてしまった。",
         "exampleVi": "Ngày mưa đôi giày trắng lỡ bị bẩn bùn đất.",
-        "note": "Đọc là よごれる (không đọc おごれる)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w14",
@@ -8011,13 +8011,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHÚC THỐNG",
         "meaning": {
           "vi": "Đau bụng",
-          "jp": "ふくつう（PHÚC THỐNG）— Đau bụng",
-          "en": "Đau bụng (PHÚC THỐNG)",
-          "zh": "Đau bụng（PHÚC THỐNG）"
+          "jp": "ふくつう — Đau bụng",
+          "en": "Đau bụng",
+          "zh": "Đau bụng"
         },
         "exampleJa": "冷たいものを食べ過ぎて腹痛が起きた。",
         "exampleVi": "Ăn quá nhiều đồ lạnh nên bị đau bụng.",
-        "note": "腹 (bụng — おなか) + 痛 (đau). Đau đầu là 頭痛 (ずつう)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d5_w15",
@@ -8026,13 +8026,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRÙNG",
         "meaning": {
           "vi": "Con sâu, côn trùng",
-          "jp": "むし（TRÙNG）— Con sâu, côn trùng",
-          "en": "Con sâu, côn trùng (TRÙNG)",
-          "zh": "Con sâu, côn trùng（TRÙNG）"
+          "jp": "むし — Con sâu, côn trùng",
+          "en": "Con sâu, côn trùng",
+          "zh": "Con sâu, côn trùng"
         },
         "exampleJa": "虫歯にならないように毎食後歯を磨く。",
         "exampleVi": "Đánh răng sau mỗi bữa ăn để không bị sâu răng.",
-        "note": "虫歯 (むしば — răng sâu)."
+        "note": ""
       }
     ]
   },
@@ -8065,13 +8065,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "Ý DỤC",
         "meaning": {
           "vi": "Ý chí, động lực, sự hăng hái",
-          "jp": "いよく（Ý DỤC）— Ý chí, động lực, sự hăng hái",
-          "en": "Ý chí, động lực, sự hăng hái (Ý DỤC)",
-          "zh": "Ý chí, động lực, sự hăng hái（Ý DỤC）"
+          "jp": "いよく — Ý chí, động lực, sự hăng hái",
+          "en": "Ý chí, động lực, sự hăng hái",
+          "zh": "Ý chí, động lực, sự hăng hái"
         },
         "exampleJa": "新しい仕事に対して強い意欲を持っている。",
         "exampleVi": "Có động lực mạnh mẽ đối với công việc mới.",
-        "note": "Nghĩa: やる気 (khí thế muốn làm)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w2",
@@ -8080,13 +8080,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÔ HẤP",
         "meaning": {
           "vi": "Hô hấp, hít thở",
-          "jp": "こきゅう（HÔ HẤP）— Hô hấp, hít thở",
-          "en": "Hô hấp, hít thở (HÔ HẤP)",
-          "zh": "Hô hấp, hít thở（HÔ HẤP）"
+          "jp": "こきゅう — Hô hấp, hít thở",
+          "en": "Hô hấp, hít thở",
+          "zh": "Hô hấp, hít thở"
         },
         "exampleJa": "緊張したときは深く呼吸すると落ち着く。",
         "exampleVi": "Khi căng thẳng hít thở sâu sẽ bình tĩnh lại.",
-        "note": "Nghĩa: 息をすること (hít thở)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w3",
@@ -8095,13 +8095,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HẤP",
         "meaning": {
           "vi": "Hít vào, hút (thuốc, không khí)",
-          "jp": "すう（HẤP）— Hít vào, hút (thuốc, không khí)",
-          "en": "Hít vào, hút (thuốc, không khí) (HẤP)",
-          "zh": "Hít vào, hút (thuốc, không khí)（HẤP）"
+          "jp": "すう — Hít vào, hút (thuốc, không khí)",
+          "en": "Hít vào, hút (thuốc, không khí)",
+          "zh": "Hít vào, hút (thuốc, không khí)"
         },
         "exampleJa": "ここではたばこを吸わないでください。",
         "exampleVi": "Xin đừng hút thuốc lá ở đây.",
-        "note": "Cụm cố định: たばこを吸う / 新鮮な空気を吸う."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w4",
@@ -8110,13 +8110,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÔ",
         "meaning": {
           "vi": "Gọi (xe cấp cứu, taxi, tên ai đó)",
-          "jp": "よぶ（HÔ）— Gọi (xe cấp cứu, taxi, tên ai đó)",
-          "en": "Gọi (xe cấp cứu, taxi, tên ai đó) (HÔ)",
-          "zh": "Gọi (xe cấp cứu, taxi, tên ai đó)（HÔ）"
+          "jp": "よぶ — Gọi (xe cấp cứu, taxi, tên ai đó)",
+          "en": "Gọi (xe cấp cứu, taxi, tên ai đó)",
+          "zh": "Gọi (xe cấp cứu, taxi, tên ai đó)"
         },
         "exampleJa": "けが人が出たので救急車を呼びました。",
         "exampleVi": "Có người bị thương nên đã gọi xe cấp cứu.",
-        "note": "Đọc là よぶ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w5",
@@ -8125,13 +8125,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỨC TỬ",
         "meaning": {
           "vi": "Con trai (của mình)",
-          "jp": "むすこ（TỨC TỬ）— Con trai (của mình)",
-          "en": "Con trai (của mình) (TỨC TỬ)",
-          "zh": "Con trai (của mình)（TỨC TỬ）"
+          "jp": "むすこ — Con trai (của mình)",
+          "en": "Con trai (của mình)",
+          "zh": "Con trai (của mình)"
         },
         "exampleJa": "息子は来年中学生になります。",
         "exampleVi": "Con trai tôi sang năm lên cấp 2.",
-        "note": "Nghĩa: 男の子供; đọc đặc biệt là むすこ (con gái là 娘 むすめ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w6",
@@ -8140,13 +8140,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỘC THÂN",
         "meaning": {
           "vi": "Độc thân (chưa kết hôn)",
-          "jp": "どくしん（ĐỘC THÂN）— Độc thân (chưa kết hôn)",
-          "en": "Độc thân (chưa kết hôn) (ĐỘC THÂN)",
-          "zh": "Độc thân (chưa kết hôn)（ĐỘC THÂN）"
+          "jp": "どくしん — Độc thân (chưa kết hôn)",
+          "en": "Độc thân (chưa kết hôn)",
+          "zh": "Độc thân (chưa kết hôn)"
         },
         "exampleJa": "兄はまだ独身で、一人暮らしをしている。",
         "exampleVi": "Anh trai tôi vẫn còn độc thân, đang sống một mình.",
-        "note": "Nghĩa: 結婚していないこと."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w7",
@@ -8155,13 +8155,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỤY MIÊN",
         "meaning": {
           "vi": "Giấc ngủ",
-          "jp": "すいみん（THỤY MIÊN）— Giấc ngủ",
-          "en": "Giấc ngủ (THỤY MIÊN)",
-          "zh": "Giấc ngủ（THỤY MIÊN）"
+          "jp": "すいみん — Giấc ngủ",
+          "en": "Giấc ngủ",
+          "zh": "Giấc ngủ"
         },
         "exampleJa": "試験の前日は十分な睡眠を取りましょう。",
         "exampleVi": "Trước ngày thi hãy ngủ đủ giấc nhé.",
-        "note": "Nghĩa: 寝ること (ngủ)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w8",
@@ -8170,13 +8170,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÂN TRƯỜNG",
         "meaning": {
           "vi": "Chiều cao cơ thể",
-          "jp": "しんちょう（THÂN TRƯỜNG）— Chiều cao cơ thể",
-          "en": "Chiều cao cơ thể (THÂN TRƯỜNG)",
-          "zh": "Chiều cao cơ thể（THÂN TRƯỜNG）"
+          "jp": "しんちょう — Chiều cao cơ thể",
+          "en": "Chiều cao cơ thể",
+          "zh": "Chiều cao cơ thể"
         },
         "exampleJa": "弟は1年で身長が5センチ伸びた。",
         "exampleVi": "Em trai tôi cao thêm 5 cm trong 1 năm.",
-        "note": "Nghĩa: 背の高さ (trái với 体重 たいじゅう — cân nặng)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w9",
@@ -8185,13 +8185,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỬU ỐC",
         "meaning": {
           "vi": "Cửa hàng bán rượu",
-          "jp": "さかや（TỬU ỐC）— Cửa hàng bán rượu",
-          "en": "Cửa hàng bán rượu (TỬU ỐC)",
-          "zh": "Cửa hàng bán rượu（TỬU ỐC）"
+          "jp": "さかや — Cửa hàng bán rượu",
+          "en": "Cửa hàng bán rượu",
+          "zh": "Cửa hàng bán rượu"
         },
         "exampleJa": "近所の酒屋で日本酒を買ってきました。",
         "exampleVi": "Tôi vừa mua rượu Nhật ở tiệm rượu gần nhà.",
-        "note": "Đọc biến âm đặc biệt: さかや (酒 biến thành さか khi ghép với 屋)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d6_w10",
@@ -8200,13 +8200,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỰC DỤC",
         "meaning": {
           "vi": "Cảm giác thèm ăn, sự ngon miệng",
-          "jp": "しょくよく（THỰC DỤC）— Cảm giác thèm ăn, sự ngon miệng",
-          "en": "Cảm giác thèm ăn, sự ngon miệng (THỰC DỤC)",
-          "zh": "Cảm giác thèm ăn, sự ngon miệng（THỰC DỤC）"
+          "jp": "しょくよく — Cảm giác thèm ăn, sự ngon miệng",
+          "en": "Cảm giác thèm ăn, sự ngon miệng",
+          "zh": "Cảm giác thèm ăn, sự ngon miệng"
         },
         "exampleJa": "夏バテであまり食欲がありません。",
         "exampleVi": "Nóng bức mệt mỏi nên không thấy thèm ăn lắm.",
-        "note": "食 (ăn) + 欲 (ham muốn) -> しょくよく."
+        "note": ""
       }
     ]
   },
@@ -8220,10 +8220,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 7 (Ôn tập): Ôn tập tổng hợp Tuần 5 (Ngày 7)",
-      "jp": "第5週 7日目（復習）：Ôn tập tổng hợp Tuần 5 (Ngày 7)",
-      "en": "Week 5 - Day 7 (Review): Ôn tập tổng hợp Tuần 5 (Ngày 7)",
-      "zh": "第5周 第7天（复习）：Ôn tập tổng hợp Tuần 5 (Ngày 7)"
+      "vi": "Tuần 5 - Ngày 7: Ôn tập tổng hợp",
+      "jp": "第5週 7日目：まとめ練習",
+      "en": "Week 5 - Day 7: Review",
+      "zh": "第5周 第7天：综合复习"
     },
     "summary": {
       "vi": "",
@@ -8239,13 +8239,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỐI SƠ",
         "meaning": {
           "vi": "Đầu tiên, trước hết",
-          "jp": "さいしょ（TỐI SƠ）— Đầu tiên, trước hết",
-          "en": "Đầu tiên, trước hết (TỐI SƠ)",
-          "zh": "Đầu tiên, trước hết（TỐI SƠ）"
+          "jp": "さいしょ — Đầu tiên, trước hết",
+          "en": "Đầu tiên, trước hết",
+          "zh": "Đầu tiên, trước hết"
         },
         "exampleJa": "まず最初に材料を細かく切ります。",
         "exampleVi": "Trước hết cắt nhỏ các nguyên liệu.",
-        "note": "最 (nhất) + 初 (đầu) -> さいしょ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w2",
@@ -8254,13 +8254,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẠC NIÊN",
         "meaning": {
           "vi": "Năm ngoái (cách nói trang trọng)",
-          "jp": "さくねん（TẠC NIÊN）— Năm ngoái (cách nói trang trọng)",
-          "en": "Năm ngoái (cách nói trang trọng) (TẠC NIÊN)",
-          "zh": "Năm ngoái (cách nói trang trọng)（TẠC NIÊN）"
+          "jp": "さくねん — Năm ngoái (cách nói trang trọng)",
+          "en": "Năm ngoái (cách nói trang trọng)",
+          "zh": "Năm ngoái (cách nói trang trọng)"
         },
         "exampleJa": "昨年は大変お世話になりました。",
         "exampleVi": "Năm ngoái tôi đã nhận được rất nhiều sự giúp đỡ của anh/chị.",
-        "note": "'お世辞' (lời nịnh nọt) -> phải là 'お世話' (sự giúp đỡ)!"
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w3",
@@ -8269,13 +8269,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TRỰC TIẾP",
         "meaning": {
           "vi": "Trực tiếp",
-          "jp": "ちょくせつ（TRỰC TIẾP）— Trực tiếp",
-          "en": "Trực tiếp (TRỰC TIẾP)",
-          "zh": "Trực tiếp（TRỰC TIẾP）"
+          "jp": "ちょくせつ — Trực tiếp",
+          "en": "Trực tiếp",
+          "zh": "Trực tiếp"
         },
         "exampleJa": "会社へ戻らずに直接帰宅します。",
         "exampleVi": "Tôi về thẳng nhà chứ không quay lại công ty.",
-        "note": "直 (thẳng) + 接 (tiếp xúc) -> ちょくせつ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w4",
@@ -8284,13 +8284,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẦU THỐNG DƯỢC",
         "meaning": {
           "vi": "Thuốc đau đầu",
-          "jp": "ずつうやく（ĐẦU THỐNG DƯỢC）— Thuốc đau đầu",
-          "en": "Thuốc đau đầu (ĐẦU THỐNG DƯỢC)",
-          "zh": "Thuốc đau đầu（ĐẦU THỐNG DƯỢC）"
+          "jp": "ずつうやく — Thuốc đau đầu",
+          "en": "Thuốc đau đầu",
+          "zh": "Thuốc đau đầu"
         },
         "exampleJa": "頭が痛いので薬局で頭痛薬を買います。",
         "exampleVi": "Đau đầu nên tôi ra hiệu thuốc mua thuốc giảm đau đầu.",
-        "note": "頭 (đầu) + 痛 (đau) + 薬 (thuốc)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w5",
@@ -8299,13 +8299,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH TRỊ",
         "meaning": {
           "vi": "Chính trị",
-          "jp": "せいじ（CHÍNH TRỊ）— Chính trị",
-          "en": "Chính trị (CHÍNH TRỊ)",
-          "zh": "Chính trị（CHÍNH TRỊ）"
+          "jp": "せいじ — Chính trị",
+          "en": "Chính trị",
+          "zh": "Chính trị"
         },
         "exampleJa": "ニュースで日本の政治について学ぶ。",
         "exampleVi": "Học về chính trị Nhật Bản qua bản tin thời sự.",
-        "note": "Đọc là せいじ (âm đục じ, không đọc せいち)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w6",
@@ -8314,13 +8314,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HỒI PHỤC",
         "meaning": {
           "vi": "Phục hồi, tốt dần lên",
-          "jp": "かいふく（HỒI PHỤC）— Phục hồi, tốt dần lên",
-          "en": "Phục hồi, tốt dần lên (HỒI PHỤC)",
-          "zh": "Phục hồi, tốt dần lên（HỒI PHỤC）"
+          "jp": "かいふく — Phục hồi, tốt dần lên",
+          "en": "Phục hồi, tốt dần lên",
+          "zh": "Phục hồi, tốt dần lên"
         },
         "exampleJa": "天気はこれから回復に向かっています。",
         "exampleVi": "Thời tiết từ giờ đang dần chuyển biến tốt lên.",
-        "note": "回 (quay lại) + 復 (trở lại) -> かいふく."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w7",
@@ -8329,13 +8329,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KẾT",
         "meaning": {
           "vi": "Thắt, buộc, kết giao",
-          "jp": "むすぶ（KẾT）— Thắt, buộc, kết giao",
-          "en": "Thắt, buộc, kết giao (KẾT)",
-          "zh": "Thắt, buộc, kết giao（KẾT）"
+          "jp": "むすぶ — Thắt, buộc, kết giao",
+          "en": "Thắt, buộc, kết giao",
+          "zh": "Thắt, buộc, kết giao"
         },
         "exampleJa": "ネクタイをきれいに結びました。",
         "exampleVi": "Tôi đã thắt cà vạt rất gọn gàng.",
-        "note": "Đọc là むすぶ."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w8",
@@ -8344,13 +8344,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÁO",
         "meaning": {
           "vi": "Phía sâu bên trong",
-          "jp": "おく（ÁO）— Phía sâu bên trong",
-          "en": "Phía sâu bên trong (ÁO)",
-          "zh": "Phía sâu bên trong（ÁO）"
+          "jp": "おく — Phía sâu bên trong",
+          "en": "Phía sâu bên trong",
+          "zh": "Phía sâu bên trong"
         },
         "exampleJa": "レストランの一番奥の席に座った。",
         "exampleVi": "Tôi ngồi ở chiếc bàn tận cùng bên trong nhà hàng.",
-        "note": "Đọc là おく."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w9",
@@ -8359,13 +8359,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỀU",
         "meaning": {
           "vi": "Kiểm tra, tra cứu",
-          "jp": "しらべる（ĐIỀU）— Kiểm tra, tra cứu",
-          "en": "Kiểm tra, tra cứu (ĐIỀU)",
-          "zh": "Kiểm tra, tra cứu（ĐIỀU）"
+          "jp": "しらべる — Kiểm tra, tra cứu",
+          "en": "Kiểm tra, tra cứu",
+          "zh": "Kiểm tra, tra cứu"
         },
         "exampleJa": "電車の乗り換えをスマホで調べる。",
         "exampleVi": "Tra cứu cách đổi tàu trên điện thoại.",
-        "note": "Chú ý chữ 調 (ngôn + chu)."
+        "note": ""
       },
       {
         "id": "n3_k_w5_d7_w10",
@@ -8374,13 +8374,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỨ",
         "meaning": {
           "vi": "Xin hỏi / Đến thăm (khiêm nhường ngữ)",
-          "jp": "うかがう（TỨ）— Xin hỏi / Đến thăm (khiêm nhường ngữ)",
-          "en": "Xin hỏi / Đến thăm (khiêm nhường ngữ) (TỨ)",
-          "zh": "Xin hỏi / Đến thăm (khiêm nhường ngữ)（TỨ）"
+          "jp": "うかがう — Xin hỏi / Đến thăm (khiêm nhường ngữ)",
+          "en": "Xin hỏi / Đến thăm (khiêm nhường ngữ)",
+          "zh": "Xin hỏi / Đến thăm (khiêm nhường ngữ)"
         },
         "exampleJa": "明日午後2時に先生の事務所へ伺います。",
         "exampleVi": "2 giờ chiều mai tôi sẽ đến văn phòng của thầy ạ.",
-        "note": "Khiêm nhường ngữ trang trọng rất hay thi N3."
+        "note": ""
       }
     ]
   },
@@ -8413,13 +8413,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NOÃN PHÒNG",
         "meaning": {
           "vi": "Máy sưởi, điều hòa chiều nóng",
-          "jp": "だんぼう（NOÃN PHÒNG）— Máy sưởi, điều hòa chiều nóng",
-          "en": "Máy sưởi, điều hòa chiều nóng (NOÃN PHÒNG)",
-          "zh": "Máy sưởi, điều hòa chiều nóng（NOÃN PHÒNG）"
+          "jp": "だんぼう — Máy sưởi, điều hòa chiều nóng",
+          "en": "Máy sưởi, điều hòa chiều nóng",
+          "zh": "Máy sưởi, điều hòa chiều nóng"
         },
         "exampleJa": "冬は寒いので部屋の暖房をつけます。",
         "exampleVi": "Mùa đông lạnh nên bật máy sưởi trong phòng.",
-        "note": "Nghĩa: ヒーター (máy sưởi). Trái với 冷房 (クーラー)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w2",
@@ -8428,13 +8428,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NOÃN",
         "meaning": {
           "vi": "Ấm áp (thời tiết, khí hậu)",
-          "jp": "あたたかい（NOÃN）— Ấm áp (thời tiết, khí hậu)",
-          "en": "Ấm áp (thời tiết, khí hậu) (NOÃN)",
-          "zh": "Ấm áp (thời tiết, khí hậu)（NOÃN）"
+          "jp": "あたたかい — Ấm áp (thời tiết, khí hậu)",
+          "en": "Ấm áp (thời tiết, khí hậu)",
+          "zh": "Ấm áp (thời tiết, khí hậu)"
         },
         "exampleJa": "春になってだんだん暖かくなりました。",
         "exampleVi": "Sang xuân trời dần trở nên ấm áp.",
-        "note": "Chữ 暖 (bộ Nhật 日 bên trái) dùng cho thời tiết/không khí."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w3",
@@ -8443,13 +8443,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHẤN ĐỘ",
         "meaning": {
           "vi": "Cường độ động đất (thang đo Nhật Bản)",
-          "jp": "しんど（CHẤN ĐỘ）— Cường độ động đất (thang đo Nhật Bản)",
-          "en": "Cường độ động đất (thang đo Nhật Bản) (CHẤN ĐỘ)",
-          "zh": "Cường độ động đất (thang đo Nhật Bản)（CHẤN ĐỘ）"
+          "jp": "しんど — Cường độ động đất (thang đo Nhật Bản)",
+          "en": "Cường độ động đất (thang đo Nhật Bản)",
+          "zh": "Cường độ động đất (thang đo Nhật Bản)"
         },
         "exampleJa": "さっきの地震は震度3でした。",
         "exampleVi": "Trận động đất vừa rồi có cường độ cấp 3.",
-        "note": "Nghĩa: 地震の強さ (độ mạnh của động đất)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w4",
@@ -8458,13 +8458,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊA CHẤN",
         "meaning": {
           "vi": "Động đất",
-          "jp": "じしん（ĐỊA CHẤN）— Động đất",
-          "en": "Động đất (ĐỊA CHẤN)",
-          "zh": "Động đất（ĐỊA CHẤN）"
+          "jp": "じしん — Động đất",
+          "en": "Động đất",
+          "zh": "Động đất"
         },
         "exampleJa": "日本では地震に備えて防災グッズを準備する。",
         "exampleVi": "Ở Nhật mọi người chuẩn bị đồ phòng thiên tai để ứng phó động đất.",
-        "note": "Đọc là じしん (chú ý đồng âm với 自信 — tự tin)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w5",
@@ -8473,13 +8473,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÂN BA",
         "meaning": {
           "vi": "Sóng thần",
-          "jp": "つなみ（TÂN BA）— Sóng thần",
-          "en": "Sóng thần (TÂN BA)",
-          "zh": "Sóng thần（TÂN BA）"
+          "jp": "つなみ — Sóng thần",
+          "en": "Sóng thần",
+          "zh": "Sóng thần"
         },
         "exampleJa": "この地震による津波の心配はありません。",
         "exampleVi": "Không có lo ngại về sóng thần do trận động đất này.",
-        "note": "Câu phát thanh quen thuộc trên truyền hình Nhật Bản."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w6",
@@ -8488,13 +8488,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BA",
         "meaning": {
           "vi": "Con sóng",
-          "jp": "なみ（BA）— Con sóng",
-          "en": "Con sóng (BA)",
-          "zh": "Con sóng（BA）"
+          "jp": "なみ — Con sóng",
+          "en": "Con sóng",
+          "zh": "Con sóng"
         },
         "exampleJa": "今日は海が静かで波が小さい。",
         "exampleVi": "Hôm nay biển êm nên sóng nhỏ.",
-        "note": "Đọc âm Kun là なみ; âm On đọc は (電波, 津波)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w7",
@@ -8503,13 +8503,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỆN BA",
         "meaning": {
           "vi": "Sóng điện thoại, sóng vô tuyến",
-          "jp": "でんぱ（ĐIỆN BA）— Sóng điện thoại, sóng vô tuyến",
-          "en": "Sóng điện thoại, sóng vô tuyến (ĐIỆN BA)",
-          "zh": "Sóng điện thoại, sóng vô tuyến（ĐIỆN BA）"
+          "jp": "でんぱ — Sóng điện thoại, sóng vô tuyến",
+          "en": "Sóng điện thoại, sóng vô tuyến",
+          "zh": "Sóng điện thoại, sóng vô tuyến"
         },
         "exampleJa": "山の中は携帯電話の電波が届きにくい。",
         "exampleVi": "Trong núi sóng điện thoại di động khó bắt được.",
-        "note": "電 (điện) + 波 (sóng) -> でんぱ."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w8",
@@ -8518,13 +8518,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VÂN",
         "meaning": {
           "vi": "Đám mây",
-          "jp": "くも（VÂN）— Đám mây",
-          "en": "Đám mây (VÂN)",
-          "zh": "Đám mây（VÂN）"
+          "jp": "くも — Đám mây",
+          "en": "Đám mây",
+          "zh": "Đám mây"
         },
         "exampleJa": "空に白い雲が浮かんでいる。",
         "exampleVi": "Trên bầu trời có những đám mây trắng trôi lơ lửng.",
-        "note": "Đọc là くも."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w9",
@@ -8533,13 +8533,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TÌNH",
         "meaning": {
           "vi": "Trời quang đãng, tạnh ráo nắng đẹp",
-          "jp": "はれる（TÌNH）— Trời quang đãng, tạnh ráo nắng đẹp",
-          "en": "Trời quang đãng, tạnh ráo nắng đẹp (TÌNH)",
-          "zh": "Trời quang đãng, tạnh ráo nắng đẹp（TÌNH）"
+          "jp": "はれる — Trời quang đãng, tạnh ráo nắng đẹp",
+          "en": "Trời quang đãng, tạnh ráo nắng đẹp",
+          "zh": "Trời quang đãng, tạnh ráo nắng đẹp"
         },
         "exampleJa": "明日は雨がやんで晴れるでしょう。",
         "exampleVi": "Ngày mai mưa sẽ tạnh và trời nắng đẹp.",
-        "note": "Chữ 晴 (bộ Nhật 日 + 青) -> はれる."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w10",
@@ -8548,13 +8548,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHONG XÚY",
         "meaning": {
           "vi": "Gió thổi",
-          "jp": "かぜがふく（PHONG XÚY）— Gió thổi",
-          "en": "Gió thổi (PHONG XÚY)",
-          "zh": "Gió thổi（PHONG XÚY）"
+          "jp": "かぜがふく — Gió thổi",
+          "en": "Gió thổi",
+          "zh": "Gió thổi"
         },
         "exampleJa": "海から涼しい風が吹いています。",
         "exampleVi": "Cơn gió mát lành đang thổi từ biển vào.",
-        "note": "dùng 風 (gió), không viết nhầm thành 風邪 (cảm cúm)!"
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w11",
@@ -8563,13 +8563,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "XÚY",
         "meaning": {
           "vi": "Thổi (gió thổi, thổi sáo)",
-          "jp": "ふく（XÚY）— Thổi (gió thổi, thổi sáo)",
-          "en": "Thổi (gió thổi, thổi sáo) (XÚY)",
-          "zh": "Thổi (gió thổi, thổi sáo)（XÚY）"
+          "jp": "ふく — Thổi (gió thổi, thổi sáo)",
+          "en": "Thổi (gió thổi, thổi sáo)",
+          "zh": "Thổi (gió thổi, thổi sáo)"
         },
         "exampleJa": "強い風が吹いて帽子が飛ばされた。",
         "exampleVi": "Gió thổi mạnh làm bay mất chiếc mũ.",
-        "note": "Đọc là ふく (bộ 口 + 欠)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w12",
@@ -8578,13 +8578,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BÁO CÁO",
         "meaning": {
           "vi": "Báo cáo (Report)",
-          "jp": "ほうこく（BÁO CÁO）— Báo cáo (Report)",
-          "en": "Báo cáo (Report) (BÁO CÁO)",
-          "zh": "Báo cáo (Report)（BÁO CÁO）"
+          "jp": "ほうこく — Báo cáo (Report)",
+          "en": "Báo cáo (Report)",
+          "zh": "Báo cáo (Report)"
         },
         "exampleJa": "仕事が終わったら上司に報告します。",
         "exampleVi": "Làm xong việc sẽ báo cáo cho cấp trên.",
-        "note": "Nghĩa: レポート・知らせること."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w13",
@@ -8593,13 +8593,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THIÊN KHÍ DỰ BÁO",
         "meaning": {
           "vi": "Dự báo thời tiết",
-          "jp": "てんきよほう（THIÊN KHÍ DỰ BÁO）— Dự báo thời tiết",
-          "en": "Dự báo thời tiết (THIÊN KHÍ DỰ BÁO)",
-          "zh": "Dự báo thời tiết（THIÊN KHÍ DỰ BÁO）"
+          "jp": "てんきよほう — Dự báo thời tiết",
+          "en": "Dự báo thời tiết",
+          "zh": "Dự báo thời tiết"
         },
         "exampleJa": "出かける前に天気予報をチェックする。",
         "exampleVi": "Xem dự báo thời tiết trước khi ra ngoài.",
-        "note": "予 (trước) + 報 (thông báo) -> よほう."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w14",
@@ -8608,13 +8608,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỰ TƯỞNG",
         "meaning": {
           "vi": "Dự đoán, phán đoán",
-          "jp": "よそう（DỰ TƯỞNG）— Dự đoán, phán đoán",
-          "en": "Dự đoán, phán đoán (DỰ TƯỞNG)",
-          "zh": "Dự đoán, phán đoán（DỰ TƯỞNG）"
+          "jp": "よそう — Dự đoán, phán đoán",
+          "en": "Dự đoán, phán đoán",
+          "zh": "Dự đoán, phán đoán"
         },
         "exampleJa": "どちらのチームが勝つか予想する。",
         "exampleVi": "Dự đoán xem đội nào sẽ chiến thắng.",
-        "note": "Phân biệt 予想 (suy đoán kết quả) với 予報 (dự báo thời tiết)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d1_w15",
@@ -8623,13 +8623,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÂN CÁO",
         "meaning": {
           "vi": "Khai báo chính thức",
-          "jp": "しんこく（THÂN CÁO）— Khai báo chính thức",
-          "en": "Khai báo chính thức (THÂN CÁO)",
-          "zh": "Khai báo chính thức（THÂN CÁO）"
+          "jp": "しんこく — Khai báo chính thức",
+          "en": "Khai báo chính thức",
+          "zh": "Khai báo chính thức"
         },
         "exampleJa": "確定申告の書類を税務署に出した。",
         "exampleVi": "Nộp hồ sơ quyết toán thuế cho chi cục thuế.",
-        "note": "Phân biệt 報告 (báo cáo), 広告 (quảng cáo), 警告 (cảnh báo), 申告 (khai báo)."
+        "note": ""
       }
     ]
   },
@@ -8662,13 +8662,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KỸ THUẬT GIẢ",
         "meaning": {
           "vi": "Kỹ sư, chuyên viên kỹ thuật (Engineer)",
-          "jp": "ぎじゅつしゃ（KỸ THUẬT GIẢ）— Kỹ sư, chuyên viên kỹ thuật (Engineer)",
-          "en": "Kỹ sư, chuyên viên kỹ thuật (Engineer) (KỸ THUẬT GIẢ)",
-          "zh": "Kỹ sư, chuyên viên kỹ thuật (Engineer)（KỸ THUẬT GIẢ）"
+          "jp": "ぎじゅつしゃ — Kỹ sư, chuyên viên kỹ thuật (Engineer)",
+          "en": "Kỹ sư, chuyên viên kỹ thuật (Engineer)",
+          "zh": "Kỹ sư, chuyên viên kỹ thuật (Engineer)"
         },
         "exampleJa": "彼はIT企業で技術者として働いている。",
         "exampleVi": "Anh ấy đang làm kỹ sư tại một công ty IT.",
-        "note": "Nghĩa: エンジニア (kỹ sư)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w2",
@@ -8677,13 +8677,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHUYỂN CHỨC",
         "meaning": {
           "vi": "Chuyển việc, đổi nghề",
-          "jp": "てんしょく（CHUYỂN CHỨC）— Chuyển việc, đổi nghề",
-          "en": "Chuyển việc, đổi nghề (CHUYỂN CHỨC)",
-          "zh": "Chuyển việc, đổi nghề（CHUYỂN CHỨC）"
+          "jp": "てんしょく — Chuyển việc, đổi nghề",
+          "en": "Chuyển việc, đổi nghề",
+          "zh": "Chuyển việc, đổi nghề"
         },
         "exampleJa": "キャリアアップのために転職を考えている。",
         "exampleVi": "Tôi đang cân nhắc chuyển việc để thăng tiến sự nghiệp.",
-        "note": "Nghĩa: 仕事を変えること."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w3",
@@ -8692,13 +8692,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỈNH CẦU THƯ",
         "meaning": {
           "vi": "Hóa đơn yêu cầu thanh toán",
-          "jp": "せいきゅうしょ（THỈNH CẦU THƯ）— Hóa đơn yêu cầu thanh toán",
-          "en": "Hóa đơn yêu cầu thanh toán (THỈNH CẦU THƯ)",
-          "zh": "Hóa đơn yêu cầu thanh toán（THỈNH CẦU THƯ）"
+          "jp": "せいきゅうしょ — Hóa đơn yêu cầu thanh toán",
+          "en": "Hóa đơn yêu cầu thanh toán",
+          "zh": "Hóa đơn yêu cầu thanh toán"
         },
         "exampleJa": "月末に取引先へ請求書を送ります。",
         "exampleVi": "Cuối tháng gửi hóa đơn thanh toán cho đối tác.",
-        "note": "Nghĩa: 代金を払う前にもらうもの (nhận trước khi trả tiền; trả xong nhận 領収書)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w4",
@@ -8707,13 +8707,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "YÊU CẦU",
         "meaning": {
           "vi": "Yêu cầu, đòi hỏi",
-          "jp": "ようきゅう（YÊU CẦU）— Yêu cầu, đòi hỏi",
-          "en": "Yêu cầu, đòi hỏi (YÊU CẦU)",
-          "zh": "Yêu cầu, đòi hỏi（YÊU CẦU）"
+          "jp": "ようきゅう — Yêu cầu, đòi hỏi",
+          "en": "Yêu cầu, đòi hỏi",
+          "zh": "Yêu cầu, đòi hỏi"
         },
         "exampleJa": "労働環境の改善を会社に要求する。",
         "exampleVi": "Yêu cầu công ty cải thiện môi trường làm việc.",
-        "note": "Đọc là ようきゅう (không nhầm với 請求 せいきゅう)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w5",
@@ -8722,13 +8722,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẦU",
         "meaning": {
           "vi": "Tìm kiếm, mong cầu, đòi hỏi",
-          "jp": "もとめる（CẦU）— Tìm kiếm, mong cầu, đòi hỏi",
-          "en": "Tìm kiếm, mong cầu, đòi hỏi (CẦU)",
-          "zh": "Tìm kiếm, mong cầu, đòi hỏi（CẦU）"
+          "jp": "もとめる — Tìm kiếm, mong cầu, đòi hỏi",
+          "en": "Tìm kiếm, mong cầu, đòi hỏi",
+          "zh": "Tìm kiếm, mong cầu, đòi hỏi"
         },
         "exampleJa": "やる気のある人材を求めています。",
         "exampleVi": "Đang tìm kiếm nhân sự có nhiệt huyết.",
-        "note": "Đọc là もとめる (âm On là きゅう trong 求人, 要求)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w6",
@@ -8737,13 +8737,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẦU NHÂN",
         "meaning": {
           "vi": "Tuyển dụng nhân sự",
-          "jp": "きゅうじん（CẦU NHÂN）— Tuyển dụng nhân sự",
-          "en": "Tuyển dụng nhân sự (CẦU NHÂN)",
-          "zh": "Tuyển dụng nhân sự（CẦU NHÂN）"
+          "jp": "きゅうじん — Tuyển dụng nhân sự",
+          "en": "Tuyển dụng nhân sự",
+          "zh": "Tuyển dụng nhân sự"
         },
         "exampleJa": "ハローワークで求人情報を探します。",
         "exampleVi": "Tìm thông tin tuyển dụng tại trung tâm giới thiệu việc làm.",
-        "note": "Đọc là きゅうじん."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w7",
@@ -8752,13 +8752,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỘ TẬP",
         "meaning": {
           "vi": "Tuyển mộ, chiêu sinh",
-          "jp": "ぼしゅう（MỘ TẬP）— Tuyển mộ, chiêu sinh",
-          "en": "Tuyển mộ, chiêu sinh (MỘ TẬP)",
-          "zh": "Tuyển mộ, chiêu sinh（MỘ TẬP）"
+          "jp": "ぼしゅう — Tuyển mộ, chiêu sinh",
+          "en": "Tuyển mộ, chiêu sinh",
+          "zh": "Tuyển mộ, chiêu sinh"
         },
         "exampleJa": "カフェでアルバイトを募集している。",
         "exampleVi": "Quán cà phê đang tuyển nhân viên làm thêm.",
-        "note": "アルバイトを募集する (tuyển nhân viên làm thêm)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w8",
@@ -8767,13 +8767,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SỰ VỤ SỞ",
         "meaning": {
           "vi": "Văn phòng (Office)",
-          "jp": "じむしょ（SỰ VỤ SỞ）— Văn phòng (Office)",
-          "en": "Văn phòng (Office) (SỰ VỤ SỞ)",
-          "zh": "Văn phòng (Office)（SỰ VỤ SỞ）"
+          "jp": "じむしょ — Văn phòng (Office)",
+          "en": "Văn phòng (Office)",
+          "zh": "Văn phòng (Office)"
         },
         "exampleJa": "駅の近くに新しい事務所を開いた。",
         "exampleVi": "Mở văn phòng mới gần nhà ga.",
-        "note": "Nghĩa: オフィス."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w9",
@@ -8782,13 +8782,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÔNG VỤ VIÊN",
         "meaning": {
           "vi": "Công chức nhà nước",
-          "jp": "こうむいん（CÔNG VỤ VIÊN）— Công chức nhà nước",
-          "en": "Công chức nhà nước (CÔNG VỤ VIÊN)",
-          "zh": "Công chức nhà nước（CÔNG VỤ VIÊN）"
+          "jp": "こうむいん — Công chức nhà nước",
+          "en": "Công chức nhà nước",
+          "zh": "Công chức nhà nước"
         },
         "exampleJa": "父は市役所で働く公務員です。",
         "exampleVi": "Bố tôi là công chức làm việc tại tòa thị chính.",
-        "note": "公 (công) + 務 (nhiệm vụ) + 員 (nhân viên)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w10",
@@ -8797,13 +8797,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THUẾ VỤ THỰ",
         "meaning": {
           "vi": "Chi cục thuế",
-          "jp": "ぜいむしょ（THUẾ VỤ THỰ）— Chi cục thuế",
-          "en": "Chi cục thuế (THUẾ VỤ THỰ)",
-          "zh": "Chi cục thuế（THUẾ VỤ THỰ）"
+          "jp": "ぜいむしょ — Chi cục thuế",
+          "en": "Chi cục thuế",
+          "zh": "Chi cục thuế"
         },
         "exampleJa": "税務署へ行って税金の相談をした。",
         "exampleVi": "Đến chi cục thuế để hỏi tư vấn về thuế.",
-        "note": "Đọc là ぜいむしょ."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w11",
@@ -8812,13 +8812,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHÓA TRƯỞNG",
         "meaning": {
           "vi": "Trưởng phòng (cấp dưới 部長)",
-          "jp": "かちょう（KHÓA TRƯỞNG）— Trưởng phòng (cấp dưới 部長)",
-          "en": "Trưởng phòng (cấp dưới 部長) (KHÓA TRƯỞNG)",
-          "zh": "Trưởng phòng (cấp dưới 部長)（KHÓA TRƯỞNG）"
+          "jp": "かちょう — Trưởng phòng (cấp dưới 部長)",
+          "en": "Trưởng phòng (cấp dưới 部長)",
+          "zh": "Trưởng phòng (cấp dưới 部長)"
         },
         "exampleJa": "分からないことは課長に相談します。",
         "exampleVi": "Điều gì chưa rõ tôi sẽ bàn với trưởng phòng.",
-        "note": "Thứ bậc công ty Nhật: 社長 > 部長 > 課長 > 係長."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w12",
@@ -8827,13 +8827,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỸ DUNG VIỆN",
         "meaning": {
           "vi": "Tiệm làm tóc / thẩm mỹ viện",
-          "jp": "びよういん（MỸ DUNG VIỆN）— Tiệm làm tóc / thẩm mỹ viện",
-          "en": "Tiệm làm tóc / thẩm mỹ viện (MỸ DUNG VIỆN)",
-          "zh": "Tiệm làm tóc / thẩm mỹ viện（MỸ DUNG VIỆN）"
+          "jp": "びよういん — Tiệm làm tóc / thẩm mỹ viện",
+          "en": "Tiệm làm tóc / thẩm mỹ viện",
+          "zh": "Tiệm làm tóc / thẩm mỹ viện"
         },
         "exampleJa": "週末に美容院で髪を切ってもらった。",
         "exampleVi": "Cuối tuần tôi đi cắt tóc ở tiệm làm tóc.",
-        "note": "Đọc là びよういん (khác với 病院 びょういん — bệnh viện!)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w13",
@@ -8842,13 +8842,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NỘI DUNG",
         "meaning": {
           "vi": "Nội dung",
-          "jp": "ないよう（NỘI DUNG）— Nội dung",
-          "en": "Nội dung (NỘI DUNG)",
-          "zh": "Nội dung（NỘI DUNG）"
+          "jp": "ないよう — Nội dung",
+          "en": "Nội dung",
+          "zh": "Nội dung"
         },
         "exampleJa": "会議の内容をメモにまとめました。",
         "exampleVi": "Tôi tóm tắt nội dung cuộc họp vào sổ ghi chú.",
-        "note": "内 (bên trong) + 容 (chứa đựng) -> ないよう."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w14",
@@ -8857,13 +8857,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NHẤT BAN",
         "meaning": {
           "vi": "Phổ thông, nói chung, đại chúng",
-          "jp": "いっぱん（NHẤT BAN）— Phổ thông, nói chung, đại chúng",
-          "en": "Phổ thông, nói chung, đại chúng (NHẤT BAN)",
-          "zh": "Phổ thông, nói chung, đại chúng（NHẤT BAN）"
+          "jp": "いっぱん — Phổ thông, nói chung, đại chúng",
+          "en": "Phổ thông, nói chung, đại chúng",
+          "zh": "Phổ thông, nói chung, đại chúng"
         },
         "exampleJa": "この図書館は一般の人も利用できます。",
         "exampleVi": "Thư viện này người dân nói chung cũng sử dụng được.",
-        "note": "一般 đọc là いっぱん (không phải いっぱい)!"
+        "note": ""
       },
       {
         "id": "n3_k_w6_d2_w15",
@@ -8872,13 +8872,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẤT YẾU",
         "meaning": {
           "vi": "Cần thiết",
-          "jp": "ひつよう（TẤT YẾU）— Cần thiết",
-          "en": "Cần thiết (TẤT YẾU)",
-          "zh": "Cần thiết（TẤT YẾU）"
+          "jp": "ひつよう — Cần thiết",
+          "en": "Cần thiết",
+          "zh": "Cần thiết"
         },
         "exampleJa": "手続きにはパスポートが必要です。",
         "exampleVi": "Cần có hộ chiếu để làm thủ tục.",
-        "note": "必 (chắc chắn) + 要 (cần) -> ひつよう."
+        "note": ""
       }
     ]
   },
@@ -8911,13 +8911,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẦU THỦ",
         "meaning": {
           "vi": "Người ném bóng (Pitcher trong bóng chày)",
-          "jp": "とうしゅ（ĐẦU THỦ）— Người ném bóng (Pitcher trong bóng chày)",
-          "en": "Người ném bóng (Pitcher trong bóng chày) (ĐẦU THỦ)",
-          "zh": "Người ném bóng (Pitcher trong bóng chày)（ĐẦU THỦ）"
+          "jp": "とうしゅ — Người ném bóng (Pitcher trong bóng chày)",
+          "en": "Người ném bóng (Pitcher trong bóng chày)",
+          "zh": "Người ném bóng (Pitcher trong bóng chày)"
         },
         "exampleJa": "あの投手は速いボールを投げる。",
         "exampleVi": "Cầu thủ ném bóng kia ném bóng rất nhanh.",
-        "note": "Đọc âm On là とうしゅ (không đọc なげて)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w2",
@@ -8926,13 +8926,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẦU",
         "meaning": {
           "vi": "Ném, quăng",
-          "jp": "なげる（ĐẦU）— Ném, quăng",
-          "en": "Ném, quăng (ĐẦU)",
-          "zh": "Ném, quăng（ĐẦU）"
+          "jp": "なげる — Ném, quăng",
+          "en": "Ném, quăng",
+          "zh": "Ném, quăng"
         },
         "exampleJa": "遠くまでボールを投げます。",
         "exampleVi": "Ném quả bóng ra thật xa.",
-        "note": "Đọc là なげる."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w3",
@@ -8941,13 +8941,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DÃ CẦU",
         "meaning": {
           "vi": "Môn bóng chày",
-          "jp": "やきゅう（DÃ CẦU）— Môn bóng chày",
-          "en": "Môn bóng chày (DÃ CẦU)",
-          "zh": "Môn bóng chày（DÃ CẦU）"
+          "jp": "やきゅう — Môn bóng chày",
+          "en": "Môn bóng chày",
+          "zh": "Môn bóng chày"
         },
         "exampleJa": "日本では野球がとても人気があります。",
         "exampleVi": "Ở Nhật Bản môn bóng chày rất được yêu thích.",
-        "note": "Đọc có trường âm: やきゅう."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w4",
@@ -8956,13 +8956,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỊA CẦU",
         "meaning": {
           "vi": "Trái đất",
-          "jp": "ちきゅう（ĐỊA CẦU）— Trái đất",
-          "en": "Trái đất (ĐỊA CẦU)",
-          "zh": "Trái đất（ĐỊA CẦU）"
+          "jp": "ちきゅう — Trái đất",
+          "en": "Trái đất",
+          "zh": "Trái đất"
         },
         "exampleJa": "地球の環境をみんなで守りましょう。",
         "exampleVi": "Mọi người hãy cùng bảo vệ môi trường Trái đất.",
-        "note": "Đọc là ちきゅう (không đọc じきゅう)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w5",
@@ -8971,13 +8971,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THẮNG PHỤ",
         "meaning": {
           "vi": "Trận đấu thắng thua, phân định thắng bại",
-          "jp": "しょうぶ（THẮNG PHỤ）— Trận đấu thắng thua, phân định thắng bại",
-          "en": "Trận đấu thắng thua, phân định thắng bại (THẮNG PHỤ)",
-          "zh": "Trận đấu thắng thua, phân định thắng bại（THẮNG PHỤ）"
+          "jp": "しょうぶ — Trận đấu thắng thua, phân định thắng bại",
+          "en": "Trận đấu thắng thua, phân định thắng bại",
+          "zh": "Trận đấu thắng thua, phân định thắng bại"
         },
         "exampleJa": "最後まであきらめずに勝負する。",
         "exampleVi": "Thi đấu hết mình đến phút cuối cùng không bỏ cuộc.",
-        "note": "Đọc là しょうぶ (勝 thắng + 負 thua)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w6",
@@ -8986,13 +8986,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỤ",
         "meaning": {
           "vi": "Thua cuộc, chịu thua",
-          "jp": "まける（PHỤ）— Thua cuộc, chịu thua",
-          "en": "Thua cuộc, chịu thua (PHỤ)",
-          "zh": "Thua cuộc, chịu thua（PHỤ）"
+          "jp": "まける — Thua cuộc, chịu thua",
+          "en": "Thua cuộc, chịu thua",
+          "zh": "Thua cuộc, chịu thua"
         },
         "exampleJa": "強いチームに負けてしまったが、いい経験だった。",
         "exampleVi": "Dù thua đội mạnh nhưng đó là trải nghiệm quý giá.",
-        "note": "Đọc là まける (trái nghĩa với 勝つ かつ)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w7",
@@ -9001,13 +9001,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ƯU THẮNG",
         "meaning": {
           "vi": "Vô địch, giành giải nhất",
-          "jp": "ゆうしょう（ƯU THẮNG）— Vô địch, giành giải nhất",
-          "en": "Vô địch, giành giải nhất (ƯU THẮNG)",
-          "zh": "Vô địch, giành giải nhất（ƯU THẮNG）"
+          "jp": "ゆうしょう — Vô địch, giành giải nhất",
+          "en": "Vô địch, giành giải nhất",
+          "zh": "Vô địch, giành giải nhất"
         },
         "exampleJa": "大会で優勝してとても嬉しかった。",
         "exampleVi": "Giành chức vô địch giải đấu nên tôi rất vui.",
-        "note": "優 (xuất sắc) + 勝 (thắng) -> ゆうしょう."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w8",
@@ -9016,13 +9016,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KẾT QUẢ",
         "meaning": {
           "vi": "Kết quả",
-          "jp": "けっか（KẾT QUẢ）— Kết quả",
-          "en": "Kết quả (KẾT QUẢ)",
-          "zh": "Kết quả（KẾT QUẢ）"
+          "jp": "けっか — Kết quả",
+          "en": "Kết quả",
+          "zh": "Kết quả"
         },
         "exampleJa": "試験の結果は来月発表されます。",
         "exampleVi": "Kết quả kỳ thi sẽ được công bố vào tháng sau.",
-        "note": "結 (kết) + 果 (quả) -> けっか."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w9",
@@ -9031,13 +9031,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUẢ VẬT",
         "meaning": {
           "vi": "Hoa quả, trái cây",
-          "jp": "くだもの（QUẢ VẬT）— Hoa quả, trái cây",
-          "en": "Hoa quả, trái cây (QUẢ VẬT)",
-          "zh": "Hoa quả, trái cây（QUẢ VẬT）"
+          "jp": "くだもの — Hoa quả, trái cây",
+          "en": "Hoa quả, trái cây",
+          "zh": "Hoa quả, trái cây"
         },
         "exampleJa": "毎朝、新鮮な果物を食べています。",
         "exampleVi": "Mỗi sáng tôi đều ăn trái cây tươi.",
-        "note": "Đọc đặc biệt: くだもの."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w10",
@@ -9046,13 +9046,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUYẾT TÂM",
         "meaning": {
           "vi": "Quyết tâm",
-          "jp": "けっしん（QUYẾT TÂM）— Quyết tâm",
-          "en": "Quyết tâm (QUYẾT TÂM)",
-          "zh": "Quyết tâm（QUYẾT TÂM）"
+          "jp": "けっしん — Quyết tâm",
+          "en": "Quyết tâm",
+          "zh": "Quyết tâm"
         },
         "exampleJa": "今年中にN3に合格すると決心した。",
         "exampleVi": "Tôi quyết tâm sẽ đỗ N3 trong năm nay.",
-        "note": "決 (quyết) + 心 (lòng) -> けっしん."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w11",
@@ -9061,13 +9061,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUYẾT ĐỊNH",
         "meaning": {
           "vi": "Quyết định chính thức",
-          "jp": "けってい（QUYẾT ĐỊNH）— Quyết định chính thức",
-          "en": "Quyết định chính thức (QUYẾT ĐỊNH)",
-          "zh": "Quyết định chính thức（QUYẾT ĐỊNH）"
+          "jp": "けってい — Quyết định chính thức",
+          "en": "Quyết định chính thức",
+          "zh": "Quyết định chính thức"
         },
         "exampleJa": "次のイベントの日程が決定しました。",
         "exampleVi": "Lịch trình sự kiện sắp tới đã được quyết định.",
-        "note": "Đọc có âm ngắt: けってい (không đọc けつてい)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w12",
@@ -9076,13 +9076,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHẢN ĐỐI",
         "meaning": {
           "vi": "Phản đối, ngược lại",
-          "jp": "はんたい（PHẢN ĐỐI）— Phản đối, ngược lại",
-          "en": "Phản đối, ngược lại (PHẢN ĐỐI)",
-          "zh": "Phản đối, ngược lại（PHẢN ĐỐI）"
+          "jp": "はんたい — Phản đối, ngược lại",
+          "en": "Phản đối, ngược lại",
+          "zh": "Phản đối, ngược lại"
         },
         "exampleJa": "その計画に反対する意見もあった。",
         "exampleVi": "Cũng có ý kiến phản đối kế hoạch đó.",
-        "note": "Trái nghĩa với 賛成 (さんせい — tán thành)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d3_w13",
@@ -9091,13 +9091,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "LƯU",
         "meaning": {
           "vi": "Trôi chảy (nước, thời gian, nhạc)",
-          "jp": "ながれる（LƯU）— Trôi chảy (nước, thời gian, nhạc)",
-          "en": "Trôi chảy (nước, thời gian, nhạc) (LƯU)",
-          "zh": "Trôi chảy (nước, thời gian, nhạc)（LƯU）"
+          "jp": "ながれる — Trôi chảy (nước, thời gian, nhạc)",
+          "en": "Trôi chảy (nước, thời gian, nhạc)",
+          "zh": "Trôi chảy (nước, thời gian, nhạc)"
         },
         "exampleJa": "町の真ん中をきれいな川が流れている。",
         "exampleVi": "Một dòng sông trong xanh chảy qua giữa thị trấn.",
-        "note": "Đọc là ながれる."
+        "note": ""
       }
     ]
   },
@@ -9130,13 +9130,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MẬU DỊCH",
         "meaning": {
           "vi": "Thương mại quốc tế, ngoại thương",
-          "jp": "ぼうえき（MẬU DỊCH）— Thương mại quốc tế, ngoại thương",
-          "en": "Thương mại quốc tế, ngoại thương (MẬU DỊCH)",
-          "zh": "Thương mại quốc tế, ngoại thương（MẬU DỊCH）"
+          "jp": "ぼうえき — Thương mại quốc tế, ngoại thương",
+          "en": "Thương mại quốc tế, ngoại thương",
+          "zh": "Thương mại quốc tế, ngoại thương"
         },
         "exampleJa": "日本は多くの国と貿易を行っている。",
         "exampleVi": "Nhật Bản đang giao thương với rất nhiều quốc gia.",
-        "note": "Nghĩa: 外国と物の売り買いをすること. Đọc ぼうえき."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w2",
@@ -9145,13 +9145,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DU XUẤT",
         "meaning": {
           "vi": "Xuất khẩu",
-          "jp": "ゆしゅつ（DU XUẤT）— Xuất khẩu",
-          "en": "Xuất khẩu (DU XUẤT)",
-          "zh": "Xuất khẩu（DU XUẤT）"
+          "jp": "ゆしゅつ — Xuất khẩu",
+          "en": "Xuất khẩu",
+          "zh": "Xuất khẩu"
         },
         "exampleJa": "日本は自動車を世界へ輸出している。",
         "exampleVi": "Nhật Bản xuất khẩu ô tô ra toàn thế giới.",
-        "note": "輸 (chở) + 出 (ra) -> ゆしゅつ. Nhập khẩu là 輸入 (ゆにゅう)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w3",
@@ -9160,13 +9160,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KINH DOANH",
         "meaning": {
           "vi": "Kinh doanh, quản trị vận hành (cửa hàng, công ty)",
-          "jp": "けいえい（KINH DOANH）— Kinh doanh, quản trị vận hành (cửa hàng, công ty)",
-          "en": "Kinh doanh, quản trị vận hành (cửa hàng, công ty) (KINH DOANH)",
-          "zh": "Kinh doanh, quản trị vận hành (cửa hàng, công ty)（KINH DOANH）"
+          "jp": "けいえい — Kinh doanh, quản trị vận hành (cửa hàng, công ty)",
+          "en": "Kinh doanh, quản trị vận hành (cửa hàng, công ty)",
+          "zh": "Kinh doanh, quản trị vận hành (cửa hàng, công ty)"
         },
         "exampleJa": "将来は自分のレストランを経営したい。",
         "exampleVi": "Tương lai tôi muốn tự kinh doanh nhà hàng của riêng mình.",
-        "note": "経営する (vận hành kinh doanh) khác 経済 (nền kinh tế)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w4",
@@ -9175,13 +9175,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KINH TẾ",
         "meaning": {
           "vi": "Kinh tế",
-          "jp": "けいざい（KINH TẾ）— Kinh tế",
-          "en": "Kinh tế (KINH TẾ)",
-          "zh": "Kinh tế（KINH TẾ）"
+          "jp": "けいざい — Kinh tế",
+          "en": "Kinh tế",
+          "zh": "Kinh tế"
         },
         "exampleJa": "大学で経済を専門に学んでいます。",
         "exampleVi": "Tôi đang học chuyên ngành kinh tế ở đại học.",
-        "note": "Đọc là けいざい (âm đục ざい)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w5",
@@ -9190,13 +9190,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẾ",
         "meaning": {
           "vi": "Xong xuôi, kết thúc ổn thỏa",
-          "jp": "すむ（TẾ）— Xong xuôi, kết thúc ổn thỏa",
-          "en": "Xong xuôi, kết thúc ổn thỏa (TẾ)",
-          "zh": "Xong xuôi, kết thúc ổn thỏa（TẾ）"
+          "jp": "すむ — Xong xuôi, kết thúc ổn thỏa",
+          "en": "Xong xuôi, kết thúc ổn thỏa",
+          "zh": "Xong xuôi, kết thúc ổn thỏa"
         },
         "exampleJa": "食事が済んでから薬を飲みましょう。",
         "exampleVi": "Ăn cơm xong hãy uống thuốc nhé.",
-        "note": "済む (xong việc) khác 住む (sống ở đâu); 済ませる (làm cho xong)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w6",
@@ -9205,13 +9205,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOÀN THÀNH",
         "meaning": {
           "vi": "Hoàn thành (tòa nhà, tác phẩm, công trình)",
-          "jp": "かんせい（HOÀN THÀNH）— Hoàn thành (tòa nhà, tác phẩm, công trình)",
-          "en": "Hoàn thành (tòa nhà, tác phẩm, công trình) (HOÀN THÀNH)",
-          "zh": "Hoàn thành (tòa nhà, tác phẩm, công trình)（HOÀN THÀNH）"
+          "jp": "かんせい — Hoàn thành (tòa nhà, tác phẩm, công trình)",
+          "en": "Hoàn thành (tòa nhà, tác phẩm, công trình)",
+          "zh": "Hoàn thành (tòa nhà, tác phẩm, công trình)"
         },
         "exampleJa": "駅前に新しいビルが完成しました。",
         "exampleVi": "Tòa nhà mới trước ga đã hoàn thành.",
-        "note": "Dùng cho xây dựng/tác phẩm; 完了 dùng cho quy trình/thủ tục."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w7",
@@ -9220,13 +9220,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THÀNH TRƯỞNG",
         "meaning": {
           "vi": "Trưởng thành, lớn khôn, phát triển",
-          "jp": "せいちょう（THÀNH TRƯỞNG）— Trưởng thành, lớn khôn, phát triển",
-          "en": "Trưởng thành, lớn khôn, phát triển (THÀNH TRƯỞNG)",
-          "zh": "Trưởng thành, lớn khôn, phát triển（THÀNH TRƯỞNG）"
+          "jp": "せいちょう — Trưởng thành, lớn khôn, phát triển",
+          "en": "Trưởng thành, lớn khôn, phát triển",
+          "zh": "Trưởng thành, lớn khôn, phát triển"
         },
         "exampleJa": "子供が元気に成長して嬉しいです。",
         "exampleVi": "Thấy con lớn khôn khỏe mạnh tôi rất vui.",
-        "note": "成 (nên) + 長 (lớn lên) -> せいちょう."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w8",
@@ -9235,13 +9235,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỦ TƯỚNG",
         "meaning": {
           "vi": "Thủ tướng",
-          "jp": "しゅしょう（THỦ TƯỚNG）— Thủ tướng",
-          "en": "Thủ tướng (THỦ TƯỚNG)",
-          "zh": "Thủ tướng（THỦ TƯỚNG）"
+          "jp": "しゅしょう — Thủ tướng",
+          "en": "Thủ tướng",
+          "zh": "Thủ tướng"
         },
         "exampleJa": "首相が記者会見で新しい政策を発表した。",
         "exampleVi": "Thủ tướng công bố chính sách mới tại buổi họp báo.",
-        "note": "Đọc là しゅしょう (không đọc しゅそう)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w9",
@@ -9250,13 +9250,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TƯƠNG THỦ",
         "meaning": {
           "vi": "Đối phương, người đối diện",
-          "jp": "あいて（TƯƠNG THỦ）— Đối phương, người đối diện",
-          "en": "Đối phương, người đối diện (TƯƠNG THỦ)",
-          "zh": "Đối phương, người đối diện（TƯƠNG THỦ）"
+          "jp": "あいて — Đối phương, người đối diện",
+          "en": "Đối phương, người đối diện",
+          "zh": "Đối phương, người đối diện"
         },
         "exampleJa": "相手の気持ちをよく考えて話すことが大切だ。",
         "exampleVi": "Suy nghĩ kỹ cảm xúc của đối phương khi nói chuyện rất quan trọng.",
-        "note": "相 + 手 -> あいて."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w10",
@@ -9265,13 +9265,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TƯƠNG ĐÀM",
         "meaning": {
           "vi": "Bàn bạc, trao đổi, xin lời khuyên",
-          "jp": "そうだん（TƯƠNG ĐÀM）— Bàn bạc, trao đổi, xin lời khuyên",
-          "en": "Bàn bạc, trao đổi, xin lời khuyên (TƯƠNG ĐÀM)",
-          "zh": "Bàn bạc, trao đổi, xin lời khuyên（TƯƠNG ĐÀM）"
+          "jp": "そうだん — Bàn bạc, trao đổi, xin lời khuyên",
+          "en": "Bàn bạc, trao đổi, xin lời khuyên",
+          "zh": "Bàn bạc, trao đổi, xin lời khuyên"
         },
         "exampleJa": "困ったときはすぐ先生に相談してください。",
         "exampleVi": "Khi gặp khó khăn hãy trao đổi ngay với thầy cô.",
-        "note": "相 (cùng nhau) + 談 (nói chuyện) -> そうだん."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w11",
@@ -9280,13 +9280,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHIẾN TRANH",
         "meaning": {
           "vi": "Chiến tranh",
-          "jp": "せんそう（CHIẾN TRANH）— Chiến tranh",
-          "en": "Chiến tranh (CHIẾN TRANH)",
-          "zh": "Chiến tranh（CHIẾN TRANH）"
+          "jp": "せんそう — Chiến tranh",
+          "en": "Chiến tranh",
+          "zh": "Chiến tranh"
         },
         "exampleJa": "二度と戦争が起きない平和な世界を望む。",
         "exampleVi": "Mong ước thế giới hòa bình không bao giờ còn chiến tranh.",
-        "note": "Đọc là せんそう (âm trong そう)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w12",
@@ -9295,13 +9295,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHIẾN",
         "meaning": {
           "vi": "Chiến đấu, thi đấu",
-          "jp": "たたかう（CHIẾN）— Chiến đấu, thi đấu",
-          "en": "Chiến đấu, thi đấu (CHIẾN)",
-          "zh": "Chiến đấu, thi đấu（CHIẾN）"
+          "jp": "たたかう — Chiến đấu, thi đấu",
+          "en": "Chiến đấu, thi đấu",
+          "zh": "Chiến đấu, thi đấu"
         },
         "exampleJa": "チーム一丸となって最後まで戦いました。",
         "exampleVi": "Cả đội đoàn kết thi đấu đến giây phút cuối cùng.",
-        "note": "Đọc là たたかう (chú ý thứ tự た - た - か - う)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w13",
@@ -9310,13 +9310,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KINH NGHIỆM",
         "meaning": {
           "vi": "Kinh nghiệm, trải nghiệm",
-          "jp": "けいけん（KINH NGHIỆM）— Kinh nghiệm, trải nghiệm",
-          "en": "Kinh nghiệm, trải nghiệm (KINH NGHIỆM)",
-          "zh": "Kinh nghiệm, trải nghiệm（KINH NGHIỆM）"
+          "jp": "けいけん — Kinh nghiệm, trải nghiệm",
+          "en": "Kinh nghiệm, trải nghiệm",
+          "zh": "Kinh nghiệm, trải nghiệm"
         },
         "exampleJa": "日本でのボランティアは貴重な経験になった。",
         "exampleVi": "Hoạt động thiện nguyện tại Nhật trở thành trải nghiệm quý giá.",
-        "note": "Đọc là けいけん (không nhầm với 関係 かんけい)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w14",
@@ -9325,13 +9325,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "DỊ",
         "meaning": {
           "vi": "Dễ dàng (bài thi, bài tập)",
-          "jp": "やさしい（DỊ）— Dễ dàng (bài thi, bài tập)",
-          "en": "Dễ dàng (bài thi, bài tập) (DỊ)",
-          "zh": "Dễ dàng (bài thi, bài tập)（DỊ）"
+          "jp": "やさしい — Dễ dàng (bài thi, bài tập)",
+          "en": "Dễ dàng (bài thi, bài tập)",
+          "zh": "Dễ dàng (bài thi, bài tập)"
         },
         "exampleJa": "今日の試験は思ったより易しかった。",
         "exampleVi": "Kỳ thi hôm nay dễ hơn tôi nghĩ.",
-        "note": "易しい (dễ) khác 優しい (tốt bụng/hiền lành)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d4_w15",
@@ -9340,13 +9340,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THƯƠNG ĐÀM",
         "meaning": {
           "vi": "Đàm phán kinh doanh",
-          "jp": "しょうだん（THƯƠNG ĐÀM）— Đàm phán kinh doanh",
-          "en": "Đàm phán kinh doanh (THƯƠNG ĐÀM)",
-          "zh": "Đàm phán kinh doanh（THƯƠNG ĐÀM）"
+          "jp": "しょうだん — Đàm phán kinh doanh",
+          "en": "Đàm phán kinh doanh",
+          "zh": "Đàm phán kinh doanh"
         },
         "exampleJa": "午後から取引先と大切な商談があります。",
         "exampleVi": "Từ chiều tôi có buổi đàm phán quan trọng với đối tác.",
-        "note": "商 (thương mại) + 談 (bàn bạc) -> しょうだん."
+        "note": ""
       }
     ]
   },
@@ -9379,13 +9379,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHOA HỌC",
         "meaning": {
           "vi": "Khoa học (Science)",
-          "jp": "かがく（KHOA HỌC）— Khoa học (Science)",
-          "en": "Khoa học (Science) (KHOA HỌC)",
-          "zh": "Khoa học (Science)（KHOA HỌC）"
+          "jp": "かがく — Khoa học (Science)",
+          "en": "Khoa học (Science)",
+          "zh": "Khoa học (Science)"
         },
         "exampleJa": "科学の進歩によって生活が便利になった。",
         "exampleVi": "Nhờ tiến bộ khoa học mà cuộc sống trở nên tiện lợi hơn.",
-        "note": "科学 = サイエンス (khoa học nói chung); 化学 (hóa học)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w2",
@@ -9394,13 +9394,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TỶ",
         "meaning": {
           "vi": "So sánh",
-          "jp": "くらべる（TỶ）— So sánh",
-          "en": "So sánh (TỶ)",
-          "zh": "So sánh（TỶ）"
+          "jp": "くらべる — So sánh",
+          "en": "So sánh",
+          "zh": "So sánh"
         },
         "exampleJa": "地球の温度は昔と比べて上がっている。",
         "exampleVi": "Nhiệt độ Trái đất đã tăng lên so với ngày xưa.",
-        "note": "Đọc là くらべる (không đọc ならべる — xếp hàng)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w3",
@@ -9409,13 +9409,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGUYÊN LIỆU",
         "meaning": {
           "vi": "Nguyên liệu thô ban đầu (chế biến biến đổi chất)",
-          "jp": "げんりょう（NGUYÊN LIỆU）— Nguyên liệu thô ban đầu (chế biến biến đổi chất)",
-          "en": "Nguyên liệu thô ban đầu (chế biến biến đổi chất) (NGUYÊN LIỆU)",
-          "zh": "Nguyên liệu thô ban đầu (chế biến biến đổi chất)（NGUYÊN LIỆU）"
+          "jp": "げんりょう — Nguyên liệu thô ban đầu (chế biến biến đổi chất)",
+          "en": "Nguyên liệu thô ban đầu (chế biến biến đổi chất)",
+          "zh": "Nguyên liệu thô ban đầu (chế biến biến đổi chất)"
         },
         "exampleJa": "日本酒の原料はお米と水です。",
         "exampleVi": "Nguyên liệu làm rượu Sake Nhật là gạo và nước.",
-        "note": "原料 dùng khi nguyên liệu biến đổi chất (gạo -> rượu); 材料 giữ nguyên dạng (gỗ -> bàn)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w4",
@@ -9424,13 +9424,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGUYÊN NHÂN",
         "meaning": {
           "vi": "Nguyên nhân",
-          "jp": "げんいん（NGUYÊN NHÂN）— Nguyên nhân",
-          "en": "Nguyên nhân (NGUYÊN NHÂN)",
-          "zh": "Nguyên nhân（NGUYÊN NHÂN）"
+          "jp": "げんいん — Nguyên nhân",
+          "en": "Nguyên nhân",
+          "zh": "Nguyên nhân"
         },
         "exampleJa": "事故の原因を詳しく調べています。",
         "exampleVi": "Đang điều tra chi tiết nguyên nhân vụ tai nạn.",
-        "note": "原  + 因 (nhân) -> げんいん (chú ý chữ 因 có chữ 大 ở trong)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w5",
@@ -9439,13 +9439,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HOẠT ĐỘNG",
         "meaning": {
           "vi": "Hoạt động (thiện nguyện, xã hội, câu lạc bộ)",
-          "jp": "かつどう（HOẠT ĐỘNG）— Hoạt động (thiện nguyện, xã hội, câu lạc bộ)",
-          "en": "Hoạt động (thiện nguyện, xã hội, câu lạc bộ) (HOẠT ĐỘNG)",
-          "zh": "Hoạt động (thiện nguyện, xã hội, câu lạc bộ)（HOẠT ĐỘNG）"
+          "jp": "かつどう — Hoạt động (thiện nguyện, xã hội, câu lạc bộ)",
+          "en": "Hoạt động (thiện nguyện, xã hội, câu lạc bộ)",
+          "zh": "Hoạt động (thiện nguyện, xã hội, câu lạc bộ)"
         },
         "exampleJa": "週末にボランティア活動をしています。",
         "exampleVi": "Cuối tuần tôi tham gia hoạt động thiện nguyện.",
-        "note": "ボランティア活動 (hoạt động thiện nguyện); 行動 là hành vi cá nhân."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w6",
@@ -9454,13 +9454,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "SINH HOẠT",
         "meaning": {
           "vi": "Cuộc sống, sinh hoạt hằng ngày",
-          "jp": "せいかつ（SINH HOẠT）— Cuộc sống, sinh hoạt hằng ngày",
-          "en": "Cuộc sống, sinh hoạt hằng ngày (SINH HOẠT)",
-          "zh": "Cuộc sống, sinh hoạt hằng ngày（SINH HOẠT）"
+          "jp": "せいかつ — Cuộc sống, sinh hoạt hằng ngày",
+          "en": "Cuộc sống, sinh hoạt hằng ngày",
+          "zh": "Cuộc sống, sinh hoạt hằng ngày"
         },
         "exampleJa": "日本の生活にもすっかり慣れました。",
         "exampleVi": "Tôi đã hoàn toàn quen với cuộc sống ở Nhật.",
-        "note": "生 (sống) + 活 (hoạt động) -> せいかつ."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w7",
@@ -9469,13 +9469,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "HÓA TRANG",
         "meaning": {
           "vi": "Trang điểm",
-          "jp": "けしょう（HÓA TRANG）— Trang điểm",
-          "en": "Trang điểm (HÓA TRANG)",
-          "zh": "Trang điểm（HÓA TRANG）"
+          "jp": "けしょう — Trang điểm",
+          "en": "Trang điểm",
+          "zh": "Trang điểm"
         },
         "exampleJa": "朝、出かける前に軽く化粧をします。",
         "exampleVi": "Buổi sáng trước khi ra ngoài tôi trang điểm nhẹ.",
-        "note": "Đọc là けしょう (化 đọc け). 化粧室 là nhà vệ sinh lịch sự."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w8",
@@ -9484,13 +9484,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "VĂN HÓA",
         "meaning": {
           "vi": "Văn hóa",
-          "jp": "ぶんか（VĂN HÓA）— Văn hóa",
-          "en": "Văn hóa (VĂN HÓA)",
-          "zh": "Văn hóa（VĂN HÓA）"
+          "jp": "ぶんか — Văn hóa",
+          "en": "Văn hóa",
+          "zh": "Văn hóa"
         },
         "exampleJa": "異文化を学び合うことはとても面白い。",
         "exampleVi": "Cùng nhau học hỏi văn hóa khác nhau rất thú vị.",
-        "note": "Đọc là ぶんか."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w9",
@@ -9499,13 +9499,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BIẾN HÓA",
         "meaning": {
           "vi": "Sự thay đổi, biến đổi",
-          "jp": "へんか（BIẾN HÓA）— Sự thay đổi, biến đổi",
-          "en": "Sự thay đổi, biến đổi (BIẾN HÓA)",
-          "zh": "Sự thay đổi, biến đổi（BIẾN HÓA）"
+          "jp": "へんか — Sự thay đổi, biến đổi",
+          "en": "Sự thay đổi, biến đổi",
+          "zh": "Sự thay đổi, biến đổi"
         },
         "exampleJa": "季節の変わり目は気温の変化が大きい。",
         "exampleVi": "Thời điểm giao mùa sự thay đổi nhiệt độ rất lớn.",
-        "note": "変 (đổi) + 化 (hóa) -> へんか."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w10",
@@ -9514,13 +9514,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "BIẾN",
         "meaning": {
           "vi": "Thay đổi (tự động từ)",
-          "jp": "かわる（BIẾN）— Thay đổi (tự động từ)",
-          "en": "Thay đổi (tự động từ) (BIẾN)",
-          "zh": "Thay đổi (tự động từ)（BIẾN）"
+          "jp": "かわる — Thay đổi (tự động từ)",
+          "en": "Thay đổi (tự động từ)",
+          "zh": "Thay đổi (tự động từ)"
         },
         "exampleJa": "引っ越したので住所が変わりました。",
         "exampleVi": "Vì chuyển nhà nên địa chỉ đã thay đổi.",
-        "note": "変わる (tự thay đổi: 住所が変わる) ↔ 変える (mình chủ động đổi)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w11",
@@ -9529,13 +9529,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẠI BIẾN",
         "meaning": {
           "vi": "Vất vả, nghiêm trọng, rất",
-          "jp": "たいへん（ĐẠI BIẾN）— Vất vả, nghiêm trọng, rất",
-          "en": "Vất vả, nghiêm trọng, rất (ĐẠI BIẾN)",
-          "zh": "Vất vả, nghiêm trọng, rất（ĐẠI BIẾN）"
+          "jp": "たいへん — Vất vả, nghiêm trọng, rất",
+          "en": "Vất vả, nghiêm trọng, rất",
+          "zh": "Vất vả, nghiêm trọng, rất"
         },
         "exampleJa": "仕事と勉強の両立は大変ですが頑張ります。",
         "exampleVi": "Vừa làm vừa học tuy vất vả nhưng tôi sẽ cố gắng.",
-        "note": "Đọc là たいへん (âm trong た)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w12",
@@ -9544,13 +9544,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "NGHỊ VIÊN",
         "meaning": {
           "vi": "Nghị sĩ, đại biểu quốc hội/hội đồng",
-          "jp": "ぎいん（NGHỊ VIÊN）— Nghị sĩ, đại biểu quốc hội/hội đồng",
-          "en": "Nghị sĩ, đại biểu quốc hội/hội đồng (NGHỊ VIÊN)",
-          "zh": "Nghị sĩ, đại biểu quốc hội/hội đồng（NGHỊ VIÊN）"
+          "jp": "ぎいん — Nghị sĩ, đại biểu quốc hội/hội đồng",
+          "en": "Nghị sĩ, đại biểu quốc hội/hội đồng",
+          "zh": "Nghị sĩ, đại biểu quốc hội/hội đồng"
         },
         "exampleJa": "国会議員が新しい法律について議論している。",
         "exampleVi": "Các nghị sĩ quốc hội đang thảo luận về đạo luật mới.",
-        "note": "議 (bàn nghị) + 員 (thành viên) -> ぎいん."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d5_w13",
@@ -9559,13 +9559,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUỐC TẾ",
         "meaning": {
           "vi": "Quốc tế",
-          "jp": "こくさい（QUỐC TẾ）— Quốc tế",
-          "en": "Quốc tế (QUỐC TẾ)",
-          "zh": "Quốc tế（QUỐC TẾ）"
+          "jp": "こくさい — Quốc tế",
+          "en": "Quốc tế",
+          "zh": "Quốc tế"
         },
         "exampleJa": "東京で大きな国際会議が開かれます。",
         "exampleVi": "Một hội nghị quốc tế lớn được tổ chức tại Tokyo.",
-        "note": "Phân biệt 国際 (quốc tế) với 交際 (giao thiệp/hẹn hò)."
+        "note": ""
       }
     ]
   },
@@ -9598,13 +9598,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHUYẾT ĐIỂM",
         "meaning": {
           "vi": "Khuyết điểm, điểm yếu",
-          "jp": "けってん（KHUYẾT ĐIỂM）— Khuyết điểm, điểm yếu",
-          "en": "Khuyết điểm, điểm yếu (KHUYẾT ĐIỂM)",
-          "zh": "Khuyết điểm, điểm yếu（KHUYẾT ĐIỂM）"
+          "jp": "けってん — Khuyết điểm, điểm yếu",
+          "en": "Khuyết điểm, điểm yếu",
+          "zh": "Khuyết điểm, điểm yếu"
         },
         "exampleJa": "自分の欠点を知って少しずつ直していきたい。",
         "exampleVi": "Biết khuyết điểm của mình để dần dần sửa đổi.",
-        "note": "Nghĩa: 悪いところ (điểm chưa tốt)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w2",
@@ -9613,13 +9613,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "KHUYẾT",
         "meaning": {
           "vi": "Bị mẻ, bị thiếu hụt",
-          "jp": "かける（KHUYẾT）— Bị mẻ, bị thiếu hụt",
-          "en": "Bị mẻ, bị thiếu hụt (KHUYẾT)",
-          "zh": "Bị mẻ, bị thiếu hụt（KHUYẾT）"
+          "jp": "かける — Bị mẻ, bị thiếu hụt",
+          "en": "Bị mẻ, bị thiếu hụt",
+          "zh": "Bị mẻ, bị thiếu hụt"
         },
         "exampleJa": "お気に入りの茶碗のふちが少し欠けてしまった。",
         "exampleVi": "Miệng chiếc bát yêu thích bị mẻ mất một chút.",
-        "note": "Đọc là かける (chữ 欠)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w3",
@@ -9628,13 +9628,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHUYÊN MÔN GIA",
         "meaning": {
           "vi": "Chuyên gia (Pro)",
-          "jp": "せんもんか（CHUYÊN MÔN GIA）— Chuyên gia (Pro)",
-          "en": "Chuyên gia (Pro) (CHUYÊN MÔN GIA)",
-          "zh": "Chuyên gia (Pro)（CHUYÊN MÔN GIA）"
+          "jp": "せんもんか — Chuyên gia (Pro)",
+          "en": "Chuyên gia (Pro)",
+          "zh": "Chuyên gia (Pro)"
         },
         "exampleJa": "難しい問題は専門家に相談しましょう。",
         "exampleVi": "Vấn đề khó hãy tham khảo ý kiến chuyên gia.",
-        "note": "Nghĩa: プロ (chuyên nghiệp). 専門 đọc せんもん."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w4",
@@ -9643,13 +9643,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUỐC TẾ ĐÍCH",
         "meaning": {
           "vi": "Mang tính quốc tế (International)",
-          "jp": "こくさいてき（QUỐC TẾ ĐÍCH）— Mang tính quốc tế (International)",
-          "en": "Mang tính quốc tế (International) (QUỐC TẾ ĐÍCH)",
-          "zh": "Mang tính quốc tế (International)（QUỐC TẾ ĐÍCH）"
+          "jp": "こくさいてき — Mang tính quốc tế (International)",
+          "en": "Mang tính quốc tế (International)",
+          "zh": "Mang tính quốc tế (International)"
         },
         "exampleJa": "国際的な視野を持って仕事に取り組みたい。",
         "exampleVi": "Tôi muốn làm việc với tầm nhìn mang tính quốc tế.",
-        "note": "国際 + 的 (mang tính chất) = インターナショナル."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w5",
@@ -9658,13 +9658,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "MỤC ĐÍCH",
         "meaning": {
           "vi": "Mục đích",
-          "jp": "もくてき（MỤC ĐÍCH）— Mục đích",
-          "en": "Mục đích (MỤC ĐÍCH)",
-          "zh": "Mục đích（MỤC ĐÍCH）"
+          "jp": "もくてき — Mục đích",
+          "en": "Mục đích",
+          "zh": "Mục đích"
         },
         "exampleJa": "日本へ来た目的は日本語と介護の研究です。",
         "exampleVi": "Mục đích đến Nhật của tôi là nghiên cứu tiếng Nhật và điều dưỡng.",
-        "note": "目 + 的 -> もくてき."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w6",
@@ -9673,13 +9673,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢI TRÁT KHẨU",
         "meaning": {
           "vi": "Cửa soát vé (nhà ga)",
-          "jp": "かいさつぐち（CẢI TRÁT KHẨU）— Cửa soát vé (nhà ga)",
-          "en": "Cửa soát vé (nhà ga) (CẢI TRÁT KHẨU)",
-          "zh": "Cửa soát vé (nhà ga)（CẢI TRÁT KHẨU）"
+          "jp": "かいさつぐち — Cửa soát vé (nhà ga)",
+          "en": "Cửa soát vé (nhà ga)",
+          "zh": "Cửa soát vé (nhà ga)"
         },
         "exampleJa": "駅の改札口を出た所で待っています。",
         "exampleVi": "Tôi đang đợi ở chỗ vừa bước ra khỏi cửa soát vé nhà ga.",
-        "note": "改札 (soát vé) + 口 (lối ra vào, biến âm ぐち)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w7",
@@ -9688,13 +9688,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CẢI",
         "meaning": {
           "vi": "Sửa đổi, cải thiện, thay đổi cho tốt hơn",
-          "jp": "あらためる（CẢI）— Sửa đổi, cải thiện, thay đổi cho tốt hơn",
-          "en": "Sửa đổi, cải thiện, thay đổi cho tốt hơn (CẢI)",
-          "zh": "Sửa đổi, cải thiện, thay đổi cho tốt hơn（CẢI）"
+          "jp": "あらためる — Sửa đổi, cải thiện, thay đổi cho tốt hơn",
+          "en": "Sửa đổi, cải thiện, thay đổi cho tốt hơn",
+          "zh": "Sửa đổi, cải thiện, thay đổi cho tốt hơn"
         },
         "exampleJa": "生活習慣を改めて健康を取り戻した。",
         "exampleVi": "Thay đổi thói quen sinh hoạt và lấy lại sức khỏe.",
-        "note": "Đọc là あらためる (chú ý thứ tự ら - た)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w8",
@@ -9703,13 +9703,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỰC",
         "meaning": {
           "vi": "Thật ra là...",
-          "jp": "じつは（THỰC）— Thật ra là...",
-          "en": "Thật ra là... (THỰC)",
-          "zh": "Thật ra là...（THỰC）"
+          "jp": "じつは — Thật ra là...",
+          "en": "Thật ra là...",
+          "zh": "Thật ra là..."
         },
         "exampleJa": "実は、来月から別の部署へ異動するんです。",
         "exampleVi": "Thật ra là từ tháng sau tôi chuyển sang bộ phận khác.",
-        "note": "Dùng 実 (thật sự) -> じつは."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w9",
@@ -9718,13 +9718,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THỰC NGHIỆM",
         "meaning": {
           "vi": "Thí nghiệm",
-          "jp": "じっけん（THỰC NGHIỆM）— Thí nghiệm",
-          "en": "Thí nghiệm (THỰC NGHIỆM)",
-          "zh": "Thí nghiệm（THỰC NGHIỆM）"
+          "jp": "じっけん — Thí nghiệm",
+          "en": "Thí nghiệm",
+          "zh": "Thí nghiệm"
         },
         "exampleJa": "学校の理科室で楽しい実験をしました。",
         "exampleVi": "Tôi đã làm thí nghiệm thú vị trong phòng khoa học ở trường.",
-        "note": "Đọc có âm ngắt: じっけん (phân biệt với 試験 しけん — kỳ thi)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w10",
@@ -9733,13 +9733,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH PHỦ",
         "meaning": {
           "vi": "Chính phủ",
-          "jp": "せいふ（CHÍNH PHỦ）— Chính phủ",
-          "en": "Chính phủ (CHÍNH PHỦ)",
-          "zh": "Chính phủ（CHÍNH PHỦ）"
+          "jp": "せいふ — Chính phủ",
+          "en": "Chính phủ",
+          "zh": "Chính phủ"
         },
         "exampleJa": "政府が新しい支援制度を発表した。",
         "exampleVi": "Chính phủ đã công bố chế độ hỗ trợ mới.",
-        "note": "政 (chính trị) + 府 (phủ) -> せいふ."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w11",
@@ -9748,13 +9748,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH TRỊ",
         "meaning": {
           "vi": "Chính trị",
-          "jp": "せいじ（CHÍNH TRỊ）— Chính trị",
-          "en": "Chính trị (CHÍNH TRỊ)",
-          "zh": "Chính trị（CHÍNH TRỊ）"
+          "jp": "せいじ — Chính trị",
+          "en": "Chính trị",
+          "zh": "Chính trị"
         },
         "exampleJa": "選挙に行って政治に関心を持つことが大切だ。",
         "exampleVi": "Đi bầu cử và quan tâm đến chính trị rất quan trọng.",
-        "note": "政 + 治 -> せいじ."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w12",
@@ -9763,13 +9763,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỦ ĐỊNH",
         "meaning": {
           "vi": "Phủ định, bác bỏ",
-          "jp": "ひてい（PHỦ ĐỊNH）— Phủ định, bác bỏ",
-          "en": "Phủ định, bác bỏ (PHỦ ĐỊNH)",
-          "zh": "Phủ định, bác bỏ（PHỦ ĐỊNH）"
+          "jp": "ひてい — Phủ định, bác bỏ",
+          "en": "Phủ định, bác bỏ",
+          "zh": "Phủ định, bác bỏ"
         },
         "exampleJa": "首相はニュースの内容をはっきり否定した。",
         "exampleVi": "Thủ tướng đã bác bỏ rõ ràng nội dung bản tin.",
-        "note": "否 (không) + 定 (định) -> ひてい (trái với 肯定 — khẳng định)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d6_w13",
@@ -9778,13 +9778,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐÔ ĐẠO PHỦ HUYỆN",
         "meaning": {
           "vi": "47 tỉnh thành của Nhật Bản",
-          "jp": "とどうふけん（ĐÔ ĐẠO PHỦ HUYỆN）— 47 tỉnh thành của Nhật Bản",
-          "en": "47 tỉnh thành của Nhật Bản (ĐÔ ĐẠO PHỦ HUYỆN)",
-          "zh": "47 tỉnh thành của Nhật Bản（ĐÔ ĐẠO PHỦ HUYỆN）"
+          "jp": "とどうふけん — 47 tỉnh thành của Nhật Bản",
+          "en": "47 tỉnh thành của Nhật Bản",
+          "zh": "47 tỉnh thành của Nhật Bản"
         },
         "exampleJa": "日本の47都道府県を全部旅行してみたい。",
         "exampleVi": "Tôi muốn du lịch khắp 47 tỉnh thành của Nhật Bản.",
-        "note": "Thứ tự chuẩn: 都 (Tokyo) → 道 (Hokkaido) → 府 (Osaka/Kyoto) → 県 (43 tỉnh còn lại). Đọc とどうふけん."
+        "note": ""
       }
     ]
   },
@@ -9798,10 +9798,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 7 (Ôn tập): Ôn tập tổng hợp Tuần 6 (Ngày 7)",
-      "jp": "第6週 7日目（復習）：Ôn tập tổng hợp Tuần 6 (Ngày 7)",
-      "en": "Week 6 - Day 7 (Review): Ôn tập tổng hợp Tuần 6 (Ngày 7)",
-      "zh": "第6周 第7天（复习）：Ôn tập tổng hợp Tuần 6 (Ngày 7)"
+      "vi": "Tuần 6 - Ngày 7: Ôn tập tổng hợp",
+      "jp": "第6週 7日目：まとめ練習",
+      "en": "Week 6 - Day 7: Review",
+      "zh": "第6周 第7天：综合复习"
     },
     "summary": {
       "vi": "",
@@ -9817,13 +9817,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "QUỐC TẾ HỘI NGHỊ",
         "meaning": {
           "vi": "Hội nghị quốc tế",
-          "jp": "こくさいかいぎ（QUỐC TẾ HỘI NGHỊ）— Hội nghị quốc tế",
-          "en": "Hội nghị quốc tế (QUỐC TẾ HỘI NGHỊ)",
-          "zh": "Hội nghị quốc tế（QUỐC TẾ HỘI NGHỊ）"
+          "jp": "こくさいかいぎ — Hội nghị quốc tế",
+          "en": "Hội nghị quốc tế",
+          "zh": "Hội nghị quốc tế"
         },
         "exampleJa": "来月、京都で国際会議が開かれます。",
         "exampleVi": "Tháng sau hội nghị quốc tế sẽ được tổ chức tại Kyoto.",
-        "note": "Đọc chuẩn: こくさいかいぎ."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w2",
@@ -9832,13 +9832,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CHÍNH TRỊ KINH TẾ",
         "meaning": {
           "vi": "Chính trị & Kinh tế",
-          "jp": "せいじけいざい（CHÍNH TRỊ KINH TẾ）— Chính trị & Kinh tế",
-          "en": "Chính trị & Kinh tế (CHÍNH TRỊ KINH TẾ)",
-          "zh": "Chính trị & Kinh tế（CHÍNH TRỊ KINH TẾ）"
+          "jp": "せいじけいざい — Chính trị & Kinh tế",
+          "en": "Chính trị & Kinh tế",
+          "zh": "Chính trị & Kinh tế"
         },
         "exampleJa": "新聞で政治経済のニュースを毎日読む。",
         "exampleVi": "Đọc tin tức chính trị - kinh tế trên báo mỗi ngày.",
-        "note": "Đọc chuẩn: せいじけいざい."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w3",
@@ -9847,13 +9847,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐẦU XẢ",
         "meaning": {
           "vi": "Vứt rác bừa bãi (ném bỏ)",
-          "jp": "なげすて（ĐẦU XẢ）— Vứt rác bừa bãi (ném bỏ)",
-          "en": "Vứt rác bừa bãi (ném bỏ) (ĐẦU XẢ)",
-          "zh": "Vứt rác bừa bãi (ném bỏ)（ĐẦU XẢ）"
+          "jp": "なげすて — Vứt rác bừa bãi (ném bỏ)",
+          "en": "Vứt rác bừa bãi (ném bỏ)",
+          "zh": "Vứt rác bừa bãi (ném bỏ)"
         },
         "exampleJa": "道路へのゴミの投げ捨ては禁止されています。",
         "exampleVi": "Cấm vứt rác bừa bãi ra đường.",
-        "note": "投げる (ném) + 捨てる (vứt) -> なげすて."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w4",
@@ -9862,13 +9862,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "TẾ",
         "meaning": {
           "vi": "Làm cho xong (tha động từ)",
-          "jp": "すませる（TẾ）— Làm cho xong (tha động từ)",
-          "en": "Làm cho xong (tha động từ) (TẾ)",
-          "zh": "Làm cho xong (tha động từ)（TẾ）"
+          "jp": "すませる — Làm cho xong (tha động từ)",
+          "en": "Làm cho xong (tha động từ)",
+          "zh": "Làm cho xong (tha động từ)"
         },
         "exampleJa": "昼ごはんを15分で手早く済ませた。",
         "exampleVi": "Tôi ăn xong bữa trưa nhanh gọn trong 15 phút.",
-        "note": "Đọc là すませる."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w5",
@@ -9877,13 +9877,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ÔN NOÃN HÓA",
         "meaning": {
           "vi": "Sự nóng lên toàn cầu",
-          "jp": "おんだんか（ÔN NOÃN HÓA）— Sự nóng lên toàn cầu",
-          "en": "Sự nóng lên toàn cầu (ÔN NOÃN HÓA)",
-          "zh": "Sự nóng lên toàn cầu（ÔN NOÃN HÓA）"
+          "jp": "おんだんか — Sự nóng lên toàn cầu",
+          "en": "Sự nóng lên toàn cầu",
+          "zh": "Sự nóng lên toàn cầu"
         },
         "exampleJa": "地球温暖化を防ぐために電気を節約しよう。",
         "exampleVi": "Hãy tiết kiệm điện để ngăn chặn sự nóng lên toàn cầu.",
-        "note": "温 (ấm) + 暖 (nóng ấm) + 化 (hóa) -> おんだんか."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w6",
@@ -9892,13 +9892,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐỆ THẬP KHÓA",
         "meaning": {
           "vi": "Bài học số 10",
-          "jp": "だいじゅっか（ĐỆ THẬP KHÓA）— Bài học số 10",
-          "en": "Bài học số 10 (ĐỆ THẬP KHÓA)",
-          "zh": "Bài học số 10（ĐỆ THẬP KHÓA）"
+          "jp": "だいじゅっか — Bài học số 10",
+          "en": "Bài học số 10",
+          "zh": "Bài học số 10"
         },
         "exampleJa": "次の試験の範囲は第10課までです。",
         "exampleVi": "Phạm vi kỳ thi tới là đến hết Bài 10.",
-        "note": "Bài học trong sách giáo khoa dùng hậu tố 課 (か)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w7",
@@ -9907,13 +9907,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CƠ GIỚI HÓA",
         "meaning": {
           "vi": "Cơ giới hóa, tự động hóa bằng máy móc",
-          "jp": "きかいか（CƠ GIỚI HÓA）— Cơ giới hóa, tự động hóa bằng máy móc",
-          "en": "Cơ giới hóa, tự động hóa bằng máy móc (CƠ GIỚI HÓA)",
-          "zh": "Cơ giới hóa, tự động hóa bằng máy móc（CƠ GIỚI HÓA）"
+          "jp": "きかいか — Cơ giới hóa, tự động hóa bằng máy móc",
+          "en": "Cơ giới hóa, tự động hóa bằng máy móc",
+          "zh": "Cơ giới hóa, tự động hóa bằng máy móc"
         },
         "exampleJa": "この工場の作業はほとんど機械化された。",
         "exampleVi": "Công việc ở nhà máy này hầu hết đã được cơ giới hóa.",
-        "note": "Hậu tố 化 (か) chỉ quá trình biến đổi thành..."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w8",
@@ -9922,13 +9922,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "CÁ NHÂN ĐÍCH",
         "meaning": {
           "vi": "Mang tính cá nhân",
-          "jp": "こじんてき（CÁ NHÂN ĐÍCH）— Mang tính cá nhân",
-          "en": "Mang tính cá nhân (CÁ NHÂN ĐÍCH)",
-          "zh": "Mang tính cá nhân（CÁ NHÂN ĐÍCH）"
+          "jp": "こじんてき — Mang tính cá nhân",
+          "en": "Mang tính cá nhân",
+          "zh": "Mang tính cá nhân"
         },
         "exampleJa": "個人的な理由で会社を辞めました。",
         "exampleVi": "Tôi nghỉ việc vì lý do cá nhân.",
-        "note": "Hậu tố 的 (てき) biến danh từ thành tính từ đuôi な."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w9",
@@ -9937,13 +9937,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "THIÊN KHÍ DỰ BÁO",
         "meaning": {
           "vi": "Dự báo thời tiết",
-          "jp": "てんきよほう（THIÊN KHÍ DỰ BÁO）— Dự báo thời tiết",
-          "en": "Dự báo thời tiết (THIÊN KHÍ DỰ BÁO)",
-          "zh": "Dự báo thời tiết（THIÊN KHÍ DỰ BÁO）"
+          "jp": "てんきよほう — Dự báo thời tiết",
+          "en": "Dự báo thời tiết",
+          "zh": "Dự báo thời tiết"
         },
         "exampleJa": "毎朝ラジオで天気予報を聞いています。",
         "exampleVi": "Mỗi sáng tôi đều nghe dự báo thời tiết trên đài.",
-        "note": "予報 (よほう — dự báo)."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w10",
@@ -9952,13 +9952,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "PHỦ ĐỊNH",
         "meaning": {
           "vi": "Phủ nhận, bác bỏ",
-          "jp": "ひていする（PHỦ ĐỊNH）— Phủ nhận, bác bỏ",
-          "en": "Phủ nhận, bác bỏ (PHỦ ĐỊNH)",
-          "zh": "Phủ nhận, bác bỏ（PHỦ ĐỊNH）"
+          "jp": "ひていする — Phủ nhận, bác bỏ",
+          "en": "Phủ nhận, bác bỏ",
+          "zh": "Phủ nhận, bác bỏ"
         },
         "exampleJa": "彼はうわさの内容を強く否定した。",
         "exampleVi": "Anh ấy phủ nhận mạnh mẽ nội dung tin đồn.",
-        "note": "否 + 定 -> ひてい."
+        "note": ""
       },
       {
         "id": "n3_k_w6_d7_w11",
@@ -9967,13 +9967,13 @@ export const KANJI_N3_LESSONS = [
         "hanViet": "ĐIỆN BA",
         "meaning": {
           "vi": "Sóng điện thoại / sóng vô tuyến",
-          "jp": "でんぱ（ĐIỆN BA）— Sóng điện thoại / sóng vô tuyến",
-          "en": "Sóng điện thoại / sóng vô tuyến (ĐIỆN BA)",
-          "zh": "Sóng điện thoại / sóng vô tuyến（ĐIỆN BA）"
+          "jp": "でんぱ — Sóng điện thoại / sóng vô tuyến",
+          "en": "Sóng điện thoại / sóng vô tuyến",
+          "zh": "Sóng điện thoại / sóng vô tuyến"
         },
         "exampleJa": "相手は電波の届かない所にいるようだ。",
         "exampleVi": "Có vẻ đối phương đang ở nơi không có sóng điện thoại.",
-        "note": "電波が届かない: ngoài vùng phủ sóng."
+        "note": ""
       }
     ]
   }

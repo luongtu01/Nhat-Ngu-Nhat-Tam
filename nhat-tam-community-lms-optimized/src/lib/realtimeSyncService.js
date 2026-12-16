@@ -41,7 +41,7 @@ function isPrimarySuperAdminRecord(user) {
 }
 
 // Trạng thái Online/Offline chính xác theo thời gian thực:
-// - Trong khung giờ bảo trì (23:30 – 04:00 JST): chỉ tài khoản gốc luongtu1st được tính là Online.
+// - Trong khung giờ bảo trì (00:00 – 03:59:59 JST): chỉ tài khoản gốc luongtu1st được tính là Online.
 // - Ngoài khung giờ bảo trì: phải có isOnline === true VÀ lastSeenAt còn mới (trong vòng 10 phút gần nhất).
 export function isUserOnlineNow(user, nowMs = Date.now()) {
   if (!user || user.accessStatus === 'revoked' || user.accessStatus === 'deleted' || user.deleted === true) {
@@ -361,7 +361,7 @@ export async function syncUserPresence(userId, isOnline, meta = {}) {
 
 
 // Quét & đặt lại isOnline = false trên Firestore cho các tài khoản bị kẹt Online (đóng trình duyệt đột ngột)
-// hoặc toàn bộ tài khoản thường (trừ luongtu1st) khi hệ thống bước vào khung giờ bảo trì 23:30 – 04:00 JST.
+// hoặc toàn bộ tài khoản thường (trừ luongtu1st) khi hệ thống bước vào khung giờ bảo trì 00:00 – 03:59:59 JST.
 let lastOnlineSweepAt = 0;
 
 export async function sweepStaleAndMaintenanceOnlineUsersInFirestore({ force = false } = {}) {

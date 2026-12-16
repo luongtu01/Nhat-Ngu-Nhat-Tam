@@ -6,9 +6,9 @@ import { getEnvCollection } from './envNamespace';
 import { hashPassword, saveAuthSession } from './storage';
 
 // Lịch bảo trì tự động hằng ngày theo Giờ Nhật Bản (JST = UTC+9):
-// Từ 23:30:00 đến 03:59:59 JST; từ 04:00:00 JST trở đi mở lại bình thường.
-export const MAINTENANCE_START_HOUR = 23;
-export const MAINTENANCE_START_MINUTE = 30;
+// Từ 00:00:00 đến 03:59:59 JST; từ 04:00:00 JST trở đi mở lại bình thường.
+export const MAINTENANCE_START_HOUR = 0;
+export const MAINTENANCE_START_MINUTE = 0;
 export const MAINTENANCE_END_HOUR = 4;
 export const MAINTENANCE_END_MINUTE = 0;
 
@@ -35,18 +35,12 @@ export function getJstParts(nowMs = Date.now()) {
 
 export function getMaintenanceState(nowMs = Date.now()) {
   const jst = getJstParts(nowMs);
-  const isMaintenance =
-    (jst.hours === MAINTENANCE_START_HOUR && jst.minutes >= MAINTENANCE_START_MINUTE) ||
-    (jst.hours >= 0 && jst.hours < MAINTENANCE_END_HOUR);
+  const isMaintenance = jst.hours >= MAINTENANCE_START_HOUR && jst.hours < MAINTENANCE_END_HOUR;
 
   let remainingSeconds = 0;
   if (isMaintenance) {
     const secOfDay = jst.hours * 3600 + jst.minutes * 60 + jst.seconds;
-    if (jst.hours === MAINTENANCE_START_HOUR) {
-      remainingSeconds = (DAY_SECONDS - secOfDay) + END_SECONDS;
-    } else {
-      remainingSeconds = Math.max(0, END_SECONDS - secOfDay);
-    }
+    remainingSeconds = Math.max(0, END_SECONDS - secOfDay);
   }
 
   const cHours = Math.floor(remainingSeconds / 3600);
@@ -63,30 +57,23 @@ export function getMaintenanceState(nowMs = Date.now()) {
       formatted: `${pad2(cHours)}:${pad2(cMinutes)}:${pad2(cSeconds)}`
     },
     jstTimeFormatted: jst.formattedTime,
-    windowLabel: '23:30 – 04:00 (JST)'
+    windowLabel: '00:00 – 03:59:59 (JST)'
   };
 }
 
 
-// Tính mốc thời gian (UTC ms) của lần bắt đầu bảo trì 23:30 JST gần nhất <= nowMs
+// Tính mốc thời gian (UTC ms) của lần bắt đầu bảo trì 00:00:00 JST gần nhất <= nowMs
 export function getLastMaintenanceStartMs(nowMs = Date.now()) {
   const jstDate = new Date(nowMs + JST_OFFSET_MS);
   const y = jstDate.getUTCFullYear();
   const m = jstDate.getUTCMonth();
   const d = jstDate.getUTCDate();
-  const h = jstDate.getUTCHours();
-  const min = jstDate.getUTCMinutes();
 
-  // Mốc 23:30:00 JST của ngày hiện tại (quy đổi về UTC ms)
-  const todayCutoffUtcMs = Date.UTC(y, m, d, MAINTENANCE_START_HOUR, MAINTENANCE_START_MINUTE, 0, 0) - JST_OFFSET_MS;
-  if (h > MAINTENANCE_START_HOUR || (h === MAINTENANCE_START_HOUR && min >= MAINTENANCE_START_MINUTE)) {
-    return todayCutoffUtcMs;
-  }
-  // Nếu chưa tới 23:30 JST hôm nay -> lần bảo trì gần nhất bắt đầu lúc 23:30 JST hôm qua
-  return todayCutoffUtcMs - DAY_SECONDS * 1000;
+  // Mốc 00:00:00 JST của ngày hiện tại (quy đổi về UTC ms)
+  return Date.UTC(y, m, d, MAINTENANCE_START_HOUR, MAINTENANCE_START_MINUTE, 0, 0) - JST_OFFSET_MS;
 }
 
-// Kiểm tra xem phiên đăng nhập có bị hết hạn do đã bước qua khung giờ bảo trì 23:30 JST hay không
+// Kiểm tra xem phiên đăng nhập có bị hết hạn do đã bước qua khung giờ bảo trì 00:00 JST hay không
 export function isSessionExpiredByMaintenance(sessionMeta, nowMs = Date.now()) {
   if (!sessionMeta?.userId) return false;
   if (isMaintenanceExemptSession(sessionMeta.userId)) return false;

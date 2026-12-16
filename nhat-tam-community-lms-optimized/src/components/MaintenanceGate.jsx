@@ -32,7 +32,7 @@ export function MaintenanceGate({ children }) {
     saveLocalState('nt_lang_v14', lang);
   }, [lang]);
 
-  // Kiểm tra giờ Nhật Bản mỗi giây để tự động bật bảo trì lúc 23:30:00 và tự mở lại lúc 04:00:00
+  // Kiểm tra giờ Nhật Bản mỗi giây để tự động bật bảo trì lúc 00:00:00 và tự mở lại lúc 04:00:00
   useEffect(() => {
     const tick = () => {
       const next = getMaintenanceState(Date.now());
@@ -48,8 +48,8 @@ export function MaintenanceGate({ children }) {
   const sweptMaintRef = useRef(false);
 
   // Tự động đăng xuất TẤT CẢ tài khoản (trừ luongtu1st) khi:
-  // 1) Đang trong khung giờ bảo trì (23:30 – 03:59:59 JST)
-  // 2) Hoặc user mở lại máy sau 04:00 nhưng phiên đăng nhập cũ tạo từ TRƯỚC mốc 23:30 JST (bị bỏ sót khi máy tắt lúc bảo trì)
+  // 1) Đang trong khung giờ bảo trì (00:00 – 03:59:59 JST)
+  // 2) Hoặc user mở lại máy sau 04:00 nhưng phiên đăng nhập cũ tạo từ TRƯỚC mốc 00:00 JST (bị bỏ sót khi máy tắt lúc bảo trì)
   useEffect(() => {
     const meta = loadAuthSessionMeta();
     const currentUid = meta?.userId || null;
@@ -90,7 +90,7 @@ export function MaintenanceGate({ children }) {
     title: 'Hệ thống đang bảo trì',
     subtitle: 'Nhật Ngữ Nhất Tâm đang tiến hành bảo trì định kỳ hằng ngày để nâng cao tốc độ và độ ổn định.',
     scheduleLabel: 'Khung giờ bảo trì hằng ngày',
-    scheduleValue: '23:30 – 03:59:59 (Giờ Nhật Bản)',
+    scheduleValue: '00:00 – 03:59:59 (Giờ Nhật Bản)',
     reopenNote: 'Sau 04:00 (Giờ Nhật Bản), tất cả thành viên có thể đăng nhập và sử dụng ứng dụng như bình thường.',
     countdownLabel: 'Thời gian mở lại hệ thống sau',
     hoursUnit: 'Giờ',
@@ -98,13 +98,13 @@ export function MaintenanceGate({ children }) {
     secondsUnit: 'Giây',
     jstClockLabel: 'Giờ Nhật Bản hiện tại',
     autoLoggedOutNotice: 'Tài khoản của bạn đã được tự động đăng xuất an toàn để phục vụ quá trình bảo trì hệ thống.',
-    adminBypassBanner: 'Chế độ bảo trì (23:30 – 04:00 JST) • Chỉ tài khoản luongtu1st đang hoạt động • Mở lại sau',
+    adminBypassBanner: 'Chế độ bảo trì (00:00 – 03:59:59 JST) • Chỉ tài khoản luongtu1st đang hoạt động • Mở lại sau',
     adminLoginTrigger: 'Đăng nhập bảo trì',
     adminLoginTitle: 'Đăng nhập bảo trì hệ thống',
     adminIdPlaceholder: 'Nhập ID đăng nhập...',
     adminPassPlaceholder: 'Nhập mật khẩu...',
     adminLoginBtn: 'Đăng nhập',
-    adminOnlyError: 'Hệ thống đang bảo trì (23:30 – 04:00 giờ Nhật Bản). Vui lòng quay lại sau 04:00!',
+    adminOnlyError: 'Hệ thống đang bảo trì (00:00 – 03:59:59 giờ Nhật Bản). Vui lòng quay lại sau 04:00!',
     adminWrongPassError: 'Mật khẩu không chính xác. Vui lòng thử lại.'
   };
 

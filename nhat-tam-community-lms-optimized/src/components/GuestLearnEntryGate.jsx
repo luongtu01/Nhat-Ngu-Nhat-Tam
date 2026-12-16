@@ -13,6 +13,8 @@ import {
   getLearnLessonParamFromUrl
 } from '../data/learnWithNhatTamData';
 import { LearnWithNhatTamSection } from '../features/LearnWithNhatTamSection';
+import { DokkaiN3Section } from '../features/DokkaiN3Section';
+import { getDokkaiLessonById, getDokkaiParamFromUrl } from '../data/dokkaiN3Data';
 import { AboutTab } from '../features/AboutTab';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 import { InstallGuideVideoModal } from './InstallGuideVideoModal';
@@ -36,7 +38,9 @@ export function GuestLearnEntryGate({ children }) {
   const sharedLesson = useMemo(() => getLearnLessonById(sharedLessonId), [sharedLessonId]);
   const sharedFolderId = useMemo(() => getLearnFolderParamFromUrl(), []);
   const sharedFolder = useMemo(() => getLearnFolderById(sharedFolderId), [sharedFolderId]);
-  const hasSharedEntry = Boolean(sharedLesson || sharedFolder);
+  const sharedDokkaiId = useMemo(() => getDokkaiParamFromUrl(), []);
+  const sharedDokkai = useMemo(() => getDokkaiLessonById(sharedDokkaiId), [sharedDokkaiId]);
+  const hasSharedEntry = Boolean(sharedLesson || sharedFolder || sharedDokkai);
 
   const authSessionUid = useMemo(() => loadAuthSession(), []);
   const loggedInUser = useMemo(() => {
@@ -502,19 +506,29 @@ export function GuestLearnEntryGate({ children }) {
 
         {activeView === 'vocab' && (
           <div className="max-w-4xl mx-auto">
-            <LearnWithNhatTamSection
-              t={t}
-              lang={lang}
-              currentUser={loggedInUser}
-              isGuestMode={isGuestMode}
-              lockedLessonId={isGuestMode && sharedLesson ? sharedLesson.id : null}
-              lockedFolderId={isGuestMode && sharedFolder ? sharedFolder.id : null}
-              initialLessonId={!isGuestMode && sharedLesson ? sharedLesson.id : null}
-              initialFolderId={!isGuestMode && sharedFolder ? sharedFolder.id : null}
-              onBackToVocab={!isGuestMode ? enterFullAppOrLogin : undefined}
-              onRequireLogin={enterFullAppOrLogin}
-              showToast={showToast}
-            />
+            {sharedDokkai ? (
+              <DokkaiN3Section
+                t={t}
+                currentUser={loggedInUser}
+                isGuestMode={isGuestMode}
+                lockedLessonId={sharedDokkai.id}
+                showToast={showToast}
+              />
+            ) : (
+              <LearnWithNhatTamSection
+                t={t}
+                lang={lang}
+                currentUser={loggedInUser}
+                isGuestMode={isGuestMode}
+                lockedLessonId={isGuestMode && sharedLesson ? sharedLesson.id : null}
+                lockedFolderId={isGuestMode && sharedFolder ? sharedFolder.id : null}
+                initialLessonId={!isGuestMode && sharedLesson ? sharedLesson.id : null}
+                initialFolderId={!isGuestMode && sharedFolder ? sharedFolder.id : null}
+                onBackToVocab={!isGuestMode ? enterFullAppOrLogin : undefined}
+                onRequireLogin={enterFullAppOrLogin}
+                showToast={showToast}
+              />
+            )}
           </div>
         )}
       </main>

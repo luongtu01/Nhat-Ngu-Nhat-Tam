@@ -6,6 +6,8 @@ import {
 import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab } from '../lib/constants';
 import { DocumentVaultSection } from './DocumentVaultSection';
 import { LearnWithNhatTamSection } from './LearnWithNhatTamSection';
+import { DokkaiN3Section } from './DokkaiN3Section';
+import { DOKKAI_N3_LESSONS } from '../data/dokkaiN3Data';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
 import { getLearnFolderById, getLearnFolderParamFromUrl, getLearnLessonById, getLearnLessonParamFromUrl } from '../data/learnWithNhatTamData';
@@ -83,6 +85,8 @@ export function LessonsTab({
   const [openLearnWithNhatTam, setOpenLearnWithNhatTam] = useState(() =>
     Boolean(hasUrlLearnEntry || initialParsedRoute.openLearnWithNhatTam)
   );
+  const [openPersonalVocabFolder, setOpenPersonalVocabFolder] = useState(false);
+  const [openDokkaiN3, setOpenDokkaiN3] = useState(false);
 
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [vocabQuery, setVocabQuery] = useState('');
@@ -314,7 +318,15 @@ export function LessonsTab({
           )}
 
           {lessonsSubTab === 'plans' && canSeeLessons && (
-            !selectedLesson ? (
+            openDokkaiN3 ? (
+              <DokkaiN3Section
+                t={t}
+                currentUser={currentUser}
+                isGuestMode={false}
+                onBack={() => setOpenDokkaiN3(false)}
+                showToast={showToast}
+              />
+            ) : !selectedLesson ? (
               <div className="space-y-4">
                 <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-md">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -323,7 +335,7 @@ export function LessonsTab({
                         <button
                           key={lv}
                           type="button"
-                          onClick={() => setLessonLevel(lv)}
+                          onClick={() => { setLessonLevel(lv); setOpenDokkaiN3(false); }}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                             lessonLevel === lv
                               ? 'bg-white text-slate-900 shadow-xs'
@@ -351,10 +363,47 @@ export function LessonsTab({
                   <ReorderToolbar controller={lessonsReorderCtrl} t={t} />
                 </div>
 
-                {filteredLessons.length === 0 ? (
-                  <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center text-xs text-slate-500">
-                    Không tìm thấy bài giảng phù hợp với từ khóa của bạn.
+                {(lessonLevel === 'N3' || lessonLevel === 'Tất cả') && (
+                  <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                        📖
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/25">
+                            N3 • Giáo án bài giảng
+                          </span>
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950">
+                            N3A • N3B • N3C ({DOKKAI_N3_LESSONS.length} bài)
+                          </span>
+                        </div>
+                        <h3 className="font-black text-base sm:text-lg leading-snug">
+                          Đọc hiểu N3 (読解 N3)
+                        </h3>
+                        <p className="text-xs text-indigo-50 leading-relaxed">
+                          Giao diện dạy học tối ưu cho Giáo viên thiện nguyện: chỉnh cỡ chữ trình chiếu, Bật/Tắt bản dịch tiếng Việt, Tóm tắt ngữ pháp & Chia sẻ từng bài học.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDokkaiN3(true)}
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-800 text-xs sm:text-sm font-extrabold shadow-sm transition"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>Mở Đọc hiểu N3</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
+                )}
+
+                {filteredLessons.length === 0 ? (
+                  lessonLevel !== 'N3' && lessonLevel !== 'Tất cả' ? (
+                    <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center text-xs text-slate-500">
+                      Không tìm thấy bài giảng phù hợp với từ khóa của bạn.
+                    </div>
+                  ) : null
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {filteredLessons.map((ls, idx) => (
@@ -667,32 +716,80 @@ export function LessonsTab({
               </div>
             )}
           </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        ) : !openPersonalVocabFolder ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Thư mục 1: Học cùng Nhất Tâm */}
+            <div className="rounded-3xl p-5 bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 text-white shadow-md flex flex-col justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
                   ✨
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20">
+                    Thư mục 1
+                  </span>
                   <h2 className="font-black text-base sm:text-lg leading-snug">
                     {lt.brandTitle || 'Học cùng Nhất Tâm'}
                   </h2>
-                  <p className="text-xs text-rose-50 mt-0.5 leading-relaxed">
-                    {lt.entryCardDesc ||
-                      'Trải nghiệm học từ vựng chọn lọc kèm thẻ Flashcard & chia sẻ link từng bài học cho bạn bè học ngay không cần tạo tài khoản!'}
+                  <p className="text-xs text-rose-50 leading-relaxed">
+                    Hán tự, Từ vựng, Ngữ pháp theo cấp độ N5–N1 kèm Thẻ ghi nhớ & Test nhanh.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setOpenLearnWithNhatTam(true)}
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 text-xs sm:text-sm font-extrabold shadow-sm transition"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 text-xs sm:text-sm font-extrabold shadow-sm transition"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>{lt.brandTitle || 'Học cùng Nhất Tâm'}</span>
+                <span>Mở {lt.brandTitle || 'Học cùng Nhất Tâm'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
+            </div>
+
+            {/* Thư mục 2: Kho từ vựng (Kho từ vựng cá nhân theo chủ đề - 5 chủ đề hệ thống) */}
+            <div className="rounded-3xl p-5 bg-white border-2 border-indigo-200 shadow-sm flex flex-col justify-between gap-4">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
+                  📚
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Thư mục 2
+                  </span>
+                  <h2 className="font-black text-base sm:text-lg text-slate-900 leading-snug">
+                    Kho từ vựng
+                  </h2>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {t.lessons.personalVocabTitle} ({vocabTopics.length} chủ đề • {vocabList.length} từ đã lưu).
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpenPersonalVocabFolder(true)}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Mở Kho từ vựng</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setOpenPersonalVocabFolder(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Quay lại</span>
+              </button>
+              <span className="text-xs font-extrabold text-indigo-700">
+                Kho từ vựng • {vocabTopics.length} chủ đề
+              </span>
             </div>
 
             <div className="bg-white/95 rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">

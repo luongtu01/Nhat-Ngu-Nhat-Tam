@@ -367,12 +367,20 @@ export default function App() {
     const uid = loadAuthSession();
     return loadLocalState(`nt_vocab_topics_v12_${uid || 'guest'}`, DEFAULT_VOCAB_TOPICS);
   });
+  const LEGACY_SAMPLE_VOCAB_IDS = useMemo(
+    () => new Set(['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10']),
+    []
+  );
+
   const [vocabList, setVocabList] = useState(() => {
     const uid = loadAuthSession();
+    const sampleIds = new Set(['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10']);
     const saved = loadLocalState(`nt_vocab_v12_${uid || 'guest'}`, null);
-    if (Array.isArray(saved)) return saved;
+    if (Array.isArray(saved)) return saved.filter((v) => v && !sampleIds.has(v.id));
     const legacy = loadLocalState('nt_vocab_v8', INITIAL_TOPIC_VOCAB);
-    return (Array.isArray(legacy) ? legacy : INITIAL_TOPIC_VOCAB).map((v) => ({
+    return (Array.isArray(legacy) ? legacy : INITIAL_TOPIC_VOCAB)
+      .filter((v) => v && !sampleIds.has(v.id))
+      .map((v) => ({
       ...v,
       topicId:
         v.topicId ||
@@ -551,7 +559,11 @@ export default function App() {
     });
     setVocabTopics(loadLocalState(`nt_vocab_topics_v12_${keySuffix}`, DEFAULT_VOCAB_TOPICS));
     const loadedVocab = loadLocalState(`nt_vocab_v12_${keySuffix}`, INITIAL_TOPIC_VOCAB);
-    setVocabList(Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB);
+    setVocabList(
+      (Array.isArray(loadedVocab) ? loadedVocab : INITIAL_TOPIC_VOCAB).filter(
+        (v) => v && !LEGACY_SAMPLE_VOCAB_IDS.has(v.id)
+      )
+    );
     setChatReadMap(loadLocalState(`nt_chat_read_v14_${keySuffix}`, {}));
     sessionStartedAtRef.current = Date.now();
     firstSnapshotRef.current = true;
