@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Shield, Users, Flag, Plus, UserCheck, UserMinus,
   CheckCircle2, Lock, AlertTriangle, Ban, RotateCcw,
   BookOpen, Edit3, Trash2, Bell, Send, ShieldAlert,
-  ChevronDown, ChevronUp, X, GraduationCap, Folder, Video, Download, FileSpreadsheet, ArrowLeft
+  ChevronDown, ChevronUp, X, GraduationCap, Folder, Video, Download, FileSpreadsheet, ArrowLeft, Search
 } from 'lucide-react';
 import {
   CLASS_CATEGORIES, GENDER_OPTIONS, MEMBER_TYPE_BADGE_CLASS, MEMBER_TYPE_LABELS,
@@ -20,6 +20,13 @@ import {
   scanOldNotificationsAndChats
 } from '../lib/firestoreCleanupService';
 import { buildAccountMasterRecords, downloadAccountsExcelWorkbook } from '../lib/excelExport';
+import {
+  MOOD_OPTIONS,
+  deleteMoodHealthLog,
+  getCachedMoodHealthLogs,
+  getMoodOptionById,
+  subscribeMoodHealthLogs
+} from '../lib/moodHealthService';
 
 function formatAccountCreatedAt(createdAt) {
   if (!createdAt) return '';

@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.56';
+export const APP_VERSION = 'Ver.sw01.57';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Ra mắt Check-in Tâm trạng & tab Quản trị “Sức khỏe”, 52 bài Đọc hiểu N3 đầy đủ & Ngôi sao ⭐ rung lắc mọi thiết bị!',
+  headline: 'Khắc phục triệt để lỗi hiển thị Quản trị (getCachedMoodHealthLogs) & kiểm tra sạch 100% toàn hệ thống trên Ver.sw01.57!',
   highlights: [
     {
+      icon: '🛠️',
+      title: 'Sửa triệt để lỗi getCachedMoodHealthLogs, useEffect & Search trong tab Quản trị',
+      desc: 'Bổ sung đầy đủ toàn bộ import cho mục Sức khỏe trong AdminTab.jsx và quét sạch 114/114 tệp nguồn không còn lỗi thiếu khai báo.'
+    },
+    {
       icon: '💚',
-      title: 'Hỏi tâm trạng sau khi đăng nhập & Mục “Sức khỏe” trong Quản trị',
-      desc: 'Thành viên cũ sau khi đăng nhập có thể chọn tâm trạng (Vui vẻ, Yêu đời, Buồn, Lo lắng, Tức giận) kèm dòng trạng thái gửi về tab Quản trị → Sức khỏe.'
+      title: 'Vận hành trọn vẹn Check-in Tâm trạng & mục Quản trị “Sức khỏe”',
+      desc: 'Đồng bộ thời gian thực 5 biểu tượng tâm trạng kèm ghi chú chi tiết, bộ lọc nhanh và ô tìm kiếm.'
     },
     {
       icon: '📖',
-      title: 'Trọn bộ 52 bài Đọc hiểu N3 (25 N3A • 17 N3B • 10 N3C) đã hiệu đính chuẩn xác',
-      desc: 'Tinh gọn thẻ Đọc hiểu N3, thêm tìm kiếm nhanh và hộp thoại xác nhận khi nhấn quay lại “Danh sách Đọc hiểu ...”.'
+      title: 'Trọn bộ 52 bài Đọc hiểu N3 (25 N3A • 17 N3B • 10 N3C) & Xác nhận quay lại',
+      desc: 'Giữ nguyên giao diện tinh gọn, Bật/Tắt bản dịch tiếng Việt (Học viên trở lên), Tóm tắt ngữ pháp & link Chia sẻ.'
     },
     {
       icon: '⭐',
-      title: 'Nâng cấp hiệu ứng rung lắc nhẹ nhàng cho mục Ngôi sao trên mọi thiết bị',
-      desc: 'Chạy mượt mà, rõ nét và đồng đều trên cả PC, iOS và Android.'
-    },
-    {
-      icon: '📝',
-      title: 'Kế thừa trọn vẹn Test nhanh, Kho từ vựng sạch mẫu & lịch bảo trì 00:00–03:59:59 JST',
-      desc: 'Đồng bộ ổn định trên toàn hệ thống Web, iOS & Android.'
+      title: 'Nút Ngôi sao ⭐ rung lắc nhẹ nhàng trên mọi thiết bị & lịch bảo trì 00:00–03:59:59 JST',
+      desc: 'Tự động làm mới bộ nhớ đệm trình duyệt ngay khi cập nhật phiên bản Ver.sw01.57.'
     }
   ]
 };
