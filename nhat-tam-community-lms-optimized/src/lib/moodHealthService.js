@@ -1,0 +1,207 @@
+import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from './firebase';
+import { getEnvCollection } from './envNamespace';
+import { loadLocalState, saveLocalState } from './storage';
+
+const MOOD_LOGS_DOC_ID = 'nt_mood_health_logs_v1';
+const LOCAL_MOOD_LOGS_KEY = 'nt_mood_health_logs_v1';
+const MAX_STORED_MOOD_LOGS = 500;
+
+export const MOOD_OPTIONS = [
+  {
+    id: 'happy',
+    label: 'Vui vẻ',
+    emoji: '😊',
+    chipCls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    activeCls: 'bg-emerald-600 text-white border-emerald-600 ring-4 ring-emerald-200'
+  },
+  {
+    id: 'joyful',
+    label: 'Yêu đời',
+    emoji: '🥰',
+    chipCls: 'bg-rose-50 text-rose-800 border-rose-200',
+    activeCls: 'bg-rose-600 text-white border-rose-600 ring-4 ring-rose-200'
+  },
+  {
+    id: 'sad',
+    label: 'Buồn',
+    emoji: '😢',
+    chipCls: 'bg-sky-50 text-sky-800 border-sky-200',
+    activeCls: 'bg-sky-600 text-white border-sky-600 ring-4 ring-sky-200'
+  },
+  {
+    id: 'anxious',
+    label: 'Lo lắng',
+    emoji: '😟',
+    chipCls: 'bg-amber-50 text-amber-800 border-amber-200',
+    activeCls: 'bg-amber-500 text-slate-950 border-amber-500 ring-4 ring-amber-200'
+  },
+  {
+    id: 'angry',
+    label: 'Tức giận',
+    emoji: '😡',
+    chipCls: 'bg-red-50 text-red-800 border-red-200',
+    activeCls: 'bg-red-600 text-white border-red-600 ring-4 ring-red-200'
+  }
+];
+
+export function getMoodOptionById(moodId) {
+  return MOOD_OPTIONS.find((m) => m.id === moodId) || MOOD_OPTIONS[0];
+}
+
+function getTodayDateKeyJst() {
+  const now = new Date();
+  const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(jst.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+let cachedLogs = loadLocalState(LOCAL_MOOD_LOGS_KEY, []);
+if (!Array.isArray(cachedLogs)) cachedLogs = [];
+
+let unsubPrimary = null;
+let unsubFallback = null;
+const listeners = new Set();
+
+function notifyAll() {
+  listeners.forEach((cb) => {
+    try {
+      cb(cachedLogs);
+    } catch {
+      // Bỏ qua lỗi callback đơn lẻ
+    }
+  });
+}
+
+function setLogsState(incoming) {
+  if (!Array.isArray(incoming)) return;
+  const sorted = [...incoming]
+    .filter((item) => item && item.id && item.userId)
+    .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
+    .slice(0, MAX_STORED_MOOD_LOGS);
+  cachedLogs = sorted;
+  saveLocalState(LOCAL_MOOD_LOGS_KEY, sorted);
+  notifyAll();
+}
+
+function ensureSubscription() {
+  if (!isFirebaseConfigured || !db) return;
+  if (!unsubPrimary) {
+    unsubPrimary = onSnapshot(
+      doc(db, getEnvCollection('systemConfigs'), MOOD_LOGS_DOC_ID),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        if (Array.isArray(data.items)) {
+          setLogsState(data.items);
+        }
+      },
+      (err) => console.warn('[MoodHealth] primary sub:', err?.code || err?.message)
+    );
+  }
+  if (!unsubFallback) {
+    unsubFallback = onSnapshot(
+      doc(db, getEnvCollection('classes'), MOOD_LOGS_DOC_ID),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        if (Array.isArray(data.items)) {
+          setLogsState(data.items);
+        }
+      },
+      () => {
+        // Bỏ qua nếu chưa có bản ghi dự phòng
+      }
+    );
+  }
+}
+
+export function getCachedMoodHealthLogs() {
+  return cachedLogs;
+}
+
+export function subscribeMoodHealthLogs(callback) {
+  listeners.add(callback);
+  callback(cachedLogs);
+  ensureSubscription();
+  return () => {
+    listeners.delete(callback);
+    if (listeners.size === 0) {
+      if (unsubPrimary) {
+        unsubPrimary();
+        unsubPrimary = null;
+      }
+      if (unsubFallback) {
+        unsubFallback();
+        unsubFallback = null;
+      }
+    }
+  };
+}
+
+async function persistLogsToCloud(nextItems, updatedBy = '') {
+  if (!isFirebaseConfigured || !db) return true;
+  try {
+    await setDoc(
+      doc(db, getEnvCollection('systemConfigs'), MOOD_LOGS_DOC_ID),
+      {
+        items: nextItems,
+        updatedBy: String(updatedBy || ''),
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (primaryErr) {
+    console.warn('[MoodHealth] primary write fallback:', primaryErr?.code || primaryErr?.message);
+    try {
+      await setDoc(
+        doc(db, getEnvCollection('classes'), MOOD_LOGS_DOC_ID),
+        {
+          id: MOOD_LOGS_DOC_ID,
+          recordType: 'mood_health_logs_config',
+          items: nextItems,
+          updatedBy: String(updatedBy || ''),
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      return true;
+    } catch (fallbackErr) {
+      console.error('[MoodHealth] save failed:', fallbackErr);
+      return false;
+    }
+  }
+}
+
+export async function submitUserMoodCheckin(user, moodId, noteText = '') {
+  if (!user?.id || !moodId) return false;
+  const moodObj = getMoodOptionById(moodId);
+  const nowMs = Date.now();
+  const entry = {
+    id: `mood_${nowMs}_${Math.random().toString(36).slice(2, 6)}`,
+    userId: user.id,
+    username: String(user.username || ''),
+    userName: String(user.name || 'Thành viên'),
+    memberType: String(user.memberType || 'member'),
+    moodId: moodObj.id,
+    moodLabel: moodObj.label,
+    moodEmoji: moodObj.emoji,
+    note: String(noteText || '').trim().slice(0, 500),
+    dateKeyJst: getTodayDateKeyJst(),
+    createdAt: nowMs
+  };
+
+  const nextItems = [entry, ...cachedLogs].slice(0, MAX_STORED_MOOD_LOGS);
+  setLogsState(nextItems);
+  return persistLogsToCloud(nextItems, entry.userName);
+}
+
+export async function deleteMoodHealthLog(entryId, deletedBy = '') {
+  if (!entryId) return false;
+  const nextItems = cachedLogs.filter((item) => item && item.id !== entryId);
+  setLogsState(nextItems);
+  return persistLogsToCloud(nextItems, deletedBy);
+}

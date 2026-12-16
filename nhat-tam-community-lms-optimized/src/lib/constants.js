@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.55';
+export const APP_VERSION = 'Ver.sw01.56';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Ra mắt Đọc hiểu N3 (N3A–N3C), Test nhanh từng bài học, tách gọn Kho từ vựng & lịch bảo trì 00:00–03:59:59 JST!',
+  headline: 'Ra mắt Check-in Tâm trạng & tab Quản trị “Sức khỏe”, 52 bài Đọc hiểu N3 đầy đủ & Ngôi sao ⭐ rung lắc mọi thiết bị!',
   highlights: [
     {
+      icon: '💚',
+      title: 'Hỏi tâm trạng sau khi đăng nhập & Mục “Sức khỏe” trong Quản trị',
+      desc: 'Thành viên cũ sau khi đăng nhập có thể chọn tâm trạng (Vui vẻ, Yêu đời, Buồn, Lo lắng, Tức giận) kèm dòng trạng thái gửi về tab Quản trị → Sức khỏe.'
+    },
+    {
       icon: '📖',
-      title: 'Thêm mục “Đọc hiểu N3” (N3A • N3B • N3C) trong Giáo án bài giảng',
-      desc: 'Giao diện trình chiếu dạy học cho Giáo viên thiện nguyện, Bật/Tắt bản dịch tiếng Việt (Học viên trở lên), Tóm tắt ngữ pháp & Chia sẻ link từng bài.'
+      title: 'Trọn bộ 52 bài Đọc hiểu N3 (25 N3A • 17 N3B • 10 N3C) đã hiệu đính chuẩn xác',
+      desc: 'Tinh gọn thẻ Đọc hiểu N3, thêm tìm kiếm nhanh và hộp thoại xác nhận khi nhấn quay lại “Danh sách Đọc hiểu ...”.'
+    },
+    {
+      icon: '⭐',
+      title: 'Nâng cấp hiệu ứng rung lắc nhẹ nhàng cho mục Ngôi sao trên mọi thiết bị',
+      desc: 'Chạy mượt mà, rõ nét và đồng đều trên cả PC, iOS và Android.'
     },
     {
       icon: '📝',
-      title: 'Thêm mục “Test nhanh” cạnh “Thẻ ghi nhớ” trong mọi bài học',
-      desc: 'Luyện trắc nghiệm nhanh 4 đáp án ngay sau khi học kèm hộp thoại xác nhận khi bấm quay lại để tránh thao tác nhầm.'
-    },
-    {
-      icon: '📂',
-      title: 'Tách rõ 2 thư mục “Học cùng Nhất Tâm” & “Kho từ vựng” + Chuẩn hóa Hán tự N3',
-      desc: 'Xóa sạch dữ liệu mẫu trong 5 chủ đề hệ thống của Kho từ vựng; sắp xếp và làm gọn 42 bài Hán tự N3.'
-    },
-    {
-      icon: '⏰',
-      title: 'Điều chỉnh khung giờ bảo trì hệ thống sang 00:00:00 – 03:59:59 JST',
-      desc: 'Đồng bộ trên toàn bộ giao diện, lịch tự động đăng xuất và bộ đếm ngược mở lại lúc 04:00 JST.'
+      title: 'Kế thừa trọn vẹn Test nhanh, Kho từ vựng sạch mẫu & lịch bảo trì 00:00–03:59:59 JST',
+      desc: 'Đồng bộ ổn định trên toàn hệ thống Web, iOS & Android.'
     }
   ]
 };

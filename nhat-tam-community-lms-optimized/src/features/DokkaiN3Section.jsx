@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import {
   ArrowLeft, BookOpen, CheckCircle2, Copy, Check, Eye, EyeOff,
   FileText, GraduationCap, HelpCircle, Languages, Link2, Lock,
-  Share2, Sparkles, X, ZoomIn, ZoomOut
+  Search, Share2, Sparkles, X, ZoomIn, ZoomOut
 } from 'lucide-react';
 import {
   DOKKAI_N3_LESSONS,
@@ -76,16 +76,26 @@ export function DokkaiN3Section({
   const [revealedQuestions, setRevealedQuestions] = useState({});
   const [shareTarget, setShareTarget] = useState(null);
   const [copiedMode, setCopiedMode] = useState('');
+  const [pendingBackToList, setPendingBackToList] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const activeLesson = useMemo(
     () => getDokkaiLessonById(lockedLessonId || selectedLessonId),
     [lockedLessonId, selectedLessonId]
   );
 
-  const tierLessons = useMemo(
-    () => getDokkaiLessonsByTier(selectedTier),
-    [selectedTier]
-  );
+  const tierLessons = useMemo(() => {
+    const base = getDokkaiLessonsByTier(selectedTier);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (l) =>
+        (l.titleJa || '').toLowerCase().includes(q) ||
+        (l.titleVi || '').toLowerCase().includes(q) ||
+        (l.code || '').toLowerCase().includes(q) ||
+        (l.type || '').toLowerCase().includes(q)
+    );
+  }, [selectedTier, searchQuery]);
 
   const copyProtectionHandlers = isCopyExempt
     ? {}
@@ -214,7 +224,7 @@ export function DokkaiN3Section({
           {!isLockedSingleView ? (
             <button
               type="button"
-              onClick={() => setSelectedLessonId('')}
+              onClick={() => setPendingBackToList(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -553,6 +563,62 @@ export function DokkaiN3Section({
           </div>
         )}
 
+        {pendingBackToList && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận quay lại danh sách bài đọc hiểu"
+            className="fixed inset-0 z-[106] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-indigo-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <ArrowLeft className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                      Xác nhận quay lại
+                    </h4>
+                    <p className="text-xs text-indigo-700 font-semibold">
+                      Danh sách Đọc hiểu {activeLesson.tier}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingBackToList(false)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                Bạn có chắc chắn muốn rời khỏi bài đọc hiện tại để quay về <strong>Danh sách Đọc hiểu {activeLesson.tier}</strong> không?
+              </p>
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingBackToList(false)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  {t?.common?.cancel || 'Hủy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingBackToList(false);
+                    setSelectedLessonId('');
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition"
+                >
+                  Xác nhận quay lại
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {renderShareModal()}
       </div>
     );
@@ -584,7 +650,7 @@ export function DokkaiN3Section({
             <div className="min-w-0">
               <h2 className="font-black text-base sm:text-lg flex items-center gap-2">
                 <GraduationCap className="w-5 h-5 text-amber-300 shrink-0" />
-                <span>Đọc hiểu N3 (読解 N3)</span>
+                <span>Đọc hiểu N3</span>
               </h2>
               <p className="text-xs text-slate-300 mt-0.5">
                 {activeTierMeta.subtitle}
@@ -624,6 +690,18 @@ export function DokkaiN3Section({
             );
           })}
         </div>
+      </div>
+
+      {/* Ô tìm kiếm nhanh bài đọc hiểu */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={`Tìm bài đọc hiểu trong ${selectedTier} theo tiêu đề, số bài...`}
+          className="w-full pl-10 pr-3 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs"
+        />
       </div>
 
       {/* Danh sách bài đọc hiểu của cấp độ đang chọn */}

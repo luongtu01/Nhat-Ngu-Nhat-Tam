@@ -300,22 +300,50 @@
 }
 
 
-/* Hiệu ứng 3D nổi bật & rung lắc cực nhẹ nhàng tại chỗ liên tục cho nút ⭐ (GPU-only, 0 lag) */
-@keyframes nt-star-3d-gentle-wobble {
+/* Hiệu ứng 3D nổi bật & rung lắc nhẹ nhàng liên tục trên TẤT CẢ thiết bị (PC, iOS, Android — GPU-only, 0 lag) */
+@-webkit-keyframes nt-star-3d-gentle-wobble {
   0%, 100% {
+    -webkit-transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   20% {
-    transform: translate3d(0, -1.5px, 0) rotate(-4.5deg) scale(1.03);
+    -webkit-transform: translate3d(0, -2px, 0) rotate(-7deg) scale(1.04);
+    transform: translate3d(0, -2px, 0) rotate(-7deg) scale(1.04);
   }
   40% {
-    transform: translate3d(0, 0, 0) rotate(4deg) scale(1.02);
+    -webkit-transform: translate3d(0, 0, 0) rotate(6.5deg) scale(1.03);
+    transform: translate3d(0, 0, 0) rotate(6.5deg) scale(1.03);
   }
   60% {
-    transform: translate3d(0, -1px, 0) rotate(-2.5deg) scale(1.03);
+    -webkit-transform: translate3d(0, -1.5px, 0) rotate(-4.5deg) scale(1.03);
+    transform: translate3d(0, -1.5px, 0) rotate(-4.5deg) scale(1.03);
   }
   80% {
-    transform: translate3d(0, 0, 0) rotate(2deg) scale(1.01);
+    -webkit-transform: translate3d(0, 0, 0) rotate(4deg) scale(1.01);
+    transform: translate3d(0, 0, 0) rotate(4deg) scale(1.01);
+  }
+}
+
+@keyframes nt-star-3d-gentle-wobble {
+  0%, 100% {
+    -webkit-transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  20% {
+    -webkit-transform: translate3d(0, -2px, 0) rotate(-7deg) scale(1.04);
+    transform: translate3d(0, -2px, 0) rotate(-7deg) scale(1.04);
+  }
+  40% {
+    -webkit-transform: translate3d(0, 0, 0) rotate(6.5deg) scale(1.03);
+    transform: translate3d(0, 0, 0) rotate(6.5deg) scale(1.03);
+  }
+  60% {
+    -webkit-transform: translate3d(0, -1.5px, 0) rotate(-4.5deg) scale(1.03);
+    transform: translate3d(0, -1.5px, 0) rotate(-4.5deg) scale(1.03);
+  }
+  80% {
+    -webkit-transform: translate3d(0, 0, 0) rotate(4deg) scale(1.01);
+    transform: translate3d(0, 0, 0) rotate(4deg) scale(1.01);
   }
 }
 
@@ -325,17 +353,14 @@
     0 3px 8px -2px rgba(245, 158, 11, 0.35),
     inset 0 2px 4px rgba(255, 255, 255, 0.72),
     inset 0 -4px 7px rgba(0, 0, 0, 0.24);
-  transform-style: preserve-3d;
+  transform-origin: center center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   will-change: transform;
-  animation: nt-star-3d-gentle-wobble 3.4s ease-in-out infinite;
+  -webkit-animation: nt-star-3d-gentle-wobble 2.6s ease-in-out infinite !important;
+  animation: nt-star-3d-gentle-wobble 2.6s ease-in-out infinite !important;
 }
 
 .nt-star-3d-svg {
   filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.38));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nt-star-3d-orb {
-    animation: none !important;
-  }
 }

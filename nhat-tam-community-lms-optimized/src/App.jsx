@@ -133,6 +133,8 @@ import { DeleteAccountConfirmModal } from './components/DeleteAccountConfirmModa
 import { ShareAppModal } from './components/ShareAppModal';
 import { NotificationsModal } from './components/NotificationsModal';
 import { OnboardingProfileModal } from './components/OnboardingProfileModal';
+import { MoodCheckinModal } from './components/MoodCheckinModal';
+import { submitUserMoodCheckin } from './lib/moodHealthService';
 import { PolicyConsentModal } from './components/PolicyConsentModal';
 import { PullToRefresh } from './components/PullToRefresh';
 import { ReportModal } from './components/ReportModal';
@@ -414,6 +416,7 @@ export default function App() {
   const [classesFocusTarget, setClassesFocusTarget] = useState(null);
   const [showPolicyReadOnly, setShowPolicyReadOnly] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showMoodCheckin, setShowMoodCheckin] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
   const [showShareAppModal, setShowShareAppModal] = useState(false);
   const [showUserGuideModal, setShowUserGuideModal] = useState(false);
@@ -1975,6 +1978,15 @@ export default function App() {
       setCurrentUserId(uid);
       setShowAuthModal(false);
 
+      // Hiện hộp thoại hỏi tâm trạng ngay sau khi đăng nhập (chỉ dành cho user đã có tài khoản trước đó, không phải user mới tạo)
+      const isReturningExistingUser = Boolean(
+        cleanTarget.profileCompleted &&
+          cleanTarget.acceptedPolicyVersion === LATEST_POLICY_VERSION
+      );
+      if (isReturningExistingUser) {
+        setShowMoodCheckin(true);
+      }
+
       if (!isAnyAdminRole(target.systemRole) && activeTab === 'admin') {
         setActiveTab('feed');
       }
@@ -2041,6 +2053,7 @@ export default function App() {
     setHighlightedNotificationId(null);
     setLiveAlerts([]);
     setShowLogoutConfirm(false);
+    setShowMoodCheckin(false);
     setShowAuthModal(false);
     setActiveTab('feed');
 
@@ -2095,6 +2108,7 @@ export default function App() {
     setCurrentUserId(null);
     setShowDeleteAccountConfirm(false);
     setShowLogoutConfirm(false);
+    setShowMoodCheckin(false);
     setShowAuthModal(false);
     setProfileUser(null);
     setActiveTab('feed');
@@ -4535,6 +4549,19 @@ export default function App() {
           mandatory={false}
           userName={currentUser.name}
           onClose={() => setShowPolicyReadOnly(false)}
+        />
+      )}
+
+      {/* HỎI TÂM TRẠNG HẰNG NGÀY SAU KHI USER CŨ ĐĂNG NHẬP */}
+      {showMoodCheckin && currentUser && !needsProfileOnboarding && !needsPolicyConsent && (
+        <MoodCheckinModal
+          userName={currentUser.name}
+          onSkip={() => setShowMoodCheckin(false)}
+          onSubmit={async (moodId, noteText) => {
+            await submitUserMoodCheckin(currentUser, moodId, noteText);
+            setShowMoodCheckin(false);
+            showToast('✓ Cảm ơn bạn đã chia sẻ tâm trạng hôm nay!');
+          }}
         />
       )}
 

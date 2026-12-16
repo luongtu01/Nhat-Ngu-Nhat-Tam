@@ -379,20 +379,17 @@ export function LessonsTab({
                           </span>
                         </div>
                         <h3 className="font-black text-base sm:text-lg leading-snug">
-                          Đọc hiểu N3 (読解 N3)
+                          Đọc hiểu N3
                         </h3>
-                        <p className="text-xs text-indigo-50 leading-relaxed">
-                          Giao diện dạy học tối ưu cho Giáo viên thiện nguyện: chỉnh cỡ chữ trình chiếu, Bật/Tắt bản dịch tiếng Việt, Tóm tắt ngữ pháp & Chia sẻ từng bài học.
-                        </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setOpenDokkaiN3(true)}
-                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-800 text-xs sm:text-sm font-extrabold shadow-sm transition"
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-800 text-xs sm:text-sm font-extrabold shadow-sm transition"
                     >
                       <BookOpen className="w-4 h-4" />
-                      <span>Mở Đọc hiểu N3</span>
+                      <span>Mở</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>

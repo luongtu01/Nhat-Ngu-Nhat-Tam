@@ -135,6 +135,11 @@ export function AdminTab({
   const [starBadgeMap, setStarBadgeMap] = useState({});
   const [starFilterQuery, setStarFilterQuery] = useState('');
   const [starLevelFilter, setStarLevelFilter] = useState('all');
+  const [moodHealthLogs, setMoodHealthLogs] = useState(() => getCachedMoodHealthLogs());
+  const [healthMoodFilter, setHealthMoodFilter] = useState('all');
+  const [healthSearch, setHealthSearch] = useState('');
+
+  useEffect(() => subscribeMoodHealthLogs(setMoodHealthLogs), []);
 
   React.useEffect(() => subscribeStarBadgeRecords(setStarBadgeMap), []);
 
@@ -1096,6 +1101,19 @@ export function AdminTab({
         >
           <span className="text-sm leading-none">⭐</span>
           <span className="truncate">Huy hiệu ⭐</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSection('health')}
+          className={`px-3 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+            section === 'health'
+              ? 'bg-rose-600 text-white shadow-xs'
+              : 'text-slate-700 hover:bg-rose-50'
+          }`}
+        >
+          <span className="text-sm leading-none">💚</span>
+          <span className="truncate">Sức khỏe ({moodHealthLogs.length})</span>
         </button>
 
         {canManageAccounts && (
@@ -2456,6 +2474,170 @@ export function AdminTab({
       {/* =====================================================================
           MỤC 6: CÔNG CỤ NÉN & LƯU TRỮ / DỌN DẸP DỮ LIỆU FIRESTORE QUÁ 90 NGÀY
          ===================================================================== */}
+      {/* =====================================================================
+          MỤC SỨC KHỎE: TÂM TRẠNG & TRẠNG THÁI CHIA SẺ CỦA THÀNH VIÊN
+         ===================================================================== */}
+      {section === 'health' && (
+        <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span>💚</span>
+                <span>Sức khỏe tinh thần & Tâm trạng thành viên</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Tổng hợp phản hồi tâm trạng sau khi đăng nhập — bấm vào từng biểu tượng để lọc nhanh.
+              </p>
+            </div>
+            <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              {moodHealthLogs.length} lượt chia sẻ
+            </span>
+          </div>
+
+          {/* 5 thẻ thống kê nhanh + lọc theo tâm trạng */}
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            <button
+              type="button"
+              onClick={() => setHealthMoodFilter('all')}
+              className={`p-2.5 rounded-xl border text-left transition ${
+                healthMoodFilter === 'all'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              <p className="text-[11px] font-bold opacity-80">Tất cả</p>
+              <p className="font-black text-lg leading-tight mt-0.5">{moodHealthLogs.length}</p>
+            </button>
+            {MOOD_OPTIONS.map((m) => {
+              const cnt = moodHealthLogs.filter((item) => item.moodId === m.id).length;
+              const active = healthMoodFilter === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setHealthMoodFilter(active ? 'all' : m.id)}
+                  className={`p-2.5 rounded-xl border text-left transition ${
+                    active
+                      ? m.activeCls
+                      : `${m.chipCls} hover:opacity-90`
+                  }`}
+                >
+                  <p className="text-[11px] font-extrabold flex items-center gap-1">
+                    <span>{m.emoji}</span>
+                    <span className="truncate">{m.label}</span>
+                  </p>
+                  <p className="font-black text-lg leading-tight mt-0.5">{cnt}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Thanh tìm kiếm gọn */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={healthSearch}
+              onChange={(e) => setHealthSearch(e.target.value)}
+              placeholder="Tìm theo tên, ID thành viên hoặc nội dung tâm trạng..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+            />
+          </div>
+
+          {/* Danh sách phản hồi tâm trạng */}
+          {(() => {
+            const q = healthSearch.trim().toLowerCase();
+            const filteredMoods = moodHealthLogs.filter((item) => {
+              if (healthMoodFilter !== 'all' && item.moodId !== healthMoodFilter) return false;
+              if (!q) return true;
+              return (
+                (item.userName || '').toLowerCase().includes(q) ||
+                (item.username || '').toLowerCase().includes(q) ||
+                (item.note || '').toLowerCase().includes(q) ||
+                (item.moodLabel || '').toLowerCase().includes(q)
+              );
+            });
+
+            if (filteredMoods.length === 0) {
+              return (
+                <div className="py-10 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+                  Chưa có dữ liệu tâm trạng nào phù hợp bộ lọc.
+                </div>
+              );
+            }
+
+            return (
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl max-h-[60dvh] overflow-y-auto bg-white">
+                {filteredMoods.map((entry) => {
+                  const moodMeta = getMoodOptionById(entry.moodId);
+                  const matchedUser = users.find((u) => u.id === entry.userId) || null;
+                  const timeStr = entry.createdAt
+                    ? new Date(entry.createdAt).toLocaleString('vi-VN', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })
+                    : '';
+
+                  return (
+                    <div
+                      key={entry.id}
+                      className="p-3.5 hover:bg-slate-50/80 flex items-start justify-between gap-3 transition"
+                    >
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl shrink-0">
+                          {moodMeta.emoji}
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => matchedUser && onViewProfile && onViewProfile(matchedUser)}
+                              className="font-extrabold text-sm text-slate-900 hover:text-rose-600 hover:underline truncate"
+                            >
+                              {entry.userName}
+                            </button>
+                            <span className="text-[11px] text-slate-500">@{entry.username}</span>
+                            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${moodMeta.chipCls}`}>
+                              {moodMeta.emoji} {moodMeta.label}
+                            </span>
+                            {timeStr && (
+                              <span className="text-[11px] text-slate-400">{timeStr}</span>
+                            )}
+                          </div>
+                          {entry.note ? (
+                            <p className="text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 leading-relaxed whitespace-pre-line break-words">
+                              {entry.note}
+                            </p>
+                          ) : (
+                            <p className="text-[11px] italic text-slate-400">
+                              (Không nhập ghi chú chi tiết)
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {canManageAccounts && (
+                        <button
+                          type="button"
+                          onClick={() => deleteMoodHealthLog(entry.id, currentUser?.name || 'Admin')}
+                          title="Xóa bản ghi này"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
       {section === 'cleanup' && canManageAccounts && (
         <div className="bg-white/95 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">

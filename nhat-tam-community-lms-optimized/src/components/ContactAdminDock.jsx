@@ -731,7 +731,7 @@ export function ContactAdminDock({
             aria-haspopup="menu"
             aria-label="Tiện ích & Huy hiệu ⭐ Nhất Tâm"
             title={myStarBadge.level > 0 ? `Huy hiệu ⭐ (${myStarBadge.labelVi})` : 'Tiện ích & Thông báo Nhất Tâm'}
-            className={`nt-star-3d-orb relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-[52px] h-[52px] rounded-full border-2 backdrop-blur-md flex items-center justify-center cursor-pointer active:scale-95 transition-all duration-300 ${
+            className={`nt-star-3d-orb relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-[52px] h-[52px] rounded-full border-2 backdrop-blur-md flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
               starMenuOpen || anySubPanelOpen
                 ? `opacity-100 ring-4 ring-amber-300/50 ${myStarBadge.hubClass}`
                 : `opacity-90 hover:opacity-100 ${myStarBadge.hubClass}`
