@@ -1,27 +1,27 @@
 {
-  "version": "Ver.sw01.54",
-  "releasedAt": "2026-12-15T23:40:00.000Z",
-  "headline": "Fix triệt để tự động đăng xuất khi bảo trì (23:30–04:00 JST) & xóa sạch trạng thái Online ảo!",
+  "version": "Ver.sw01.55",
+  "releasedAt": "2026-12-16T08:15:00.000Z",
+  "headline": "Ra mắt Đọc hiểu N3 (N3A–N3C), Test nhanh từng bài học, tách gọn Kho từ vựng & lịch bảo trì 00:00–03:59:59 JST!",
   "highlights": [
     {
-      "icon": "🔒",
-      "title": "Tự động đăng xuất 100% tài khoản thường qua mốc bảo trì 23:30 JST",
-      "desc": "Mọi phiên đăng nhập trước 23:30 JST (kể cả khi người dùng đã tắt trình duyệt trước đó) đều tự động đăng xuất khi mở lại ứng dụng."
+      "icon": "📖",
+      "title": "Thêm mục “Đọc hiểu N3” (N3A • N3B • N3C) trong Giáo án bài giảng",
+      "desc": "Giao diện trình chiếu dạy học cho Giáo viên thiện nguyện, Bật/Tắt bản dịch tiếng Việt (Học viên trở lên), Tóm tắt ngữ pháp & Chia sẻ link từng bài."
     },
     {
-      "icon": "🟢",
-      "title": "Loại bỏ hoàn toàn trạng thái “Online ảo” trên toàn hệ thống",
-      "desc": "Bổ sung nhịp tim hoạt động 4 phút, tự động chuyển Offline sau 10 phút mất kết nối và tự quét sạch user kẹt Online trên Firestore khi bảo trì."
+      "icon": "📝",
+      "title": "Thêm mục “Test nhanh” cạnh “Thẻ ghi nhớ” trong mọi bài học",
+      "desc": "Luyện trắc nghiệm nhanh 4 đáp án ngay sau khi học kèm hộp thoại xác nhận khi bấm quay lại để tránh thao tác nhầm."
     },
     {
-      "icon": "🔐",
-      "title": "Kế thừa trọn vẹn bản vá đăng nhập thiết bị thứ 2 & xóa user sạch 100%",
-      "desc": "SHA-256 đồng nhất trên mọi thiết bị, tra cứu Firestore trực tiếp và chống hồi sinh tài khoản đã xóa."
+      "icon": "📂",
+      "title": "Tách rõ 2 thư mục “Học cùng Nhất Tâm” & “Kho từ vựng” + Chuẩn hóa Hán tự N3",
+      "desc": "Xóa sạch dữ liệu mẫu trong 5 chủ đề hệ thống của Kho từ vựng; sắp xếp và làm gọn 42 bài Hán tự N3."
     },
     {
-      "icon": "📘",
-      "title": "Trọn bộ 36 bài Từ vựng N3 (939 từ) & 36 bài Ngữ pháp N3 (132 mẫu)",
-      "desc": "Giao diện thẻ bài học tinh gọn, sẵn sàng đồng bộ cho cả Bản Test và Bản Chính."
+      "icon": "⏰",
+      "title": "Điều chỉnh khung giờ bảo trì hệ thống sang 00:00:00 – 03:59:59 JST",
+      "desc": "Đồng bộ trên toàn bộ giao diện, lịch tự động đăng xuất và bộ đếm ngược mở lại lúc 04:00 JST."
     }
   ]
 }

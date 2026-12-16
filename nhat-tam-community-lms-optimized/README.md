@@ -1,11 +1,18 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.54`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.55`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Bản sửa lỗi tự động đăng xuất & Online ảo `Ver.sw01.54`
-1. **Tự động đăng xuất 100% user thường khi bước vào khung giờ bảo trì (23:30 – 04:00 JST) (`storage.js`, `maintenanceSchedule.js`, `MaintenanceGate.jsx`):**
-   - Lưu dấu thời gian `loggedInAt` trong phiên đăng nhập (`sessionStorage` & `localStorage`).
-   - Mọi tài khoản thường (ngoại trừ `luongtu1st`) có phiên đăng nhập trước mốc `23:30 JST` gần nhất đều bị tự động đăng xuất triệt để — kể cả khi người dùng đã tắt trình duyệt trước 23:30 và mở lại vào sáng hôm sau.
-2. **Xóa sạch hoàn toàn trạng thái “Online ảo” trên hệ thống & Firestore (`realtimeSyncService.js`, `App.jsx`, `MaintenanceGate.jsx`):**
-   - Trong khung giờ bảo trì (`23:30 – 04:00 JST`), `isUserOnlineNow()` chỉ tính duy nhất tài khoản `luongtu1st` là Online, đồng thời hệ thống tự động quét (`sweepStaleAndMaintenanceOnlineUsersInFirestore`) để ghi `isOnline: false` lên Firestore cho toàn bộ các tài khoản thường đang bị kẹt Online.
-   - Ngoài khung giờ bảo trì, bổ sung nhịp tim duy trì trạng thái Online mỗi 4 phút và tự động chuyển Offline sau 10 phút không có tín hiệu hoạt động (`ONLINE_STALE_TIMEOUT_MS`), khắc phục dứt điểm hiện tượng user tắt đột ngột trình duyệt điện thoại vẫn hiện Online mãi.
+## Cập nhật nổi bật trong phiên bản `Ver.sw01.55`
+1. **Tách rõ 2 thư mục “Học cùng Nhất Tâm” & “Kho từ vựng” + Xóa dữ liệu mẫu (`LessonsTab.jsx`, `vocabTopics.js`, `App.jsx`):**
+   - Chia giao diện mục Từ vựng thành 2 thư mục rõ ràng: **Học cùng Nhất Tâm** và **Kho từ vựng** (chứa *Kho từ vựng cá nhân theo chủ đề* gồm 5 chủ đề hệ thống).
+   - Xóa sạch toàn bộ dữ liệu mẫu trong 5 chủ đề hệ thống.
+2. **Sắp xếp & tinh gọn 42 bài Hán tự N3 (`kanjiN3LessonsData.js`):**
+   - Sắp xếp chuẩn thứ tự từ Tuần 1 Ngày 1 → Tuần 6 Ngày 7, sửa tiêu đề lặp ở Ngày 7 và loại bỏ toàn bộ mô tả dài dòng dư thừa.
+3. **Thêm mục “Test nhanh” cạnh “Thẻ ghi nhớ” trong mọi bài học (`LearnWithNhatTamSection.jsx`):**
+   - Trắc nghiệm nhanh 4 đáp án ngay trên từng bài học kèm hộp thoại xác nhận khi nhấn quay lại trong lúc đang làm *Test nhanh*.
+4. **Thêm mục “Đọc hiểu N3” (N3A • N3B • N3C) vào cấp độ N3 trong “Giáo án bài giảng” (`dokkaiN3Data.js`, `DokkaiN3Section.jsx`, `LessonsTab.jsx`, `GuestLearnEntryGate.jsx`):**
+   - Giao diện tối ưu cho **Giáo viên thiện nguyện** (tăng/giảm cỡ chữ trình chiếu, chia đoạn, từ vựng trọng tâm, bật/tắt đáp án & giải thích).
+   - Kèm **2 nút chọn “Bật” / “Tắt” bản dịch tiếng Việt** chỉ dành cho tài khoản từ **Học viên** trở lên.
+   - Tích hợp mục **“Tóm tắt”** tổng hợp các mẫu ngữ pháp đặc trưng trong bài đọc hiểu cho tất cả bài học.
+   - Tích hợp **liên kết “Chia sẻ”** (`/?dokkai=...`) cho từng bài học để tất cả user vào trực tiếp đúng bài học đó (chỉ xem được nội dung link đó, giữ nguyên cấm sao chép im lặng).
+5. **Điều chỉnh khung giờ bảo trì hệ thống sang `00:00:00 – 03:59:59 JST` (`maintenanceSchedule.js`, `MaintenanceGate.jsx`, `i18n.js`, `uiTranslator.js`).**
