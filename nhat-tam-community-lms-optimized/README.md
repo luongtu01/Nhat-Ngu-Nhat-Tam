@@ -1,18 +1,15 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.55`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.56`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Cập nhật nổi bật trong phiên bản `Ver.sw01.55`
-1. **Tách rõ 2 thư mục “Học cùng Nhất Tâm” & “Kho từ vựng” + Xóa dữ liệu mẫu (`LessonsTab.jsx`, `vocabTopics.js`, `App.jsx`):**
-   - Chia giao diện mục Từ vựng thành 2 thư mục rõ ràng: **Học cùng Nhất Tâm** và **Kho từ vựng** (chứa *Kho từ vựng cá nhân theo chủ đề* gồm 5 chủ đề hệ thống).
-   - Xóa sạch toàn bộ dữ liệu mẫu trong 5 chủ đề hệ thống.
-2. **Sắp xếp & tinh gọn 42 bài Hán tự N3 (`kanjiN3LessonsData.js`):**
-   - Sắp xếp chuẩn thứ tự từ Tuần 1 Ngày 1 → Tuần 6 Ngày 7, sửa tiêu đề lặp ở Ngày 7 và loại bỏ toàn bộ mô tả dài dòng dư thừa.
-3. **Thêm mục “Test nhanh” cạnh “Thẻ ghi nhớ” trong mọi bài học (`LearnWithNhatTamSection.jsx`):**
-   - Trắc nghiệm nhanh 4 đáp án ngay trên từng bài học kèm hộp thoại xác nhận khi nhấn quay lại trong lúc đang làm *Test nhanh*.
-4. **Thêm mục “Đọc hiểu N3” (N3A • N3B • N3C) vào cấp độ N3 trong “Giáo án bài giảng” (`dokkaiN3Data.js`, `DokkaiN3Section.jsx`, `LessonsTab.jsx`, `GuestLearnEntryGate.jsx`):**
-   - Giao diện tối ưu cho **Giáo viên thiện nguyện** (tăng/giảm cỡ chữ trình chiếu, chia đoạn, từ vựng trọng tâm, bật/tắt đáp án & giải thích).
-   - Kèm **2 nút chọn “Bật” / “Tắt” bản dịch tiếng Việt** chỉ dành cho tài khoản từ **Học viên** trở lên.
-   - Tích hợp mục **“Tóm tắt”** tổng hợp các mẫu ngữ pháp đặc trưng trong bài đọc hiểu cho tất cả bài học.
-   - Tích hợp **liên kết “Chia sẻ”** (`/?dokkai=...`) cho từng bài học để tất cả user vào trực tiếp đúng bài học đó (chỉ xem được nội dung link đó, giữ nguyên cấm sao chép im lặng).
-5. **Điều chỉnh khung giờ bảo trì hệ thống sang `00:00:00 – 03:59:59 JST` (`maintenanceSchedule.js`, `MaintenanceGate.jsx`, `i18n.js`, `uiTranslator.js`).**
+## Cập nhật nổi bật trong phiên bản `Ver.sw01.56`
+1. **Check-in tâm trạng sau khi đăng nhập & Mục “Sức khỏe” trong Quản trị (`MoodCheckinModal.jsx`, `moodHealthService.js`, `App.jsx`, `AdminTab.jsx`):**
+   - Sau khi user đã có tài khoản trước đó (không phải user mới tạo tài khoản) đăng nhập, hiển thị hộp thoại hỏi **“Hôm nay, tâm trạng của bạn như thế nào?”**, hàng 1 gồm 5 icon (**Vui vẻ**, **Yêu đời**, **Buồn**, **Lo lắng**, **Tức giận**), hàng 2 là ô nhập trạng thái chi tiết (không bắt buộc).
+   - Toàn bộ câu trả lời đồng bộ thời gian thực về tab **Quản trị → Sức khỏe** kèm bộ đếm thống kê nhanh, lọc theo tâm trạng và tìm kiếm gọn rõ.
+2. **Tinh gọn giao diện thẻ “Đọc hiểu N3” (`LessonsTab.jsx`, `DokkaiN3Section.jsx`):**
+   - Xóa dòng mô tả dài, đổi **“Mở Đọc hiểu N3”** thành **“Mở”** và đổi **“Đọc hiểu N3 (読解 N3)”** thành **“Đọc hiểu N3”**.
+3. **Cập nhật trọn bộ 52 bài “Đọc hiểu N3” & Xác nhận quay lại (`dokkaiN3Data.js`, `DokkaiN3Section.jsx`):**
+   - Đầy đủ **25 bài N3A** (*N3読解問題55+*), **17 bài N3B** (*Shinkanzen Dokkai N3*) và **10 bài N3C** (*短文 & 中文*) đã rà soát sửa lỗi chính tả, đáp án, kèm bản dịch tiếng Việt (Bật/Tắt cho Học viên trở lên), mục Tóm tắt ngữ pháp và link Chia sẻ từng bài.
+   - Bổ sung hộp thoại xác nhận khi nhấn nút **“Danh sách Đọc hiểu ...”** để tránh thao tác nhầm.
+4. **Hiệu ứng Ngôi sao `⭐` rung lắc nhẹ nhàng trên mọi thiết bị (`index.css`, `ContactAdminDock.jsx`):**
+   - Tối ưu `-webkit-keyframes` / `keyframes` GPU mượt mà và loại bỏ xung đột `transition-all` / `prefers-reduced-motion` giúp nút Ngôi sao rung lắc nhẹ nhàng ổn định trên PC, iOS và Android.
