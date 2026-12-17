@@ -4,7 +4,7 @@ import {
   HeartHandshake, CheckCircle2, AtSign, Loader2, ArrowLeft,
   ExternalLink
 } from 'lucide-react';
-import { GENDER_OPTIONS, SYSTEM_ROLES } from '../lib/constants';
+import { GENDER_OPTIONS, PRIMARY_SUPER_ADMIN_USERNAME, SYSTEM_ROLES } from '../lib/constants';
 import { hashPassword, legacyPlainHash } from '../lib/storage';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
@@ -112,7 +112,7 @@ export function AuthModal({
             );
             return;
           }
-        } else {
+        } else if (!lookupRes?.localOnly) {
           cloudLookupSucceeded = true;
           if (Array.isArray(lookupRes?.candidates) && lookupRes.candidates.length > 0) {
             cloudCandidates = lookupRes.candidates;
@@ -122,8 +122,14 @@ export function AuthModal({
         }
       }
 
-      // Nếu máy chủ trả lời thành công: chỉ tin danh sách trên Firestore (tránh tài khoản đã bị xóa vẫn đăng nhập được từ bộ nhớ đệm cũ)
-      const candidates = cloudLookupSucceeded ? cloudCandidates : localMatches;
+      // Nếu máy chủ trả lời thành công: ưu tiên danh sách từ Firestore; riêng tài khoản Super Admin gốc (luongtu1st) luôn dự phòng localMatches nếu DB mới tinh
+      const candidates = cloudLookupSucceeded
+        ? cloudCandidates.length > 0
+          ? cloudCandidates
+          : normalizedId === PRIMARY_SUPER_ADMIN_USERNAME
+            ? localMatches
+            : []
+        : localMatches;
 
       if (candidates.length === 0) {
         setError(

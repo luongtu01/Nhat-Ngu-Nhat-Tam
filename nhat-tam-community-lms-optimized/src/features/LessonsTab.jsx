@@ -79,7 +79,7 @@ export function LessonsTab({
     return canAccessVault && !canSeeLessons ? 'vault' : 'plans';
   });
   const [selectedLesson, setSelectedLesson] = useState(null);
-  const [lessonLevel, setLessonLevel] = useState('Tất cả');
+  const [lessonLevel, setLessonLevel] = useState('N3');
   const [lessonQuery, setLessonQuery] = useState('');
 
   const [openLearnWithNhatTam, setOpenLearnWithNhatTam] = useState(() =>
@@ -363,7 +363,7 @@ export function LessonsTab({
                   <ReorderToolbar controller={lessonsReorderCtrl} t={t} />
                 </div>
 
-                {(lessonLevel === 'N3' || lessonLevel === 'Tất cả') && (
+                {lessonLevel === 'N3' && (
                   <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3.5 min-w-0">
                       <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
@@ -396,7 +396,7 @@ export function LessonsTab({
                 )}
 
                 {filteredLessons.length === 0 ? (
-                  lessonLevel !== 'N3' && lessonLevel !== 'Tất cả' ? (
+                  lessonLevel !== 'N3' ? (
                     <div className="bg-white/95 rounded-2xl p-8 border border-slate-200 text-center text-xs text-slate-500">
                       Không tìm thấy bài giảng phù hợp với từ khóa của bạn.
                     </div>

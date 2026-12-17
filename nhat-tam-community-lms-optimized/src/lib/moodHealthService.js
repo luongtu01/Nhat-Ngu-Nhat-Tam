@@ -176,10 +176,27 @@ async function persistLogsToCloud(nextItems, updatedBy = '') {
   }
 }
 
+const LOCAL_MOOD_DAY_PREFIX = 'nt_mood_submitted_day_v1_';
+
+export function hasUserSubmittedMoodToday(userId) {
+  if (!userId) return false;
+  const todayKey = getTodayDateKeyJst();
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const savedDay = localStorage.getItem(`${LOCAL_MOOD_DAY_PREFIX}${userId}`);
+      if (savedDay === todayKey) return true;
+    }
+  } catch {
+    // Bỏ qua lỗi đọc storage
+  }
+  return cachedLogs.some((item) => item && item.userId === userId && item.dateKeyJst === todayKey);
+}
+
 export async function submitUserMoodCheckin(user, moodId, noteText = '') {
   if (!user?.id || !moodId) return false;
   const moodObj = getMoodOptionById(moodId);
   const nowMs = Date.now();
+  const todayKey = getTodayDateKeyJst();
   const entry = {
     id: `mood_${nowMs}_${Math.random().toString(36).slice(2, 6)}`,
     userId: user.id,
@@ -190,9 +207,17 @@ export async function submitUserMoodCheckin(user, moodId, noteText = '') {
     moodLabel: moodObj.label,
     moodEmoji: moodObj.emoji,
     note: String(noteText || '').trim().slice(0, 500),
-    dateKeyJst: getTodayDateKeyJst(),
+    dateKeyJst: todayKey,
     createdAt: nowMs
   };
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(`${LOCAL_MOOD_DAY_PREFIX}${user.id}`, todayKey);
+    }
+  } catch {
+    // Bỏ qua lỗi ghi storage
+  }
 
   const nextItems = [entry, ...cachedLogs].slice(0, MAX_STORED_MOOD_LOGS);
   setLogsState(nextItems);

@@ -134,7 +134,7 @@ import { ShareAppModal } from './components/ShareAppModal';
 import { NotificationsModal } from './components/NotificationsModal';
 import { OnboardingProfileModal } from './components/OnboardingProfileModal';
 import { MoodCheckinModal } from './components/MoodCheckinModal';
-import { submitUserMoodCheckin } from './lib/moodHealthService';
+import { hasUserSubmittedMoodToday, submitUserMoodCheckin } from './lib/moodHealthService';
 import { PolicyConsentModal } from './components/PolicyConsentModal';
 import { PullToRefresh } from './components/PullToRefresh';
 import { ReportModal } from './components/ReportModal';
@@ -1983,7 +1983,7 @@ export default function App() {
         cleanTarget.profileCompleted &&
           cleanTarget.acceptedPolicyVersion === LATEST_POLICY_VERSION
       );
-      if (isReturningExistingUser) {
+      if (isReturningExistingUser && !hasUserSubmittedMoodToday(uid)) {
         setShowMoodCheckin(true);
       }
 

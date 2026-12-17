@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.57';
+export const APP_VERSION = 'Ver.sw01.60';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,27 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Khắc phục triệt để lỗi hiển thị Quản trị (getCachedMoodHealthLogs) & kiểm tra sạch 100% toàn hệ thống trên Ver.sw01.57!',
+  headline: 'Bổ sung nút “Chỉnh sửa văn bản” đồng bộ thời gian thực cho Đọc hiểu & Trung tâm luyện đề thi (Phó Super Admin & Super Admin)!',
   highlights: [
     {
-      icon: '🛠️',
-      title: 'Sửa triệt để lỗi getCachedMoodHealthLogs, useEffect & Search trong tab Quản trị',
-      desc: 'Bổ sung đầy đủ toàn bộ import cho mục Sức khỏe trong AdminTab.jsx và quét sạch 114/114 tệp nguồn không còn lỗi thiếu khai báo.'
+      icon: '✏️',
+      title: 'Nút “Chỉnh sửa văn bản” trực tiếp trong Đọc hiểu N3 (N3A • N3B • N3C)',
+      desc: 'Cho phép Phó Super Admin & Super Admin sửa tiêu đề, bài đọc tiếng Nhật, bản dịch tiếng Việt, câu hỏi & đáp án và đồng bộ ngay lên toàn hệ thống.'
     },
     {
-      icon: '💚',
-      title: 'Vận hành trọn vẹn Check-in Tâm trạng & mục Quản trị “Sức khỏe”',
-      desc: 'Đồng bộ thời gian thực 5 biểu tượng tâm trạng kèm ghi chú chi tiết, bộ lọc nhanh và ô tìm kiếm.'
+      icon: '📝',
+      title: 'Nút “Chỉnh sửa văn bản” trực tiếp trong Trung tâm luyện đề thi (JLPT • 介護福祉士 • 社会福祉士)',
+      desc: 'Chỉnh sửa nhanh nội dung câu hỏi, từng đáp án, chọn đáp án đúng và giải thích song ngữ Nhật–Việt ngay trên từng câu hỏi.'
     },
     {
-      icon: '📖',
-      title: 'Trọn bộ 52 bài Đọc hiểu N3 (25 N3A • 17 N3B • 10 N3C) & Xác nhận quay lại',
-      desc: 'Giữ nguyên giao diện tinh gọn, Bật/Tắt bản dịch tiếng Việt (Học viên trở lên), Tóm tắt ngữ pháp & link Chia sẻ.'
+      icon: '🔒',
+      title: 'Phân quyền hiển thị nghiêm ngặt — chỉ Phó Super Admin & Super Admin nhìn thấy',
+      desc: 'Hoàn toàn ẩn với tất cả các vai trò khác, có nút “Khôi phục bản gốc” an toàn khi cần.'
     },
     {
-      icon: '⭐',
-      title: 'Nút Ngôi sao ⭐ rung lắc nhẹ nhàng trên mọi thiết bị & lịch bảo trì 00:00–03:59:59 JST',
-      desc: 'Tự động làm mới bộ nhớ đệm trình duyệt ngay khi cập nhật phiên bản Ver.sw01.57.'
+      icon: '✅',
+      title: 'Kế thừa trọn vẹn 109 bài Đọc hiểu chuẩn gốc & 30 bộ đề mỗi kỳ thi từ Ver.sw01.59',
+      desc: 'Kiểm tra sạch 115/115 tệp mã nguồn — 0 lỗi hệ thống.'
     }
   ]
 };

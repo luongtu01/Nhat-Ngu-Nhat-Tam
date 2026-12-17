@@ -130,6 +130,8 @@ export function WelfareTab({
       <Suspense fallback={<ViewLoader />}>
         <JlptPracticeView
           t={t}
+          currentUser={currentUser}
+          showToast={showToast}
           examScores={examScores}
           onSaveScore={onSaveScore}
           onBackToHub={() => onSelectTrack(null)}
@@ -145,6 +147,8 @@ export function WelfareTab({
       <Suspense fallback={<ViewLoader />}>
         <KaigoPracticeView
           t={t}
+          currentUser={currentUser}
+          showToast={showToast}
           examScores={examScores}
           onSaveScore={onSaveScore}
           onBackToHub={() => onSelectTrack(null)}
@@ -160,6 +164,8 @@ export function WelfareTab({
       <Suspense fallback={<ViewLoader />}>
         <ShakaiPracticeView
           t={t}
+          currentUser={currentUser}
+          showToast={showToast}
           examScores={examScores}
           onSaveScore={onSaveScore}
           onBackToHub={() => onSelectTrack(null)}
@@ -207,6 +213,8 @@ export function WelfareTab({
         <div className="max-w-3xl mx-auto">
           <ExamRunner
             t={t}
+            currentUser={currentUser}
+            showToast={showToast}
             examSet={activeMistakeExamSet}
             trackLabel="📕 Sổ tay câu làm sai"
             accentColor="rose"
@@ -553,7 +561,7 @@ export function WelfareTab({
         title: t.welfare.jlptTitle,
         badge: '100 Bộ đề (N5 – N1)',
         desc: '20 bộ đề chất lượng (20 câu random/lượt) cho mỗi cấp độ N5, N4, N3, N2, N1 bám sát định dạng kỳ thi chính thức (文字・語彙・文法・★・読解).',
-        progress: `${jlptDone}/100 bộ đề đã làm`,
+        progress: `${jlptDone}/150 bộ đề đã làm`,
         icon: BookOpen,
         gradient: 'from-indigo-600 to-blue-700',
         border: 'border-indigo-200 hover:border-indigo-400',
@@ -562,8 +570,8 @@ export function WelfareTab({
       {
         id: 'kaigo_fukushishi',
         title: t.welfare.kaigoTitle,
-        badge: '10 Bộ đề (第29回〜第38回)',
-        desc: '10 bộ đề chuẩn Quốc gia — phủ đủ 4 lĩnh vực, 医療的ケア, 認知症 và 総合問題.',
+        badge: '30 Bộ đề (第29回〜第38回)',
+        desc: '30 bộ đề (115–129 câu) — phủ đủ 4 lĩnh vực, 医療的ケア, 認知症 và 総合問題.',
         progress: `${kaigoDone}/10 bộ đề đã làm`,
         icon: HeartHandshake,
         gradient: 'from-emerald-600 to-teal-700',
@@ -573,8 +581,8 @@ export function WelfareTab({
       {
         id: 'shakai_fukushishi',
         title: t.welfare.shakaiTitle,
-        badge: '10 Bộ đề (第29回〜第38回)',
-        desc: '10 bộ đề chuẩn Quốc gia theo 新カリキュラム 19 môn — hỗ trợ câu 1–2 đáp án và 事例問題.',
+        badge: '30 Bộ đề (第29回〜第38回)',
+        desc: '30 bộ đề (115–129 câu) theo 新カリキュラム 19 môn — hỗ trợ câu 1–2 đáp án và 事例問題.',
         progress: `${shakaiDone}/10 bộ đề đã làm`,
         icon: GraduationCap,
         gradient: 'from-rose-600 to-red-700',

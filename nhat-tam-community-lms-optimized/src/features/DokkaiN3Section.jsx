@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
-  ArrowLeft, BookOpen, CheckCircle2, Copy, Check, Eye, EyeOff,
+  ArrowLeft, BookOpen, CheckCircle2, Copy, Check, Edit3, Eye, EyeOff, RotateCcw, Save,
   FileText, GraduationCap, HelpCircle, Languages, Link2, Lock,
   Search, Share2, Sparkles, X, ZoomIn, ZoomOut
 } from 'lucide-react';
@@ -18,6 +18,13 @@ import {
   isSuperOrDeputy
 } from '../lib/constants';
 import { copyTextSafely } from '../lib/deviceNotifications';
+import {
+  getCachedDokkaiOverrides,
+  mergeDokkaiLessonWithOverride,
+  resetDokkaiOverride,
+  saveDokkaiOverride,
+  subscribeDokkaiOverrides
+} from '../lib/contentTextOverridesService';
 
 const TIER_STYLES = {
   N3A: {
@@ -78,14 +85,26 @@ export function DokkaiN3Section({
   const [copiedMode, setCopiedMode] = useState('');
   const [pendingBackToList, setPendingBackToList] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [dokkaiOverrides, setDokkaiOverrides] = useState(() => getCachedDokkaiOverrides());
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editDraft, setEditDraft] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
-  const activeLesson = useMemo(
-    () => getDokkaiLessonById(lockedLessonId || selectedLessonId),
-    [lockedLessonId, selectedLessonId]
-  );
+  // Chỉ Phó Super Admin và Super Admin mới thấy nút chỉnh sửa văn bản
+  const canEditDokkai = isCopyExempt;
+
+  useEffect(() => subscribeDokkaiOverrides(setDokkaiOverrides), []);
+
+  const activeLesson = useMemo(() => {
+    const raw = getDokkaiLessonById(lockedLessonId || selectedLessonId);
+    if (!raw) return null;
+    return mergeDokkaiLessonWithOverride(raw, dokkaiOverrides[raw.id]);
+  }, [lockedLessonId, selectedLessonId, dokkaiOverrides]);
 
   const tierLessons = useMemo(() => {
-    const base = getDokkaiLessonsByTier(selectedTier);
+    const base = getDokkaiLessonsByTier(selectedTier).map((l) =>
+      mergeDokkaiLessonWithOverride(l, dokkaiOverrides[l.id])
+    );
     const q = searchQuery.trim().toLowerCase();
     if (!q) return base;
     return base.filter(
@@ -95,7 +114,7 @@ export function DokkaiN3Section({
         (l.code || '').toLowerCase().includes(q) ||
         (l.type || '').toLowerCase().includes(q)
     );
-  }, [selectedTier, searchQuery]);
+  }, [selectedTier, searchQuery, dokkaiOverrides]);
 
   const copyProtectionHandlers = isCopyExempt
     ? {}
@@ -113,6 +132,70 @@ export function DokkaiN3Section({
     setShowViTranslation(false);
     setSelectedAnswers({});
     setRevealedQuestions({});
+  };
+
+  const openEditModal = (lesson) => {
+    if (!canEditDokkai || !lesson) return;
+    const mergedJa = (lesson.paragraphs || []).map((p) => String(p.ja || '')).join('\n\n');
+    const mergedVi =
+      lesson.translationVi ||
+      (lesson.paragraphs || []).map((p) => String(p.vi || '').trim()).filter(Boolean).join(' ');
+    setEditDraft({
+      id: lesson.id,
+      code: lesson.code,
+      titleJa: lesson.titleJa || '',
+      titleVi: lesson.titleVi || '',
+      bodyJa: mergedJa,
+      translationVi: mergedVi,
+      questions: (lesson.questions || []).map((q) => ({
+        ...q,
+        options: (q.options || []).map((o) => ({ ...o }))
+      }))
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleSaveDokkaiEdit = async (e) => {
+    e.preventDefault();
+    if (!canEditDokkai || !editDraft || savingEdit) return;
+    setSavingEdit(true);
+    try {
+      const nextParagraphs = String(editDraft.bodyJa || '')
+        .split(/\n\s*\n/)
+        .map((chunk) => ({ ja: chunk.trim(), vi: '' }))
+        .filter((p) => p.ja);
+      const ok = await saveDokkaiOverride(
+        editDraft.id,
+        {
+          titleJa: editDraft.titleJa.trim(),
+          titleVi: editDraft.titleVi.trim(),
+          paragraphs: nextParagraphs.length > 0 ? nextParagraphs : [{ ja: editDraft.bodyJa, vi: '' }],
+          translationVi: editDraft.translationVi.trim(),
+          questions: editDraft.questions
+        },
+        currentUser?.name || currentUser?.username || 'Admin'
+      );
+      setEditModalOpen(false);
+      setEditDraft(null);
+      if (showToast) {
+        showToast(ok ? '✓ Đã lưu chỉnh sửa bài Đọc hiểu lên hệ thống!' : 'Đã lưu cục bộ (chưa đồng bộ được đám mây).');
+      }
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleResetDokkaiEdit = async () => {
+    if (!canEditDokkai || !editDraft || savingEdit) return;
+    setSavingEdit(true);
+    try {
+      await resetDokkaiOverride(editDraft.id, currentUser?.name || 'Admin');
+      setEditModalOpen(false);
+      setEditDraft(null);
+      if (showToast) showToast('↺ Đã khôi phục nguyên bản bài Đọc hiểu.');
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   const openShareModal = (lesson) => {
@@ -261,6 +344,17 @@ export function DokkaiN3Section({
               </button>
             </div>
 
+            {canEditDokkai && (
+              <button
+                type="button"
+                onClick={() => openEditModal(activeLesson)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-xs transition"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>Chỉnh sửa văn bản</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => openShareModal(activeLesson)}
@@ -355,43 +449,45 @@ export function DokkaiN3Section({
 
         {detailTab === 'reading' ? (
           <div className="space-y-4">
-            {/* Nội dung bài đọc chia đoạn rõ ràng cho giảng dạy */}
+            {/* Nội dung bài đọc nguyên bản (không đánh số đoạn) + Bản dịch tiếng Việt gộp chung 1 đoạn bên dưới */}
             <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4" />
                   <span>Nội dung bài đọc (本文)</span>
                 </h3>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  {(activeLesson.paragraphs || []).length} đoạn văn
-                </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3.5">
                 {(activeLesson.paragraphs || []).map((para, pIdx) => (
-                  <div
+                  <p
                     key={pIdx}
-                    className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5"
+                    className={`text-slate-900 font-medium whitespace-pre-line ${fontCfg.textCls}`}
                   >
-                    <div className="flex items-start gap-3">
-                      <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center shrink-0 mt-1">
-                        {pIdx + 1}
-                      </span>
-                      <p className={`text-slate-900 font-medium ${fontCfg.textCls}`}>
-                        {para.ja}
-                      </p>
-                    </div>
-
-                    {canToggleVi && showViTranslation && para.vi && (
-                      <div className="ml-9 pl-3 border-l-2 border-emerald-400 bg-emerald-50/70 rounded-r-xl py-2 pr-3">
-                        <p className={`text-emerald-950 font-medium ${fontCfg.viCls}`}>
-                          🇻🇳 {para.vi}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                    {para.ja}
+                  </p>
                 ))}
               </div>
+
+              {canToggleVi && showViTranslation && (() => {
+                const mergedVi =
+                  activeLesson.translationVi ||
+                  (activeLesson.paragraphs || [])
+                    .map((p) => String(p.vi || '').trim())
+                    .filter(Boolean)
+                    .join(' ');
+                if (!mergedVi) return null;
+                return (
+                  <div className="p-4 sm:p-5 rounded-2xl border-l-4 border-emerald-500 bg-emerald-50/75 space-y-1.5">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                      🇻🇳 Bản dịch tiếng Việt
+                    </p>
+                    <p className={`text-emerald-950 font-medium whitespace-pre-line ${fontCfg.viCls}`}>
+                      {mergedVi}
+                    </p>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Từ vựng trọng tâm trong bài đọc */}
@@ -616,6 +712,211 @@ export function DokkaiN3Section({
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {canEditDokkai && editModalOpen && editDraft && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chỉnh sửa văn bản bài Đọc hiểu"
+            className="fixed inset-0 z-[110] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          >
+            <form
+              onSubmit={handleSaveDokkaiEdit}
+              className="bg-white rounded-3xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl border border-amber-300"
+            >
+              <div className="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Edit3 className="w-5 h-5 shrink-0" />
+                  <h4 className="font-black text-sm sm:text-base truncate">
+                    Chỉnh sửa văn bản — {editDraft.code}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(false)}
+                  className="p-1.5 rounded-xl bg-black/10 hover:bg-black/20 transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 overflow-y-auto space-y-4 flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Tiêu đề tiếng Nhật</label>
+                    <input
+                      type="text"
+                      value={editDraft.titleJa}
+                      onChange={(e) => setEditDraft((d) => ({ ...d, titleJa: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Tiêu đề tiếng Việt</label>
+                    <input
+                      type="text"
+                      value={editDraft.titleVi}
+                      onChange={(e) => setEditDraft((d) => ({ ...d, titleVi: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Nội dung bài đọc tiếng Nhật (本文)
+                  </label>
+                  <textarea
+                    rows={7}
+                    value={editDraft.bodyJa}
+                    onChange={(e) => setEditDraft((d) => ({ ...d, bodyJa: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-emerald-800 mb-1">
+                    🇻🇳 Bản dịch tiếng Việt (gộp chung 1 đoạn)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editDraft.translationVi}
+                    onChange={(e) => setEditDraft((d) => ({ ...d, translationVi: e.target.value }))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                {/* Chỉnh sửa các câu hỏi của bài đọc */}
+                <div className="space-y-3 pt-2 border-t border-slate-200">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                    Câu hỏi & Đáp án ({editDraft.questions.length} câu)
+                  </p>
+                  {editDraft.questions.map((q, qIdx) => (
+                    <div key={q.id || qIdx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-black text-indigo-700">問{qIdx + 1}</span>
+                        <label className="text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
+                          <span>Đáp án đúng:</span>
+                          <select
+                            value={q.correctIndex}
+                            onChange={(e) => {
+                              const nextIdx = Number(e.target.value);
+                              setEditDraft((d) => ({
+                                ...d,
+                                questions: d.questions.map((item, i) =>
+                                  i === qIdx ? { ...item, correctIndex: nextIdx } : item
+                                )
+                              }));
+                            }}
+                            className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-extrabold"
+                          >
+                            {(q.options || []).map((o, oi) => (
+                              <option key={oi} value={oi}>Đáp án {o.label || oi + 1}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={q.promptJa || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditDraft((d) => ({
+                            ...d,
+                            questions: d.questions.map((item, i) =>
+                              i === qIdx ? { ...item, promptJa: val } : item
+                            )
+                          }));
+                        }}
+                        placeholder="Nội dung câu hỏi tiếng Nhật..."
+                        className="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"
+                      />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {(q.options || []).map((opt, oi) => (
+                          <div key={oi} className="flex items-center gap-1.5">
+                            <span className="w-6 h-6 rounded-lg bg-slate-200 text-slate-800 text-xs font-black flex items-center justify-center shrink-0">
+                              {opt.label || oi + 1}
+                            </span>
+                            <input
+                              type="text"
+                              value={opt.ja || ''}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setEditDraft((d) => ({
+                                  ...d,
+                                  questions: d.questions.map((item, i) =>
+                                    i === qIdx
+                                      ? {
+                                          ...item,
+                                          options: item.options.map((o2, k) =>
+                                            k === oi ? { ...o2, ja: val } : o2
+                                          )
+                                        }
+                                      : item
+                                  )
+                                }));
+                              }}
+                              className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={q.explanationVi || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditDraft((d) => ({
+                            ...d,
+                            questions: d.questions.map((item, i) =>
+                              i === qIdx ? { ...item, explanationVi: val } : item
+                            )
+                          }));
+                        }}
+                        placeholder="Giải thích đáp án (tiếng Việt)..."
+                        className="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                {dokkaiOverrides[editDraft.id] ? (
+                  <button
+                    type="button"
+                    disabled={savingEdit}
+                    onClick={handleResetDokkaiEdit}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Khôi phục bản gốc</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditModalOpen(false)}
+                    className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingEdit}
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 text-xs sm:text-sm font-black shadow-xs transition"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{savingEdit ? 'Đang lưu...' : 'Lưu thay đổi'}</span>
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         )}
 

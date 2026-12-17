@@ -1,14 +1,13 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.57`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.60`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Bản vá lỗi toàn hệ thống `Ver.sw01.57`
-1. **Khắc phục triệt để lỗi `getCachedMoodHealthLogs is not defined` và các import thiếu trong `src/features/AdminTab.jsx`:**
-   - Bổ sung `useEffect` từ `'react'`.
-   - Bổ sung icon `Search` từ `'lucide-react'`.
-   - Bổ sung đầy đủ `MOOD_OPTIONS`, `deleteMoodHealthLog`, `getCachedMoodHealthLogs`, `getMoodOptionById`, `subscribeMoodHealthLogs` từ `'../lib/moodHealthService'`.
-2. **Rà soát toàn bộ 114/114 tệp mã nguồn (0 lỗi thiếu import, 0 lỗi thiếu React Hook, 0 lỗi thiếu Component JSX, khớp 554/554 khóa đa ngôn ngữ VI/JP/EN/ZH).**
-3. **Kế thừa đầy đủ toàn bộ tính năng của `Ver.sw01.56`:**
-   - Check-in tâm trạng sau đăng nhập & tab Quản trị → **Sức khỏe**.
-   - 52 bài **Đọc hiểu N3** (25 N3A • 17 N3B • 10 N3C) kèm Bật/Tắt dịch, Tóm tắt ngữ pháp, link Chia sẻ & xác nhận quay lại.
-   - Nút Ngôi sao `⭐` rung lắc nhẹ nhàng trên mọi thiết bị & lịch bảo trì `00:00:00 – 03:59:59 JST`.
+## Cập nhật mới trong phiên bản `Ver.sw01.60`
+1. **Thêm nút “Chỉnh sửa văn bản” đồng bộ thời gian thực cho các bài Đọc hiểu (`DokkaiN3Section.jsx`, `contentTextOverridesService.js`):**
+   - Hiển thị nút màu hổ phách **“Chỉnh sửa văn bản”** trên thanh công cụ bài đọc hiểu (N3A / N3B / N3C).
+   - Chỉnh sửa trực tiếp: tiêu đề Nhật–Việt, nội dung bài đọc tiếng Nhật, bản dịch tiếng Việt gộp chung, từng câu hỏi, 4 đáp án, đáp án đúng và giải thích; hỗ trợ nút **“Khôi phục bản gốc”**.
+2. **Thêm nút “Chỉnh sửa văn bản” đồng bộ thời gian thực cho Trung tâm luyện đề thi (`ExamRunner.jsx`, `WelfareTab.jsx`, `JlptPracticeView.jsx`, `KaigoPracticeView.jsx`, `ShakaiPracticeView.jsx`):**
+   - Hiển thị nút **“Chỉnh sửa văn bản”** ngay trên từng câu hỏi ở cả **JLPT (N5–N1)**, **介護福祉士 (115 câu)**, **社会福祉士 (129 câu)** và **Sổ tay câu sai**.
+   - Chỉnh sửa trực tiếp môn/phần thi, câu hỏi tiếng Nhật, các đáp án, chọn lại đáp án đúng và giải thích song ngữ Nhật–Việt; hỗ trợ **“Khôi phục bản gốc”**.
+3. **Phân quyền nghiêm ngặt (`isSuperOrDeputy`):**
+   - Chỉ **Phó Super Admin** và **Super Admin** mới nhìn thấy và sử dụng nút **“Chỉnh sửa văn bản”**; hoàn toàn ẩn với mọi vai trò khác.

@@ -22,7 +22,7 @@ export function MoodCheckinModal({ userName, onSubmit, onSkip }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Hôm nay, tâm trạng của bạn như thế nào?"
+      aria-label="Hôm nay tâm trạng của bạn như thế nào?"
       className="fixed inset-0 z-[95] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
     >
       <form
@@ -39,7 +39,7 @@ export function MoodCheckinModal({ userName, onSubmit, onSkip }) {
                 Chào {userName || 'bạn'}
               </p>
               <h3 className="font-black text-base sm:text-lg leading-snug">
-                Hôm nay, tâm trạng của bạn như thế nào?
+                Hôm nay tâm trạng của bạn như thế nào?
               </h3>
             </div>
           </div>
@@ -80,13 +80,13 @@ export function MoodCheckinModal({ userName, onSubmit, onSkip }) {
             })}
           </div>
 
-          {/* Hàng 2: Ô nhập dòng trạng thái mô tả chi tiết (không bắt buộc) */}
+          {/* Hàng 2: Ô nhập dòng trạng thái mô tả chi tiết */}
           <div className="space-y-1.5">
             <label
               htmlFor="nt-mood-note-input"
               className="block text-xs font-bold text-slate-700"
             >
-              Chia sẻ thêm cảm nhận của bạn <span className="text-slate-400 font-medium">(không bắt buộc)</span>
+              Chia sẻ thêm cảm nhận của bạn
             </label>
             <textarea
               id="nt-mood-note-input"
@@ -94,23 +94,16 @@ export function MoodCheckinModal({ userName, onSubmit, onSkip }) {
               maxLength={500}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Bạn muốn chia sẻ điều gì hôm nay không? (VD: Hôm nay học rất vào, hơi mệt một chút...)"
+              placeholder="Bạn muốn chia sẻ điều gì không? (Ví dụ: Hôm nay tinh thần tôi rất tốt. Hôm nay tôi hơi mệt...."
               className="w-full rounded-2xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 resize-none transition"
             />
           </div>
 
-          <div className="flex items-center gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={onSkip}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
-            >
-              Để sau
-            </button>
+          <div className="pt-1">
             <button
               type="submit"
               disabled={!selectedMoodId || submitting}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition"
+              className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition"
             >
               <Send className="w-4 h-4" />
               <span>{submitting ? 'Đang gửi...' : 'Gửi tâm trạng'}</span>
