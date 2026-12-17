@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft, Share2, Copy, Check, X, Sparkles, BookOpen,
   RotateCw, BookmarkPlus, CheckCircle2, ChevronLeft, ChevronRight,
-  Lock, Search, Shuffle, Clock, Lightbulb, Edit3, Plus, Trash2, Loader2, ClipboardCheck, RotateCcw
+  Lock, Search, Shuffle, Clock, Lightbulb, Edit3, Plus, Trash2, Loader2, ClipboardCheck, RotateCcw, BarChart3
 } from 'lucide-react';
 import {
   LEARN_LEVELS,
@@ -15,7 +15,12 @@ import {
   getSubfoldersByLevel
 } from '../data/learnWithNhatTamData';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
-import { getEffectiveSystemRole, isSuperOrDeputy } from '../lib/constants';
+import {
+  MEMBER_TYPES,
+  getEffectiveSystemRole,
+  isAnyAdminRole,
+  isSuperOrDeputy
+} from '../lib/constants';
 import { buildLearnFolderPath, buildLearnLessonPath, buildLearnLevelPath, parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
 import { copyTextSafely } from '../lib/deviceNotifications';
 import {
@@ -24,6 +29,13 @@ import {
   saveLearnLessonOverride,
   subscribeLearnLessonOverrides
 } from '../lib/learnLessonOverridesService';
+import {
+  formatQuickTestRemainingLabel,
+  getCachedKanjiN3QuickTestResults,
+  purgeExpiredKanjiN3QuickTestResultsNow,
+  submitKanjiN3QuickTestResult,
+  subscribeKanjiN3QuickTestResults
+} from '../lib/quickTestResultsService';
 import {
   ReorderConfirmModals,
   ReorderItemButtons,
@@ -58,6 +70,13 @@ export function LearnWithNhatTamSection({
   const isCopyExempt = Boolean(
     !isGuestMode && currentUser && isSuperOrDeputy(getEffectiveSystemRole(currentUser))
   );
+  // Quyền xem kết quả Test nhanh Hán tự N3: chỉ từ Giáo viên thiện nguyện trở lên (GV thiện nguyện, Phó Admin, Admin, Phó Super Admin, Super Admin)
+  const canViewKanjiN3Results = Boolean(
+    !isGuestMode &&
+      currentUser &&
+      (currentUser.memberType === MEMBER_TYPES.TEACHER ||
+        isAnyAdminRole(getEffectiveSystemRole(currentUser)))
+  );
 
   const initialResolvedLesson = useMemo(
     () => getLearnLessonById(lockedLessonId || initialLessonId),
@@ -89,6 +108,23 @@ export function LearnWithNhatTamSection({
   const [quickTestQuestions, setQuickTestQuestions] = useState([]);
   const [quickTestAnswers, setQuickTestAnswers] = useState({});
   const [quickTestSubmitted, setQuickTestSubmitted] = useState(false);
+  const [kanjiN3Results, setKanjiN3Results] = useState(() => getCachedKanjiN3QuickTestResults());
+  const [resultsScope, setResultsScope] = useState('current'); // 'current' | 'all'
+  const [resultsSearch, setResultsSearch] = useState('');
+  const [resultsTick, setResultsTick] = useState(() => Date.now());
+
+  useEffect(() => subscribeKanjiN3QuickTestResults(setKanjiN3Results), []);
+
+  // Cập nhật bộ đếm 90 phút mỗi 30 giây và tự động dọn sạch kết quả đã hết hạn trên máy chủ
+  useEffect(() => {
+    if (studyMode !== 'quicktest_results') return undefined;
+    purgeExpiredKanjiN3QuickTestResultsNow();
+    const timer = setInterval(() => {
+      setResultsTick(Date.now());
+      purgeExpiredKanjiN3QuickTestResultsNow();
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [studyMode]);
 
   const [shareTarget, setShareTarget] = useState(null);
   const [copiedMode, setCopiedMode] = useState('');
@@ -1218,6 +1254,44 @@ export function LearnWithNhatTamSection({
                 <ClipboardCheck className="w-3.5 h-3.5" />
                 <span>Test nhanh</span>
               </button>
+              {(activeLesson?.folderId === 'kanji_N3' ||
+                (activeLesson?.level === 'N3' && activeLesson?.category === 'kanji')) &&
+                canViewKanjiN3Results && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const openResults = () => {
+                        setStudyMode('quicktest_results');
+                        setResultsScope('current');
+                        setResultsTick(Date.now());
+                        purgeExpiredKanjiN3QuickTestResultsNow();
+                      };
+                      if (studyMode === 'quicktest' && !quickTestSubmitted) {
+                        requestGoBack('Xem kết quả', openResults);
+                      } else {
+                        openResults();
+                      }
+                    }}
+                    className={`px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition ${
+                      studyMode === 'quicktest_results'
+                        ? 'bg-emerald-300 text-slate-950 shadow-xs'
+                        : 'text-white/95 hover:bg-white/15'
+                    }`}
+                  >
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    <span>Xem kết quả</span>
+                    {(() => {
+                      const activeCnt = kanjiN3Results.filter(
+                        (r) => r.lessonId === activeLesson.id && (Number(r.expiresAt) || 0) > Date.now()
+                      ).length;
+                      return activeCnt > 0 ? (
+                        <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-slate-950/20 text-[10px] font-black">
+                          {activeCnt}
+                        </span>
+                      ) : null;
+                    })()}
+                  </button>
+                )}
             </div>
 
             <span className="text-xs font-bold bg-white/20 px-3 py-1 rounded-full">
@@ -1226,7 +1300,158 @@ export function LearnWithNhatTamSection({
           </div>
         </div>
 
-        {studyMode === 'quicktest' ? (
+        {studyMode === 'quicktest_results' && canViewKanjiN3Results ? (
+          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <span className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <BarChart3 className="w-5 h-5" />
+                </span>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                    Kết quả Test nhanh — Hán tự N3
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Hiển thị kết quả của tất cả thành viên trong vòng 90 phút gần nhất (tự động xóa sau 90 phút để tiết kiệm dung lượng máy chủ).
+                  </p>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setResultsScope('current')}
+                  className={`px-3 py-1.5 rounded-lg transition ${
+                    resultsScope === 'current' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  Bài hiện tại
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResultsScope('all')}
+                  className={`px-3 py-1.5 rounded-lg transition ${
+                    resultsScope === 'all' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  Tất cả Hán tự N3
+                </button>
+              </div>
+            </div>
+
+            {(() => {
+              const nowMs = resultsTick || Date.now();
+              const activePool = kanjiN3Results.filter(
+                (r) => (Number(r.expiresAt) || Number(r.completedAt) + 90 * 60 * 1000) > nowMs
+              );
+              const scoped = resultsScope === 'current'
+                ? activePool.filter((r) => r.lessonId === activeLesson.id)
+                : activePool;
+              const q = resultsSearch.trim().toLowerCase();
+              const filtered = scoped.filter((r) => {
+                if (!q) return true;
+                return (
+                  (r.userName || '').toLowerCase().includes(q) ||
+                  (r.username || '').toLowerCase().includes(q) ||
+                  (r.lessonTitle || '').toLowerCase().includes(q)
+                );
+              });
+
+              const avgPct =
+                scoped.length > 0
+                  ? Math.round(scoped.reduce((sum, r) => sum + (Number(r.percent) || 0), 0) / scoped.length)
+                  : 0;
+              const passCnt = scoped.filter((r) => (Number(r.percent) || 0) >= 80).length;
+
+              return (
+                <>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                      <p className="text-[11px] font-bold text-slate-500">Lượt nộp (90 phút)</p>
+                      <p className="font-black text-lg text-slate-900 mt-0.5">{scoped.length}</p>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+                      <p className="text-[11px] font-bold text-indigo-700">Điểm trung bình</p>
+                      <p className="font-black text-lg text-indigo-900 mt-0.5">{avgPct}%</p>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                      <p className="text-[11px] font-bold text-emerald-700">Đạt từ 80% trở lên</p>
+                      <p className="font-black text-lg text-emerald-900 mt-0.5">{passCnt}</p>
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={resultsSearch}
+                      onChange={(e) => setResultsSearch(e.target.value)}
+                      placeholder="Tìm theo tên, ID thành viên hoặc tên bài học..."
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    />
+                  </div>
+
+                  {filtered.length === 0 ? (
+                    <div className="py-10 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+                      Chưa có kết quả Test nhanh nào trong 90 phút gần nhất.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl max-h-[58dvh] overflow-y-auto bg-white">
+                      {filtered.map((item) => {
+                        const pct = Number(item.percent) || 0;
+                        const scoreCls =
+                          pct >= 80
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : pct >= 50
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-rose-50 text-rose-800 border-rose-200';
+                        const timeLabel = item.completedAt
+                          ? new Date(item.completedAt).toLocaleTimeString('vi-VN', {
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })
+                          : '';
+                        return (
+                          <div
+                            key={item.id}
+                            className="p-3.5 hover:bg-slate-50/80 flex flex-wrap items-center justify-between gap-3 transition"
+                          >
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-extrabold text-sm text-slate-900 truncate">
+                                  {item.userName}
+                                </span>
+                                {item.username && (
+                                  <span className="text-[11px] text-slate-500">@{item.username}</span>
+                                )}
+                                {timeLabel && (
+                                  <span className="text-[11px] text-slate-400">• Nộp lúc {timeLabel}</span>
+                                )}
+                              </div>
+                              {resultsScope === 'all' && item.lessonTitle && (
+                                <p className="text-xs text-slate-600 truncate">{item.lessonTitle}</p>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className={`px-2.5 py-1 rounded-xl border text-xs font-black ${scoreCls}`}>
+                                {item.correctCount}/{item.totalCount} ({pct}%)
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">
+                                <Clock className="w-3 h-3" />
+                                <span>{formatQuickTestRemainingLabel(item, nowMs)}</span>
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+          </div>
+        ) : studyMode === 'quicktest' ? (
           <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -1366,7 +1591,24 @@ export function LearnWithNhatTamSection({
               <div className="pt-2 flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setQuickTestSubmitted(true)}
+                  onClick={() => {
+                    setQuickTestSubmitted(true);
+                    const isKanjiN3 =
+                      activeLesson?.folderId === 'kanji_N3' ||
+                      (activeLesson?.level === 'N3' && activeLesson?.category === 'kanji');
+                    if (isKanjiN3 && !isGuestMode && currentUser?.id && quickTestQuestions.length > 0) {
+                      const correctCnt = quickTestQuestions.filter(
+                        (q) => quickTestAnswers[q.id] === q.correctIndex
+                      ).length;
+                      submitKanjiN3QuickTestResult({
+                        user: currentUser,
+                        lessonId: activeLesson.id,
+                        lessonTitle: getLocalizedLessonField(activeLesson.title, 'vi') || activeLesson.id,
+                        correctCount: correctCnt,
+                        totalCount: quickTestQuestions.length
+                      });
+                    }
+                  }}
                   className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm inline-flex items-center gap-1.5 transition"
                 >
                   <CheckCircle2 className="w-4 h-4" />

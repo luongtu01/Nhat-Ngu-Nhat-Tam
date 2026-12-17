@@ -1212,7 +1212,7 @@ export function subscribeClassesFromFirestore(
           foundAttendanceForms = Array.isArray(data.forms) ? data.forms : [];
         } else if (d.id === CLASS_BULLETINS_DOC_ID || data.recordType === 'class_bulletins_config') {
           foundClassBulletins = Array.isArray(data.items) ? data.items : [];
-        } else if (d.id === 'nt_config_learn_lessons_overrides_v1' || data.recordType === 'learn_lessons_overrides_config' || d.id === 'nt_mood_health_logs_v1' || data.recordType === 'mood_health_logs_config' || d.id === 'nt_config_dokkai_overrides_v1' || data.recordType === 'dokkai_overrides_config' || d.id === 'nt_config_exam_question_overrides_v1' || data.recordType === 'exam_overrides_config') {
+        } else if (d.id === 'nt_config_learn_lessons_overrides_v1' || data.recordType === 'learn_lessons_overrides_config' || d.id === 'nt_mood_health_logs_v1' || data.recordType === 'mood_health_logs_config' || d.id === 'nt_config_dokkai_overrides_v1' || data.recordType === 'dokkai_overrides_config' || d.id === 'nt_config_exam_question_overrides_v1' || data.recordType === 'exam_overrides_config' || d.id === 'nt_kanji_n3_quick_test_results_v1' || data.recordType === 'kanji_n3_quick_test_results_config') {
           // Bản ghi cấu hình bài học Học cùng Nhất Tâm (bỏ qua khỏi danh sách lớp)
         } else {
           classList.push({ id: d.id, ...data });
