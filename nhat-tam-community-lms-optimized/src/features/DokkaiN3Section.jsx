@@ -18,6 +18,7 @@ import {
   isSuperOrDeputy
 } from '../lib/constants';
 import { copyTextSafely } from '../lib/deviceNotifications';
+import { RubyText, loadRubyEnabled, saveRubyEnabled } from '../components/RubyText';
 import {
   getCachedDokkaiOverrides,
   mergeDokkaiLessonWithOverride,
@@ -78,6 +79,12 @@ export function DokkaiN3Section({
   const [selectedLessonId, setSelectedLessonId] = useState(lockedLessonId || '');
   const [detailTab, setDetailTab] = useState('reading'); // 'reading' | 'summary'
   const [showViTranslation, setShowViTranslation] = useState(false);
+  const [showRuby, setShowRuby] = useState(() => loadRubyEnabled(true));
+
+  const toggleRubyMode = (nextVal) => {
+    setShowRuby(nextVal);
+    saveRubyEnabled(nextVal);
+  };
   const [fontStepIdx, setFontStepIdx] = useState(1);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [revealedQuestions, setRevealedQuestions] = useState({});
@@ -378,7 +385,7 @@ export function DokkaiN3Section({
                   {activeLesson.type}
                 </span>
               </div>
-              <h2 className="font-black text-lg sm:text-xl leading-snug">{activeLesson.titleJa}</h2>
+              <h2 className="font-black text-lg sm:text-xl leading-snug"><RubyText text={activeLesson.titleJa} level="N3" enabled={showRuby} /></h2>
               <p className="text-xs sm:text-sm text-white/90 font-semibold">{activeLesson.titleVi}</p>
             </div>
           </div>
@@ -408,42 +415,71 @@ export function DokkaiN3Section({
               </button>
             </div>
 
-            {/* 2 nút chọn Bật / Tắt bản dịch tiếng Việt — chỉ dành cho Học viên trở lên */}
-            {detailTab === 'reading' && (
-              canToggleVi ? (
-                <div className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-2.5 py-1 text-xs">
-                  <Languages className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                  <span className="font-bold text-white/95 hidden sm:inline">Dịch tiếng Việt:</span>
-                  <button
-                    type="button"
-                    onClick={() => setShowViTranslation(true)}
-                    className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
-                      showViTranslation
-                        ? 'bg-emerald-400 text-slate-950 shadow-xs'
-                        : 'text-white/80 hover:bg-white/15'
-                    }`}
-                  >
-                    Bật
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowViTranslation(false)}
-                    className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
-                      !showViTranslation
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-white/80 hover:bg-white/15'
-                    }`}
-                  >
-                    Tắt
-                  </button>
-                </div>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-3 py-1.5 text-[11px] font-bold text-amber-200">
-                  <Lock className="w-3.5 h-3.5 shrink-0" />
-                  <span>Bật/Tắt bản dịch dành cho Học viên trở lên</span>
-                </span>
-              )
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* 2 nút chọn Bật / Tắt thẻ Ruby (ふりがな) cho tất cả bài đọc hiểu */}
+              <div className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-2.5 py-1 text-xs">
+                <span className="font-bold text-white/95">ふりがな (Ruby):</span>
+                <button
+                  type="button"
+                  onClick={() => toggleRubyMode(true)}
+                  className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
+                    showRuby
+                      ? 'bg-amber-300 text-slate-950 shadow-xs'
+                      : 'text-white/80 hover:bg-white/15'
+                  }`}
+                >
+                  Bật
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleRubyMode(false)}
+                  className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
+                    !showRuby
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-white/80 hover:bg-white/15'
+                  }`}
+                >
+                  Tắt
+                </button>
+              </div>
+
+              {/* 2 nút chọn Bật / Tắt bản dịch tiếng Việt — chỉ dành cho Học viên trở lên */}
+              {detailTab === 'reading' && (
+                canToggleVi ? (
+                  <div className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-2.5 py-1 text-xs">
+                    <Languages className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span className="font-bold text-white/95 hidden sm:inline">Dịch tiếng Việt:</span>
+                    <button
+                      type="button"
+                      onClick={() => setShowViTranslation(true)}
+                      className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
+                        showViTranslation
+                          ? 'bg-emerald-400 text-slate-950 shadow-xs'
+                          : 'text-white/80 hover:bg-white/15'
+                      }`}
+                    >
+                      Bật
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowViTranslation(false)}
+                      className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
+                        !showViTranslation
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-white/80 hover:bg-white/15'
+                      }`}
+                    >
+                      Tắt
+                    </button>
+                  </div>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-3 py-1.5 text-[11px] font-bold text-amber-200">
+                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                    <span>Bật/Tắt bản dịch dành cho Học viên trở lên</span>
+                  </span>
+                )
+              )}
+            </div>
           </div>
         </div>
 
@@ -462,9 +498,9 @@ export function DokkaiN3Section({
                 {(activeLesson.paragraphs || []).map((para, pIdx) => (
                   <p
                     key={pIdx}
-                    className={`text-slate-900 font-medium whitespace-pre-line ${fontCfg.textCls}`}
+                    className={`text-slate-900 font-medium whitespace-pre-line leading-[2.25] ${fontCfg.textCls}`}
                   >
-                    {para.ja}
+                    <RubyText text={para.ja} level="N3" enabled={showRuby} />
                   </p>
                 ))}
               </div>
@@ -650,7 +686,7 @@ export function DokkaiN3Section({
                       <span className="text-[11px] font-extrabold text-indigo-600 uppercase mr-1.5">
                         Trong bài:
                       </span>
-                      <span className="font-semibold">{g.usageInText}</span>
+                      <span className="font-semibold"><RubyText text={g.usageInText} level="N3" enabled={showRuby} /></span>
                     </div>
                   )}
                 </div>

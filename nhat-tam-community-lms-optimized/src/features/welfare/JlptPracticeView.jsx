@@ -53,6 +53,7 @@ export function JlptPracticeView({
           examSet={activeExamSet}
           trackLabel={`JLPT ${level}`}
           accentColor="indigo"
+          rubyLevel="N4"
           onBackToSets={() => setActiveExamSet(null)}
           onReshuffleAttempt={handleReshuffleCurrentExam}
           onSaveScore={onSaveScore}

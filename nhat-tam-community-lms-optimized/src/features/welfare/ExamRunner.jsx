@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { recordMistakeQuestion, removeMistakeQuestion } from '../../lib/mistakeReviewStore';
+import { RubyText, loadRubyEnabled, saveRubyEnabled } from '../../components/RubyText';
 import { getEffectiveSystemRole, isSuperOrDeputy } from '../../lib/constants';
 import {
   getCachedExamQuestionOverrides,
@@ -69,7 +70,8 @@ export function ExamRunner({
   onReshuffleAttempt,
   onSaveScore,
   isMistakeReviewMode = false,
-  disableRandom = false
+  disableRandom = false,
+  rubyLevel = 'N4' // 'N4' | 'N3' | 'N2'
 }) {
   const [focusIndex, setFocusIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
@@ -80,6 +82,13 @@ export function ExamRunner({
   const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'wrong' | 'correct'
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const [fontIdx, setFontIdx] = useState(1);
+  const [showRuby, setShowRuby] = useState(() => loadRubyEnabled(true));
+  const [showViTranslation, setShowViTranslation] = useState(true);
+
+  const toggleRubyMode = (nextVal) => {
+    setShowRuby(nextVal);
+    saveRubyEnabled(nextVal);
+  };
   const [showNavGrid, setShowNavGrid] = useState(false);
   const [localQuestions, setLocalQuestions] = useState(() => examSet.questions || []);
   const [questionOverrides, setQuestionOverrides] = useState(() => getCachedExamQuestionOverrides());
@@ -401,6 +410,52 @@ export function ExamRunner({
               </button>
             </div>
 
+            {/* Bật / Tắt thẻ Ruby (ふりがな) */}
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]">
+              <span className="font-bold text-slate-600">ふりがな:</span>
+              <button
+                type="button"
+                onClick={() => toggleRubyMode(true)}
+                className={`px-1.5 py-0.5 rounded-md font-extrabold transition ${
+                  showRuby ? 'bg-amber-400 text-slate-950' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Bật
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleRubyMode(false)}
+                className={`px-1.5 py-0.5 rounded-md font-extrabold transition ${
+                  !showRuby ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Tắt
+              </button>
+            </div>
+
+            {/* Bật / Tắt Dịch & Giải thích tiếng Việt */}
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]">
+              <span className="font-bold text-slate-600">Dịch VI:</span>
+              <button
+                type="button"
+                onClick={() => setShowViTranslation(true)}
+                className={`px-1.5 py-0.5 rounded-md font-extrabold transition ${
+                  showViTranslation ? 'bg-emerald-500 text-white' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Bật
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowViTranslation(false)}
+                className={`px-1.5 py-0.5 rounded-md font-extrabold transition ${
+                  !showViTranslation ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Tắt
+              </button>
+            </div>
+
             {!mockRunning && (
               <button
                 type="button"
@@ -601,12 +656,12 @@ export function ExamRunner({
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80">
-              <p className={`text-slate-900 font-bold whitespace-pre-line ${fontCfg.qCls}`}>
-                {q.questionJa}
+              <p className={`text-slate-900 font-bold whitespace-pre-line ${rubyLevel ? 'leading-[2.3]' : ''} ${fontCfg.qCls}`}>
+                <RubyText text={q.questionJa} level={rubyLevel || 'N4'} enabled={showRuby} skipBracketed={/漢字読み/.test(q.subject || '')} />
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className={q.isTrueFalse ? 'grid grid-cols-2 gap-3' : 'space-y-2.5'}>
               {(q.optionsJa || []).map((optText, optIdx) => {
                 const picked = chosen.includes(optIdx);
                 const isAns = correctSet.has(optIdx);
@@ -639,7 +694,7 @@ export function ExamRunner({
                     <span className="w-7 h-7 rounded-xl bg-slate-900/10 text-slate-900 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                       {optIdx + 1}
                     </span>
-                    <span className={`flex-1 whitespace-pre-line ${fontCfg.optCls}`}>{optText}</span>
+                    <span className={`flex-1 whitespace-pre-line ${rubyLevel ? 'leading-[2.1]' : ''} ${fontCfg.optCls}`}><RubyText text={optText} level={rubyLevel || 'N4'} enabled={showRuby && !/漢字読み/.test(q.subject || '')} /></span>
                     {isChecked && isAns && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />}
                     {isChecked && picked && !isAns && <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />}
                   </button>
@@ -680,11 +735,11 @@ export function ExamRunner({
                   </span>
                 </div>
                 {q.explanationJa && (
-                  <p className={`whitespace-pre-line font-medium ${fontCfg.expCls}`}>
-                    🇯🇵 {q.explanationJa}
+                  <p className={`whitespace-pre-line font-medium ${rubyLevel ? 'leading-[2.1]' : ''} ${fontCfg.expCls}`}>
+                    🇯🇵 <RubyText text={q.explanationJa} level={rubyLevel || 'N4'} enabled={showRuby} />
                   </p>
                 )}
-                {q.explanationVi && (
+                {showViTranslation && q.explanationVi && (
                   <p className={`whitespace-pre-line font-medium ${fontCfg.expCls}`}>
                     🇻🇳 {q.explanationVi}
                   </p>

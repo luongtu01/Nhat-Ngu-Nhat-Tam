@@ -41,6 +41,7 @@ export function KaigoPracticeView({
           trackLabel="介護福祉士"
           accentColor="emerald"
           disableRandom
+          rubyLevel="N3"
           onBackToSets={() => setActiveSetId(null)}
           onSaveScore={onSaveScore}
           onAskAiExplain={onAskAiExplain}
@@ -63,7 +64,7 @@ export function KaigoPracticeView({
             <span>Chọn kỳ thi khác</span>
           </button>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-emerald-100">
-            {sets.length} bộ đề • 115 câu / đề
+            13 lĩnh vực (科目別 1〜13) • ⭕️ & ❌
           </span>
         </div>
 
@@ -84,7 +85,7 @@ export function KaigoPracticeView({
               viewMode === 'sets' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600'
             }`}
           >
-            {sets.length} Bộ đề (115 câu)
+            13 Lĩnh vực (科目別 1〜13)
           </button>
           <button
             type="button"
@@ -116,7 +117,7 @@ export function KaigoPracticeView({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
-                      115 câu
+                      {s.questions.length} câu ⭕️/❌
                     </span>
                     {record && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -125,9 +126,10 @@ export function KaigoPracticeView({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-extrabold text-slate-900 text-sm sm:text-base group-hover:text-emerald-700 transition">
+                  <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 transition">
                     {s.title}
                   </h3>
+                  {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-emerald-700">
@@ -195,7 +197,7 @@ export function KaigoPracticeView({
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
               <p className="font-bold text-slate-900">{pendingStartSet.title} ({pendingStartSet.questions.length} câu hỏi)</p>
-              <p className="text-xs text-slate-600 mt-1">Thời gian thi bấm giờ thực tế: 220 phút (3 giờ 40 phút).</p>
+              <p className="text-xs text-slate-600 mt-1">Dạng câu hỏi ⭕️ & ❌ theo dữ liệu gốc 第36回・第37回・第38回 (kèm ふりがな N3+).</p>
             </div>
 
             <div className="flex gap-2.5 pt-1">

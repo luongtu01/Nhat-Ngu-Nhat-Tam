@@ -41,6 +41,7 @@ export function ShakaiPracticeView({
           trackLabel="社会福祉士"
           accentColor="rose"
           disableRandom
+          rubyLevel="N2"
           onBackToSets={() => setActiveSetId(null)}
           onSaveScore={onSaveScore}
           onAskAiExplain={onAskAiExplain}
@@ -63,7 +64,7 @@ export function ShakaiPracticeView({
             <span>Chọn kỳ thi khác</span>
           </button>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-rose-100">
-            {sets.length} bộ đề • 129 câu / đề (Cấu trúc 2026)
+            20 lĩnh vực (科目別 1〜20) • ⭕️ & ❌
           </span>
         </div>
 
@@ -84,7 +85,7 @@ export function ShakaiPracticeView({
               viewMode === 'sets' ? 'bg-white text-rose-700 shadow-xs' : 'text-slate-600'
             }`}
           >
-            {sets.length} Bộ đề (129 câu)
+            20 Lĩnh vực (科目別 1〜20)
           </button>
           <button
             type="button"
@@ -116,7 +117,7 @@ export function ShakaiPracticeView({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700">
-                      129 câu
+                      {s.questions.length} câu ⭕️/❌
                     </span>
                     {record && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -125,9 +126,10 @@ export function ShakaiPracticeView({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-extrabold text-slate-900 text-sm sm:text-base group-hover:text-rose-700 transition">
+                  <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-rose-700 transition">
                     {s.title}
                   </h3>
+                  {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
@@ -195,7 +197,7 @@ export function ShakaiPracticeView({
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
               <p className="font-bold text-slate-900">{pendingStartSet.title} ({pendingStartSet.questions.length} câu hỏi)</p>
-              <p className="text-xs text-slate-600 mt-1">Thời gian thi bấm giờ thực tế: 240 phút (4 giờ • 84 câu 共通 + 45 câu 専門).</p>
+              <p className="text-xs text-slate-600 mt-1">Dạng câu hỏi ⭕️ & ❌ theo dữ liệu gốc 第36回・第37回・第38回 (kèm ふりがな N2+).</p>
             </div>
 
             <div className="flex gap-2.5 pt-1">

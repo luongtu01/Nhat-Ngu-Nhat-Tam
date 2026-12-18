@@ -631,6 +631,9 @@ export function SettingsModal({
               <div>
                 <h4 className="font-bold text-slate-900 text-sm">{st.updateTitle}</h4>
                 <p className="text-xs text-slate-500 mt-0.5">{st.updateDesc}</p>
+                <p className="text-xs font-semibold text-emerald-700 mt-1">
+                  {st.updateFixNote || 'Đã fix các lỗi xuất hiện trong phiên bản cũ'}
+                </p>
               </div>
               <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>

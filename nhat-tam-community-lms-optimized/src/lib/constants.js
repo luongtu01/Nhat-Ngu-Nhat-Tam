@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.61';
+export const APP_VERSION = 'Ver.sw01.65';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,27 +11,22 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Thêm nút “Xem kết quả” Test nhanh Hán tự N3 (tự động xóa sau 90 phút) dành riêng cho Giáo viên thiện nguyện trở lên!',
+  headline: 'Đã fix các lỗi xuất hiện trong phiên bản cũ',
   highlights: [
     {
-      icon: '📊',
-      title: 'Nút “Xem kết quả” ngay bên phải “Test nhanh” trong Hán tự N3',
-      desc: 'Hiển thị danh sách kết quả bài Test nhanh của tất cả user vừa hoàn thành kèm thống kê lượt nộp, điểm trung bình và tỷ lệ đạt ≥80%.'
+      icon: '🛠️',
+      title: 'Đã fix các lỗi xuất hiện trong phiên bản cũ',
+      desc: 'Khắc phục và ổn định lại các lỗi được ghi nhận từ phiên bản trước.'
     },
     {
-      icon: '⏱️',
-      title: 'Tự động xóa kết quả khỏi máy chủ sau 90 phút',
-      desc: 'Mỗi bản ghi hiển thị rõ số phút còn lại và tự động dọn sạch khỏi Firestore sau 90 phút để tiết kiệm tối đa dung lượng lưu trữ.'
+      icon: '🔤',
+      title: 'Hiển thị đầy đủ nút “ふりがな (Ruby): Bật / Tắt” trong Giáo án bài giảng (Đọc hiểu N3)',
+      desc: 'Đặt ngay bên cạnh nút “Dịch tiếng Việt: Bật / Tắt”, áp dụng cho tiêu đề, bài đọc, câu hỏi, đáp án và câu ví dụ.'
     },
     {
-      icon: '🎓',
-      title: 'Phân quyền chặt chẽ — chỉ từ Giáo viên thiện nguyện trở lên mới thấy',
-      desc: 'Hiển thị với Giáo viên thiện nguyện, Phó Admin, Admin, Phó Super Admin và Super Admin; ẩn hoàn toàn với Khách, Thành viên và Học viên.'
-    },
-    {
-      icon: '✏️',
-      title: 'Kế thừa trọn vẹn nút “Chỉnh sửa văn bản” Đọc hiểu & Luyện đề từ Ver.sw01.60',
-      desc: 'Kiểm tra sạch 116/116 tệp mã nguồn — 0 lỗi hệ thống.'
+      icon: '✅',
+      title: 'Đồng bộ nút “ふりがな: Bật / Tắt” & “Dịch VI: Bật / Tắt” trên cả 3 phân hệ',
+      desc: 'Hoạt động thống nhất trên Giáo án bài giảng, Học cùng Nhất Tâm và Trung tâm luyện đề.'
     }
   ]
 };
