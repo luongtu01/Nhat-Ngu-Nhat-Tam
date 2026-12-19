@@ -165,7 +165,7 @@ export function GuestLearnEntryGate({ children }) {
     {
       icon: '🎓',
       title: t.tabs.welfare,
-      desc: lt.guideWelfareDesc || '120 bộ đề luyện thi JLPT / 介護福祉士 / 社会福祉士, Kho tài liệu học tập và 21 Bộ sưu tập Quiz xếp hạng.'
+      desc: lt.guideWelfareDesc || '75 bộ đề JLPT (N5–N1), 13 lĩnh vực 介護, 20 lĩnh vực 社会, Kho tài liệu và 21 Bộ sưu tập Quiz xếp hạng.'
     },
     {
       icon: '📘',

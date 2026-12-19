@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import { getKaigoExamSets } from '../../data/kaigoExamBank';
 import { KAIGO_KNOWLEDGE } from '../../data/welfareData';
-import { TranslatableText } from '../../components/TranslatableText';
 import { ExamRunner } from './ExamRunner';
+import { RubyText, RubyToggleControl, useRubyEnabled } from '../../components/RubyText';
 
 export function KaigoPracticeView({
   t,
@@ -19,6 +19,7 @@ export function KaigoPracticeView({
   onOpenReport
 }) {
   const [viewMode, setViewMode] = useState('sets');
+  const [showRuby, setShowRuby] = useRubyEnabled(true);
   const [activeSetId, setActiveSetId] = useState(null);
   const [pendingStartSet, setPendingStartSet] = useState(null);
 
@@ -64,7 +65,7 @@ export function KaigoPracticeView({
             <span>Chọn kỳ thi khác</span>
           </button>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-emerald-100">
-            13 lĩnh vực (科目別 1〜13) • ⭕️ & ❌
+            13 lĩnh vực (科目別 1〜13)
           </span>
         </div>
 
@@ -98,9 +99,12 @@ export function KaigoPracticeView({
           </button>
         </div>
 
-        <span className="text-xs font-semibold text-slate-500">
+        <div className="flex flex-wrap items-center gap-2">
+          <RubyToggleControl enabled={showRuby} onChange={setShowRuby} />
+          <span className="text-xs font-semibold text-slate-500">
           Hoàn thành: <strong className="text-emerald-700">{completedCount}/{sets.length}</strong> bộ đề
         </span>
+        </div>
       </div>
 
       {viewMode === 'sets' ? (
@@ -117,7 +121,7 @@ export function KaigoPracticeView({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
-                      {s.questions.length} câu ⭕️/❌
+                      {s.questions.length} câu
                     </span>
                     {record && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -127,7 +131,7 @@ export function KaigoPracticeView({
                     )}
                   </div>
                   <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 transition">
-                    {s.title}
+                    <RubyText text={s.title} level="N3" enabled={showRuby} />
                   </h3>
                   {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
                 </div>
@@ -148,11 +152,11 @@ export function KaigoPracticeView({
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
                   {item.subject}
                 </span>
-                <h3 className="font-bold text-slate-900 text-base mt-1.5">{item.titleJa}</h3>
+                <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-[1.9]"><RubyText text={item.titleJa} level="N3" enabled={showRuby} /></h3>
                 <p className="text-xs font-semibold text-emerald-700">{item.titleVi}</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <TranslatableText text={item.summaryJa} t={t} defaultTarget="vi" hideTranslateControls className="text-sm text-slate-800" />
+                <p className="text-sm text-slate-800 whitespace-pre-line leading-[2.1]"><RubyText text={item.summaryJa} level="N3" enabled={showRuby} /></p>
               </div>
               <p className="text-xs sm:text-sm text-slate-700"><strong>Tóm tắt:</strong> {item.summaryVi}</p>
               <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
@@ -196,8 +200,8 @@ export function KaigoPracticeView({
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
-              <p className="font-bold text-slate-900">{pendingStartSet.title} ({pendingStartSet.questions.length} câu hỏi)</p>
-              <p className="text-xs text-slate-600 mt-1">Dạng câu hỏi ⭕️ & ❌ theo dữ liệu gốc 第36回・第37回・第38回 (kèm ふりがな N3+).</p>
+              <p className="font-bold text-slate-900"><RubyText text={pendingStartSet.title} level="N3" enabled={showRuby} /> ({pendingStartSet.questions.length} câu hỏi)</p>
+              <p className="text-xs text-slate-600 mt-1">Dạng câu hỏi theo dữ liệu gốc 第36回・第37回・第38回 (kèm ふりがな N3+).</p>
             </div>
 
             <div className="flex gap-2.5 pt-1">

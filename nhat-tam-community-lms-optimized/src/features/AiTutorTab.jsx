@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, Search, BookmarkPlus, Sparkles } from 'lucide-react';
 import { TranslatableText } from '../components/TranslatableText';
+import { RubyText, RubyToggleControl, useRubyEnabled } from '../components/RubyText';
 
 const SAMPLE_VOCAB = ['思いやり', '把握する', '権利擁護', '誤嚥性肺炎', '褥瘡'];
 const SAMPLE_GRAMMAR = ['〜おかげで', '〜せいで', '〜ておく', '〜に違いない', '〜にあたって'];
@@ -18,6 +19,7 @@ export function AiTutorTab({
   onSaveVocab
 }) {
   const mode = aiMode === 'grammar' ? 'grammar' : 'vocab';
+  const [showRuby, setShowRuby] = useRubyEnabled(true);
   const samples = mode === 'grammar' ? SAMPLE_GRAMMAR : SAMPLE_VOCAB;
 
   return (
@@ -42,7 +44,9 @@ export function AiTutorTab({
         </div>
 
         {/* Chỉ 2 chế độ chuẩn từ điển: Từ vựng & Ngữ pháp */}
-        <div className="flex gap-1 bg-white/15 p-1 rounded-xl text-xs self-start sm:self-center">
+        <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-center">
+        <RubyToggleControl enabled={showRuby} onChange={setShowRuby} variant="dark" />
+        <div className="flex gap-1 bg-white/15 p-1 rounded-xl text-xs">
           <button
             type="button"
             onClick={() => setAiMode('vocab')}
@@ -62,6 +66,7 @@ export function AiTutorTab({
             Ngữ pháp
           </button>
         </div>
+        </div>
       </div>
 
       {/* Gợi ý tra nhanh */}
@@ -74,7 +79,7 @@ export function AiTutorTab({
             onClick={() => onQuickLookup(term, mode)}
             className="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-rose-400 hover:text-rose-700 transition"
           >
-            {term}
+            <RubyText text={term} level="N3" enabled={showRuby} />
           </button>
         ))}
       </div>
@@ -106,7 +111,7 @@ export function AiTutorTab({
             {msg.vocabSuggestion && (
               <div className="mt-1.5 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 max-w-[92%] flex items-center justify-between gap-3">
                 <div className="text-xs min-w-0">
-                  <span className="font-bold text-emerald-900">{msg.vocabSuggestion.word}</span>
+                  <span className="font-bold text-emerald-900 leading-[1.9]"><RubyText text={msg.vocabSuggestion.word} level="N3" enabled={showRuby} /></span>
                   {msg.vocabSuggestion.reading && (
                     <span className="text-emerald-700 ml-1">({msg.vocabSuggestion.reading})</span>
                   )}

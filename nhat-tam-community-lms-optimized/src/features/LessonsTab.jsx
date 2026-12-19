@@ -7,6 +7,7 @@ import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab }
 import { DocumentVaultSection } from './DocumentVaultSection';
 import { LearnWithNhatTamSection } from './LearnWithNhatTamSection';
 import { DokkaiN3Section } from './DokkaiN3Section';
+import { KaiwaLessonsSection } from './KaiwaLessonsSection';
 import { DOKKAI_N3_LESSONS } from '../data/dokkaiN3Data';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
@@ -87,6 +88,7 @@ export function LessonsTab({
   );
   const [openPersonalVocabFolder, setOpenPersonalVocabFolder] = useState(false);
   const [openDokkaiN3, setOpenDokkaiN3] = useState(false);
+  const [openKaiwa, setOpenKaiwa] = useState(false);
 
   const [selectedTopicId, setSelectedTopicId] = useState(null);
   const [vocabQuery, setVocabQuery] = useState('');
@@ -264,6 +266,8 @@ export function LessonsTab({
                 onClick={() => {
                   setLessonsSubTab('plans');
                   setSelectedLesson(null);
+                  setOpenDokkaiN3(false);
+                  setOpenKaiwa(false);
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition ${
                   lessonsSubTab === 'plans'
@@ -272,7 +276,7 @@ export function LessonsTab({
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>Giáo án bài giảng ({lessons.length})</span>
+                <span>Giáo án bài giảng</span>
               </button>
 
               <button
@@ -280,6 +284,8 @@ export function LessonsTab({
                 onClick={() => {
                   setLessonsSubTab('vault');
                   setSelectedLesson(null);
+                  setOpenDokkaiN3(false);
+                  setOpenKaiwa(false);
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition ${
                   lessonsSubTab === 'vault'
@@ -326,6 +332,12 @@ export function LessonsTab({
                 onBack={() => setOpenDokkaiN3(false)}
                 showToast={showToast}
               />
+            ) : openKaiwa ? (
+              <KaiwaLessonsSection
+                currentUser={currentUser}
+                onBack={() => setOpenKaiwa(false)}
+                showToast={showToast}
+              />
             ) : !selectedLesson ? (
               <div className="space-y-4">
                 <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-md">
@@ -335,7 +347,7 @@ export function LessonsTab({
                         <button
                           key={lv}
                           type="button"
-                          onClick={() => { setLessonLevel(lv); setOpenDokkaiN3(false); }}
+                          onClick={() => { setLessonLevel(lv); setOpenDokkaiN3(false); setOpenKaiwa(false); }}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                             lessonLevel === lv
                               ? 'bg-white text-slate-900 shadow-xs'
@@ -362,6 +374,29 @@ export function LessonsTab({
                 <div className="flex flex-wrap justify-end gap-2">
                   <ReorderToolbar controller={lessonsReorderCtrl} t={t} />
                 </div>
+
+                {/* Mục Giáo án Kaiwa (Thực tế 2026–2027) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDokkaiN3(false);
+                    setOpenKaiwa(true);
+                  }}
+                  className="w-full text-left rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-800 text-white shadow-md hover:shadow-lg transition flex items-center justify-between gap-3 group"
+                >
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20">
+                      <span>💬</span>
+                      <span>KAIWA • N3A • N3B • N3C</span>
+                    </div>
+                    <h3 className="font-black text-base sm:text-lg">
+                      Giáo án bài giảng Kaiwa
+                    </h3>
+                  </div>
+                  <span className="shrink-0 px-3.5 py-2 rounded-xl bg-white text-teal-900 text-xs font-extrabold group-hover:translate-x-0.5 transition-transform">
+                    Mở giáo án →
+                  </span>
+                </button>
 
                 {lessonLevel === 'N3' && (
                   <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  ArrowLeft, BookOpen, CheckCircle2, Copy, Check, Edit3, Eye, EyeOff, RotateCcw, Save,
+  ArrowLeft, BookOpen, CheckCircle2, Copy, Check, Eye, EyeOff, RotateCcw, Save,
   FileText, GraduationCap, HelpCircle, Languages, Link2, Lock,
   Search, Share2, Sparkles, X, ZoomIn, ZoomOut
 } from 'lucide-react';
@@ -18,7 +18,7 @@ import {
   isSuperOrDeputy
 } from '../lib/constants';
 import { copyTextSafely } from '../lib/deviceNotifications';
-import { RubyText, loadRubyEnabled, saveRubyEnabled } from '../components/RubyText';
+import { RubyText, RubyToggleControl, useRubyEnabled } from '../components/RubyText';
 import {
   getCachedDokkaiOverrides,
   mergeDokkaiLessonWithOverride,
@@ -79,12 +79,7 @@ export function DokkaiN3Section({
   const [selectedLessonId, setSelectedLessonId] = useState(lockedLessonId || '');
   const [detailTab, setDetailTab] = useState('reading'); // 'reading' | 'summary'
   const [showViTranslation, setShowViTranslation] = useState(false);
-  const [showRuby, setShowRuby] = useState(() => loadRubyEnabled(true));
-
-  const toggleRubyMode = (nextVal) => {
-    setShowRuby(nextVal);
-    saveRubyEnabled(nextVal);
-  };
+  const [showRuby, toggleRubyMode] = useRubyEnabled(true);
   const [fontStepIdx, setFontStepIdx] = useState(1);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [revealedQuestions, setRevealedQuestions] = useState({});
@@ -93,6 +88,7 @@ export function DokkaiN3Section({
   const [pendingBackToList, setPendingBackToList] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [dokkaiOverrides, setDokkaiOverrides] = useState(() => getCachedDokkaiOverrides());
+  const [pendingConfirmEditLesson, setPendingConfirmEditLesson] = useState(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editDraft, setEditDraft] = useState(null);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -354,11 +350,13 @@ export function DokkaiN3Section({
             {canEditDokkai && (
               <button
                 type="button"
-                onClick={() => openEditModal(activeLesson)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-xs transition"
+                onClick={() => setPendingConfirmEditLesson(activeLesson)}
+                title="Chỉnh sửa văn bản bài đọc"
+                aria-label="Chỉnh sửa văn bản bài đọc"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 border-2 border-amber-700/35 shadow-md ring-2 ring-amber-200/80 text-xs font-black transition active:scale-95"
               >
-                <Edit3 className="w-3.5 h-3.5" />
-                <span>Chỉnh sửa văn bản</span>
+                <span className="text-base leading-none">✍️</span>
+                <span>Sửa</span>
               </button>
             )}
 
@@ -539,7 +537,7 @@ export function DokkaiN3Section({
                       className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/80 flex items-baseline justify-between gap-2 flex-wrap"
                     >
                       <div>
-                        <span className="font-extrabold text-slate-900 text-sm">{v.word}</span>
+                        <span className="font-extrabold text-slate-900 text-sm leading-[1.9]"><RubyText text={v.word} level="N3" enabled={showRuby} /></span>
                         {v.reading && (
                           <span className="text-xs text-indigo-700 font-semibold ml-1.5">
                             ({v.reading})
@@ -672,10 +670,10 @@ export function DokkaiN3Section({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-black text-indigo-800 text-sm sm:text-base">
-                      {idx + 1}. {g.pattern}
+                      {idx + 1}. <RubyText text={g.pattern} level="N3" enabled={showRuby} />
                     </span>
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-600">
-                      {g.connection}
+                      <RubyText text={g.connection} level="N3" enabled={showRuby} />
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm font-bold text-rose-700">
@@ -751,6 +749,59 @@ export function DokkaiN3Section({
           </div>
         )}
 
+        {canEditDokkai && pendingConfirmEditLesson && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận chỉnh sửa bài Đọc hiểu"
+            className="fixed inset-0 z-[108] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-xl shrink-0">✍️</span>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                      Xác nhận chỉnh sửa văn bản
+                    </h4>
+                    <p className="text-xs text-amber-700 font-semibold">{pendingConfirmEditLesson.code}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingConfirmEditLesson(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                Bạn có chắc chắn muốn mở trình chỉnh sửa văn bản cho bài Đọc hiểu này không?
+              </p>
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPendingConfirmEditLesson(null)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = pendingConfirmEditLesson;
+                    setPendingConfirmEditLesson(null);
+                    openEditModal(target);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-black transition"
+                >
+                  Xác nhận chỉnh sửa
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {canEditDokkai && editModalOpen && editDraft && (
           <div
             role="dialog"
@@ -764,7 +815,7 @@ export function DokkaiN3Section({
             >
               <div className="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Edit3 className="w-5 h-5 shrink-0" />
+                  <span className="text-lg shrink-0">✍️</span>
                   <h4 className="font-black text-sm sm:text-base truncate">
                     Chỉnh sửa văn bản — {editDraft.code}
                   </h4>
@@ -994,9 +1045,12 @@ export function DokkaiN3Section({
               </p>
             </div>
           </div>
-          <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-white/15 text-amber-200">
-            {DOKKAI_N3_LESSONS.length} bài đọc
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <RubyToggleControl enabled={showRuby} onChange={toggleRubyMode} variant="dark" />
+            <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-white/15 text-amber-200">
+              {DOKKAI_N3_LESSONS.length} bài đọc
+            </span>
+          </div>
         </div>
 
         {/* 3 nút chọn cấp độ N3A | N3B | N3C */}
@@ -1062,7 +1116,7 @@ export function DokkaiN3Section({
 
                 <div>
                   <h3 className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">
-                    {lesson.titleJa}
+                    <RubyText text={lesson.titleJa} level="N3" enabled={showRuby} />
                   </h3>
                   <p className="text-xs text-slate-600 font-semibold mt-0.5">
                     {lesson.titleVi}

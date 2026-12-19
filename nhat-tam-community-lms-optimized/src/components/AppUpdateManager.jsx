@@ -4,6 +4,33 @@ import { APP_RELEASE_NOTES, APP_VERSION, formatAppVersion } from '../lib/constan
 import { getEnvStorageKey } from '../lib/envNamespace';
 
 const DEFERRED_UPDATE_KEY = 'nt_deferred_update_v1';
+const UPDATE_ATTEMPT_KEY = 'nt_update_attempt_v3';
+
+function parseVersionNumbers(ver) {
+  return String(ver || '')
+    .replace(/^ver\./i, '')
+    .replace(/^v/i, '')
+    .split(/[^0-9]+/)
+    .filter(Boolean)
+    .map((n) => Number(n));
+}
+
+export function isNewerAppVersion(remoteVer, localVer = APP_VERSION) {
+  const r = String(remoteVer || '').trim();
+  const l = String(localVer || '').trim();
+  if (!r || !l || r === l) return false;
+  const rParts = parseVersionNumbers(r);
+  const lParts = parseVersionNumbers(l);
+  if (rParts.length === 0 || lParts.length === 0) return r !== l;
+  const maxLen = Math.max(rParts.length, lParts.length);
+  for (let i = 0; i < maxLen; i += 1) {
+    const rv = rParts[i] ?? 0;
+    const lv = lParts[i] ?? 0;
+    if (rv > lv) return true;
+    if (rv < lv) return false;
+  }
+  return false;
+}
 
 export function getDeferredUpdateVersion() {
   try {
@@ -25,6 +52,49 @@ export function setDeferredUpdateVersion(version) {
   }
 }
 
+function readUpdateAttempt() {
+  try {
+    const raw = sessionStorage.getItem(UPDATE_ATTEMPT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeUpdateAttempt(targetVer) {
+  try {
+    const prev = readUpdateAttempt();
+    const sameVer = prev && prev.version === targetVer && Date.now() - (prev.at || 0) < 120000;
+    sessionStorage.setItem(
+      UPDATE_ATTEMPT_KEY,
+      JSON.stringify({
+        version: targetVer || 'latest',
+        fromVersion: APP_VERSION,
+        at: Date.now(),
+        count: sameVer ? (prev.count || 0) + 1 : 1
+      })
+    );
+  } catch {
+    // Bỏ qua
+  }
+}
+
+function clearUpdateAttempt() {
+  try {
+    sessionStorage.removeItem(UPDATE_ATTEMPT_KEY);
+  } catch {
+    // Bỏ qua
+  }
+}
+
+function isStuckReloadLoop(targetVer) {
+  const prev = readUpdateAttempt();
+  if (!prev) return false;
+  const elapsed = Date.now() - (prev.at || 0);
+  if (elapsed > 90000) return false;
+  return prev.version === (targetVer || 'latest') && prev.fromVersion === APP_VERSION && (prev.count || 0) >= 1;
+}
+
 function normalizeReleaseInfo(data, fallbackVersion = APP_VERSION) {
   const highlights =
     Array.isArray(data?.highlights) && data.highlights.length > 0
@@ -41,10 +111,17 @@ function normalizeReleaseInfo(data, fallbackVersion = APP_VERSION) {
   };
 }
 
+function withTimeout(promise, ms = 1500) {
+  return Promise.race([
+    promise,
+    new Promise((resolve) => setTimeout(resolve, ms))
+  ]);
+}
+
 export function useAppUpdater({ onToast }) {
   const [availableVersion, setAvailableVersion] = useState(() => {
     const saved = getDeferredUpdateVersion();
-    return saved && saved !== APP_VERSION ? saved : '';
+    return saved && isNewerAppVersion(saved, APP_VERSION) ? saved : '';
   });
   const [availableReleaseInfo, setAvailableReleaseInfo] = useState(() => APP_RELEASE_NOTES);
   const [showPrompt, setShowPrompt] = useState(false);
@@ -52,52 +129,115 @@ export function useAppUpdater({ onToast }) {
   const [checking, setChecking] = useState(false);
   const reloadingRef = useRef(false);
 
-  // Dọn cờ deferred nếu app đã chạy đúng phiên bản mới
+  // Khi app vừa tải xong phiên bản mới thành công -> dọn cờ và báo thành công
   useEffect(() => {
     const saved = getDeferredUpdateVersion();
-    if (saved && saved === APP_VERSION) {
+    if (saved && !isNewerAppVersion(saved, APP_VERSION)) {
       setDeferredUpdateVersion('');
       setAvailableVersion('');
     }
-  }, []);
+    const prevAttempt = readUpdateAttempt();
+    if (prevAttempt) {
+      if (prevAttempt.version === APP_VERSION || !isNewerAppVersion(prevAttempt.version, APP_VERSION)) {
+        clearUpdateAttempt();
+        if (onToast && prevAttempt.fromVersion && prevAttempt.fromVersion !== APP_VERSION) {
+          onToast(`✓ Đã cập nhật thành công lên ${formatAppVersion(APP_VERSION)}!`);
+        }
+      }
+    }
+  }, [onToast]);
 
-  const applyUpdateNow = useCallback(async (targetVer) => {
+  const cancelUpdatingAndEnter = useCallback(() => {
+    reloadingRef.current = false;
+    setUpdating(false);
+    setShowPrompt(false);
+    if (availableVersion) {
+      setDeferredUpdateVersion(availableVersion);
+    }
+  }, [availableVersion]);
+
+  const applyUpdateNow = useCallback(async (targetVer, { forceManual = false } = {}) => {
     if (reloadingRef.current) return;
+
+    // Nếu vừa thử cập nhật lên đúng phiên bản này mà máy chủ/trình duyệt vẫn trả về mã JS cũ -> không khóa người dùng trong vòng lặp!
+    const prevAttempt = readUpdateAttempt();
+    const recentlyFailedSameTarget =
+      prevAttempt &&
+      prevAttempt.version === (targetVer || 'latest') &&
+      prevAttempt.fromVersion === APP_VERSION &&
+      Date.now() - (prevAttempt.at || 0) < 90000 &&
+      (prevAttempt.count || 0) >= 2;
+
+    if ((!forceManual && isStuckReloadLoop(targetVer)) || recentlyFailedSameTarget) {
+      setShowPrompt(false);
+      setUpdating(false);
+      if (targetVer) setDeferredUpdateVersion(targetVer);
+      if (onToast) {
+        onToast(
+          `Hệ thống vẫn đang phục vụ gói ${formatAppVersion(APP_VERSION)}. Bạn có thể tiếp tục sử dụng bình thường hoặc bấm Ctrl+Shift+R sau khi Vercel hoàn tất build.`
+        );
+      }
+      return;
+    }
+
     reloadingRef.current = true;
     setShowPrompt(false);
     setUpdating(true);
     setDeferredUpdateVersion('');
+    writeUpdateAttempt(targetVer || 'latest');
 
+    // Dọn sạch Cache + gỡ Service Worker cũ (giới hạn tối đa 1.5 giây để tuyệt đối không treo)
     try {
-      if ('caches' in window) {
-        const cacheNames = await caches.keys();
-        await Promise.all(cacheNames.map((name) => caches.delete(name)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(
-          regs.map(async (reg) => {
-            if (reg.waiting) {
-              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      await withTimeout(
+        Promise.allSettled([
+          (async () => {
+            if ('caches' in window) {
+              const cacheNames = await caches.keys();
+              await Promise.allSettled(cacheNames.map((name) => caches.delete(name)));
             }
-            await reg.update().catch(() => {});
-          })
-        );
-      }
+          })(),
+          (async () => {
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.allSettled(
+                regs.map(async (reg) => {
+                  if (reg.waiting) {
+                    try {
+                      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                    } catch {
+                      // Bỏ qua
+                    }
+                  }
+                  await reg.unregister().catch(() => {});
+                })
+              );
+            }
+          })()
+        ]),
+        1500
+      );
     } catch {
-      // Vẫn tiếp tục nạp lại phiên bản mới
+      // Vẫn tiếp tục tải lại trang
     }
 
-    setTimeout(() => {
+    // Dùng URL mới duy nhất để phá HTTP cache trên mọi trình duyệt / iOS Safari / WebView
+    try {
       const url = new URL(window.location.href);
-      if (targetVer) {
-        url.searchParams.set('_v', targetVer);
-      } else {
-        url.searchParams.set('_v', String(Date.now()));
-      }
+      url.searchParams.set('_v', `${Date.now()}`);
       window.location.replace(url.toString());
-    }, 1400);
-  }, []);
+    } catch {
+      window.location.reload();
+    }
+
+    // Dự phòng nếu WebView chặn location.replace
+    setTimeout(() => {
+      try {
+        window.location.reload();
+      } catch {
+        // Bỏ qua
+      }
+    }, 2400);
+  }, [onToast]);
 
   const checkForUpdate = useCallback(
     async ({ manual = false, autoApplyIfFound = false } = {}) => {
@@ -112,7 +252,8 @@ export function useAppUpdater({ onToast }) {
         if (res.ok) {
           const data = await res.json();
           setAvailableReleaseInfo(normalizeReleaseInfo(data, data?.version || APP_VERSION));
-          if (data?.version && data.version !== APP_VERSION) {
+          // CHỈ báo cập nhật khi phiên bản trên server THỰC SỰ MỚI HƠN phiên bản đang chạy
+          if (data?.version && isNewerAppVersion(data.version, APP_VERSION)) {
             foundVersion = data.version;
           }
         }
@@ -124,7 +265,7 @@ export function useAppUpdater({ onToast }) {
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) {
-            await reg.update().catch(() => {});
+            await withTimeout(reg.update().catch(() => {}), 1500);
             if (reg.waiting && !foundVersion) {
               foundVersion = 'mới nhất';
             }
@@ -138,7 +279,15 @@ export function useAppUpdater({ onToast }) {
 
       if (foundVersion) {
         setAvailableVersion(foundVersion);
-        if (autoApplyIfFound) {
+
+        // Nếu vừa bấm cập nhật xong mà vẫn nhận bản cũ -> bỏ qua tự bật popup để user vào dùng ngay
+        if (!manual && isStuckReloadLoop(foundVersion)) {
+          setDeferredUpdateVersion(foundVersion);
+          setShowPrompt(false);
+          return false;
+        }
+
+        if (autoApplyIfFound && !isStuckReloadLoop(foundVersion)) {
           applyUpdateNow(foundVersion);
           return true;
         }
@@ -168,7 +317,7 @@ export function useAppUpdater({ onToast }) {
 
   const applyDeferredUpdateOnSessionEnd = useCallback(async () => {
     const deferred = getDeferredUpdateVersion() || availableVersion;
-    if (deferred && deferred !== APP_VERSION) {
+    if (deferred && isNewerAppVersion(deferred, APP_VERSION) && !isStuckReloadLoop(deferred)) {
       await applyUpdateNow(deferred);
       return true;
     }
@@ -197,8 +346,17 @@ export function useAppUpdater({ onToast }) {
     document.addEventListener('visibilitychange', onVisibility);
 
     const handleSwMessage = (event) => {
-      if (event.data?.type === 'SW_ACTIVATED' && event.data?.version && event.data.version !== APP_VERSION) {
-        applyUpdateNow(event.data.version);
+      if (
+        event.data?.type === 'SW_ACTIVATED' &&
+        event.data?.version &&
+        isNewerAppVersion(event.data.version, APP_VERSION)
+      ) {
+        const nextVer = event.data.version;
+        setAvailableVersion(nextVer);
+        const deferred = getDeferredUpdateVersion();
+        if (deferred !== nextVer && !isStuckReloadLoop(nextVer)) {
+          setShowPrompt(true);
+        }
       }
     };
 
@@ -211,7 +369,7 @@ export function useAppUpdater({ onToast }) {
           if (!installing) return;
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-              checkForUpdate({ manual: false, autoApplyIfFound: true });
+              checkForUpdate({ manual: false, autoApplyIfFound: false });
             }
           });
         });
@@ -226,19 +384,23 @@ export function useAppUpdater({ onToast }) {
         navigator.serviceWorker.removeEventListener('message', handleSwMessage);
       }
     };
-  }, [checkForUpdate, applyUpdateNow]);
+  }, [checkForUpdate]);
 
   return useMemo(
     () => ({
       availableVersion,
       availableReleaseInfo,
-      hasUpdateAvailable: Boolean(availableVersion && availableVersion !== APP_VERSION),
+      hasUpdateAvailable: Boolean(
+        availableVersion &&
+          (availableVersion === 'mới nhất' || isNewerAppVersion(availableVersion, APP_VERSION))
+      ),
       showPrompt,
       updating,
       checking,
       checkForUpdate,
       applyUpdateNow,
       handleDeclineUpdate,
+      cancelUpdatingAndEnter,
       applyDeferredUpdateOnSessionEnd
     }),
     [
@@ -250,6 +412,7 @@ export function useAppUpdater({ onToast }) {
       checkForUpdate,
       applyUpdateNow,
       handleDeclineUpdate,
+      cancelUpdatingAndEnter,
       applyDeferredUpdateOnSessionEnd
     ]
   );
@@ -261,8 +424,20 @@ export function AppUpdateOverlay({
   availableVersion,
   releaseInfo = APP_RELEASE_NOTES,
   onAccept,
-  onDecline
+  onDecline,
+  onCancelUpdating
 }) {
+  const [showFallbackBtn, setShowFallbackBtn] = useState(false);
+
+  useEffect(() => {
+    if (!updating) {
+      setShowFallbackBtn(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowFallbackBtn(true), 2500);
+    return () => clearTimeout(timer);
+  }, [updating]);
+
   if (updating) {
     return (
       <div
@@ -281,6 +456,27 @@ export function AppUpdateOverlay({
             Ứng dụng sẽ tự động làm mới trong giây lát mà không cần tải lại
             {availableVersion && availableVersion !== 'mới nhất' ? ` (${formatAppVersion(availableVersion)})` : ''}.
           </p>
+          {showFallbackBtn && (
+            <div className="pt-2 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition"
+              >
+                Tải lại ngay
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onCancelUpdating) onCancelUpdating();
+                  else if (onDecline) onDecline();
+                }}
+                className="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                Tiếp tục vào hệ thống
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -300,7 +496,6 @@ export function AppUpdateOverlay({
       className="fixed inset-0 z-[95] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
     >
       <div className="bg-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-hidden shadow-2xl border border-rose-200/80 flex flex-col">
-        {/* Banner nâng cấp nổi bật tạo cảm giác muốn trải nghiệm ngay */}
         <div className="relative p-5 bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 text-white">
           <button
             type="button"
@@ -339,7 +534,6 @@ export function AppUpdateOverlay({
           </div>
         </div>
 
-        {/* Danh sách tính năng mới ngắn gọn, trực quan */}
         <div className="p-4 sm:p-5 space-y-3 overflow-y-auto">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
             ✨ Điểm mới nổi bật trong bản này
@@ -376,7 +570,7 @@ export function AppUpdateOverlay({
             </button>
             <button
               type="button"
-              onClick={() => onAccept(availableVersion)}
+              onClick={() => onAccept(availableVersion, { forceManual: true })}
               className="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs sm:text-sm font-extrabold shadow-md inline-flex items-center justify-center gap-2 transition active:scale-[0.99]"
             >
               <Rocket className="w-4 h-4" />

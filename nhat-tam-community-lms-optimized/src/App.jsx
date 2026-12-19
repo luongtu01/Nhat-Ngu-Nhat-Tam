@@ -4020,6 +4020,7 @@ export default function App() {
           releaseInfo={updater.availableReleaseInfo}
           onAccept={updater.applyUpdateNow}
           onDecline={updater.handleDeclineUpdate}
+          onCancelUpdating={updater.cancelUpdatingAndEnter}
         />
         <AuthModal
           t={t}
@@ -4049,6 +4050,7 @@ export default function App() {
         releaseInfo={updater.availableReleaseInfo}
         onAccept={updater.applyUpdateNow}
         onDecline={updater.handleDeclineUpdate}
+        onCancelUpdating={updater.cancelUpdatingAndEnter}
       />
 
       {/* Thông báo trực tiếp trên màn hình góc dưới cùng bên phải (Desktop & Điện thoại) cho cả Thông báo hệ thống và Tin nhắn */}

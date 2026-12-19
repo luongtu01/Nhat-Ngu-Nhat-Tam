@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import {
-  Settings, X, Palette, Type, Bell, BellOff, History,
+  Settings, X, Bell, BellOff,
   RefreshCw, Check, Edit3, Trash2, ShieldAlert, Eye, ArrowLeft,
   Smartphone, Users, Video, GraduationCap
 } from 'lucide-react';

@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2, X, Shuffle
+  BookOpen, ArrowLeft, Award, ChevronRight, CheckCircle2, X, Clock
 } from 'lucide-react';
 import {
   JLPT_LEVELS,
-  getJlptExamSets,
-  createRandomizedExamSet
+  getJlptExamSets
 } from '../../data/jlptExamBank';
 import { JLPT_KNOWLEDGE } from '../../data/welfareData';
 import { ExamRunner } from './ExamRunner';
+import { RubyText, RubyToggleControl, useRubyEnabled } from '../../components/RubyText';
 
 export function JlptPracticeView({
   t,
@@ -21,6 +21,7 @@ export function JlptPracticeView({
   onOpenReport
 }) {
   const [level, setLevel] = useState('N3');
+  const [showRuby, setShowRuby] = useRubyEnabled(true);
   const [viewMode, setViewMode] = useState('sets');
   const [pendingStartSet, setPendingStartSet] = useState(null);
   const [activeExamSet, setActiveExamSet] = useState(null);
@@ -30,17 +31,11 @@ export function JlptPracticeView({
 
   const handleConfirmStartExam = () => {
     if (!pendingStartSet) return;
-    const randomizedSet = createRandomizedExamSet(pendingStartSet);
-    setActiveExamSet(randomizedSet);
-    setPendingStartSet(null);
-  };
-
-  const handleReshuffleCurrentExam = () => {
-    setActiveExamSet((prev) => {
-      if (!prev) return prev;
-      const baseSet = sets.find((s) => s.id === prev.id) || prev;
-      return createRandomizedExamSet(baseSet);
+    setActiveExamSet({
+      ...pendingStartSet,
+      attemptKey: `${pendingStartSet.id}_${Date.now()}`
     });
+    setPendingStartSet(null);
   };
 
   if (activeExamSet) {
@@ -54,8 +49,9 @@ export function JlptPracticeView({
           trackLabel={`JLPT ${level}`}
           accentColor="indigo"
           rubyLevel="N4"
+          disableRandom
           onBackToSets={() => setActiveExamSet(null)}
-          onReshuffleAttempt={handleReshuffleCurrentExam}
+          onReshuffleAttempt={null}
           onSaveScore={onSaveScore}
           onAskAiExplain={onAskAiExplain}
           onOpenReport={onOpenReport}
@@ -135,9 +131,12 @@ export function JlptPracticeView({
           </button>
         </div>
 
-        <span className="text-xs font-semibold text-slate-500">
+        <div className="flex flex-wrap items-center gap-2">
+          <RubyToggleControl enabled={showRuby} onChange={setShowRuby} />
+          <span className="text-xs font-semibold text-slate-500">
           Đã hoàn thành: <strong className="text-indigo-700">{completedInLevel}/{sets.length}</strong> bộ đề {level}
         </span>
+        </div>
       </div>
 
       {viewMode === 'sets' ? (
@@ -180,17 +179,17 @@ export function JlptPracticeView({
         </div>
       ) : (
         <div className="space-y-3">
-          {JLPT_KNOWLEDGE.map((item) => (
+          {JLPT_KNOWLEDGE.filter((item) => item.level === level).map((item) => (
             <article key={item.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
               <div>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
                   {item.subject}
                 </span>
-                <h3 className="font-bold text-slate-900 text-base mt-1.5">{item.titleJa}</h3>
+                <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-[1.9]"><RubyText text={item.titleJa} level="N4" enabled={showRuby} /></h3>
                 <p className="text-xs font-semibold text-indigo-700">{item.titleVi}</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-sm text-slate-800 whitespace-pre-line leading-relaxed">{item.summaryJa}</p>
+                <p className="text-sm text-slate-800 whitespace-pre-line leading-[2.1]"><RubyText text={item.summaryJa} level="N4" enabled={showRuby} /></p>
               </div>
               <p className="text-xs sm:text-sm text-slate-700"><strong>Tóm tắt:</strong> {item.summaryVi}</p>
               <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
@@ -237,7 +236,7 @@ export function JlptPracticeView({
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs sm:text-sm text-slate-700">
               <p className="font-bold text-slate-900">{pendingStartSet.title}</p>
               <p className="text-xs text-indigo-700 font-medium inline-flex items-center gap-1.5 pt-0.5">
-                <Shuffle className="w-3.5 h-3.5 shrink-0" />
+                <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>Thời gian thi bấm giờ: {Math.round((pendingStartSet.durationSec || 1800) / 60)} phút.</span>
               </p>
             </div>

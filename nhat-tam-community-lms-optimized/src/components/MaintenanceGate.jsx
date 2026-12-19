@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Wrench, Clock, ShieldCheck, LogIn, X, Eye, EyeOff } from 'lucide-react';
 import { TRANSLATIONS } from '../lib/i18n';
-import { APP_VERSION, PRIMARY_SUPER_ADMIN_USERNAME, formatAppVersion } from '../lib/constants';
+import { APP_VERSION, formatAppVersion } from '../lib/constants';
 import {
   getMaintenanceState,
   isMaintenanceExemptSession,

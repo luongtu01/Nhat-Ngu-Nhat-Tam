@@ -96,7 +96,7 @@ function WelfareVisualCard() {
         <div className="rounded-xl bg-indigo-50/90 border border-indigo-200 p-2.5 text-center space-y-1">
           <span className="text-lg block leading-none">🈴</span>
           <p className="text-[10.5px] font-extrabold text-indigo-950 leading-tight">Trung tâm Luyện đề</p>
-          <p className="text-[9.5px] text-indigo-700 font-semibold">120 bộ đề</p>
+          <p className="text-[9.5px] text-indigo-700 font-semibold">JLPT • 介護 • 社会</p>
         </div>
         <div className="rounded-xl bg-emerald-50/90 border border-emerald-200 p-2.5 text-center space-y-1">
           <span className="text-lg block leading-none">📒</span>

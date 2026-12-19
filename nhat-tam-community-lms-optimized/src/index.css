@@ -364,3 +364,20 @@
 .nt-star-3d-svg {
   filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.38));
 }
+
+/* Hiển thị ふりがな (Ruby) gọn, không giãn rộng bất thường giữa các chữ Kanji */
+ruby,
+ruby.nt-ruby-clean {
+  ruby-align: center;
+  ruby-position: over;
+  -webkit-ruby-position: before;
+}
+ruby > rt,
+ruby.nt-ruby-clean > rt {
+  font-size: 0.52em;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  user-select: none;
+  text-align: center;
+}

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Shield, Users, Flag, Plus, UserCheck, UserMinus,
-  CheckCircle2, Lock, AlertTriangle, Ban, RotateCcw,
+  CheckCircle2, AlertTriangle, Ban, RotateCcw,
   BookOpen, Edit3, Trash2, Bell, Send, ShieldAlert,
   ChevronDown, ChevronUp, X, GraduationCap, Folder, Video, Download, FileSpreadsheet, ArrowLeft, Search
 } from 'lucide-react';

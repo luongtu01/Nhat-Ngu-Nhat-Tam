@@ -13,6 +13,7 @@ import {
   shuffleQuizQuestions
 } from '../../data/nhatTamQuizCollections';
 import { MEMBER_TYPE_LABELS, ROLE_META, isAnyAdminRole } from '../../lib/constants';
+import { RubyText, RubyToggleControl, useRubyEnabled } from '../../components/RubyText';
 
 function buildShuffledRunQuestions(collection) {
   const shuffledQs = shuffleQuizQuestions(collection.questions);
@@ -75,6 +76,7 @@ export function WelfareLeaderboardView({
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [lastAttemptSummary, setLastAttemptSummary] = useState(null);
   const [resultFilter, setResultFilter] = useState('all'); // 'all' | 'wrong' | 'correct'
+  const [showRuby, setShowRuby] = useRubyEnabled(true);
 
   // Hộp thoại xác nhận chung cho:
   // 1. "Làm Quiz chủ đề này (20 câu)"
@@ -371,10 +373,11 @@ export function WelfareLeaderboardView({
               <span className="text-xs font-extrabold uppercase tracking-wider text-rose-600">
                 Câu {currentIndex + 1} / {runQuestions.length}
               </span>
+              <RubyToggleControl enabled={showRuby} onChange={setShowRuby} />
             </div>
 
-            <h4 className="font-bold text-slate-900 text-base sm:text-lg leading-relaxed">
-              {currentQ.question}
+            <h4 className="font-bold text-slate-900 text-base sm:text-lg leading-[2.05]">
+              <RubyText text={currentQ.question} level="N4" enabled={showRuby} />
             </h4>
 
             <div className="space-y-2.5">
@@ -401,8 +404,8 @@ export function WelfareLeaderboardView({
                     >
                       {letter}
                     </span>
-                    <span className="text-xs sm:text-sm font-medium leading-relaxed pt-0.5">
-                      {optText}
+                    <span className="text-xs sm:text-sm font-medium leading-[1.95] pt-0.5">
+                      <RubyText text={optText} level="N4" enabled={showRuby} />
                     </span>
                   </button>
                 );
@@ -563,7 +566,7 @@ export function WelfareLeaderboardView({
                           <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                         )}
                         <p className="font-bold text-slate-900 leading-relaxed">
-                          Câu {idx + 1}: {q.question}
+                          Câu {idx + 1}: <RubyText text={q.question} level="N4" enabled={showRuby} />
                         </p>
                       </div>
 
@@ -586,7 +589,7 @@ export function WelfareLeaderboardView({
 
                         <div className="p-2.5 rounded-lg bg-white/90 border border-slate-200/80 text-slate-700 leading-relaxed">
                           <span className="font-extrabold text-indigo-800">💡 Giải thích: </span>
-                          <span>{q.explanation || `Đáp án đúng là: ${q.options[q.correctIndex]}.`}</span>
+                          <span><RubyText text={q.explanation || `Đáp án đúng là: ${q.options[q.correctIndex]}.`} level="N4" enabled={showRuby} /></span>
                         </div>
                       </div>
                     </div>
@@ -690,9 +693,12 @@ export function WelfareLeaderboardView({
             </button>
           </div>
 
-          <p className="text-xs text-slate-600">
-            {activeCollection.icon} <strong>{activeCollection.title}:</strong> {activeCollection.subtitle}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-slate-600">
+              {activeCollection.icon} <strong>{activeCollection.title}:</strong> {activeCollection.subtitle}
+            </p>
+            <RubyToggleControl enabled={showRuby} onChange={setShowRuby} />
+          </div>
         </div>
 
         {top3.length > 0 && (
