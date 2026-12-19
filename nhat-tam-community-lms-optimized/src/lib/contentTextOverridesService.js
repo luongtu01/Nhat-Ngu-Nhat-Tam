@@ -305,3 +305,168 @@ export async function resetExamQuestionOverride(questionId, updatedBy = '') {
   setExamMap(nextMap, true);
   return persistExamMap(nextMap, updatedBy);
 }
+
+
+// =============================================================================
+// C. GIÁO ÁN KAIWA (2026–2027) OVERRIDES
+// =============================================================================
+const KAIWA_OVERRIDES_DOC_ID = 'nt_config_kaiwa_overrides_v1';
+const LOCAL_KAIWA_OVERRIDES_KEY = 'nt_kaiwa_overrides_v1';
+
+let cachedKaiwaMap = loadLocalState(LOCAL_KAIWA_OVERRIDES_KEY, {});
+if (!cachedKaiwaMap || typeof cachedKaiwaMap !== 'object') cachedKaiwaMap = {};
+let unsubKaiwaPrimary = null;
+let unsubKaiwaFallback = null;
+const kaiwaListeners = new Set();
+
+function notifyKaiwa() {
+  kaiwaListeners.forEach((cb) => {
+    try {
+      cb(cachedKaiwaMap);
+    } catch {
+      // Bỏ qua lỗi callback đơn lẻ
+    }
+  });
+}
+
+function setKaiwaMap(incoming, replace = false) {
+  if (!incoming || typeof incoming !== 'object') return;
+  cachedKaiwaMap = replace ? { ...incoming } : { ...cachedKaiwaMap, ...incoming };
+  saveLocalState(LOCAL_KAIWA_OVERRIDES_KEY, cachedKaiwaMap);
+  notifyKaiwa();
+}
+
+function ensureKaiwaSub() {
+  if (!isFirebaseConfigured || !db) return;
+  if (!unsubKaiwaPrimary) {
+    unsubKaiwaPrimary = onSnapshot(
+      doc(db, getEnvCollection('systemConfigs'), KAIWA_OVERRIDES_DOC_ID),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        if (data.items && typeof data.items === 'object') {
+          setKaiwaMap(data.items, true);
+        }
+      },
+      (err) => console.warn('[KaiwaEdit] primary sub:', err?.code || err?.message)
+    );
+  }
+  if (!unsubKaiwaFallback) {
+    unsubKaiwaFallback = onSnapshot(
+      doc(db, getEnvCollection('classes'), KAIWA_OVERRIDES_DOC_ID),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        if (data.items && typeof data.items === 'object') {
+          setKaiwaMap(data.items, true);
+        }
+      },
+      () => {}
+    );
+  }
+}
+
+export function getCachedKaiwaOverrides() {
+  return cachedKaiwaMap;
+}
+
+export function subscribeKaiwaOverrides(callback) {
+  kaiwaListeners.add(callback);
+  callback(cachedKaiwaMap);
+  ensureKaiwaSub();
+  return () => {
+    kaiwaListeners.delete(callback);
+    if (kaiwaListeners.size === 0) {
+      if (unsubKaiwaPrimary) {
+        unsubKaiwaPrimary();
+        unsubKaiwaPrimary = null;
+      }
+      if (unsubKaiwaFallback) {
+        unsubKaiwaFallback();
+        unsubKaiwaFallback = null;
+      }
+    }
+  };
+}
+
+export function mergeKaiwaLessonWithOverride(baseLesson, override) {
+  if (!baseLesson) return null;
+  const baseDialogues = Array.isArray(baseLesson.dialogues) && baseLesson.dialogues.length >= 2
+    ? baseLesson.dialogues
+    : [baseLesson.dialogue || [], baseLesson.dialogue2 || []];
+  if (!override || typeof override !== 'object') {
+    return { ...baseLesson, dialogues: baseDialogues, dialogue: baseDialogues[0] || [] };
+  }
+  const mergedDialogues = [0, 1].map((idx) => {
+    if (Array.isArray(override.dialogues) && Array.isArray(override.dialogues[idx])) {
+      return override.dialogues[idx];
+    }
+    if (idx === 0 && Array.isArray(override.dialogue)) {
+      return override.dialogue;
+    }
+    return baseDialogues[idx] || [];
+  });
+  return {
+    ...baseLesson,
+    titleJa: typeof override.titleJa === 'string' ? override.titleJa : baseLesson.titleJa,
+    titleVi: typeof override.titleVi === 'string' ? override.titleVi : baseLesson.titleVi,
+    goalVi: typeof override.goalVi === 'string' ? override.goalVi : baseLesson.goalVi,
+    dialogues: mergedDialogues,
+    dialogue: mergedDialogues[0] || [],
+    editedAt: override.editedAt || null,
+    editedBy: override.editedBy || ''
+  };
+}
+
+async function persistKaiwaMap(nextMap, updatedBy = '') {
+  if (!isFirebaseConfigured || !db) return true;
+  try {
+    await setDoc(
+      doc(db, getEnvCollection('systemConfigs'), KAIWA_OVERRIDES_DOC_ID),
+      { items: nextMap, updatedBy: String(updatedBy || ''), updatedAt: serverTimestamp() },
+      { merge: true }
+    );
+    return true;
+  } catch (err) {
+    console.warn('[KaiwaEdit] primary write fallback:', err?.code || err?.message);
+    try {
+      await setDoc(
+        doc(db, getEnvCollection('classes'), KAIWA_OVERRIDES_DOC_ID),
+        {
+          id: KAIWA_OVERRIDES_DOC_ID,
+          recordType: 'kaiwa_overrides_config',
+          items: nextMap,
+          updatedBy: String(updatedBy || ''),
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      return true;
+    } catch (fallbackErr) {
+      console.error('[KaiwaEdit] save failed:', fallbackErr);
+      return false;
+    }
+  }
+}
+
+export async function saveKaiwaOverride(lessonId, payload, updatedBy = '') {
+  if (!lessonId || !payload) return false;
+  const nextMap = {
+    ...cachedKaiwaMap,
+    [lessonId]: {
+      ...payload,
+      editedBy: String(updatedBy || ''),
+      editedAt: Date.now()
+    }
+  };
+  setKaiwaMap(nextMap, true);
+  return persistKaiwaMap(nextMap, updatedBy);
+}
+
+export async function resetKaiwaOverride(lessonId, updatedBy = '') {
+  if (!lessonId) return false;
+  const nextMap = { ...cachedKaiwaMap };
+  delete nextMap[lessonId];
+  setKaiwaMap(nextMap, true);
+  return persistKaiwaMap(nextMap, updatedBy);
+}

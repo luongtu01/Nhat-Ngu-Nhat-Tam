@@ -40,7 +40,18 @@ export function parseAppUrl(rawPathname = null, rawSearch = null) {
   try {
     const params = new URLSearchParams(searchStr);
     queryLearnLesson = (params.get('learn') || params.get('lesson') || '').trim();
-    queryLearnFolder = (params.get('learnFolder') || '').trim();
+    queryLearnFolder = (params.get('learn_folder') || params.get('learnFolder') || '').trim();
+    const queryDokkai = (params.get('dokkai') || '').trim();
+    if (queryDokkai) {
+      return {
+        pathname,
+        tab: 'lessons',
+        lessonsSection: 'lessons',
+        lessonsSubTab: 'plans',
+        dokkaiLessonId: queryDokkai,
+        isExplicitDeepLink: true
+      };
+    }
   } catch {
     // Bỏ qua
   }
