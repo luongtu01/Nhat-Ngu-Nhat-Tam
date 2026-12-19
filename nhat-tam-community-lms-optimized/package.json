@@ -1,14 +1,15 @@
 {
   "name": "nhat-tam-community-lms",
   "private": true,
-  "version": "3.0.0-Ver.sw01.65",
+  "version": "3.0.0-Ver.sw01.73",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "check:i18n": "node scripts/check-i18n.mjs",
     "sync:prod-to-test": "node scripts/sync-prod-to-test.mjs",
     "build": "node scripts/check-i18n.mjs && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "export:tts-manifest": "node scripts/export-tts-manifest.mjs"
   },
   "dependencies": {
     "firebase": "^10.14.1",

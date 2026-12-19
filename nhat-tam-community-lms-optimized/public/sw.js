@@ -1,4 +1,4 @@
-const APP_SW_VERSION = 'Ver.sw01.65';
+const APP_SW_VERSION = 'Ver.sw01.73';
 const CACHE_NAME = `nhat-tam-lms-${APP_SW_VERSION}`;
 const ASSETS = [
   '/manifest.webmanifest',
@@ -12,7 +12,7 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(ASSETS.map((u) => cache.add(u)))).catch(() => {})
   );
 });
 
