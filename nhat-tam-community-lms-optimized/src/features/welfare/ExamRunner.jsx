@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { recordMistakeQuestion, removeMistakeQuestion } from '../../lib/mistakeReviewStore';
-import { RubyText, useRubyEnabled } from '../../components/RubyText';
+import { RubyText, RubyToggleControl, useRubyEnabled } from '../../components/RubyText';
 import { getEffectiveSystemRole, isSuperOrDeputy } from '../../lib/constants';
 import {
   getCachedExamQuestionOverrides,
@@ -410,28 +410,8 @@ export function ExamRunner({
               </button>
             </div>
 
-            {/* Bật / Tắt thẻ Ruby (ふりがな) */}
-            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]">
-              <span className="font-bold text-slate-600">ふりがな:</span>
-              <button
-                type="button"
-                onClick={() => toggleRubyMode(true)}
-                className={`px-1.5 py-0.5 rounded-md font-extrabold transition ${
-                  showRuby ? 'bg-amber-400 text-slate-950' : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                Bật
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleRubyMode(false)}
-                className={`px-1.5 py-0.5 rounded-md font-extrabold transition ${
-                  !showRuby ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                Tắt
-              </button>
-            </div>
+            {/* Bật / Tắt & Chỉnh sửa thẻ Ruby (ふりがな) */}
+            <RubyToggleControl enabled={showRuby} onChange={toggleRubyMode} />
 
             {/* Bật / Tắt Dịch & Giải thích tiếng Việt */}
             <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px]">

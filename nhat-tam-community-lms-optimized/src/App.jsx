@@ -141,6 +141,7 @@ import { ReportModal } from './components/ReportModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SnowfallPresencePulse } from './components/SnowfallPresencePulse';
 import { UiDomTranslator } from './lib/uiTranslator';
+import { RubyGlobalDeduplicator } from './components/RubyText';
 import { UserProfileModal } from './components/UserProfileModal';
 import { UserGuideModal } from './components/UserGuideModal';
 
@@ -4011,6 +4012,7 @@ export default function App() {
     return (
       <>
         <UiDomTranslator lang={lang} />
+        <RubyGlobalDeduplicator />
         <PullToRefresh />
         <InAppBrowserBanner t={t} />
         <AppUpdateOverlay
@@ -4039,6 +4041,7 @@ export default function App() {
   return (
     <div className={`min-h-dvh pb-24 md:pb-12 transition-colors duration-300 ${activeTheme.bgClass}`}>
       <UiDomTranslator lang={lang} />
+      <RubyGlobalDeduplicator />
       <PullToRefresh />
       <SnowfallPresencePulse />
       <InAppBrowserBanner t={t} />

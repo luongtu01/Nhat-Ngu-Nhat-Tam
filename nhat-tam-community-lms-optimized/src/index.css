@@ -381,3 +381,9 @@ ruby.nt-ruby-clean > rt {
   user-select: none;
   text-align: center;
 }
+
+/* Ẩn ふりがな lặp lại trên các chữ 漢字 giống nhau trong cùng 1 màn hình/bài học */
+ruby[data-ruby-dup="1"] > rt,
+ruby.nt-ruby-clean[data-ruby-dup="1"] > rt {
+  display: none !important;
+}

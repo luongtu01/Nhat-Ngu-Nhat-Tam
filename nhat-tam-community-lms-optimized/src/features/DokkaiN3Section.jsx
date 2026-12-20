@@ -414,32 +414,8 @@ export function DokkaiN3Section({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* 2 nút chọn Bật / Tắt thẻ Ruby (ふりがな) cho tất cả bài đọc hiểu */}
-              <div className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-2.5 py-1 text-xs">
-                <span className="font-bold text-white/95">ふりがな (Ruby):</span>
-                <button
-                  type="button"
-                  onClick={() => toggleRubyMode(true)}
-                  className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
-                    showRuby
-                      ? 'bg-amber-300 text-slate-950 shadow-xs'
-                      : 'text-white/80 hover:bg-white/15'
-                  }`}
-                >
-                  Bật
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleRubyMode(false)}
-                  className={`px-2.5 py-1 rounded-lg font-extrabold transition ${
-                    !showRuby
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-white/80 hover:bg-white/15'
-                  }`}
-                >
-                  Tắt
-                </button>
-              </div>
+              {/* Bật / Tắt & Chỉnh sửa thẻ Ruby (ふりがな) */}
+              <RubyToggleControl enabled={showRuby} onChange={toggleRubyMode} variant="dark" />
 
               {/* 2 nút chọn Bật / Tắt bản dịch tiếng Việt — chỉ dành cho Học viên trở lên */}
               {detailTab === 'reading' && (
@@ -493,14 +469,17 @@ export function DokkaiN3Section({
               </div>
 
               <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3.5">
-                {(activeLesson.paragraphs || []).map((para, pIdx) => (
-                  <p
-                    key={pIdx}
-                    className={`text-slate-900 font-medium whitespace-pre-line leading-[2.25] ${fontCfg.textCls}`}
-                  >
-                    <RubyText text={para.ja} level="N3" enabled={showRuby} />
-                  </p>
-                ))}
+                {(() => {
+                  const passageSeenKanji = new Set();
+                  return (activeLesson.paragraphs || []).map((para, pIdx) => (
+                    <p
+                      key={pIdx}
+                      className={`text-slate-900 font-medium whitespace-pre-line leading-[2.25] ${fontCfg.textCls}`}
+                    >
+                      <RubyText text={para.ja} level="N3" enabled={showRuby} seenKanjiSet={passageSeenKanji} />
+                    </p>
+                  ));
+                })()}
               </div>
 
               {canToggleVi && showViTranslation && (() => {

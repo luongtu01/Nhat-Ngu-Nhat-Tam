@@ -217,28 +217,8 @@ export function KaiwaLessonsSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            {/* Bật / Tắt ふりがな (Ruby) */}
-            <div className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-2.5 py-1 text-xs">
-              <span className="font-bold text-white/95">ふりがな (Ruby):</span>
-              <button
-                type="button"
-                onClick={() => toggleRubyMode(true)}
-                className={`px-2 py-0.5 rounded-lg font-extrabold transition ${
-                  showRuby ? 'bg-amber-300 text-slate-950 shadow-xs' : 'text-white/80 hover:bg-white/15'
-                }`}
-              >
-                Bật
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleRubyMode(false)}
-                className={`px-2 py-0.5 rounded-lg font-extrabold transition ${
-                  !showRuby ? 'bg-white text-slate-900 shadow-xs' : 'text-white/80 hover:bg-white/15'
-                }`}
-              >
-                Tắt
-              </button>
-            </div>
+            {/* Bật / Tắt & Chỉnh sửa ふりがな (Ruby) */}
+            <RubyToggleControl enabled={showRuby} onChange={toggleRubyMode} variant="dark" />
 
             {/* Bật / Tắt Dịch tiếng Việt */}
             <div className="inline-flex items-center gap-1.5 bg-slate-950/30 border border-white/20 rounded-xl px-2.5 py-1 text-xs">
@@ -410,7 +390,9 @@ export function KaiwaLessonsSection({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {lines.map((line, idx) => {
+                  {(() => {
+                    const dialogueSeenKanji = new Set();
+                    return lines.map((line, idx) => {
                     const isFirstSpeaker = idx % 2 === 0;
                     const primaryTone = dlgIdx === 0
                       ? (isFirstSpeaker ? 'bg-teal-50/50 border-teal-200/80' : 'bg-slate-50 border-slate-200/80')
@@ -424,7 +406,7 @@ export function KaiwaLessonsSection({
                           {line.speaker}
                         </span>
                         <p className={`font-bold text-slate-900 ${fontCfg.jaCls}`}>
-                          <RubyText text={line.ja} level="N4" enabled={showRuby} />
+                          <RubyText text={line.ja} level="N4" enabled={showRuby} seenKanjiSet={dialogueSeenKanji} />
                         </p>
                         {showVi && line.vi && (
                           <p className={`text-slate-600 font-medium ${fontCfg.viCls}`}>
@@ -433,7 +415,8 @@ export function KaiwaLessonsSection({
                         )}
                       </div>
                     );
-                  })}
+                  });
+                  })()}
                 </div>
               )}
             </div>
