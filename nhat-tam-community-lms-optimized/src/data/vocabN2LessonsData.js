@@ -22,20 +22,20 @@ export const VOCAB_N2_LESSONS = [
     },
     "words": [
       {
-        "word": "記事を読む",
-        "reading": "きじをよむ",
+        "word": "記事",
+        "reading": "きじ",
         "hanViet": "",
         "meaning": {
-          "vi": "Đọc và hiểu được ký sự (bài báo) giới thiệu trên tạp chí hoặc internet. ●雑誌やインターネット上などの紹介記事を読んで、理解できる。",
+          "vi": "Bài báo, ký sự",
           "jp": "Đọc và hiểu được ký sự (bài báo) giới thiệu trên tạp chí hoặc internet. ●雑誌やインターネット上などの紹介記事を読んで、理解できる。",
           "en": "Đọc và hiểu được ký sự (bài báo) giới thiệu trên tạp chí hoặc internet. ●雑誌やインターネット上などの紹介記事を読んで、理解できる。",
           "zh": "Đọc và hiểu được ký sự (bài báo) giới thiệu trên tạp chí hoặc internet. ●雑誌やインターネット上などの紹介記事を読んで、理解できる。"
         },
-        "exampleJa": "記事を読む Đọc ký sự",
+        "exampleJa": "記事を読む。",
         "exampleVi": "Đọc và hiểu được ký sự (bài báo) giới thiệu trên tạp chí hoặc internet. ●雑誌やインターネット上などの紹介記事を読んで、理解できる。",
         "note": "",
         "id": "n2_v_l01_w1",
-        "audioText": "きじをよむ"
+        "audioText": "きじ"
       },
       {
         "word": "お知らせ",
@@ -606,11 +606,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "せいう"
       },
       {
-        "word": "意見をまとめる",
-        "reading": "いけんをまとめる",
+        "word": "まとめる",
+        "reading": "まとめる",
         "hanViet": "",
         "meaning": {
-          "vi": "(tóm tắt ý kiến)",
+          "vi": "Tóm tắt, tổng hợp",
           "jp": "(tóm tắt ý kiến)",
           "en": "(tóm tắt ý kiến)",
           "zh": "(tóm tắt ý kiến)"
@@ -619,7 +619,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "(tóm tắt ý kiến)",
         "note": "",
         "id": "n2_v_l02_w11",
-        "audioText": "いけんをまとめる"
+        "audioText": "まとめる"
       },
       {
         "word": "寄付(する)",
@@ -1330,12 +1330,12 @@ export const VOCAB_N2_LESSONS = [
         "reading": "みにつける",
         "hanViet": "",
         "meaning": {
-          "vi": "trang bị cho mình, học được, tiếp thu được",
+          "vi": "Trang bị, tiếp thu kỹ năng",
           "jp": "trang bị cho mình, học được, tiếp thu được",
           "en": "trang bị cho mình, học được, tiếp thu được",
           "zh": "trang bị cho mình, học được, tiếp thu được"
         },
-        "exampleJa": "身につける",
+        "exampleJa": "日本語の会話力を身につける。",
         "exampleVi": "trang bị cho mình, học được, tiếp thu được",
         "note": "",
         "id": "n2_v_l04_w3",
@@ -2566,20 +2566,20 @@ export const VOCAB_N2_LESSONS = [
     },
     "words": [
       {
-        "word": "(力を)尽くす",
-        "reading": "ちからをつくす",
+        "word": "尽くす",
+        "reading": "つくす",
         "hanViet": "",
         "meaning": {
-          "vi": "dốc hết (sức lực)",
+          "vi": "Dốc hết (sức lực)",
           "jp": "dốc hết (sức lực)",
           "en": "dốc hết (sức lực)",
           "zh": "dốc hết (sức lực)"
         },
-        "exampleJa": "(力を)尽くす（ちから）",
+        "exampleJa": "力を尽くす。",
         "exampleVi": "dốc hết (sức lực)",
         "note": "",
         "id": "n2_v_l07_w1",
-        "audioText": "ちからをつくす"
+        "audioText": "つくす"
       },
       {
         "word": "覚悟(する)",
@@ -3134,11 +3134,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "にゅうかん"
       },
       {
-        "word": "実行に移す",
-        "reading": "じっこうにうつす",
+        "word": "移す",
+        "reading": "うつす",
         "hanViet": "",
         "meaning": {
-          "vi": "tiến hành thực thi/thực hành",
+          "vi": "Chuyển sang, đưa vào (thực thi)",
           "jp": "tiến hành thực thi/thực hành",
           "en": "tiến hành thực thi/thực hành",
           "zh": "tiến hành thực thi/thực hành"
@@ -3147,7 +3147,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "tiến hành thực thi/thực hành",
         "note": "",
         "id": "n2_v_l08_w10",
-        "audioText": "じっこうにうつす"
+        "audioText": "うつす"
       },
       {
         "word": "山奥",
@@ -3166,20 +3166,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "やまおく"
       },
       {
-        "word": "〜に恵まれた",
-        "reading": "めぐまれた",
+        "word": "恵まれる",
+        "reading": "めぐまれる",
         "hanViet": "",
         "meaning": {
-          "vi": "được 〜 ban cho, được ưu đãi",
+          "vi": "Được ban cho, được ưu đãi",
           "jp": "được 〜 ban cho, được ưu đãi",
           "en": "được 〜 ban cho, được ưu đãi",
           "zh": "được 〜 ban cho, được ưu đãi"
         },
-        "exampleJa": "〜に恵まれた（めぐ）",
+        "exampleJa": "才能に恵まれた人。",
         "exampleVi": "được 〜 ban cho, được ưu đãi",
         "note": "",
         "id": "n2_v_l08_w12",
-        "audioText": "めぐまれた"
+        "audioText": "めぐまれる"
       },
       {
         "word": "宅",
@@ -3230,20 +3230,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "しゅうしょくなん"
       },
       {
-        "word": "(仕事に)就く",
-        "reading": "しごとにつく",
+        "word": "就く",
+        "reading": "つく",
         "hanViet": "",
         "meaning": {
-          "vi": "có (việc), có được ( công việc)",
+          "vi": "Nhậm chức, có được (công việc)",
           "jp": "có (việc), có được ( công việc)",
           "en": "có (việc), có được ( công việc)",
           "zh": "có (việc), có được ( công việc)"
         },
-        "exampleJa": "つ (仕事に)就く（しごと）",
+        "exampleJa": "希望の仕事に就く。 つ (仕事に)就く（しごと）",
         "exampleVi": "có (việc), có được ( công việc)",
         "note": "",
         "id": "n2_v_l08_w16",
-        "audioText": "しごとにつく"
+        "audioText": "つく"
       },
       {
         "word": "魅力",
@@ -3374,20 +3374,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "しゅつえんしゃ"
       },
       {
-        "word": "話題になる",
-        "reading": "わだいになる",
+        "word": "話題",
+        "reading": "わだい",
         "hanViet": "",
         "meaning": {
-          "vi": "trở thành đề tài, đầu đề câu chuyện",
+          "vi": "Đề tài, chủ đề câu chuyện",
           "jp": "trở thành đề tài, đầu đề câu chuyện",
           "en": "trở thành đề tài, đầu đề câu chuyện",
           "zh": "trở thành đề tài, đầu đề câu chuyện"
         },
-        "exampleJa": "話題になる（わだい）",
+        "exampleJa": "話題になる。",
         "exampleVi": "trở thành đề tài, đầu đề câu chuyện",
         "note": "",
         "id": "n2_v_l08_w25",
-        "audioText": "わだいになる"
+        "audioText": "わだい"
       }
     ]
   },
@@ -3934,20 +3934,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "はげます"
       },
       {
-        "word": "(温泉に)つかる",
-        "reading": "おんせんにつかる",
+        "word": "つかる",
+        "reading": "つかる",
         "hanViet": "",
         "meaning": {
-          "vi": "ngâm (suối nước nóng)",
+          "vi": "Ngâm mình (suối nước nóng)",
           "jp": "ngâm (suối nước nóng)",
           "en": "ngâm (suối nước nóng)",
           "zh": "ngâm (suối nước nóng)"
         },
-        "exampleJa": "(温泉に)つかる（おんせん）",
+        "exampleJa": "温泉につかる。",
         "exampleVi": "ngâm (suối nước nóng)",
         "note": "",
         "id": "n2_v_l10_w7",
-        "audioText": "おんせんにつかる"
+        "audioText": "つかる"
       },
       {
         "word": "救助(する)",
@@ -4422,20 +4422,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "そうせんきょ"
       },
       {
-        "word": "(責任が)生じる",
-        "reading": "せきにんがしょうじる",
+        "word": "生じる",
+        "reading": "しょうじる",
         "hanViet": "",
         "meaning": {
-          "vi": "phát sinh/nảy sinh (trách nhiệm)",
+          "vi": "Phát sinh, nảy sinh",
           "jp": "phát sinh/nảy sinh (trách nhiệm)",
           "en": "phát sinh/nảy sinh (trách nhiệm)",
           "zh": "phát sinh/nảy sinh (trách nhiệm)"
         },
-        "exampleJa": "しょう (責任が)生じる（せきにん）",
+        "exampleJa": "責任が生じる。 しょう (責任が)生じる（せきにん）",
         "exampleVi": "phát sinh/nảy sinh (trách nhiệm)",
         "note": "",
         "id": "n2_v_l11_w11",
-        "audioText": "せきにんがしょうじる"
+        "audioText": "しょうじる"
       },
       {
         "word": "科学",
@@ -4718,20 +4718,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ネットはんざい"
       },
       {
-        "word": "(変化が)生じる",
-        "reading": "へんかがしょうじる",
+        "word": "生じる",
+        "reading": "しょうじる",
         "hanViet": "",
         "meaning": {
-          "vi": "sinh ra, phát sinh, nảy sinh (sự biến đổi)",
+          "vi": "Sinh ra, phát sinh (biến đổi)",
           "jp": "sinh ra, phát sinh, nảy sinh (sự biến đổi)",
           "en": "sinh ra, phát sinh, nảy sinh (sự biến đổi)",
           "zh": "sinh ra, phát sinh, nảy sinh (sự biến đổi)"
         },
-        "exampleJa": "しょう (変化が)生じる（へんか）",
+        "exampleJa": "変化が生じる。 しょう (変化が)生じる（へんか）",
         "exampleVi": "sinh ra, phát sinh, nảy sinh (sự biến đổi)",
         "note": "",
         "id": "n2_v_l12_w3",
-        "audioText": "へんかがしょうじる"
+        "audioText": "しょうじる"
       },
       {
         "word": "入荷(する)",
@@ -5038,20 +5038,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "じょうきょう"
       },
       {
-        "word": "お腹をこわす",
-        "reading": "おなかをこわす",
+        "word": "こわす",
+        "reading": "こわす",
         "hanViet": "",
         "meaning": {
-          "vi": "làm đau bụng, làm hỏng dạ dày",
+          "vi": "Làm hỏng, đau (bụng)",
           "jp": "làm đau bụng, làm hỏng dạ dày",
           "en": "làm đau bụng, làm hỏng dạ dày",
           "zh": "làm đau bụng, làm hỏng dạ dày"
         },
-        "exampleJa": "お腹をこわす（なか）",
+        "exampleJa": "お腹をこわす。",
         "exampleVi": "làm đau bụng, làm hỏng dạ dày",
         "note": "",
         "id": "n2_v_l12_w23",
-        "audioText": "おなかをこわす"
+        "audioText": "こわす"
       },
       {
         "word": "観光(する)",
@@ -5070,16 +5070,16 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "かんこうする"
       },
       {
-        "word": "〜に追われる",
-        "reading": "におわれる",
+        "word": "追われる",
+        "reading": "おわれる",
         "hanViet": "",
         "meaning": {
-          "vi": "bị dồn/ép",
+          "vi": "Bị dồn ép, bận rộn đuổi theo",
           "jp": "bị dồn/ép",
           "en": "bị dồn/ép",
           "zh": "bị dồn/ép"
         },
-        "exampleJa": "〜に追われる（お）",
+        "exampleJa": "仕事に追われる。",
         "exampleVi": "bị dồn/ép",
         "note": "",
         "id": "n2_v_l12_w25",
@@ -5190,20 +5190,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "てあみ"
       },
       {
-        "word": "(アイデアが)浮かぶ",
-        "reading": "アイデアがうかぶ",
+        "word": "浮かぶ",
+        "reading": "うかぶ",
         "hanViet": "",
         "meaning": {
-          "vi": "nổi lên (ý tưởng)",
+          "vi": "Nảy ra, nổi lên (ý tưởng)",
           "jp": "nổi lên (ý tưởng)",
           "en": "nổi lên (ý tưởng)",
           "zh": "nổi lên (ý tưởng)"
         },
-        "exampleJa": "(アイデアが)浮かぶ（う）",
+        "exampleJa": "いいアイデアが浮かぶ。",
         "exampleVi": "nổi lên (ý tưởng)",
         "note": "",
         "id": "n2_v_l13_w6",
-        "audioText": "アイデアがうかぶ"
+        "audioText": "うかぶ"
       },
       {
         "word": "ヒット商品",
@@ -5710,20 +5710,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "むこう"
       },
       {
-        "word": "虫に刺される",
-        "reading": "むしにさされる",
+        "word": "刺される",
+        "reading": "さされる",
         "hanViet": "",
         "meaning": {
-          "vi": "bị côn trùng chích/đốt",
+          "vi": "Bị đốt, bị chích (côn trùng)",
           "jp": "bị côn trùng chích/đốt",
           "en": "bị côn trùng chích/đốt",
           "zh": "bị côn trùng chích/đốt"
         },
-        "exampleJa": "虫に刺される（むしさ）",
+        "exampleJa": "虫に刺される。",
         "exampleVi": "bị côn trùng chích/đốt",
         "note": "",
         "id": "n2_v_l14_w12",
-        "audioText": "むしにさされる"
+        "audioText": "さされる"
       },
       {
         "word": "とりあえず",
@@ -6166,11 +6166,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "よぼうする"
       },
       {
-        "word": "顔色が悪い",
-        "reading": "かおいろがわるい",
+        "word": "顔色",
+        "reading": "かおいろ",
         "hanViet": "",
         "meaning": {
-          "vi": "trông nhợt nhạt, không khỏe",
+          "vi": "Sắc mặt",
           "jp": "trông nhợt nhạt, không khỏe",
           "en": "trông nhợt nhạt, không khỏe",
           "zh": "trông nhợt nhạt, không khỏe"
@@ -6179,7 +6179,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "trông nhợt nhạt, không khỏe",
         "note": "",
         "id": "n2_v_l15_w14",
-        "audioText": "かおいろがわるい"
+        "audioText": "かおいろ"
       },
       {
         "word": "おごる",
@@ -6326,36 +6326,36 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ヘルパー"
       },
       {
-        "word": "気合を入れる",
-        "reading": "きあいをいれる",
+        "word": "気合",
+        "reading": "きあい",
         "hanViet": "",
         "meaning": {
-          "vi": "dốc sức, khí thế",
+          "vi": "Khí thế, tinh thần quyết tâm",
           "jp": "dốc sức, khí thế",
           "en": "dốc sức, khí thế",
           "zh": "dốc sức, khí thế"
         },
-        "exampleJa": "気合を入れる（きあいい）",
+        "exampleJa": "気合を入れる。",
         "exampleVi": "dốc sức, khí thế",
         "note": "",
         "id": "n2_v_l15_w24",
-        "audioText": "きあいをいれる"
+        "audioText": "きあい"
       },
       {
-        "word": "胸を張る",
-        "reading": "むねをはる",
+        "word": "張る",
+        "reading": "はる",
         "hanViet": "",
         "meaning": {
-          "vi": "ưỡn ngực tự hào",
+          "vi": "Căng ra, ưỡn (ngực tự hào)",
           "jp": "ưỡn ngực tự hào",
           "en": "ưỡn ngực tự hào",
           "zh": "ưỡn ngực tự hào"
         },
-        "exampleJa": "胸を張る（むねは）",
+        "exampleJa": "胸を張る。",
         "exampleVi": "ưỡn ngực tự hào",
         "note": "",
         "id": "n2_v_l15_w25",
-        "audioText": "むねをはる"
+        "audioText": "はる"
       }
     ]
   },
@@ -7114,12 +7114,12 @@ export const VOCAB_N2_LESSONS = [
         "reading": "てにはいる",
         "hanViet": "",
         "meaning": {
-          "vi": "đạt được, có được",
+          "vi": "Có được, đạt được",
           "jp": "đạt được, có được",
           "en": "đạt được, có được",
           "zh": "đạt được, có được"
         },
-        "exampleJa": "手に入る",
+        "exampleJa": "欲しかった情報が手に入る。",
         "exampleVi": "đạt được, có được",
         "note": "",
         "id": "n2_v_l17_w20",
@@ -7702,20 +7702,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ほうふな"
       },
       {
-        "word": "耳を傾ける",
-        "reading": "みみをかたむける",
+        "word": "傾ける",
+        "reading": "かたむける",
         "hanViet": "",
         "meaning": {
-          "vi": "lắng tai nghe, lắng nghe",
+          "vi": "Nghiêng về, lắng (tai nghe)",
           "jp": "lắng tai nghe, lắng nghe",
           "en": "lắng tai nghe, lắng nghe",
           "zh": "lắng tai nghe, lắng nghe"
         },
-        "exampleJa": "かたむ 耳を傾ける（みみ）",
+        "exampleJa": "相手の話に耳を傾ける。 かたむ 耳を傾ける（みみ）",
         "exampleVi": "lắng tai nghe, lắng nghe",
         "note": "",
         "id": "n2_v_l19_w4",
-        "audioText": "みみをかたむける"
+        "audioText": "かたむける"
       },
       {
         "word": "シェア",
@@ -7926,11 +7926,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ストレッチ"
       },
       {
-        "word": "体調を崩す",
-        "reading": "たいちょうをくずす",
+        "word": "崩す",
+        "reading": "くずす",
         "hanViet": "",
         "meaning": {
-          "vi": "làm tổn hại/hủy hoại sức khỏe",
+          "vi": "Làm suy sụp, phá vỡ (sức khỏe)",
           "jp": "làm tổn hại/hủy hoại sức khỏe",
           "en": "làm tổn hại/hủy hoại sức khỏe",
           "zh": "làm tổn hại/hủy hoại sức khỏe"
@@ -7939,7 +7939,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "làm tổn hại/hủy hoại sức khỏe",
         "note": "",
         "id": "n2_v_l19_w18",
-        "audioText": "たいちょうをくずす"
+        "audioText": "くずす"
       },
       {
         "word": "ライフスタイル",
@@ -8462,11 +8462,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "てんしゅ"
       },
       {
-        "word": "意に反する",
-        "reading": "いにはんする",
+        "word": "反する",
+        "reading": "はんする",
         "hanViet": "",
         "meaning": {
-          "vi": "chống lại/ngược lại ý của ai đó",
+          "vi": "Trái ngược, chống lại",
           "jp": "chống lại/ngược lại ý của ai đó",
           "en": "chống lại/ngược lại ý của ai đó",
           "zh": "chống lại/ngược lại ý của ai đó"
@@ -8475,7 +8475,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "chống lại/ngược lại ý của ai đó",
         "note": "",
         "id": "n2_v_l20_w25",
-        "audioText": "いにはんする"
+        "audioText": "はんする"
       }
     ]
   },
@@ -9278,20 +9278,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "にってい"
       },
       {
-        "word": "席を外す",
-        "reading": "せきをはずす",
+        "word": "外す",
+        "reading": "はずす",
         "hanViet": "",
         "meaning": {
-          "vi": "ra/rời khỏi chỗ ngồi",
+          "vi": "Rời khỏi, tháo ra",
           "jp": "ra/rời khỏi chỗ ngồi",
           "en": "ra/rời khỏi chỗ ngồi",
           "zh": "ra/rời khỏi chỗ ngồi"
         },
-        "exampleJa": "席を外す（せきはず）",
+        "exampleJa": "少し席を外す。",
         "exampleVi": "ra/rời khỏi chỗ ngồi",
         "note": "",
         "id": "n2_v_l22_w23",
-        "audioText": "せきをはずす"
+        "audioText": "はずす"
       },
       {
         "word": "イルカ",
@@ -9423,27 +9423,11 @@ export const VOCAB_N2_LESSONS = [
           "en": "thiệt hại, tổn hại, thương tích",
           "zh": "thiệt hại, tổn hại, thương tích"
         },
-        "exampleJa": "被害（ひがい）",
-        "exampleVi": "thiệt hại, tổn hại, thương tích",
+        "exampleJa": "被害（ひがい） ／ 被害にあう。",
+        "exampleVi": "thiệt hại, tổn hại, thương tích / gặp phải (thiệt hại, tổn hại)",
         "note": "",
         "id": "n2_v_l23_w5",
         "audioText": "ひがい"
-      },
-      {
-        "word": "(被害に)あう",
-        "reading": "ひがいにあう",
-        "hanViet": "",
-        "meaning": {
-          "vi": "gặp phải (thiệt hại, tổn hại)",
-          "jp": "gặp phải (thiệt hại, tổn hại)",
-          "en": "gặp phải (thiệt hại, tổn hại)",
-          "zh": "gặp phải (thiệt hại, tổn hại)"
-        },
-        "exampleJa": "(被害に)あう（ひがい）",
-        "exampleVi": "gặp phải (thiệt hại, tổn hại)",
-        "note": "",
-        "id": "n2_v_l23_w6",
-        "audioText": "ひがいにあう"
       },
       {
         "word": "事情",
@@ -9574,20 +9558,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "むしば"
       },
       {
-        "word": "(歯を)抜く",
-        "reading": "はをぬく",
+        "word": "抜く",
+        "reading": "ぬく",
         "hanViet": "",
         "meaning": {
-          "vi": "nhổ (răng)",
+          "vi": "Nhổ (răng), rút ra",
           "jp": "nhổ (răng)",
           "en": "nhổ (răng)",
           "zh": "nhổ (răng)"
         },
-        "exampleJa": "ぬ (歯を)抜く（は）",
+        "exampleJa": "虫歯を抜く。 ぬ (歯を)抜く（は）",
         "exampleVi": "nhổ (răng)",
         "note": "",
         "id": "n2_v_l23_w15",
-        "audioText": "はをぬく"
+        "audioText": "ぬく"
       },
       {
         "word": "お嬢さん",
@@ -9790,20 +9774,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "あやうく"
       },
       {
-        "word": "力をふりしぼる",
-        "reading": "ちからをふりしぼる",
+        "word": "ふりしぼる",
+        "reading": "ふりしぼる",
         "hanViet": "",
         "meaning": {
-          "vi": "dùng hết sức mình",
+          "vi": "Vắt kiệt, dốc hết (sức lực)",
           "jp": "dùng hết sức mình",
           "en": "dùng hết sức mình",
           "zh": "dùng hết sức mình"
         },
-        "exampleJa": "カをふりしぼる（ちから）",
+        "exampleJa": "力をふりしぼる。 カをふりしぼる（ちから）",
         "exampleVi": "dùng hết sức mình",
         "note": "",
         "id": "n2_v_l24_w2",
-        "audioText": "ちからをふりしぼる"
+        "audioText": "ふりしぼる"
       },
       {
         "word": "心強い",
@@ -9982,52 +9966,52 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "じもと"
       },
       {
-        "word": "(電車を)乗り過ごす",
-        "reading": "でんしゃをのりすごす",
+        "word": "乗り過ごす",
+        "reading": "のりすごす",
         "hanViet": "",
         "meaning": {
-          "vi": "đi quá lố trạm, ga (tàu/xe điện)",
+          "vi": "Đi quá ga, lố trạm",
           "jp": "đi quá lố trạm, ga (tàu/xe điện)",
           "en": "đi quá lố trạm, ga (tàu/xe điện)",
           "zh": "đi quá lố trạm, ga (tàu/xe điện)"
         },
-        "exampleJa": "でんしゃ (電車を)乗り過ごす（のす）",
+        "exampleJa": "電車を乗り過ごす。 でんしゃ (電車を)乗り過ごす（のす）",
         "exampleVi": "đi quá lố trạm, ga (tàu/xe điện)",
         "note": "",
         "id": "n2_v_l24_w14",
-        "audioText": "でんしゃをのりすごす"
+        "audioText": "のりすごす"
       },
       {
-        "word": "(料理が)まずい",
-        "reading": "りょうりがまずい",
+        "word": "まずい",
+        "reading": "まずい",
         "hanViet": "",
         "meaning": {
-          "vi": "(thức ăn) dở",
+          "vi": "Dở, không ngon",
           "jp": "(thức ăn) dở",
           "en": "(thức ăn) dở",
           "zh": "(thức ăn) dở"
         },
-        "exampleJa": "(料理が)まずい（りょうり）",
+        "exampleJa": "料理がまずい。",
         "exampleVi": "(thức ăn) dở",
         "note": "",
         "id": "n2_v_l24_w15",
-        "audioText": "りょうりがまずい"
+        "audioText": "まずい"
       },
       {
-        "word": "嫌になる",
-        "reading": "いやになる",
+        "word": "嫌",
+        "reading": "いや",
         "hanViet": "",
         "meaning": {
-          "vi": "cảm thấy ghét, thấy khó chịu",
+          "vi": "Ghét, khó chịu, chán nản",
           "jp": "cảm thấy ghét, thấy khó chịu",
           "en": "cảm thấy ghét, thấy khó chịu",
           "zh": "cảm thấy ghét, thấy khó chịu"
         },
-        "exampleJa": "嫌になる（いや）",
+        "exampleJa": "嫌になる。",
         "exampleVi": "cảm thấy ghét, thấy khó chịu",
         "note": "",
         "id": "n2_v_l24_w16",
-        "audioText": "いやになる"
+        "audioText": "いや"
       },
       {
         "word": "バレンタイン",
@@ -10214,20 +10198,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "しゃりょう"
       },
       {
-        "word": "心に響く",
-        "reading": "こころにひびく",
+        "word": "響く",
+        "reading": "ひびく",
         "hanViet": "",
         "meaning": {
-          "vi": "bị cảm động, truyền cảm hứng",
+          "vi": "Vang vọng, chạm tới (trái tim)",
           "jp": "bị cảm động, truyền cảm hứng",
           "en": "bị cảm động, truyền cảm hứng",
           "zh": "bị cảm động, truyền cảm hứng"
         },
-        "exampleJa": "ひび 心に響く（こころ）",
+        "exampleJa": "心に響く言葉。 ひび 心に響く（こころ）",
         "exampleVi": "bị cảm động, truyền cảm hứng",
         "note": "",
         "id": "n2_v_l25_w2",
-        "audioText": "こころにひびく"
+        "audioText": "ひびく"
       },
       {
         "word": "好転(する)",
@@ -10422,11 +10406,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ちょくご"
       },
       {
-        "word": "心に誓う",
-        "reading": "こころにちかう",
+        "word": "誓う",
+        "reading": "ちかう",
         "hanViet": "",
         "meaning": {
-          "vi": "thề với lòng",
+          "vi": "Thề, nguyện ước",
           "jp": "thề với lòng",
           "en": "thề với lòng",
           "zh": "thề với lòng"
@@ -10435,7 +10419,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "thề với lòng",
         "note": "",
         "id": "n2_v_l25_w15",
-        "audioText": "こころにちかう"
+        "audioText": "ちかう"
       },
       {
         "word": "走り回る",
@@ -10670,20 +10654,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "はやぐせんしゅけん"
       },
       {
-        "word": "手を伸ばす",
-        "reading": "てをのばす",
+        "word": "伸ばす",
+        "reading": "のばす",
         "hanViet": "",
         "meaning": {
-          "vi": "vươn tay ra",
+          "vi": "Vươn dài, duỗi ra",
           "jp": "vươn tay ra",
           "en": "vươn tay ra",
           "zh": "vươn tay ra"
         },
-        "exampleJa": "手を伸ばす ての",
+        "exampleJa": "手を伸ばす。",
         "exampleVi": "vươn tay ra",
         "note": "",
         "id": "n2_v_l26_w4",
-        "audioText": "てをのばす"
+        "audioText": "のばす"
       },
       {
         "word": "さっさと",
@@ -10926,20 +10910,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "わめく"
       },
       {
-        "word": "手がつけられない",
-        "reading": "てがつけられない",
+        "word": "つけられない",
+        "reading": "つけられない",
         "hanViet": "",
         "meaning": {
-          "vi": "ngoài tầm tay, ngoài kiểm soát",
+          "vi": "Không thể kiểm soát / đụng vào",
           "jp": "ngoài tầm tay, ngoài kiểm soát",
           "en": "ngoài tầm tay, ngoài kiểm soát",
           "zh": "ngoài tầm tay, ngoài kiểm soát"
         },
-        "exampleJa": "手がつけられない の（て）",
+        "exampleJa": "手がつけられない。",
         "exampleVi": "ngoài tầm tay, ngoài kiểm soát",
         "note": "",
         "id": "n2_v_l26_w20",
-        "audioText": "てがつけられない"
+        "audioText": "つけられない"
       },
       {
         "word": "載る",
@@ -10951,27 +10935,11 @@ export const VOCAB_N2_LESSONS = [
           "en": "được đăng, xuất hiện",
           "zh": "được đăng, xuất hiện"
         },
-        "exampleJa": "載る",
-        "exampleVi": "được đăng, xuất hiện",
+        "exampleJa": "載る ／ 新聞に載る。",
+        "exampleVi": "được đăng, xuất hiện / được đăng (trên báo)",
         "note": "",
         "id": "n2_v_l26_w21",
         "audioText": "のる"
-      },
-      {
-        "word": "(新聞に)載る",
-        "reading": "しんぶんにのる",
-        "hanViet": "",
-        "meaning": {
-          "vi": "được đăng (trên báo)",
-          "jp": "được đăng (trên báo)",
-          "en": "được đăng (trên báo)",
-          "zh": "được đăng (trên báo)"
-        },
-        "exampleJa": "の (新聞に)載る（しんぶん）",
-        "exampleVi": "được đăng (trên báo)",
-        "note": "",
-        "id": "n2_v_l26_w22",
-        "audioText": "しんぶんにのる"
       },
       {
         "word": "青空",
@@ -11142,20 +11110,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ノロウイルス"
       },
       {
-        "word": "注目を浴びる",
-        "reading": "ちゅうもくをあびる",
+        "word": "浴びる",
+        "reading": "あびる",
         "hanViet": "",
         "meaning": {
-          "vi": "thu hút sự chú ý",
+          "vi": "Tắm, đón nhận (sự chú ý)",
           "jp": "thu hút sự chú ý",
           "en": "thu hút sự chú ý",
           "zh": "thu hút sự chú ý"
         },
-        "exampleJa": "注目を浴びる（ちゅうもくあ）",
+        "exampleJa": "注目を浴びる。",
         "exampleVi": "thu hút sự chú ý",
         "note": "",
         "id": "n2_v_l27_w7",
-        "audioText": "ちゅうもくをあびる"
+        "audioText": "あびる"
       },
       {
         "word": "進化(する)",
@@ -11206,20 +11174,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "きがるに"
       },
       {
-        "word": "空腹を満たす",
-        "reading": "くうふくをみたす",
+        "word": "満たす",
+        "reading": "みたす",
         "hanViet": "",
         "meaning": {
-          "vi": "làm thỏa mãn cơn đói",
+          "vi": "Làm thỏa mãn, đáp ứng đầy đủ",
           "jp": "làm thỏa mãn cơn đói",
           "en": "làm thỏa mãn cơn đói",
           "zh": "làm thỏa mãn cơn đói"
         },
-        "exampleJa": "空腹を満たす（くうふくみ）",
+        "exampleJa": "空腹を満たす。",
         "exampleVi": "làm thỏa mãn cơn đói",
         "note": "",
         "id": "n2_v_l27_w11",
-        "audioText": "くうふくをみたす"
+        "audioText": "みたす"
       },
       {
         "word": "感覚",
@@ -11414,11 +11382,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "やかん"
       },
       {
-        "word": "交通量が多い",
-        "reading": "こうつうりょうがおおい",
+        "word": "交通量",
+        "reading": "こうつうりょう",
         "hanViet": "",
         "meaning": {
-          "vi": "lượng giao thông đông, kẹt xe",
+          "vi": "Lưu lượng giao thông",
           "jp": "lượng giao thông đông, kẹt xe",
           "en": "lượng giao thông đông, kẹt xe",
           "zh": "lượng giao thông đông, kẹt xe"
@@ -11427,7 +11395,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "lượng giao thông đông, kẹt xe",
         "note": "",
         "id": "n2_v_l27_w24",
-        "audioText": "こうつうりょうがおおい"
+        "audioText": "こうつうりょう"
       },
       {
         "word": "工事現場",
@@ -11694,20 +11662,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ぶんかいさん"
       },
       {
-        "word": "意識が高い",
-        "reading": "いしきがたかい",
+        "word": "意識",
+        "reading": "いしき",
         "hanViet": "",
         "meaning": {
-          "vi": "ý thức cao",
+          "vi": "Ý thức, nhận thức",
           "jp": "ý thức cao",
           "en": "ý thức cao",
           "zh": "ý thức cao"
         },
-        "exampleJa": "意識が高い（いしきたか）",
+        "exampleJa": "意識が高い。",
         "exampleVi": "ý thức cao",
         "note": "",
         "id": "n2_v_l28_w15",
-        "audioText": "いしきがたかい"
+        "audioText": "いしき"
       },
       {
         "word": "肌ざわり",
@@ -12322,12 +12290,12 @@ export const VOCAB_N2_LESSONS = [
         "reading": "くちをだす",
         "hanViet": "",
         "meaning": {
-          "vi": "xen/chen ngang câu chuyện",
+          "vi": "Xen ngang, can thiệp lời nói",
           "jp": "xen/chen ngang câu chuyện",
           "en": "xen/chen ngang câu chuyện",
           "zh": "xen/chen ngang câu chuyện"
         },
-        "exampleJa": "だ 口を出す（くち）",
+        "exampleJa": "人の話に口を出す。 だ 口を出す（くち）",
         "exampleVi": "xen/chen ngang câu chuyện",
         "note": "",
         "id": "n2_v_l30_w1",
@@ -12398,20 +12366,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "にきび"
       },
       {
-        "word": "手が伸びる",
-        "reading": "てがのびる",
+        "word": "伸びる",
+        "reading": "のびる",
         "hanViet": "",
         "meaning": {
-          "vi": "tay vươn ra",
+          "vi": "Vươn ra, dài ra, phát triển",
           "jp": "tay vươn ra",
           "en": "tay vươn ra",
           "zh": "tay vươn ra"
         },
-        "exampleJa": "手が伸びる（の）",
+        "exampleJa": "手が伸びる。",
         "exampleVi": "tay vươn ra",
         "note": "",
         "id": "n2_v_l30_w6",
-        "audioText": "てがのびる"
+        "audioText": "のびる"
       },
       {
         "word": "疑う",
@@ -12430,27 +12398,27 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "うたがう"
       },
       {
-        "word": "(安さに)ひかれる",
-        "reading": "やすさにひかれる",
+        "word": "ひかれる",
+        "reading": "ひかれる",
         "hanViet": "",
         "meaning": {
-          "vi": "bị lôi cuốn hấp dẫn (bởi giá rẻ)",
+          "vi": "Bị thu hút, bị lôi cuốn",
           "jp": "bị lôi cuốn hấp dẫn (bởi giá rẻ)",
           "en": "bị lôi cuốn hấp dẫn (bởi giá rẻ)",
           "zh": "bị lôi cuốn hấp dẫn (bởi giá rẻ)"
         },
-        "exampleJa": "(安さに)ひかれる（やす）",
+        "exampleJa": "安さにひかれる。",
         "exampleVi": "bị lôi cuốn hấp dẫn (bởi giá rẻ)",
         "note": "",
         "id": "n2_v_l30_w8",
-        "audioText": "やすさにひかれる"
+        "audioText": "ひかれる"
       },
       {
-        "word": "夜が明ける",
-        "reading": "よがあける",
+        "word": "明ける",
+        "reading": "あける",
         "hanViet": "",
         "meaning": {
-          "vi": "trời sáng",
+          "vi": "Rạng sáng, kết thúc (mùa/đêm)",
           "jp": "trời sáng",
           "en": "trời sáng",
           "zh": "trời sáng"
@@ -12459,7 +12427,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "trời sáng",
         "note": "",
         "id": "n2_v_l30_w9",
-        "audioText": "よがあける"
+        "audioText": "あける"
       },
       {
         "word": "ファッション性",
@@ -13470,20 +13438,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ふろうふし"
       },
       {
-        "word": "(願いが)かなう",
-        "reading": "ねがいがかなう",
+        "word": "かなう",
+        "reading": "かなう",
         "hanViet": "",
         "meaning": {
-          "vi": "(nguyện cầu, mong ước) trở thành hiện thực",
+          "vi": "Thành hiện thực (nguyện ước)",
           "jp": "(nguyện cầu, mong ước) trở thành hiện thực",
           "en": "(nguyện cầu, mong ước) trở thành hiện thực",
           "zh": "(nguyện cầu, mong ước) trở thành hiện thực"
         },
-        "exampleJa": "(願いが)かなう（ねが）",
+        "exampleJa": "願いがかなう。",
         "exampleVi": "(nguyện cầu, mong ước) trở thành hiện thực",
         "note": "",
         "id": "n2_v_l32_w20",
-        "audioText": "ねがいがかなう"
+        "audioText": "かなう"
       },
       {
         "word": "技術的に",
@@ -13638,20 +13606,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ようしょうき"
       },
       {
-        "word": "苦労を重ねる",
-        "reading": "くろうをかさねる",
+        "word": "重ねる",
+        "reading": "かさねる",
         "hanViet": "",
         "meaning": {
-          "vi": "chồng chất những khó khăn",
+          "vi": "Chồng chất, tích lũy nhiều lần",
           "jp": "chồng chất những khó khăn",
           "en": "chồng chất những khó khăn",
           "zh": "chồng chất những khó khăn"
         },
-        "exampleJa": "苦労を重ねる（くろうかさ）",
+        "exampleJa": "苦労を重ねる。",
         "exampleVi": "chồng chất những khó khăn",
         "note": "",
         "id": "n2_v_l33_w4",
-        "audioText": "くろうをかさねる"
+        "audioText": "かさねる"
       },
       {
         "word": "記念館",
@@ -13695,27 +13663,11 @@ export const VOCAB_N2_LESSONS = [
           "en": "giản lược của từ \"脱サラリーマン\". Nghĩa",
           "zh": "giản lược của từ \"脱サラリーマン\". Nghĩa"
         },
-        "exampleJa": "だっ りゃく 脱サラ(する): 「脱サラリーマン」の略（だっ）",
-        "exampleVi": "giản lược của từ \"脱サラリーマン\". Nghĩa",
+        "exampleJa": "脱サラして独立し、ビジネスを始める。",
+        "exampleVi": "Nghỉ việc công ty để độc lập bắt đầu kinh doanh riêng.",
         "note": "",
         "id": "n2_v_l33_w7",
         "audioText": "だつサラする"
-      },
-      {
-        "word": "独立してビジネスを始めること",
-        "reading": "どくりつしてビジネスをはじめること",
-        "hanViet": "",
-        "meaning": {
-          "vi": "là độc lập bắt đầu việc kinh doanh riêng của mình.",
-          "jp": "là độc lập bắt đầu việc kinh doanh riêng của mình.",
-          "en": "là độc lập bắt đầu việc kinh doanh riêng của mình.",
-          "zh": "là độc lập bắt đầu việc kinh doanh riêng của mình."
-        },
-        "exampleJa": "はじ 独立してビジネスを始めること（どくりつ）",
-        "exampleVi": "là độc lập bắt đầu việc kinh doanh riêng của mình.",
-        "note": "",
-        "id": "n2_v_l33_w8",
-        "audioText": "どくりつしてビジネスをはじめること"
       },
       {
         "word": "安定(する)",
@@ -14030,20 +13982,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "しょくよく"
       },
       {
-        "word": "(家族を)亡くす",
-        "reading": "かぞくをなくす",
+        "word": "亡くす",
+        "reading": "なくす",
         "hanViet": "",
         "meaning": {
-          "vi": "mất (gia đình)",
+          "vi": "Mất người thân",
           "jp": "mất (gia đình)",
           "en": "mất (gia đình)",
           "zh": "mất (gia đình)"
         },
-        "exampleJa": "な (家族を)亡くす（かぞく）",
+        "exampleJa": "家族を亡くす。 な (家族を)亡くす（かぞく）",
         "exampleVi": "mất (gia đình)",
         "note": "",
         "id": "n2_v_l34_w2",
-        "audioText": "かぞくをなくす"
+        "audioText": "なくす"
       },
       {
         "word": "閉じこもる",
@@ -14174,11 +14126,11 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "かいかくする"
       },
       {
-        "word": "親しみを込める",
-        "reading": "したしみをこめる",
+        "word": "込める",
+        "reading": "こめる",
         "hanViet": "",
         "meaning": {
-          "vi": "với tất cả sự thân mật/thân thiết",
+          "vi": "Gửi gắm, dồn hết (tình cảm)",
           "jp": "với tất cả sự thân mật/thân thiết",
           "en": "với tất cả sự thân mật/thân thiết",
           "zh": "với tất cả sự thân mật/thân thiết"
@@ -14187,7 +14139,7 @@ export const VOCAB_N2_LESSONS = [
         "exampleVi": "với tất cả sự thân mật/thân thiết",
         "note": "",
         "id": "n2_v_l34_w11",
-        "audioText": "したしみをこめる"
+        "audioText": "こめる"
       },
       {
         "word": "ニックネーム",
@@ -14486,20 +14438,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "しゃせつ"
       },
       {
-        "word": "国を挙げて",
-        "reading": "くにをあげて",
+        "word": "挙げる",
+        "reading": "あげる",
         "hanViet": "",
         "meaning": {
-          "vi": "nêu tên nước",
+          "vi": "Huy động toàn bộ, nêu lên",
           "jp": "nêu tên nước",
           "en": "nêu tên nước",
           "zh": "nêu tên nước"
         },
-        "exampleJa": "あ 国を挙げて（くに）",
+        "exampleJa": "国を挙げて応援する。 あ 国を挙げて（くに）",
         "exampleVi": "nêu tên nước",
         "note": "",
         "id": "n2_v_l35_w4",
-        "audioText": "くにをあげて"
+        "audioText": "あげる"
       },
       {
         "word": "開催国",
@@ -14550,20 +14502,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "ひよう"
       },
       {
-        "word": "声が上がる",
-        "reading": "こえがあがる",
+        "word": "上がる",
+        "reading": "あがる",
         "hanViet": "",
         "meaning": {
-          "vi": "cao giọng, lên tiếng",
+          "vi": "Cất lên, tăng lên (tiếng nói)",
           "jp": "cao giọng, lên tiếng",
           "en": "cao giọng, lên tiếng",
           "zh": "cao giọng, lên tiếng"
         },
-        "exampleJa": "こえ 声が上がる（あ）",
+        "exampleJa": "賛成の声が上がる。 こえ 声が上がる（あ）",
         "exampleVi": "cao giọng, lên tiếng",
         "note": "",
         "id": "n2_v_l35_w8",
-        "audioText": "こえがあがる"
+        "audioText": "あがる"
       },
       {
         "word": "競技場",
@@ -14726,20 +14678,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "こくさいしゃかい"
       },
       {
-        "word": "犠牲にする",
-        "reading": "ぎせいにする",
+        "word": "犠牲",
+        "reading": "ぎせい",
         "hanViet": "",
         "meaning": {
-          "vi": "hy sinh",
+          "vi": "Sự hy sinh",
           "jp": "hy sinh",
           "en": "hy sinh",
           "zh": "hy sinh"
         },
-        "exampleJa": "犠牲にする（きせい）",
+        "exampleJa": "犠牲にする。",
         "exampleVi": "hy sinh",
         "note": "",
         "id": "n2_v_l35_w19",
-        "audioText": "ぎせいにする"
+        "audioText": "ぎせい"
       },
       {
         "word": "賛同(する)",
@@ -14958,20 +14910,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "かいしゅうこうじ"
       },
       {
-        "word": "(意見が)まとまる",
-        "reading": "いけんがまとまる",
+        "word": "まとまる",
+        "reading": "まとまる",
         "hanViet": "",
         "meaning": {
-          "vi": "(ý kiến) được tổng kết/tóm tắt",
+          "vi": "Được thống nhất, tổng kết",
           "jp": "(ý kiến) được tổng kết/tóm tắt",
           "en": "(ý kiến) được tổng kết/tóm tắt",
           "zh": "(ý kiến) được tổng kết/tóm tắt"
         },
-        "exampleJa": "(意見が)まとまる（いけん）",
+        "exampleJa": "意見がまとまる。",
         "exampleVi": "(ý kiến) được tổng kết/tóm tắt",
         "note": "",
         "id": "n2_v_l36_w7",
-        "audioText": "いけんがまとまる"
+        "audioText": "まとまる"
       },
       {
         "word": "議論(する)",
@@ -15246,20 +15198,20 @@ export const VOCAB_N2_LESSONS = [
         "audioText": "きかくする"
       },
       {
-        "word": "(ニーズに)応える",
-        "reading": "ニーズにこたえる",
+        "word": "応える",
+        "reading": "こたえる",
         "hanViet": "",
         "meaning": {
-          "vi": "đáp ứng (nhu cầu)",
+          "vi": "Đáp ứng, hồi đáp (nhu cầu)",
           "jp": "đáp ứng (nhu cầu)",
           "en": "đáp ứng (nhu cầu)",
           "zh": "đáp ứng (nhu cầu)"
         },
-        "exampleJa": "(ニーズに)応える（こた）",
+        "exampleJa": "ニーズに応える。",
         "exampleVi": "đáp ứng (nhu cầu)",
         "note": "",
         "id": "n2_v_l36_w25",
-        "audioText": "ニーズにこたえる"
+        "audioText": "こたえる"
       }
     ]
   },

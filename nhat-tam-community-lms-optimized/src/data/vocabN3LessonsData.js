@@ -397,19 +397,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d1_w25",
-        "word": "水道の蛇口をひねる",
-        "reading": "すいどうのじゃぐちをひねる",
+        "word": "ひねる",
+        "reading": "ひねる",
         "meaning": {
           "vi": "Vặn vòi nước máy",
           "jp": "すいどうのじゃぐちをひねる — Vặn vòi nước máy",
           "en": "Vặn vòi nước máy",
           "zh": "Vặn vòi nước máy"
         },
-        "exampleJa": "この蛇口をひねるとお湯が出ます。",
+        "exampleJa": "水道の蛇口をひねる。（この蛇口をひねるとお湯が出ます。）",
         "exampleVi": "Vặn vòi nước này thì nước nóng sẽ chảy ra.",
         "note": "ひねる = xoay, vặn.",
         "hanViet": "THỦY ĐẠO / XÀ KHẨU",
-        "audioText": "すいどうのじゃぐちをひねる"
+        "audioText": "ひねる"
       },
       {
         "id": "n3_v_w1_d1_w26",
@@ -429,51 +429,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d1_w27",
-        "word": "水が凍る",
-        "reading": "みずがこおる",
+        "word": "凍る",
+        "reading": "こおる",
         "meaning": {
           "vi": "Nước đóng băng",
           "jp": "みずがこおる — Nước đóng băng",
           "en": "Nước đóng băng",
           "zh": "Nước đóng băng"
         },
-        "exampleJa": "今朝は寒くて外の水が凍りました。",
+        "exampleJa": "水が凍る。（今朝は寒くて外の水が凍りました。）",
         "exampleVi": "Sáng nay lạnh đến mức nước ngoài trời đóng băng.",
         "note": "● 氷になる (こおりになる: đóng thành đá).",
         "hanViet": "THỦY / ĐỐNG",
-        "audioText": "みずがこおる"
+        "audioText": "こおる"
       },
       {
         "id": "n3_v_w1_d1_w28",
-        "word": "氷になる",
-        "reading": "こおりになる",
+        "word": "氷",
+        "reading": "こおり",
         "meaning": {
           "vi": "Đóng thành đá / thành băng",
           "jp": "こおりになる — Đóng thành đá / thành băng",
           "en": "Đóng thành đá / thành băng",
           "zh": "Đóng thành đá / thành băng"
         },
-        "exampleJa": "水を冷凍庫に入れると氷になります。",
+        "exampleJa": "氷になる。（水を冷凍庫に入れると氷になります。）",
         "exampleVi": "Cho nước vào ngăn đông thì sẽ thành đá.",
         "note": "氷 (こおり) = nước đá.",
         "hanViet": "BĂNG",
-        "audioText": "こおりになる"
+        "audioText": "こおり"
       },
       {
         "id": "n3_v_w1_d1_w29",
-        "word": "冷凍して保存する",
-        "reading": "れいとうしてほぞんする",
+        "word": "保存する",
+        "reading": "ほぞんする",
         "meaning": {
           "vi": "Đông lạnh để bảo quản",
           "jp": "れいとうしてほぞんする — Đông lạnh để bảo quản",
           "en": "Đông lạnh để bảo quản",
           "zh": "Đông lạnh để bảo quản"
         },
-        "exampleJa": "肉を冷凍して保存しておきます。",
+        "exampleJa": "冷凍して保存する。（肉を冷凍して保存しておきます。）",
         "exampleVi": "Tôi cấp đông thịt để bảo quản.",
         "note": "冷凍 (đông lạnh) + 保存 (bảo quản).",
         "hanViet": "LÃNH ĐỐNG / BẢO TỒN",
-        "audioText": "れいとうしてほぞんする"
+        "audioText": "ほぞんする"
       },
       {
         "id": "n3_v_w1_d1_w30",
@@ -493,51 +493,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d1_w31",
-        "word": "残り物を温める",
-        "reading": "のこりものをあたためる",
+        "word": "温める",
+        "reading": "あたためる",
         "meaning": {
           "vi": "Hâm nóng đồ ăn thừa",
           "jp": "のこりものをあたためる — Hâm nóng đồ ăn thừa",
           "en": "Hâm nóng đồ ăn thừa",
           "zh": "Hâm nóng đồ ăn thừa"
         },
-        "exampleJa": "電子レンジで残り物を温めて食べましょう。",
+        "exampleJa": "残り物を温める。（電子レンジで残り物を温めて食べましょう。）",
         "exampleVi": "Hãy hâm nóng đồ ăn thừa bằng lò vi sóng rồi ăn.",
         "note": "温める dùng cho đồ ăn, nước uống.",
         "hanViet": "TÀN VẬT / ÔN",
-        "audioText": "のこりものをあたためる"
+        "audioText": "あたためる"
       },
       {
         "id": "n3_v_w1_d1_w32",
-        "word": "ビールを冷やす",
-        "reading": "ビールをひやす",
+        "word": "冷やす",
+        "reading": "ひやす",
         "meaning": {
           "vi": "Làm lạnh / ướp lạnh bia",
           "jp": "ビールをひやす — Làm lạnh / ướp lạnh bia",
           "en": "Làm lạnh / ướp lạnh bia",
           "zh": "Làm lạnh / ướp lạnh bia"
         },
-        "exampleJa": "冷蔵庫でビールを冷やしておきます。",
+        "exampleJa": "ビールを冷やす。（冷蔵庫でビールを冷やしておきます。）",
         "exampleVi": "Tôi ướp lạnh bia sẵn trong tủ lạnh.",
         "note": "Tha động từ: 冷やす (làm lạnh).",
         "hanViet": "LÃNH",
-        "audioText": "ビールをひやす"
+        "audioText": "ひやす"
       },
       {
         "id": "n3_v_w1_d1_w33",
-        "word": "ビールが冷えている",
-        "reading": "ビールがひえている",
+        "word": "冷える",
+        "reading": "ひえる",
         "meaning": {
           "vi": "Bia đã được ướp lạnh",
           "jp": "ビールがひえている — Bia đã được ướp lạnh",
           "en": "Bia đã được ướp lạnh",
           "zh": "Bia đã được ướp lạnh"
         },
-        "exampleJa": "ビール、冷えてるけど飲む？",
+        "exampleJa": "ビールが冷えている。（ビール、冷えてるけど飲む？）",
         "exampleVi": "Bia lạnh rồi đấy, uống không?",
         "note": "Tự động từ: 冷える (trở nên lạnh).",
         "hanViet": "LÃNH",
-        "audioText": "ビールがひえている"
+        "audioText": "ひえる"
       },
       {
         "id": "n3_v_w1_d1_w34",
@@ -571,147 +571,115 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d1_w36",
-        "word": "電源を入れる",
-        "reading": "でんげんをいれる",
+        "word": "電源",
+        "reading": "でんげん",
         "meaning": {
           "vi": "Bật nguồn điện",
           "jp": "でんげんをいれる — Bật nguồn điện",
           "en": "Bật nguồn điện",
           "zh": "Bật nguồn điện"
         },
-        "exampleJa": "家に帰ったらまずパソコンの電源を入れます。",
-        "exampleVi": "Về đến nhà việc đầu tiên là bật nguồn máy tính.",
+        "exampleJa": "電源を入れる。（家に帰ったらまずパソコンの電源を入れます。）\n電源を切る。",
+        "exampleVi": "Về đến nhà việc đầu tiên là bật nguồn máy tính. / Tắt nguồn điện",
         "note": "↔ 電源を切る (tắt nguồn).",
         "hanViet": "ĐIỆN NGUYÊN / NHẬP",
-        "audioText": "でんげんをいれる"
-      },
-      {
-        "id": "n3_v_w1_d1_w37",
-        "word": "電源を切る",
-        "reading": "でんげんをきる",
-        "meaning": {
-          "vi": "Tắt nguồn điện",
-          "jp": "でんげんをきる — Tắt nguồn điện",
-          "en": "Tắt nguồn điện",
-          "zh": "Tắt nguồn điện"
-        },
-        "exampleJa": "使い終わったら電源を切ってください。",
-        "exampleVi": "Dùng xong hãy tắt nguồn điện.",
-        "note": "↔ 電源を入れる (bật nguồn).",
-        "hanViet": "ĐIỆN NGUYÊN / THIẾT",
-        "audioText": "でんげんをきる"
+        "audioText": "でんげん"
       },
       {
         "id": "n3_v_w1_d1_w38",
-        "word": "じゅうたんを敷く",
-        "reading": "じゅうたんをしく",
+        "word": "敷く",
+        "reading": "しく",
         "meaning": {
-          "vi": "Trải thảm",
+          "vi": "Trải (thảm)",
           "jp": "じゅうたんをしく — Trải thảm",
           "en": "Trải thảm",
           "zh": "Trải thảm"
         },
-        "exampleJa": "居間に新しいじゅうたんを敷きました。",
+        "exampleJa": "じゅうたんを敷く。居間に新しいじゅうたんを敷きました。",
         "exampleVi": "Tôi đã trải tấm thảm mới ở phòng khách.",
         "note": "敷く còn dùng cho 布団を敷く (trải đệm).",
         "hanViet": "PHU",
-        "audioText": "じゅうたんをしく"
+        "audioText": "しく"
       },
       {
         "id": "n3_v_w1_d1_w39",
-        "word": "部屋を暖める",
-        "reading": "へやをあたためる",
+        "word": "暖める",
+        "reading": "あたためる",
         "meaning": {
           "vi": "Sưởi ấm căn phòng",
           "jp": "へやをあたためる — Sưởi ấm căn phòng",
           "en": "Sưởi ấm căn phòng",
           "zh": "Sưởi ấm căn phòng"
         },
-        "exampleJa": "お客様が来る前に部屋を暖めておきます。",
+        "exampleJa": "部屋を暖める。（お客様が来る前に部屋を暖めておきます。）",
         "exampleVi": "Tôi sưởi ấm phòng trước khi khách đến.",
         "note": "暖める (chữ 暖) dùng cho không khí/phòng.",
         "hanViet": "BỘ ỐC / NOÃN",
-        "audioText": "へやをあたためる"
+        "audioText": "あたためる"
       },
       {
         "id": "n3_v_w1_d1_w40",
-        "word": "暖房をつける",
-        "reading": "だんぼうをつける",
+        "word": "暖房",
+        "reading": "だんぼう",
         "meaning": {
           "vi": "Bật sưởi / điều hòa chiều nóng",
           "jp": "だんぼうをつける — Bật sưởi / điều hòa chiều nóng",
           "en": "Bật sưởi / điều hòa chiều nóng",
           "zh": "Bật sưởi / điều hòa chiều nóng"
         },
-        "exampleJa": "寒いので暖房をつけましょう。",
+        "exampleJa": "暖房をつける。（寒いので暖房をつけましょう。）",
         "exampleVi": "Trời lạnh nên hãy bật sưởi lên.",
         "note": "↔ 冷房 (れいぼう: làm mát).",
         "hanViet": "NOÃN PHÒNG",
-        "audioText": "だんぼうをつける"
+        "audioText": "だんぼう"
       },
       {
         "id": "n3_v_w1_d1_w41",
-        "word": "冷房が効いている",
-        "reading": "れいぼうがきいている",
+        "word": "冷房",
+        "reading": "れいぼう",
         "meaning": {
           "vi": "Điều hòa mát lạnh / hoạt động hiệu quả",
           "jp": "れいぼうがきいている — Điều hòa mát lạnh / hoạt động hiệu quả",
           "en": "Điều hòa mát lạnh / hoạt động hiệu quả",
           "zh": "Điều hòa mát lạnh / hoạt động hiệu quả"
         },
-        "exampleJa": "このお店は冷房がよく効いていますね。",
+        "exampleJa": "冷房が効いている。（このお店は冷房がよく効いていますね。）",
         "exampleVi": "Quán này bật điều hòa mát thật đấy.",
         "note": "効く (きく) = có hiệu quả, có tác dụng.",
         "hanViet": "LÃNH PHÒNG / HIỆU",
-        "audioText": "れいぼうがきいている"
+        "audioText": "れいぼう"
       },
       {
         "id": "n3_v_w1_d1_w42",
-        "word": "クーラーが効いている",
-        "reading": "クーラーがきいている",
+        "word": "効く",
+        "reading": "きく",
         "meaning": {
-          "vi": "Máy lạnh rất mát",
+          "vi": "Có tác dụng, mát (máy lạnh)",
           "jp": "クーラーがきいている — Máy lạnh rất mát",
           "en": "Máy lạnh rất mát",
           "zh": "Máy lạnh rất mát"
         },
-        "exampleJa": "クーラーが効いていて涼しいですね。",
+        "exampleJa": "クーラーが効いている。クーラーが効いていて涼しいですね。",
         "exampleVi": "Máy lạnh chạy rất tốt nên mát quá nhỉ.",
         "note": "クーラー = máy làm mát (air cooler).",
         "hanViet": "HIỆU",
-        "audioText": "クーラーがきいている"
+        "audioText": "きく"
       },
       {
         "id": "n3_v_w1_d1_w43",
-        "word": "日当たりがいい",
-        "reading": "ひあたりがいい",
+        "word": "日当たり",
+        "reading": "ひあたり",
         "meaning": {
-          "vi": "Nhiều nắng, hướng nắng tốt",
+          "vi": "Ánh nắng, hướng đón nắng",
           "jp": "ひあたりがいい — Nhiều nắng, hướng nắng tốt",
           "en": "Nhiều nắng, hướng nắng tốt",
           "zh": "Nhiều nắng, hướng nắng tốt"
         },
-        "exampleJa": "この部屋は南に窓があるので日当たりがいいです。",
-        "exampleVi": "Phòng này có cửa sổ hướng Nam nên đón nắng rất tốt.",
+        "exampleJa": "日当たりがいい。この部屋は南に窓があるので日当たりがいいです。\n日当たりが悪い。日当たりが悪い部屋は洗濯物が乾きにくいです。",
+        "exampleVi": "Phòng này có cửa sổ hướng Nam nên đón nắng rất tốt. / Phòng ít nắng thì quần áo khó khô.",
         "note": "↔ 日当たりが悪い (ít nắng).",
         "hanViet": "NHẬT ĐƯƠNG",
-        "audioText": "ひあたりがいい"
-      },
-      {
-        "id": "n3_v_w1_d1_w44",
-        "word": "日当たりが悪い",
-        "reading": "ひあたりがわるい",
-        "meaning": {
-          "vi": "Ít nắng, tối tăm",
-          "jp": "ひあたりがわるい — Ít nắng, tối tăm",
-          "en": "Ít nắng, tối tăm",
-          "zh": "Ít nắng, tối tăm"
-        },
-        "exampleJa": "日当たりが悪い部屋は洗濯物が乾きにくいです。",
-        "exampleVi": "Phòng ít nắng thì quần áo khó khô.",
-        "note": "↔ 日当たりがいい (đón nắng tốt).",
-        "hanViet": "NHẬT ĐƯƠNG / ÁC",
-        "audioText": "ひあたりがわるい"
+        "audioText": "ひあたり"
       }
     ]
   },
@@ -942,19 +910,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d2_w14",
-        "word": "栄養のバランスを考える",
-        "reading": "えいようのバランスをかんがえる",
+        "word": "考える",
+        "reading": "かんがえる",
         "meaning": {
           "vi": "Cân nhắc cân bằng dinh dưỡng",
           "jp": "えいようのバランスをかんがえる — Cân nhắc cân bằng dinh dưỡng",
           "en": "Cân nhắc cân bằng dinh dưỡng",
           "zh": "Cân nhắc cân bằng dinh dưỡng"
         },
-        "exampleJa": "栄養のバランスを考えた食事をしましょう。",
+        "exampleJa": "栄養のバランスを考える。（栄養のバランスを考えた食事をしましょう。）",
         "exampleVi": "Hãy ăn uống cân bằng dinh dưỡng.",
         "note": "栄養 (dinh dưỡng), バランス (cân bằng).",
         "hanViet": "DINH DƯỠNG / KHẢO",
-        "audioText": "えいようのバランスをかんがえる"
+        "audioText": "かんがえる"
       },
       {
         "id": "n3_v_w1_d2_w15",
@@ -990,19 +958,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d2_w17",
-        "word": "塩を少々入れる",
-        "reading": "しおをしょうしょういれる",
+        "word": "少々入れる",
+        "reading": "しょうしょういれる",
         "meaning": {
           "vi": "Cho một chút xíu muối",
           "jp": "しおをしょうしょういれる — Cho một chút xíu muối",
           "en": "Cho một chút xíu muối",
           "zh": "Cho một chút xíu muối"
         },
-        "exampleJa": "次に、塩を少々入れてください。",
+        "exampleJa": "塩を少々入れる。（次に、塩を少々入れてください。）",
         "exampleVi": "Tiếp theo, hãy cho một chút muối vào.",
         "note": "少々 (しょうしょう) = một ít, một chút.",
         "hanViet": "DIÊM / THIỂU THIỂU",
-        "audioText": "しおをしょうしょういれる"
+        "audioText": "しょうしょういれる"
       },
       {
         "id": "n3_v_w1_d2_w18",
@@ -1087,35 +1055,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d2_w23",
-        "word": "皮をむく",
-        "reading": "かわをむく",
+        "word": "皮",
+        "reading": "かわ",
         "meaning": {
           "vi": "Gọt vỏ / Bóc vỏ",
           "jp": "かわをむく — Gọt vỏ / Bóc vỏ",
           "en": "Gọt vỏ / Bóc vỏ",
           "zh": "Gọt vỏ / Bóc vỏ"
         },
-        "exampleJa": "リンゴの皮をきれいにむきます。",
+        "exampleJa": "皮をむく。（リンゴの皮をきれいにむきます。）",
         "exampleVi": "Gọt sạch vỏ quả táo.",
         "note": "Dùng cho rau củ, trái cây (ジャガイモの皮をむく).",
         "hanViet": "BÌ",
-        "audioText": "かわをむく"
+        "audioText": "かわ"
       },
       {
         "id": "n3_v_w1_d2_w24",
-        "word": "材料を刻む",
-        "reading": "ざいりょうをきざむ",
+        "word": "刻む",
+        "reading": "きざむ",
         "meaning": {
           "vi": "Thái nhỏ / Băm nhỏ nguyên liệu",
           "jp": "ざいりょうをきざむ — Thái nhỏ / Băm nhỏ nguyên liệu",
           "en": "Thái nhỏ / Băm nhỏ nguyên liệu",
           "zh": "Thái nhỏ / Băm nhỏ nguyên liệu"
         },
-        "exampleJa": "包丁で玉ネギを細かく刻みます。",
+        "exampleJa": "材料を刻む。（包丁で玉ネギを細かく刻みます。）",
         "exampleVi": "Dùng dao thái nhỏ hành tây.",
         "note": "刻む = thái vụn, băm nhỏ.",
         "hanViet": "TÀI LIỆU / KHẮC",
-        "audioText": "ざいりょうをきざむ"
+        "audioText": "きざむ"
       },
       {
         "id": "n3_v_w1_d2_w25",
@@ -1135,66 +1103,65 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d2_w26",
-        "word": "3センチ幅に切る",
-        "reading": "3センチはばにきる",
+        "word": "幅",
+        "reading": "はば",
         "meaning": {
-          "vi": "Cắt bản rộng 3 cm",
+          "vi": "Chiều rộng, bản rộng",
           "jp": "3センチはばにきる — Cắt bản rộng 3 cm",
           "en": "Cắt bản rộng 3 cm",
           "zh": "Cắt bản rộng 3 cm"
         },
-        "exampleJa": "牛肉を3センチ幅に切ります。",
+        "exampleJa": "3センチ幅に切る。",
         "exampleVi": "Cắt thịt bò thành miếng rộng 3 cm.",
         "note": "幅 (はば) = bề rộng, chiều ngang.",
         "hanViet": "PHÚC / THIẾT",
-        "audioText": "さんセンチはばにきる"
+        "audioText": "はば"
       },
       {
         "id": "n3_v_w1_d2_w27",
-        "word": "みそ汁がぬるくなる",
-        "reading": "みそしるがぬるくなる",
+        "word": "ぬるくなる",
+        "reading": "ぬるくなる",
         "meaning": {
           "vi": "Canh miso bị nguội bớt (âm ấm)",
           "jp": "みそしるがぬるくなる — Canh miso bị nguội bớt (âm ấm)",
           "en": "Canh miso bị nguội bớt (âm ấm)",
           "zh": "Canh miso bị nguội bớt (âm ấm)"
         },
-        "exampleJa": "早く飲まないとみそ汁がぬるくなりますよ。",
+        "exampleJa": "みそ汁がぬるくなる。（早く飲まないとみそ汁がぬるくなりますよ。）",
         "exampleVi": "Không uống nhanh là canh miso nguội mất đấy.",
         "note": "ぬるい = âm ấm, không còn nóng hổi.",
         "hanViet": "TRẤP",
-        "audioText": "みそしるがぬるくなる"
+        "audioText": "ぬるくなる"
       },
       {
         "id": "n3_v_w1_d2_w28",
-        "word": "ラップをかける／かぶせる",
-        "reading": "ラップをかける／かぶせる",
+        "word": "ラップ",
+        "reading": "ラップ",
         "meaning": {
           "vi": "Bọc / Đậy bằng màng bọc thực phẩm",
           "jp": "ラップをかける／かぶせる — Bọc / Đậy bằng màng bọc thực phẩm",
           "en": "Bọc / Đậy bằng màng bọc thực phẩm",
           "zh": "Bọc / Đậy bằng màng bọc thực phẩm"
         },
-        "exampleJa": "お皿にラップをかけて冷蔵庫に入れます。",
+        "exampleJa": "ラップをかける／かぶせる。（お皿にラップをかけて冷蔵庫に入れます。）",
         "exampleVi": "Đậy màng bọc thực phẩm lên đĩa rồi cho vào tủ lạnh.",
         "note": "ラップ = màng bọc thực phẩm (plastic wrap).",
-        "audioText": "ラップをかける",
-        "audioAlt": "ラップをかぶせる"
+        "audioText": "ラップ"
       },
       {
         "id": "n3_v_w1_d2_w29",
-        "word": "ラップでくるむ",
-        "reading": "ラップでくるむ",
+        "word": "くるむ",
+        "reading": "くるむ",
         "meaning": {
           "vi": "Gói kín bằng màng bọc thực phẩm",
           "jp": "ラップでくるむ — Gói kín bằng màng bọc thực phẩm",
           "en": "Gói kín bằng màng bọc thực phẩm",
           "zh": "Gói kín bằng màng bọc thực phẩm"
         },
-        "exampleJa": "肉をラップでくるんで保存しましょう。",
+        "exampleJa": "ラップでくるむ。（肉をラップでくるんで保存しましょう。）",
         "exampleVi": "Hãy gói thịt bằng màng bọc thực phẩm để bảo quản.",
         "note": "くるむ = quấn kín xung quanh.",
-        "audioText": "ラップでくるむ"
+        "audioText": "くるむ"
       },
       {
         "id": "n3_v_w1_d2_w30",
@@ -1346,131 +1313,131 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d3_w8",
-        "word": "(お)湯を沸かす",
-        "reading": "(お)ゆをわかす",
+        "word": "沸かす",
+        "reading": "わかす",
         "meaning": {
           "vi": "Đun sôi nước",
           "jp": "(お)ゆをわかす — Đun sôi nước",
           "en": "Đun sôi nước",
           "zh": "Đun sôi nước"
         },
-        "exampleJa": "お茶を入れるのでお湯を沸かしてください。",
+        "exampleJa": "お湯を沸かす。（お茶を入れるのでお湯を沸かしてください。）",
         "exampleVi": "Vì sắp pha trà nên hãy đun nước sôi nhé.",
         "note": "● お湯が沸く (tự động từ: nước sôi).",
         "hanViet": "THANG / PHÍ",
-        "audioText": "おゆをわかす"
+        "audioText": "わかす"
       },
       {
         "id": "n3_v_w1_d3_w9",
-        "word": "(お)湯が沸く",
-        "reading": "(お)ゆがわく",
+        "word": "沸く",
+        "reading": "わく",
         "meaning": {
           "vi": "Nước sôi",
           "jp": "(お)ゆがわく — Nước sôi",
           "en": "Nước sôi",
           "zh": "Nước sôi"
         },
-        "exampleJa": "あ、お湯が沸きましたよ。",
+        "exampleJa": "お湯が沸く。（あ、お湯が沸きましたよ。）",
         "exampleVi": "A, nước sôi rồi kìa.",
         "note": "Tự động từ của 沸かす.",
         "hanViet": "THANG / PHÍ",
-        "audioText": "おゆがわく"
+        "audioText": "わく"
       },
       {
         "id": "n3_v_w1_d3_w10",
-        "word": "(お)湯を冷ます",
-        "reading": "(お)ゆをさます",
+        "word": "冷ます",
+        "reading": "さます",
         "meaning": {
           "vi": "Làm nguội nước nóng",
           "jp": "(お)ゆをさます — Làm nguội nước nóng",
           "en": "Làm nguội nước nóng",
           "zh": "Làm nguội nước nóng"
         },
-        "exampleJa": "熱いお湯を少し冷ましてから飲みます。",
+        "exampleJa": "お湯を冷ます。（熱いお湯を少し冷ましてから飲みます。）",
         "exampleVi": "Để nước nóng nguội bớt chút rồi mới uống.",
         "note": "● お湯が冷める (tự động từ: nước nguội đi).",
         "hanViet": "THANG / LÃNH",
-        "audioText": "おゆをさます"
+        "audioText": "さます"
       },
       {
         "id": "n3_v_w1_d3_w11",
-        "word": "(お)湯が冷める",
-        "reading": "(お)ゆがさめる",
+        "word": "冷める",
+        "reading": "さめる",
         "meaning": {
           "vi": "Nước nóng bị nguội đi",
           "jp": "(お)ゆがさめる — Nước nóng bị nguội đi",
           "en": "Nước nóng bị nguội đi",
           "zh": "Nước nóng bị nguội đi"
         },
-        "exampleJa": "スープが冷めないうちに食べましょう。",
+        "exampleJa": "お湯が冷める。（スープが冷めないうちに食べましょう。）",
         "exampleVi": "Hãy ăn trước khi súp nguội mất.",
         "note": "Tự động từ của 冷ます.",
         "hanViet": "THANG / LÃNH",
-        "audioText": "おゆがさめる"
+        "audioText": "さめる"
       },
       {
         "id": "n3_v_w1_d3_w12",
-        "word": "なべを火にかける",
-        "reading": "なべをひにかける",
+        "word": "なべを火",
+        "reading": "なべをひ",
         "meaning": {
           "vi": "Đặt nồi lên bếp lửa",
           "jp": "なべをひにかける — Đặt nồi lên bếp lửa",
           "en": "Đặt nồi lên bếp lửa",
           "zh": "Đặt nồi lên bếp lửa"
         },
-        "exampleJa": "なべを火にかけて10分ほど煮ます。",
+        "exampleJa": "なべを火にかける。（なべを火にかけて10分ほど煮ます。）",
         "exampleVi": "Đặt nồi lên bếp ninh khoảng 10 phút.",
         "note": "Cụm cố định trong nấu ăn.",
         "hanViet": "HỎA",
-        "audioText": "なべをひにかける"
+        "audioText": "なべをひ"
       },
       {
         "id": "n3_v_w1_d3_w13",
-        "word": "ご飯を炊く",
-        "reading": "ごはんをたく",
+        "word": "炊く",
+        "reading": "たく",
         "meaning": {
           "vi": "Nấu cơm",
           "jp": "ごはんをたく — Nấu cơm",
           "en": "Nấu cơm",
           "zh": "Nấu cơm"
         },
-        "exampleJa": "毎朝家族のためにご飯を炊きます。",
+        "exampleJa": "ご飯を炊く。（毎朝家族のためにご飯を炊きます。）",
         "exampleVi": "Mỗi sáng tôi nấu cơm cho gia đình.",
         "note": "Chỉ dùng 炊く cho cơm/ngũ cốc.",
         "hanViet": "PHẠN / XÚY",
-        "audioText": "ごはんをたく"
+        "audioText": "たく"
       },
       {
         "id": "n3_v_w1_d3_w14",
-        "word": "油を熱する",
-        "reading": "あぶらをねっする",
+        "word": "熱する",
+        "reading": "ねっする",
         "meaning": {
           "vi": "Đun nóng dầu ăn",
           "jp": "あぶらをねっする — Đun nóng dầu ăn",
           "en": "Đun nóng dầu ăn",
           "zh": "Đun nóng dầu ăn"
         },
-        "exampleJa": "なべにサラダ油を入れて熱します。",
+        "exampleJa": "油を熱する。（なべにサラダ油を入れて熱します。）",
         "exampleVi": "Cho dầu ăn vào nồi rồi đun nóng.",
         "note": "熱する = làm nóng lên nhiệt độ cao.",
         "hanViet": "DU / NHIỆT",
-        "audioText": "あぶらをねっする"
+        "audioText": "ねっする"
       },
       {
         "id": "n3_v_w1_d3_w15",
-        "word": "油で揚げる",
-        "reading": "あぶらであげる",
+        "word": "油",
+        "reading": "あぶら",
         "meaning": {
           "vi": "Chiên ngập dầu, rán",
           "jp": "あぶらであげる — Chiên ngập dầu, rán",
           "en": "Chiên ngập dầu, rán",
           "zh": "Chiên ngập dầu, rán"
         },
-        "exampleJa": "魚を油で揚げて天ぷらにします。",
+        "exampleJa": "油で揚げる。（魚を油で揚げて天ぷらにします。）",
         "exampleVi": "Chiên cá ngập dầu làm món tempura.",
         "note": "揚げる = rán ngập dầu.",
         "hanViet": "DU / DƯƠNG",
-        "audioText": "あぶらであげる"
+        "audioText": "あぶら"
       },
       {
         "id": "n3_v_w1_d3_w16",
@@ -1537,19 +1504,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d3_w20",
-        "word": "水を切る",
-        "reading": "みずをきる",
+        "word": "水",
+        "reading": "みず",
         "meaning": {
           "vi": "Làm ráo nước, chắt cạn nước",
           "jp": "みずをきる — Làm ráo nước, chắt cạn nước",
           "en": "Làm ráo nước, chắt cạn nước",
           "zh": "Làm ráo nước, chắt cạn nước"
         },
-        "exampleJa": "洗った野菜の水をよく切ります。",
+        "exampleJa": "水を切る。（洗った野菜の水をよく切ります。）",
         "exampleVi": "Làm thật ráo nước rau đã rửa.",
         "note": "Cụm động từ quen thuộc khi sơ chế.",
         "hanViet": "THỦY / THIẾT",
-        "audioText": "みずをきる"
+        "audioText": "みず"
       },
       {
         "id": "n3_v_w1_d3_w21",
@@ -1617,35 +1584,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d3_w25",
-        "word": "味をつける",
-        "reading": "あじをつける",
+        "word": "味",
+        "reading": "あじ",
         "meaning": {
           "vi": "Nêm nếm gia vị",
           "jp": "あじをつける — Nêm nếm gia vị",
           "en": "Nêm nếm gia vị",
           "zh": "Nêm nếm gia vị"
         },
-        "exampleJa": "最後に塩とこしょうで味をつけましょう。",
+        "exampleJa": "味をつける。（最後に塩とこしょうで味をつけましょう。）",
         "exampleVi": "Cuối cùng hãy nêm muối và tiêu cho vừa vị.",
         "note": "味 (あじ) = hương vị.",
         "hanViet": "VỊ",
-        "audioText": "あじをつける"
+        "audioText": "あじ"
       },
       {
         "id": "n3_v_w1_d3_w26",
-        "word": "塩を加える",
-        "reading": "しおをくわえる",
+        "word": "加える",
+        "reading": "くわえる",
         "meaning": {
           "vi": "Thêm muối vào",
           "jp": "しおをくわえる — Thêm muối vào",
           "en": "Thêm muối vào",
           "zh": "Thêm muối vào"
         },
-        "exampleJa": "牛肉の色が変わったら野菜を加えます。",
+        "exampleJa": "塩を加える。（牛肉の色が変わったら野菜を加えます。）",
         "exampleVi": "Thịt bò đổi màu thì cho thêm rau vào.",
         "note": "加える = thêm vào, bổ sung vào.",
         "hanViet": "DIÊM / GIA",
-        "audioText": "しおをくわえる"
+        "audioText": "くわえる"
       },
       {
         "id": "n3_v_w1_d3_w27",
@@ -1665,25 +1632,24 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d3_w28",
-        "word": "味見をする／味を見る",
-        "reading": "あじみをする／あじをみる",
+        "word": "味見",
+        "reading": "あじみ",
         "meaning": {
           "vi": "Nếm thử vị",
           "jp": "あじみをする／あじをみる — Nếm thử vị",
           "en": "Nếm thử vị",
           "zh": "Nếm thử vị"
         },
-        "exampleJa": "火を止める前に一度味見をします。",
+        "exampleJa": "味見をする／味を見る。（火を止める前に一度味見をします。）",
         "exampleVi": "Nếm thử vị một lần trước khi tắt bếp.",
         "note": "Kiểm tra xem món ăn đã vừa miệng chưa.",
         "hanViet": "VỊ KIẾN",
-        "audioText": "あじみをする",
-        "audioAlt": "あじをみる"
+        "audioText": "あじみ"
       },
       {
         "id": "n3_v_w1_d3_w29",
-        "word": "味が濃い",
-        "reading": "あじがこい",
+        "word": "濃い",
+        "reading": "こい",
         "meaning": {
           "vi": "Vị đậm, mặn/đậm đà",
           "jp": "あじがこい — Vị đậm, mặn/đậm đà",
@@ -1694,12 +1660,12 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Món súp này vị hơi đậm nhỉ.",
         "note": "↔ 味が薄い (あじがうすい: vị nhạt).",
         "hanViet": "VỊ / NỒNG",
-        "audioText": "あじがこい"
+        "audioText": "こい"
       },
       {
         "id": "n3_v_w1_d3_w30",
-        "word": "味が薄い",
-        "reading": "あじがうすい",
+        "word": "薄い",
+        "reading": "うすい",
         "meaning": {
           "vi": "Vị nhạt",
           "jp": "あじがうすい — Vị nhạt",
@@ -1710,7 +1676,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Vì sức khỏe nên tôi ăn các món nhạt vị.",
         "note": "↔ 味が濃い (vị đậm).",
         "hanViet": "VỊ / BẠC",
-        "audioText": "あじがうすい"
+        "audioText": "うすい"
       },
       {
         "id": "n3_v_w1_d3_w31",
@@ -1907,66 +1873,66 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d4_w8",
-        "word": "部屋を散らかす",
-        "reading": "へやをちらかす",
+        "word": "散らかす",
+        "reading": "ちらかす",
         "meaning": {
           "vi": "Làm bừa bộn phòng",
           "jp": "へやをちらかす — Làm bừa bộn phòng",
           "en": "Làm bừa bộn phòng",
           "zh": "Làm bừa bộn phòng"
         },
-        "exampleJa": "部屋を散らかさないようにしましょう。",
+        "exampleJa": "部屋を散らかす。（部屋を散らかさないようにしましょう。）",
         "exampleVi": "Hãy chú ý đừng làm bừa bộn phòng.",
         "note": "● 部屋が散らかる (tự: phòng bị bừa bộn).",
         "hanViet": "TÁN",
-        "audioText": "へやをちらかす"
+        "audioText": "ちらかす"
       },
       {
         "id": "n3_v_w1_d4_w9",
-        "word": "部屋が散らかる",
-        "reading": "へやがちらかる",
+        "word": "散らかる",
+        "reading": "ちらかる",
         "meaning": {
           "vi": "Phòng bị bừa bộn",
           "jp": "へやがちらかる — Phòng bị bừa bộn",
           "en": "Phòng bị bừa bộn",
           "zh": "Phòng bị bừa bộn"
         },
-        "exampleJa": "散らかっていますが、どうぞお入りください。",
+        "exampleJa": "部屋が散らかる。（散らかっていますが、どうぞお入りください。）",
         "exampleVi": "Phòng hơi bừa bộn nhưng mời anh cứ vào.",
         "note": "Câu nói khiêm tốn quen thuộc của người Nhật.",
         "hanViet": "TÁN",
-        "audioText": "へやがちらかる"
+        "audioText": "ちらかる"
       },
       {
         "id": "n3_v_w1_d4_w10",
-        "word": "部屋を片づける",
-        "reading": "へやをかたづける",
+        "word": "片づける",
+        "reading": "かたづける",
         "meaning": {
           "vi": "Dọn dẹp, thu gọn phòng",
           "jp": "へやをかたづける — Dọn dẹp, thu gọn phòng",
           "en": "Dọn dẹp, thu gọn phòng",
           "zh": "Dọn dẹp, thu gọn phòng"
         },
-        "exampleJa": "客が来る前に部屋を片づけます。",
+        "exampleJa": "部屋を片づける。（客が来る前に部屋を片づけます。）",
         "exampleVi": "Tôi dọn dẹp phòng trước khi khách đến.",
         "note": "● 部屋が片づく (tự: phòng đã gọn gàng).",
         "hanViet": "PHIẾN PHÓ",
-        "audioText": "へやをかたづける"
+        "audioText": "かたづける"
       },
       {
         "id": "n3_v_w1_d4_w11",
-        "word": "ジュースをこぼす",
-        "reading": "ジュースをこぼす",
+        "word": "こぼす",
+        "reading": "こぼす",
         "meaning": {
           "vi": "Làm đổ nước hoa quả",
           "jp": "ジュースをこぼす — Làm đổ nước hoa quả",
           "en": "Làm đổ nước hoa quả",
           "zh": "Làm đổ nước hoa quả"
         },
-        "exampleJa": "あ、コーヒーをこぼさないでね。",
+        "exampleJa": "ジュースをこぼす。（あ、コーヒーをこぼさないでね。）",
         "exampleVi": "Ôi, đừng làm đổ cà phê nhé.",
         "note": "● ジュースがこぼれる (tự: bị đổ ra ngoài).",
-        "audioText": "ジュースをこぼす"
+        "audioText": "こぼす"
       },
       {
         "id": "n3_v_w1_d4_w12",
@@ -2017,19 +1983,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d4_w15",
-        "word": "掃除機をかける",
-        "reading": "そうじきをかける",
+        "word": "掃除機",
+        "reading": "そうじき",
         "meaning": {
           "vi": "Hút bụi bằng máy hút bụi",
           "jp": "そうじきをかける — Hút bụi bằng máy hút bụi",
           "en": "Hút bụi bằng máy hút bụi",
           "zh": "Hút bụi bằng máy hút bụi"
         },
-        "exampleJa": "週末に部屋中に掃除機をかけます。",
+        "exampleJa": "掃除機をかける。（週末に部屋中に掃除機をかけます。）",
         "exampleVi": "Cuối tuần tôi hút bụi khắp nhà.",
         "note": "Động từ đi với 掃除機 là かける.",
         "hanViet": "TẢO TRỪ CƠ",
-        "audioText": "そうじきをかける"
+        "audioText": "そうじき"
       },
       {
         "id": "n3_v_w1_d4_w16",
@@ -2049,19 +2015,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d4_w17",
-        "word": "水をくむ",
-        "reading": "みずをくむ",
+        "word": "水",
+        "reading": "みず",
         "meaning": {
           "vi": "Múc nước",
           "jp": "みずをくむ — Múc nước",
           "en": "Múc nước",
           "zh": "Múc nước"
         },
-        "exampleJa": "バケツに水をくんで運んでください。",
+        "exampleJa": "水をくむ。（バケツに水をくんで運んでください。）",
         "exampleVi": "Hãy múc nước vào xô rồi mang ra đây.",
         "note": "くむ = múc nước từ vòi/giếng vào vật chứa.",
         "hanViet": "THỦY / CẤP",
-        "audioText": "みずをくむ"
+        "audioText": "みず"
       },
       {
         "id": "n3_v_w1_d4_w18",
@@ -2096,82 +2062,82 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d4_w20",
-        "word": "床をふく",
-        "reading": "ゆかをふく",
+        "word": "床",
+        "reading": "ゆか",
         "meaning": {
           "vi": "Lau sàn nhà",
           "jp": "ゆかをふく — Lau sàn nhà",
           "en": "Lau sàn nhà",
           "zh": "Lau sàn nhà"
         },
-        "exampleJa": "毎日ぞうきんで床をふいています。",
+        "exampleJa": "床をふく。（毎日ぞうきんで床をふいています。）",
         "exampleVi": "Mỗi ngày tôi đều lau sàn bằng giẻ.",
         "note": "ふく = lau chùi.",
         "hanViet": "SÀNG / THỨC",
-        "audioText": "ゆかをふく"
+        "audioText": "ゆか"
       },
       {
         "id": "n3_v_w1_d4_w21",
-        "word": "ふきんで食器をふく",
-        "reading": "ふきんでしょっきをふく",
+        "word": "ふきんで食器",
+        "reading": "ふきんでしょっき",
         "meaning": {
           "vi": "Lau chén bát bằng khăn sạch",
           "jp": "ふきんでしょっきをふく — Lau chén bát bằng khăn sạch",
           "en": "Lau chén bát bằng khăn sạch",
           "zh": "Lau chén bát bằng khăn sạch"
         },
-        "exampleJa": "洗った食器をきれいなふきんでふきます。",
+        "exampleJa": "ふきんで食器をふく。（洗った食器をきれいなふきんでふきます。）",
         "exampleVi": "Lau bát đĩa đã rửa bằng khăn lau bát sạch.",
         "note": "ふきん = khăn lau bát đĩa.",
         "hanViet": "THỰC KHÍ",
-        "audioText": "ふきんでしょっきをふく"
+        "audioText": "ふきんでしょっき"
       },
       {
         "id": "n3_v_w1_d4_w22",
-        "word": "台ぶきんでテーブルをふく",
-        "reading": "だいぶきんでテーブルをふく",
+        "word": "台ぶきんでテーブル",
+        "reading": "だいぶきんでテーブル",
         "meaning": {
           "vi": "Lau bàn ăn bằng khăn lau bàn",
           "jp": "だいぶきんでテーブルをふく — Lau bàn ăn bằng khăn lau bàn",
           "en": "Lau bàn ăn bằng khăn lau bàn",
           "zh": "Lau bàn ăn bằng khăn lau bàn"
         },
-        "exampleJa": "食事の前に台ぶきんでテーブルをふきます。",
+        "exampleJa": "台ぶきんでテーブルをふく。（食事の前に台ぶきんでテーブルをふきます。）",
         "exampleVi": "Lau bàn ăn bằng khăn lau bàn trước khi ăn.",
         "note": "Phân biệt 台ぶきん (lau bàn) và ぞうきん (lau sàn).",
         "hanViet": "ĐÀI",
-        "audioText": "だいぶきんでテーブルをふく"
+        "audioText": "だいぶきんでテーブル"
       },
       {
         "id": "n3_v_w1_d4_w23",
-        "word": "家具をみがく",
-        "reading": "かぐをみがく",
+        "word": "みがく",
+        "reading": "みがく",
         "meaning": {
           "vi": "Đánh bóng đồ nội thất",
           "jp": "かぐをみがく — Đánh bóng đồ nội thất",
           "en": "Đánh bóng đồ nội thất",
           "zh": "Đánh bóng đồ nội thất"
         },
-        "exampleJa": "古い家具をていねいにみがきました。",
+        "exampleJa": "家具をみがく。（古い家具をていねいにみがきました。）",
         "exampleVi": "Tôi đã lau đánh bóng đồ gỗ cũ rất cẩn thận.",
         "note": "みがく còn dùng cho 靴をみがく, 歯をみがく.",
         "hanViet": "GIA CỤ / MA",
-        "audioText": "かぐをみがく"
+        "audioText": "みがく"
       },
       {
         "id": "n3_v_w1_d4_w24",
-        "word": "ブラシでこする",
-        "reading": "ブラシでこする",
+        "word": "こする",
+        "reading": "こする",
         "meaning": {
           "vi": "Chà, cọ bằng bàn chải",
           "jp": "ブラシでこする — Chà, cọ bằng bàn chải",
           "en": "Chà, cọ bằng bàn chải",
           "zh": "Chà, cọ bằng bàn chải"
         },
-        "exampleJa": "汚れをブラシで強くこすって落とします。",
+        "exampleJa": "ブラシでこする。（汚れをブラシで強くこすって落とします。）",
         "exampleVi": "Chà mạnh vết bẩn bằng bàn chải cho sạch.",
         "note": "Không dùng cho dụi mắt bằng tay bẩn.",
-        "audioText": "ブラシでこする"
+        "audioText": "こする"
       },
       {
         "id": "n3_v_w1_d4_w25",
@@ -2240,34 +2206,34 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d4_w29",
-        "word": "スリッパをそろえる",
-        "reading": "スリッパをそろえる",
+        "word": "そろえる",
+        "reading": "そろえる",
         "meaning": {
           "vi": "Xếp ngay ngắn dép đi trong nhà",
           "jp": "スリッパをそろえる — Xếp ngay ngắn dép đi trong nhà",
           "en": "Xếp ngay ngắn dép đi trong nhà",
           "zh": "Xếp ngay ngắn dép đi trong nhà"
         },
-        "exampleJa": "靴はそろえて脱ぎましょう。",
+        "exampleJa": "スリッパをそろえる。（靴はそろえて脱ぎましょう。）",
         "exampleVi": "Hãy cởi và xếp giày dép ngay ngắn.",
         "note": "そろえる = sắp xếp thẳng hàng, ngay ngắn.",
-        "audioText": "スリッパをそろえる"
+        "audioText": "そろえる"
       },
       {
         "id": "n3_v_w1_d4_w30",
-        "word": "物置にしまう",
-        "reading": "ものおきにしまう",
+        "word": "しまう",
+        "reading": "しまう",
         "meaning": {
           "vi": "Cất gọn vào nhà kho",
           "jp": "ものおきにしまう — Cất gọn vào nhà kho",
           "en": "Cất gọn vào nhà kho",
           "zh": "Cất gọn vào nhà kho"
         },
-        "exampleJa": "冬物のストーブを物置にしまいました。",
+        "exampleJa": "物置にしまう。（冬物のストーブを物置にしまいました。）",
         "exampleVi": "Tôi đã cất máy sưởi mùa đông vào nhà kho.",
         "note": "物置 (ものおき) = kho chứa đồ.",
         "hanViet": "VẬT TRÍ",
-        "audioText": "ものおきにしまう"
+        "audioText": "しまう"
       }
     ]
   },
@@ -2411,43 +2377,43 @@ export const VOCAB_N3_LESSONS = [
           "en": "Phơi nắng / Phơi khô",
           "zh": "Phơi nắng / Phơi khô"
         },
-        "exampleJa": "よく晴れたので布団を干しました。",
-        "exampleVi": "Trời nắng đẹp nên tôi đã phơi chăn đệm.",
+        "exampleJa": "よく晴れたので布団を干しました。\nタオルを干す。",
+        "exampleVi": "Trời nắng đẹp nên tôi đã phơi chăn đệm. / Phơi khăn mặt / khăn tắm",
         "note": "Cũng dùng: タオルを干す.",
         "hanViet": "CAN",
         "audioText": "ほす"
       },
       {
         "id": "n3_v_w1_d5_w9",
-        "word": "乾燥機で乾かす",
-        "reading": "かんそうきでかわかす",
+        "word": "乾かす",
+        "reading": "かわかす",
         "meaning": {
           "vi": "Sấy khô bằng máy sấy",
           "jp": "かんそうきでかわかす — Sấy khô bằng máy sấy",
           "en": "Sấy khô bằng máy sấy",
           "zh": "Sấy khô bằng máy sấy"
         },
-        "exampleJa": "雨の日は乾燥機で洗濯物を乾かします。",
+        "exampleJa": "乾燥機で乾かす。（雨の日は乾燥機で洗濯物を乾かします。）",
         "exampleVi": "Ngày mưa tôi sấy khô quần áo bằng máy sấy.",
         "note": "乾燥機 (かんそうき) = máy sấy quần áo.",
         "hanViet": "CÀN TÁO CƠ / CÀN",
-        "audioText": "かんそうきでかわかす"
+        "audioText": "かわかす"
       },
       {
         "id": "n3_v_w1_d5_w10",
-        "word": "真っ白に仕上がる",
-        "reading": "まっしろにしあがる",
+        "word": "仕上がる",
+        "reading": "しあがる",
         "meaning": {
           "vi": "Giặt xong trắng tinh / Hoàn thiện trắng tinh",
           "jp": "まっしろにしあがる — Giặt xong trắng tinh / Hoàn thiện trắng tinh",
           "en": "Giặt xong trắng tinh / Hoàn thiện trắng tinh",
           "zh": "Giặt xong trắng tinh / Hoàn thiện trắng tinh"
         },
-        "exampleJa": "新しい洗剤を使ったら真っ白に仕上がった。",
+        "exampleJa": "真っ白に仕上がる。（新しい洗剤を使ったら真っ白に仕上がった。）",
         "exampleVi": "Dùng bột giặt mới nên quần áo giặt xong trắng tinh.",
         "note": "仕上がる = hoàn thiện xong (3日後には仕上がります).",
         "hanViet": "CHÂN BẠCH / SĨ THƯỢNG",
-        "audioText": "まっしろにしあがる"
+        "audioText": "しあがる"
       },
       {
         "id": "n3_v_w1_d5_w11",
@@ -2466,35 +2432,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d5_w12",
-        "word": "服を汚す",
-        "reading": "ふくをよごす",
+        "word": "汚す",
+        "reading": "よごす",
         "meaning": {
           "vi": "Làm bẩn quần áo",
           "jp": "ふくをよごす — Làm bẩn quần áo",
           "en": "Làm bẩn quần áo",
           "zh": "Làm bẩn quần áo"
         },
-        "exampleJa": "ジュースをこぼしてスカートを汚してしまった。",
+        "exampleJa": "服を汚す。（ジュースをこぼしてスカートを汚してしまった。）",
         "exampleVi": "Làm đổ nước quả nên làm bẩn váy mất rồi.",
         "note": "Tha động từ của 汚れる (よごれる).",
         "hanViet": "PHỤC / Ô",
-        "audioText": "ふくをよごす"
+        "audioText": "よごす"
       },
       {
         "id": "n3_v_w1_d5_w13",
-        "word": "そでが真っ黒に汚れる",
-        "reading": "そでがまっくろによごれる",
+        "word": "汚れる",
+        "reading": "よごれる",
         "meaning": {
           "vi": "Tay áo bị bẩn đen kịt",
           "jp": "そでがまっくろによごれる — Tay áo bị bẩn đen kịt",
           "en": "Tay áo bị bẩn đen kịt",
           "zh": "Tay áo bị bẩn đen kịt"
         },
-        "exampleJa": "そでが真っ黒に汚れてしまった。",
+        "exampleJa": "そでが真っ黒に汚れる。（そでが真っ黒に汚れてしまった。）",
         "exampleVi": "Tay áo đã bị bẩn đen kịt mất rồi.",
         "note": "● 汚れ (よごれ: vết bẩn).",
         "hanViet": "TỤ / CHÂN HẮC / Ô",
-        "audioText": "そでがまっくろによごれる"
+        "audioText": "よごれる"
       },
       {
         "id": "n3_v_w1_d5_w14",
@@ -2514,19 +2480,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d5_w15",
-        "word": "(洗濯用)洗剤を入れる",
-        "reading": "(せんたくよう)せんざいをいれる",
+        "word": "洗濯用洗剤",
+        "reading": "せんたくようせんざい",
         "meaning": {
           "vi": "Cho bột giặt / nước giặt vào",
           "jp": "(せんたくよう)せんざいをいれる — Cho bột giặt / nước giặt vào",
           "en": "Cho bột giặt / nước giặt vào",
           "zh": "Cho bột giặt / nước giặt vào"
         },
-        "exampleJa": "洗濯機に洗剤を入れてスイッチを押します。",
+        "exampleJa": "洗濯用洗剤を入れる。（洗濯機に洗剤を入れてスイッチを押します。）",
         "exampleVi": "Cho nước giặt vào máy giặt rồi bấm nút.",
         "note": "● 台所用洗剤 (nước rửa chén).",
         "hanViet": "TẨY TRẠC DỤNG / TẨY TỄ",
-        "audioText": "せんたくようせんざいをいれる"
+        "audioText": "せんたくようせんざい"
       },
       {
         "id": "n3_v_w1_d5_w16",
@@ -2546,82 +2512,66 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d5_w17",
-        "word": "スーツをクリーニングに出す",
-        "reading": "スーツをクリーニングにだす",
+        "word": "スーツをクリーニング",
+        "reading": "スーツをクリーニング",
         "meaning": {
           "vi": "Mang bộ vest đi giặt khô (tiệm giặt ủi)",
           "jp": "スーツをクリーニングにだす — Mang bộ vest đi giặt khô (tiệm giặt ủi)",
           "en": "Mang bộ vest đi giặt khô (tiệm giặt ủi)",
           "zh": "Mang bộ vest đi giặt khô (tiệm giặt ủi)"
         },
-        "exampleJa": "汚れたスーツをクリーニングに出しました。",
+        "exampleJa": "スーツをクリーニングに出す。（汚れたスーツをクリーニングに出しました。）",
         "exampleVi": "Tôi đã mang bộ vest bẩn ra tiệm giặt ủi.",
         "note": "クリーニング = dịch vụ giặt là.",
         "hanViet": "XUẤT",
-        "audioText": "スーツをクリーニングにだす"
+        "audioText": "スーツをクリーニング"
       },
       {
         "id": "n3_v_w1_d5_w18",
-        "word": "コインランドリーで洗濯をする",
-        "reading": "コインランドリーでせんたくをする",
+        "word": "コインランドリーで洗濯",
+        "reading": "コインランドリーでせんたく",
         "meaning": {
           "vi": "Giặt đồ ở tiệm giặt tự động bằng xu",
           "jp": "コインランドリーでせんたくをする — Giặt đồ ở tiệm giặt tự động bằng xu",
           "en": "Giặt đồ ở tiệm giặt tự động bằng xu",
           "zh": "Giặt đồ ở tiệm giặt tự động bằng xu"
         },
-        "exampleJa": "洗濯機が壊れたのでコインランドリーに行きました。",
+        "exampleJa": "コインランドリーで洗濯をする。（洗濯機が壊れたのでコインランドリーに行きました。）",
         "exampleVi": "Máy giặt hỏng nên tôi đã ra tiệm giặt tự động.",
         "note": "Tiệm giặt sấy tự động rất phổ biến ở Nhật.",
         "hanViet": "TẨY TRẠC",
-        "audioText": "コインランドリーでせんたくをする"
-      },
-      {
-        "id": "n3_v_w1_d5_w19",
-        "word": "タオルを干す",
-        "reading": "タオルをほす",
-        "meaning": {
-          "vi": "Phơi khăn mặt / khăn tắm",
-          "jp": "タオルをほす — Phơi khăn mặt / khăn tắm",
-          "en": "Phơi khăn mặt / khăn tắm",
-          "zh": "Phơi khăn mặt / khăn tắm"
-        },
-        "exampleJa": "使ったタオルはベランダに干してください。",
-        "exampleVi": "Khăn dùng xong hãy phơi ra ban công.",
-        "note": "干す = phơi cho khô.",
-        "hanViet": "CAN",
-        "audioText": "タオルをほす"
+        "audioText": "コインランドリーでせんたく"
       },
       {
         "id": "n3_v_w1_d5_w20",
-        "word": "服をつるす",
-        "reading": "ふくをつるす",
+        "word": "つるす",
+        "reading": "つるす",
         "meaning": {
           "vi": "Treo quần áo lên móc",
           "jp": "ふくをつるす — Treo quần áo lên móc",
           "en": "Treo quần áo lên móc",
           "zh": "Treo quần áo lên móc"
         },
-        "exampleJa": "セーターはそのままハンガーにつるしておきます。",
+        "exampleJa": "服をつるす。（セーターはそのままハンガーにつるしておきます。）",
         "exampleVi": "Áo len cứ treo nguyên lên móc như vậy.",
         "note": "つるす = treo lơ lửng.",
         "hanViet": "PHỤC",
-        "audioText": "ふくをつるす"
+        "audioText": "つるす"
       },
       {
         "id": "n3_v_w1_d5_w21",
-        "word": "ワイシャツにアイロンをかける",
-        "reading": "ワイシャツにアイロンをかける",
+        "word": "ワイシャツにアイロン",
+        "reading": "ワイシャツにアイロン",
         "meaning": {
           "vi": "Ủi (là) áo sơ mi trắng",
           "jp": "ワイシャツにアイロンをかける — Ủi (là) áo sơ mi trắng",
           "en": "Ủi (là) áo sơ mi trắng",
           "zh": "Ủi (là) áo sơ mi trắng"
         },
-        "exampleJa": "出かける前にワイシャツにアイロンをかけます。",
+        "exampleJa": "ワイシャツにアイロンをかける。（出かける前にワイシャツにアイロンをかけます。）",
         "exampleVi": "Trước khi ra ngoài tôi là áo sơ mi.",
         "note": "Động từ đi với アイロン là かける.",
-        "audioText": "ワイシャツにアイロンをかける"
+        "audioText": "ワイシャツにアイロン"
       },
       {
         "id": "n3_v_w1_d5_w22",
@@ -2657,19 +2607,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d5_w24",
-        "word": "ジーンズの色が落ちる",
-        "reading": "ジーンズのいろがおちる",
+        "word": "落ちる",
+        "reading": "おちる",
         "meaning": {
           "vi": "Quần bò bị phai màu",
           "jp": "ジーンズのいろがおちる — Quần bò bị phai màu",
           "en": "Quần bò bị phai màu",
           "zh": "Quần bò bị phai màu"
         },
-        "exampleJa": "新しいジーンズは色が落ちやすいので別に洗います。",
+        "exampleJa": "ジーンズの色が落ちる。（新しいジーンズは色が落ちやすいので別に洗います。）",
         "exampleVi": "Quần bò mới dễ phai màu nên giặt riêng.",
         "note": "色が落ちる = bị phai màu; 汚れが落ちる = sạch vết bẩn.",
         "hanViet": "SẮC / LẠC",
-        "audioText": "ジーンズのいろがおちる"
+        "audioText": "おちる"
       }
     ]
   },
@@ -2727,8 +2677,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d6_w3",
-        "word": "行儀がいい",
-        "reading": "ぎょうぎがいい",
+        "word": "行儀",
+        "reading": "ぎょうぎ",
         "meaning": {
           "vi": "Lễ phép, ngoan ngoãn, cư xử đúng mực",
           "jp": "ぎょうぎがいい — Lễ phép, ngoan ngoãn, cư xử đúng mực",
@@ -2739,7 +2689,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Đứa trẻ đó lúc nào cũng rất lễ phép nhỉ.",
         "note": "↔ 行儀が悪い (hư, vô lễ).",
         "hanViet": "HÀNH NGHI",
-        "audioText": "ぎょうぎがいい"
+        "audioText": "ぎょうぎ"
       },
       {
         "id": "n3_v_w1_d6_w4",
@@ -2901,19 +2851,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d6_w14",
-        "word": "人になれる",
-        "reading": "ひとになれる",
+        "word": "なれる",
+        "reading": "なれる",
         "meaning": {
           "vi": "Quen người, dạn người",
           "jp": "ひとになれる — Quen người, dạn người",
           "en": "Quen người, dạn người",
           "zh": "Quen người, dạn người"
         },
-        "exampleJa": "保護した猫がやっと人になれてきました。",
+        "exampleJa": "人になれる。（保護した猫がやっと人になれてきました。）",
         "exampleVi": "Chú mèo cứu hộ cuối cùng cũng đã dần quen người.",
         "note": "なれる = thuần hóa, thân quen.",
         "hanViet": "NHÂN",
-        "audioText": "ひとになれる"
+        "audioText": "なれる"
       },
       {
         "id": "n3_v_w1_d6_w15",
@@ -2932,35 +2882,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d6_w16",
-        "word": "穴をほる",
-        "reading": "あなをほる",
+        "word": "穴",
+        "reading": "あな",
         "meaning": {
           "vi": "Đào hố, đào lỗ",
           "jp": "あなをほる — Đào hố, đào lỗ",
           "en": "Đào hố, đào lỗ",
           "zh": "Đào hố, đào lỗ"
         },
-        "exampleJa": "庭に穴をほって花の種をまきました。",
+        "exampleJa": "穴をほる。（庭に穴をほって花の種をまきました。）",
         "exampleVi": "Đào hố ngoài vườn rồi gieo hạt hoa.",
         "note": "↔ 穴をうめる (lấp hố).",
         "hanViet": "HUYỆT / QUẬT",
-        "audioText": "あなをほる"
+        "audioText": "あな"
       },
       {
         "id": "n3_v_w1_d6_w17",
-        "word": "穴をうめる",
-        "reading": "あなをうめる",
+        "word": "うめる",
+        "reading": "うめる",
         "meaning": {
           "vi": "Lấp hố, chôn lấp",
           "jp": "あなをうめる — Lấp hố, chôn lấp",
           "en": "Lấp hố, chôn lấp",
           "zh": "Lấp hố, chôn lấp"
         },
-        "exampleJa": "小鳥が死んだので穴をほってうめました。",
+        "exampleJa": "穴をうめる。（小鳥が死んだので穴をほってうめました。）",
         "exampleVi": "Chú chim nhỏ chết nên tôi đào hố chôn.",
         "note": "うめる = chôn, lấp đầy.",
         "hanViet": "HUYỆT / MAI",
-        "audioText": "あなをうめる"
+        "audioText": "うめる"
       },
       {
         "id": "n3_v_w1_d6_w18",
@@ -3045,36 +2995,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d6_w23",
-        "word": "頭をなでる",
-        "reading": "あたまをなでる",
+        "word": "なでる",
+        "reading": "なでる",
         "meaning": {
           "vi": "Xoa đầu",
           "jp": "あたまをなでる — Xoa đầu",
           "en": "Xoa đầu",
           "zh": "Xoa đầu"
         },
-        "exampleJa": "母は私が泣くとやさしく頭をなでてくれました。",
+        "exampleJa": "頭をなでる。（母は私が泣くとやさしく頭をなでてくれました。）",
         "exampleVi": "Mỗi khi tôi khóc mẹ lại dịu dàng xoa đầu.",
         "note": "Hành động âu yếm, khen ngợi.",
         "hanViet": "ĐẦU / PHỦ",
-        "audioText": "あたまをなでる"
+        "audioText": "なでる"
       },
       {
         "id": "n3_v_w1_d6_w24",
-        "word": "(お)尻をぶつ／たたく",
-        "reading": "(お)しりをぶつ／たたく",
+        "word": "お尻",
+        "reading": "おしり",
         "meaning": {
           "vi": "Đánh vào mông",
           "jp": "(お)しりをぶつ／たたく — Đánh vào mông",
           "en": "Đánh vào mông",
           "zh": "Đánh vào mông"
         },
-        "exampleJa": "悪いいたずらをしてお尻をぶたれました。",
+        "exampleJa": "お尻をぶつ／たたく。（悪いいたずらをしてお尻をぶたれました。）",
         "exampleVi": "Nghịch dại nên bị đánh vào mông.",
         "note": "ぶつ = đánh (nhẹ/mạnh).",
         "hanViet": "ĐIẾN",
-        "audioText": "おしりをぶつ",
-        "audioAlt": "おしりをたたく"
+        "audioText": "おしり"
       },
       {
         "id": "n3_v_w1_d6_w25",
@@ -3093,100 +3042,99 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w1_d6_w26",
-        "word": "手をつなぐ",
-        "reading": "てをつなぐ",
+        "word": "つなぐ",
+        "reading": "つなぐ",
         "meaning": {
           "vi": "Nắm tay nhau",
           "jp": "てをつなぐ — Nắm tay nhau",
           "en": "Nắm tay nhau",
           "zh": "Nắm tay nhau"
         },
-        "exampleJa": "お母さんの手をしっかりつないで歩きましょう。",
+        "exampleJa": "手をつなぐ。（お母さんの手をしっかりつないで歩きましょう。）",
         "exampleVi": "Hãy nắm chặt tay mẹ rồi đi nhé.",
         "note": "↔ 手をはなす (buông tay ra).",
         "hanViet": "THỦ",
-        "audioText": "てをつなぐ"
+        "audioText": "つなぐ"
       },
       {
         "id": "n3_v_w1_d6_w27",
-        "word": "子どもが迷子になる",
-        "reading": "こどもがまいごになる",
+        "word": "子どもが迷子",
+        "reading": "こどもがまいご",
         "meaning": {
           "vi": "Trẻ con bị đi lạc",
           "jp": "こどもがまいごになる — Trẻ con bị đi lạc",
           "en": "Trẻ con bị đi lạc",
           "zh": "Trẻ con bị đi lạc"
         },
-        "exampleJa": "手をはなしちゃダメよ、迷子になるから。",
+        "exampleJa": "子どもが迷子になる。（手をはなしちゃダメよ、迷子になるから。）",
         "exampleVi": "Không được buông tay đâu nhé, kẻo bị lạc đấy.",
         "note": "迷子 (まいご) = trẻ đi lạc.",
         "hanViet": "MÊ TỬ",
-        "audioText": "こどもがまいごになる"
+        "audioText": "こどもがまいご"
       },
       {
         "id": "n3_v_w1_d6_w28",
-        "word": "母親の後をついていく",
-        "reading": "ははおやのあとをついていく",
+        "word": "ついていく",
+        "reading": "ついていく",
         "meaning": {
           "vi": "Đi theo sau mẹ",
           "jp": "ははおやのあとをついていく — Đi theo sau mẹ",
           "en": "Đi theo sau mẹ",
           "zh": "Đi theo sau mẹ"
         },
-        "exampleJa": "小さい子が母親の後をついていきます。",
+        "exampleJa": "母親の後をついていく。（小さい子が母親の後をついていきます。）",
         "exampleVi": "Em bé đi lẽo đẽo theo sau mẹ.",
         "note": "ついていく = đi theo sau ai đó.",
         "hanViet": "MẪU THÂN / HẬU",
-        "audioText": "ははおやのあとをついていく"
+        "audioText": "ついていく"
       },
       {
         "id": "n3_v_w1_d6_w29",
-        "word": "犬を飼う",
-        "reading": "いぬをかう",
+        "word": "犬",
+        "reading": "いぬ",
         "meaning": {
           "vi": "Nuôi chó",
           "jp": "いぬをかう — Nuôi chó",
           "en": "Nuôi chó",
           "zh": "Nuôi chó"
         },
-        "exampleJa": "ペットを飼うなら責任を持って育てましょう。",
+        "exampleJa": "犬を飼う。（ペットを飼うなら責任を持って育てましょう。）",
         "exampleVi": "Nếu nuôi thú cưng thì hãy nuôi có trách nhiệm.",
         "note": "飼う (かう) = nuôi động vật.",
         "hanViet": "KHUYỂN / TỰ",
-        "audioText": "いぬをかう"
+        "audioText": "いぬ"
       },
       {
         "id": "n3_v_w1_d6_w30",
-        "word": "散歩に連れていく",
-        "reading": "さんぽにつれていく",
+        "word": "連れていく",
+        "reading": "つれていく",
         "meaning": {
           "vi": "Dắt đi dạo",
           "jp": "さんぽにつれていく — Dắt đi dạo",
           "en": "Dắt đi dạo",
           "zh": "Dắt đi dạo"
         },
-        "exampleJa": "毎朝犬を公園へ散歩に連れていきます。",
+        "exampleJa": "散歩に連れていく。（毎朝犬を公園へ散歩に連れていきます。）",
         "exampleVi": "Mỗi sáng tôi dắt chó ra công viên đi dạo.",
         "note": "連れていく = dẫn theo người/thú cưng.",
         "hanViet": "TẢN BỘ / LIÊN",
-        "audioText": "さんぽにつれていく"
+        "audioText": "つれていく"
       },
       {
         "id": "n3_v_w1_d6_w31",
-        "word": "犬にえさを与える／やる",
-        "reading": "いぬにえさをあたえる／やる",
+        "word": "与える",
+        "reading": "あたえる",
         "meaning": {
           "vi": "Cho chó ăn (cho thú ăn)",
           "jp": "いぬにえさをあたえる／やる — Cho chó ăn (cho thú ăn)",
           "en": "Cho chó ăn (cho thú ăn)",
           "zh": "Cho chó ăn (cho thú ăn)"
         },
-        "exampleJa": "朝と晩に犬にえさを与えます。",
+        "exampleJa": "犬にえさを与える／やる。（朝と晩に犬にえさを与えます。）",
         "exampleVi": "Tôi cho chó ăn vào buổi sáng và tối.",
         "note": "えさ = thức ăn dành cho động vật.",
         "hanViet": "DỮ",
-        "audioText": "いぬにえさをあたえる",
-        "audioAlt": "いぬにえさをやる"
+        "audioText": "あたえる"
       }
     ]
   },
@@ -3587,19 +3535,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d1_w24",
-        "word": "休暇を取る",
-        "reading": "きゅうかをとる",
+        "word": "休暇",
+        "reading": "きゅうか",
         "meaning": {
           "vi": "Xin nghỉ phép",
           "jp": "きゅうかをとる — Xin nghỉ phép",
           "en": "Xin nghỉ phép",
           "zh": "Xin nghỉ phép"
         },
-        "exampleJa": "休暇を取って温泉に行きましょう。",
+        "exampleJa": "休暇を取る。（休暇を取って温泉に行きましょう。）",
         "exampleVi": "Hãy xin nghỉ phép đi suối nước nóng nào.",
         "note": "休暇 = kỳ nghỉ phép.",
         "hanViet": "HƯU HẠ / THỦ",
-        "audioText": "きゅうかをとる"
+        "audioText": "きゅうか"
       },
       {
         "id": "n3_v_w2_d1_w25",
@@ -3667,52 +3615,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d1_w29",
-        "word": "旅行会社に申し込む",
-        "reading": "りょこうがいしゃにもうしこむ",
+        "word": "申し込む",
+        "reading": "もうしこむ",
         "meaning": {
           "vi": "Đăng ký đặt tour tại công ty du lịch",
           "jp": "りょこうがいしゃにもうしこむ — Đăng ký đặt tour tại công ty du lịch",
           "en": "Đăng ký đặt tour tại công ty du lịch",
           "zh": "Đăng ký đặt tour tại công ty du lịch"
         },
-        "exampleJa": "先日申し込んだ旅行の日程を変更したいです。",
+        "exampleJa": "旅行会社に申し込む。（先日申し込んだ旅行の日程を変更したいです。）",
         "exampleVi": "Tôi muốn đổi lịch chuyến đi đã đăng ký hôm trước.",
         "note": "申し込む = đăng ký, nộp đơn.",
         "hanViet": "LỮ HÀNH / THÂN",
-        "audioText": "りょこうがいしゃにもうしこむ"
+        "audioText": "もうしこむ"
       },
       {
         "id": "n3_v_w2_d1_w30",
-        "word": "予約を取り消す／キャンセルする",
-        "reading": "よやくをとりけす／キャンセルする",
+        "word": "取り消す",
+        "reading": "とりけす",
         "meaning": {
           "vi": "Hủy đặt chỗ / Hủy đăng ký",
           "jp": "よやくをとりけす／キャンセルする — Hủy đặt chỗ / Hủy đăng ký",
           "en": "Hủy đặt chỗ / Hủy đăng ký",
           "zh": "Hủy đặt chỗ / Hủy đăng ký"
         },
-        "exampleJa": "日帰りすることにしたのでホテルの予約を取り消した。",
+        "exampleJa": "予約を取り消す／キャンセルする。（日帰りすることにしたのでホテルの予約を取り消した。）",
         "exampleVi": "Vì quyết định đi về trong ngày nên tôi đã hủy đặt khách sạn.",
         "note": "取り消す = キャンセルする.",
         "hanViet": "DỰ ƯỚC / THỦ TIÊU",
-        "audioText": "よやくをとりけす",
-        "audioAlt": "キャンセルする"
+        "audioText": "とりけす"
       },
       {
         "id": "n3_v_w2_d1_w31",
-        "word": "荷物をつめる",
-        "reading": "にもつをつめる",
+        "word": "つめる",
+        "reading": "つめる",
         "meaning": {
           "vi": "Xếp/đóng gói hành lý vào vali",
           "jp": "にもつをつめる — Xếp/đóng gói hành lý vào vali",
           "en": "Xếp/đóng gói hành lý vào vali",
           "zh": "Xếp/đóng gói hành lý vào vali"
         },
-        "exampleJa": "前の晩にスーツケースに荷物をつめます。",
+        "exampleJa": "荷物をつめる。（前の晩にスーツケースに荷物をつめます。）",
         "exampleVi": "Tối hôm trước tôi xếp hành lý vào vali.",
         "note": "つめる = nhét gọn, đóng gói.",
         "hanViet": "HÀ VẬT",
-        "audioText": "にもつをつめる"
+        "audioText": "つめる"
       },
       {
         "id": "n3_v_w2_d1_w32",
@@ -3732,51 +3679,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d1_w33",
-        "word": "二泊三日で温泉に行く",
-        "reading": "にはくみっかでおんせんにいく",
+        "word": "二泊三日で温泉",
+        "reading": "にはくみっかでおんせん",
         "meaning": {
           "vi": "Đi suối nước nóng 3 ngày 2 đêm",
           "jp": "にはくみっかでおんせんにいく — Đi suối nước nóng 3 ngày 2 đêm",
           "en": "Đi suối nước nóng 3 ngày 2 đêm",
           "zh": "Đi suối nước nóng 3 ngày 2 đêm"
         },
-        "exampleJa": "家族と二泊三日で温泉に行きます。",
+        "exampleJa": "二泊三日で温泉に行く。（家族と二泊三日で温泉に行きます。）",
         "exampleVi": "Tôi đi suối nước nóng 3 ngày 2 đêm cùng gia đình.",
         "note": "〜泊 (はく/ぱく) = số đêm nghỉ lại.",
         "hanViet": "NHỊ BẠC TAM NHẬT",
-        "audioText": "にはくみっかでおんせんにいく"
+        "audioText": "にはくみっかでおんせん"
       },
       {
         "id": "n3_v_w2_d1_w34",
-        "word": "日帰りで温泉に行く",
-        "reading": "ひがえりでおんせんにいく",
+        "word": "日帰りで温泉",
+        "reading": "ひがえりでおんせん",
         "meaning": {
           "vi": "Đi suối nước nóng đi về trong ngày",
           "jp": "ひがえりでおんせんにいく — Đi suối nước nóng đi về trong ngày",
           "en": "Đi suối nước nóng đi về trong ngày",
           "zh": "Đi suối nước nóng đi về trong ngày"
         },
-        "exampleJa": "週末に日帰りで箱根へ行きました。",
+        "exampleJa": "日帰りで温泉に行く。（週末に日帰りで箱根へ行きました。）",
         "exampleVi": "Cuối tuần tôi đã đi Hakone về trong ngày.",
         "note": "日帰り = đi về trong ngày, không ngủ lại.",
         "hanViet": "NHẬT QUY",
-        "audioText": "ひがえりでおんせんにいく"
+        "audioText": "ひがえりでおんせん"
       },
       {
         "id": "n3_v_w2_d1_w35",
-        "word": "旅館に宿泊する",
-        "reading": "りょかんにしゅくはくする",
+        "word": "宿泊する",
+        "reading": "しゅくはくする",
         "meaning": {
           "vi": "Nghỉ trọ tại lữ quán kiểu Nhật",
           "jp": "りょかんにしゅくはくする — Nghỉ trọ tại lữ quán kiểu Nhật",
           "en": "Nghỉ trọ tại lữ quán kiểu Nhật",
           "zh": "Nghỉ trọ tại lữ quán kiểu Nhật"
         },
-        "exampleJa": "京都の古い旅館に宿泊しました。",
+        "exampleJa": "旅館に宿泊する。（京都の古い旅館に宿泊しました。）",
         "exampleVi": "Tôi đã nghỉ lại tại một lữ quán cổ ở Kyoto.",
         "note": "宿泊する = lưu trú, nghỉ qua đêm.",
         "hanViet": "LỮ QUÁN / TÚC BẠC",
-        "audioText": "りょかんにしゅくはくする"
+        "audioText": "しゅくはくする"
       }
     ]
   },
@@ -3804,37 +3751,35 @@ export const VOCAB_N3_LESSONS = [
     "words": [
       {
         "id": "n3_v_w2_d2_w1",
-        "word": "階段を上る／上がる",
-        "reading": "かいだんをのぼる／あがる",
+        "word": "上る",
+        "reading": "のぼる",
         "meaning": {
           "vi": "Đi lên cầu thang",
           "jp": "かいだんをのぼる／あがる — Đi lên cầu thang",
           "en": "Đi lên cầu thang",
           "zh": "Đi lên cầu thang"
         },
-        "exampleJa": "駅の階段を上ってホームへ行きます。",
+        "exampleJa": "階段を上る／上がる。（駅の階段を上ってホームへ行きます。）",
         "exampleVi": "Đi lên cầu thang nhà ga để ra sân ga.",
         "note": "↔ 階段を下る／下りる (đi xuống cầu thang).",
         "hanViet": "GIAI ĐOẠN / THƯỢNG",
-        "audioText": "かいだんをのぼる",
-        "audioAlt": "かいだんをあがる"
+        "audioText": "のぼる"
       },
       {
         "id": "n3_v_w2_d2_w2",
-        "word": "階段を下る／下りる",
-        "reading": "かいだんをくだる／おりる",
+        "word": "下る",
+        "reading": "くだる",
         "meaning": {
           "vi": "Đi xuống cầu thang",
           "jp": "かいだんをくだる／おりる — Đi xuống cầu thang",
           "en": "Đi xuống cầu thang",
           "zh": "Đi xuống cầu thang"
         },
-        "exampleJa": "重い荷物を持って階段を下ります。",
+        "exampleJa": "階段を下る／下りる。（重い荷物を持って階段を下ります。）",
         "exampleVi": "Mang hành lý nặng đi xuống cầu thang.",
         "note": "Ép cặp với 上る／上がる.",
         "hanViet": "GIAI ĐOẠN / HẠ",
-        "audioText": "かいだんをくだる",
-        "audioAlt": "かいだんをおりる"
+        "audioText": "くだる"
       },
       {
         "id": "n3_v_w2_d2_w3",
@@ -3920,19 +3865,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d2_w8",
-        "word": "列車の時刻を調べる",
-        "reading": "れっしゃのじこくをしらべる",
+        "word": "調べる",
+        "reading": "しらべる",
         "meaning": {
           "vi": "Tra cứu giờ tàu chạy",
           "jp": "れっしゃのじこくをしらべる — Tra cứu giờ tàu chạy",
           "en": "Tra cứu giờ tàu chạy",
           "zh": "Tra cứu giờ tàu chạy"
         },
-        "exampleJa": "出かける前に列車の時刻を調べます。",
+        "exampleJa": "列車の時刻を調べる。（出かける前に列車の時刻を調べます。）",
         "exampleVi": "Trước khi đi tôi tra cứu giờ tàu chạy.",
         "note": "● 時刻表 (じこくひょう: bảng giờ tàu).",
         "hanViet": "LIỆT XA / THỜI KHẮC",
-        "audioText": "れっしゃのじこくをしらべる"
+        "audioText": "しらべる"
       },
       {
         "id": "n3_v_w2_d2_w9",
@@ -4000,19 +3945,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d2_w13",
-        "word": "座席を指定する",
-        "reading": "ざせきをしていする",
+        "word": "指定する",
+        "reading": "していする",
         "meaning": {
           "vi": "Đặt trước chỗ ngồi",
           "jp": "ざせきをしていする — Đặt trước chỗ ngồi",
           "en": "Đặt trước chỗ ngồi",
           "zh": "Đặt trước chỗ ngồi"
         },
-        "exampleJa": "混みそうなので座席を指定して買いました。",
+        "exampleJa": "座席を指定する。（混みそうなので座席を指定して買いました。）",
         "exampleVi": "Có vẻ đông nên tôi mua vé đặt trước chỗ ngồi.",
         "note": "座席 (ざせき) = ghế ngồi.",
         "hanViet": "TỌA TỊCH / CHỈ ĐỊNH",
-        "audioText": "ざせきをしていする"
+        "audioText": "していする"
       },
       {
         "id": "n3_v_w2_d2_w14",
@@ -4176,35 +4121,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d2_w24",
-        "word": "改札口を通る",
-        "reading": "かいさつぐちをとおる",
+        "word": "通る",
+        "reading": "とおる",
         "meaning": {
           "vi": "Đi qua cổng soát vé",
           "jp": "かいさつぐちをとおる — Đi qua cổng soát vé",
           "en": "Đi qua cổng soát vé",
           "zh": "Đi qua cổng soát vé"
         },
-        "exampleJa": "駅の改札口を出たところで待ち合わせましょう。",
+        "exampleJa": "改札口を通る。（駅の改札口を出たところで待ち合わせましょう。）",
         "exampleVi": "Hãy hẹn gặp nhau ngay ngoài cổng soát vé nhà ga.",
         "note": "改札口 = cửa soát vé.",
         "hanViet": "CẢI TRÁT KHẨU / THÔNG",
-        "audioText": "かいさつぐちをとおる"
+        "audioText": "とおる"
       },
       {
         "id": "n3_v_w2_d2_w25",
-        "word": "切符を払い戻す",
-        "reading": "きっぷをはらいもどす",
+        "word": "払い戻す",
+        "reading": "はらいもどす",
         "meaning": {
           "vi": "Hoàn vé, lấy lại tiền vé tàu",
           "jp": "きっぷをはらいもどす — Hoàn vé, lấy lại tiền vé tàu",
           "en": "Hoàn vé, lấy lại tiền vé tàu",
           "zh": "Hoàn vé, lấy lại tiền vé tàu"
         },
-        "exampleJa": "電車が3時間遅れたので特急料金を払い戻してもらった。",
+        "exampleJa": "切符を払い戻す。（電車が3時間遅れたので特急料金を払い戻してもらった。）",
         "exampleVi": "Tàu trễ 3 tiếng nên tôi được hoàn lại tiền vé tốc hành.",
         "note": "● 払い戻し (N: việc hoàn tiền vé).",
         "hanViet": "PHẤT LỆ",
-        "audioText": "きっぷをはらいもどす"
+        "audioText": "はらいもどす"
       }
     ]
   },
@@ -4232,52 +4177,51 @@ export const VOCAB_N3_LESSONS = [
     "words": [
       {
         "id": "n3_v_w2_d3_w1",
-        "word": "(プラット)ホームが混雑している",
-        "reading": "(プラット)ホームがこんざつしている",
+        "word": "混雑する",
+        "reading": "こんざつする",
         "meaning": {
           "vi": "Sân ga đang đông đúc, tắc nghẽn",
           "jp": "(プラット)ホームがこんざつしている — Sân ga đang đông đúc, tắc nghẽn",
           "en": "Sân ga đang đông đúc, tắc nghẽn",
           "zh": "Sân ga đang đông đúc, tắc nghẽn"
         },
-        "exampleJa": "朝のラッシュ時はホームがとても混雑しています。",
+        "exampleJa": "プラットホームが混雑している。（朝のラッシュ時はホームがとても混雑しています。）",
         "exampleVi": "Giờ cao điểm buổi sáng sân ga rất đông đúc.",
         "note": "混雑する = đông đúc chen chúc.",
         "hanViet": "HỖN TẠP",
-        "audioText": "プラットホームがこんざつしている"
+        "audioText": "こんざつする"
       },
       {
         "id": "n3_v_w2_d3_w2",
-        "word": "白線／黄色い線の内側に下がる",
-        "reading": "はくせん／きいろいせんのうちがわにさがる",
+        "word": "白線",
+        "reading": "はくせん",
         "meaning": {
-          "vi": "Lùi vào phía trong vạch trắng / vạch vàng",
+          "vi": "Vạch trắng (sân ga)",
           "jp": "はくせん／きいろいせんのうちがわにさがる — Lùi vào phía trong vạch trắng / vạch vàng",
           "en": "Lùi vào phía trong vạch trắng / vạch vàng",
           "zh": "Lùi vào phía trong vạch trắng / vạch vàng"
         },
-        "exampleJa": "危険ですので黄色い線の内側にお下がりください。",
+        "exampleJa": "白線／黄色い線の内側に下がる。",
         "exampleVi": "Nguy hiểm nên xin hãy lùi vào trong vạch vàng.",
         "note": "↔ 外側 (そとがわ: phía ngoài).",
         "hanViet": "BẠCH TUYẾN / NỘI TRẮC",
-        "audioText": "はくせんのうちがわにさがる",
-        "audioAlt": "きいろいせんのうちがわにさがる"
+        "audioText": "はくせん"
       },
       {
         "id": "n3_v_w2_d3_w3",
-        "word": "特急が通過する",
-        "reading": "とっきゅうがつうかする",
+        "word": "通過する",
+        "reading": "つうかする",
         "meaning": {
           "vi": "Tàu tốc hành chạy vụt qua (không dừng)",
           "jp": "とっきゅうがつうかする — Tàu tốc hành chạy vụt qua (không dừng)",
           "en": "Tàu tốc hành chạy vụt qua (không dừng)",
           "zh": "Tàu tốc hành chạy vụt qua (không dừng)"
         },
-        "exampleJa": "この駅に急行は止まりますが、特急は通過します。",
+        "exampleJa": "特急が通過する。（この駅に急行は止まりますが、特急は通過します。）",
         "exampleVi": "Ga này tàu nhanh có dừng nhưng tàu tốc hành chạy qua luôn.",
         "note": "通過する = chạy ngang qua không dừng.",
         "hanViet": "ĐẶC CẤP / THÔNG QUÁ",
-        "audioText": "とっきゅうがつうかする"
+        "audioText": "つうかする"
       },
       {
         "id": "n3_v_w2_d3_w4",
@@ -4329,8 +4273,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d3_w7",
-        "word": "満員電車で通勤する",
-        "reading": "まんいんでんしゃでつうきんする",
+        "word": "通勤する",
+        "reading": "つうきんする",
         "meaning": {
           "vi": "Đi làm bằng tàu điện chật cứng người",
           "jp": "まんいんでんしゃでつうきんする — Đi làm bằng tàu điện chật cứng người",
@@ -4341,7 +4285,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Mỗi sáng đi làm bằng tàu chật kín người rất mệt.",
         "note": "通勤 (đi làm) khác 通学 (đi học).",
         "hanViet": "MÃN VIÊN / THÔNG CẦN",
-        "audioText": "まんいんでんしゃでつうきんする"
+        "audioText": "つうきんする"
       },
       {
         "id": "n3_v_w2_d3_w8",
@@ -4360,19 +4304,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d3_w9",
-        "word": "電車がゆれる",
-        "reading": "でんしゃがゆれる",
+        "word": "ゆれる",
+        "reading": "ゆれる",
         "meaning": {
           "vi": "Tàu điện rung lắc",
           "jp": "でんしゃがゆれる — Tàu điện rung lắc",
           "en": "Tàu điện rung lắc",
           "zh": "Tàu điện rung lắc"
         },
-        "exampleJa": "電車がゆれますので手すりにおつかまりください。",
+        "exampleJa": "電車がゆれる。（電車がゆれますので手すりにおつかまりください。）",
         "exampleVi": "Tàu rung lắc nên xin hãy bám vào tay vịn.",
         "note": "ゆれる = lắc lư, rung chuyển.",
         "hanViet": "DIÊU",
-        "audioText": "でんしゃがゆれる"
+        "audioText": "ゆれる"
       },
       {
         "id": "n3_v_w2_d3_w10",
@@ -4424,35 +4368,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d3_w13",
-        "word": "終点で降りる",
-        "reading": "しゅうてんでおりる",
+        "word": "終点",
+        "reading": "しゅうてん",
         "meaning": {
           "vi": "Xuống ở ga cuối cùng",
           "jp": "しゅうてんでおりる — Xuống ở ga cuối cùng",
           "en": "Xuống ở ga cuối cùng",
           "zh": "Xuống ở ga cuối cùng"
         },
-        "exampleJa": "急行に乗って終点で降りてください。",
+        "exampleJa": "終点で降りる。（急行に乗って終点で降りてください。）",
         "exampleVi": "Hãy đi tàu nhanh rồi xuống ở ga cuối.",
         "note": "Ga dừng cuối cùng của hành trình.",
         "hanViet": "CHUNG ĐIỂM",
-        "audioText": "しゅうてんでおりる"
+        "audioText": "しゅうてん"
       },
       {
         "id": "n3_v_w2_d3_w14",
-        "word": "急行から各駅停車に乗り換える",
-        "reading": "きゅうこうからかくえきていしゃにのりかえる",
+        "word": "乗り換える",
+        "reading": "のりかえる",
         "meaning": {
           "vi": "Chuyển từ tàu nhanh sang tàu dừng mọi ga",
           "jp": "きゅうこうからかくえきていしゃにのりかえる — Chuyển từ tàu nhanh sang tàu dừng mọi ga",
           "en": "Chuyển từ tàu nhanh sang tàu dừng mọi ga",
           "zh": "Chuyển từ tàu nhanh sang tàu dừng mọi ga"
         },
-        "exampleJa": "次の駅で各駅停車に乗り換えてください。",
+        "exampleJa": "急行から各駅停車に乗り換える。（次の駅で各駅停車に乗り換えてください。）",
         "exampleVi": "Hãy đổi sang tàu thường ở ga tiếp theo.",
         "note": "● 乗り換え (N: việc chuyển tàu).",
         "hanViet": "CẤP HÀNH / CÁC DỊCH ĐÌNH XA",
-        "audioText": "きゅうこうからかくえきていしゃにのりかえる"
+        "audioText": "のりかえる"
       },
       {
         "id": "n3_v_w2_d3_w15",
@@ -4504,67 +4448,67 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d3_w18",
-        "word": "運賃を精算する",
-        "reading": "うんちんをせいさんする",
+        "word": "精算する",
+        "reading": "せいさんする",
         "meaning": {
           "vi": "Thanh toán bù cước / tính toán cước phí",
           "jp": "うんちんをせいさんする — Thanh toán bù cước / tính toán cước phí",
           "en": "Thanh toán bù cước / tính toán cước phí",
           "zh": "Thanh toán bù cước / tính toán cước phí"
         },
-        "exampleJa": "精算機で足りない運賃を精算します。",
+        "exampleJa": "運賃を精算する。（精算機で足りない運賃を精算します。）",
         "exampleVi": "Thanh toán phần tiền vé thiếu ở máy tính cước.",
         "note": "運賃 (うんちん) = tiền cước vận chuyển.",
         "hanViet": "VẬN NHẬM / TINH TOÁN",
-        "audioText": "うんちんをせいさんする"
+        "audioText": "せいさんする"
       },
       {
         "id": "n3_v_w2_d3_w19",
-        "word": "車内アナウンスをする",
-        "reading": "しゃないアナウンスをする",
+        "word": "車内アナウンス",
+        "reading": "しゃないアナウンス",
         "meaning": {
           "vi": "Phát thanh thông báo trong tàu",
           "jp": "しゃないアナウンスをする — Phát thanh thông báo trong tàu",
           "en": "Phát thanh thông báo trong tàu",
           "zh": "Phát thanh thông báo trong tàu"
         },
-        "exampleJa": "車掌が次の駅の車内アナウンスをしています。",
+        "exampleJa": "車内アナウンスをする。（車掌が次の駅の車内アナウンスをしています。）",
         "exampleVi": "Nhân viên tàu đang phát thanh thông báo ga tới.",
         "note": "車内 = bên trong tàu/xe.",
         "hanViet": "XA NỘI",
-        "audioText": "しゃないアナウンスをする"
+        "audioText": "しゃないアナウンス"
       },
       {
         "id": "n3_v_w2_d3_w20",
-        "word": "携帯電話の使用を控える",
-        "reading": "けいたいでんわのしようをひかえる",
+        "word": "控える",
+        "reading": "ひかえる",
         "meaning": {
           "vi": "Hạn chế / tránh sử dụng điện thoại di động",
           "jp": "けいたいでんわのしようをひかえる — Hạn chế / tránh sử dụng điện thoại di động",
           "en": "Hạn chế / tránh sử dụng điện thoại di động",
           "zh": "Hạn chế / tránh sử dụng điện thoại di động"
         },
-        "exampleJa": "優先席付近では携帯電話の使用をお控えください。",
+        "exampleJa": "携帯電話の使用を控える。（優先席付近では携帯電話の使用をお控えください。）",
         "exampleVi": "Gần ghế ưu tiên xin vui lòng hạn chế dùng điện thoại.",
         "note": "控える (ひかえる) = kiềm chế, tránh làm gì.",
         "hanViet": "SỬ DỤNG / KHỐNG",
-        "audioText": "けいたいでんわのしようをひかえる"
+        "audioText": "ひかえる"
       },
       {
         "id": "n3_v_w2_d3_w21",
-        "word": "席をゆずる",
-        "reading": "せきをゆずる",
+        "word": "ゆずる",
+        "reading": "ゆずる",
         "meaning": {
           "vi": "Nhường ghế ngồi",
           "jp": "せきをゆずる — Nhường ghế ngồi",
           "en": "Nhường ghế ngồi",
           "zh": "Nhường ghế ngồi"
         },
-        "exampleJa": "お年寄りや体の不自由な方に席をおゆずりください。",
+        "exampleJa": "席をゆずる。（お年寄りや体の不自由な方に席をおゆずりください。）",
         "exampleVi": "Xin hãy nhường ghế cho người cao tuổi và người khuyết tật.",
         "note": "● 優先席 (ゆうせんせき: ghế ưu tiên).",
         "hanViet": "TỊCH / NHƯỢNG",
-        "audioText": "せきをゆずる"
+        "audioText": "ゆずる"
       },
       {
         "id": "n3_v_w2_d3_w22",
@@ -4771,8 +4715,8 @@ export const VOCAB_N3_LESSONS = [
           "en": "Đèn pha ô tô",
           "zh": "Đèn pha ô tô"
         },
-        "exampleJa": "暗くなってきたのでライトをつけましょう。",
-        "exampleVi": "Trời tối dần rồi, hãy bật đèn xe lên.",
+        "exampleJa": "暗くなってきたのでライトをつけましょう。\nライトをつける。",
+        "exampleVi": "Trời tối dần rồi, hãy bật đèn xe lên. / Bật đèn pha xe",
         "note": "ライトをつける (bật đèn xe).",
         "audioText": "ライト"
       },
@@ -4886,18 +4830,18 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d4_w15",
-        "word": "ドライブ(を)する",
-        "reading": "ドライブ(を)する",
+        "word": "ドライブ",
+        "reading": "ドライブ",
         "meaning": {
           "vi": "Lái xe đi dạo, đi chơi bằng ô tô",
           "jp": "ドライブ(を)する — Lái xe đi dạo, đi chơi bằng ô tô",
           "en": "Lái xe đi dạo, đi chơi bằng ô tô",
           "zh": "Lái xe đi dạo, đi chơi bằng ô tô"
         },
-        "exampleJa": "休日に海までドライブしました。",
+        "exampleJa": "ドライブをする。（休日に海までドライブしました。）",
         "exampleVi": "Ngày nghỉ tôi lái xe đi dạo ra biển.",
         "note": "Đi chơi ngắm cảnh bằng ô tô.",
-        "audioText": "ドライブをする"
+        "audioText": "ドライブ"
       },
       {
         "id": "n3_v_w2_d4_w16",
@@ -4917,66 +4861,66 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d4_w17",
-        "word": "トランクに荷物を積む",
-        "reading": "トランクににもつをつむ",
+        "word": "積む",
+        "reading": "つむ",
         "meaning": {
           "vi": "Chất hành lý vào cốp xe",
           "jp": "トランクににもつをつむ — Chất hành lý vào cốp xe",
           "en": "Chất hành lý vào cốp xe",
           "zh": "Chất hành lý vào cốp xe"
         },
-        "exampleJa": "後ろに積んでる荷物は大丈夫？",
+        "exampleJa": "トランクに荷物を積む。（後ろに積んでる荷物は大丈夫？）",
         "exampleVi": "Hành lý chất ở phía sau ổn chứ?",
         "note": "積む (つむ) dùng cho đồ vật/hành lý.",
         "hanViet": "HÀ VẬT / TÍCH",
-        "audioText": "トランクににもつをつむ"
+        "audioText": "つむ"
       },
       {
         "id": "n3_v_w2_d4_w18",
-        "word": "人を乗せる",
-        "reading": "ひとをのせる",
+        "word": "乗せる",
+        "reading": "のせる",
         "meaning": {
           "vi": "Chở người (cho ai lên xe)",
           "jp": "ひとをのせる — Chở người (cho ai lên xe)",
           "en": "Chở người (cho ai lên xe)",
           "zh": "Chở người (cho ai lên xe)"
         },
-        "exampleJa": "友達を乗せて車で京都へ行きました。",
+        "exampleJa": "人を乗せる。（友達を乗せて車で京都へ行きました。）",
         "exampleVi": "Tôi chở bạn đi Kyoto bằng ô tô.",
         "note": "Phân biệt: 人を乗せる (chở người), 荷物を積む (chở hàng).",
         "hanViet": "NHÂN / THỪA",
-        "audioText": "ひとをのせる"
+        "audioText": "のせる"
       },
       {
         "id": "n3_v_w2_d4_w19",
-        "word": "シートベルトをしめる",
-        "reading": "シートベルトをしめる",
+        "word": "シートベルト",
+        "reading": "シートベルト",
         "meaning": {
           "vi": "Thắt dây an toàn",
           "jp": "シートベルトをしめる — Thắt dây an toàn",
           "en": "Thắt dây an toàn",
           "zh": "Thắt dây an toàn"
         },
-        "exampleJa": "車に乗ったら必ずシートベルトをしめましょう。",
+        "exampleJa": "シートベルトをしめる。（車に乗ったら必ずシートベルトをしめましょう。）",
         "exampleVi": "Lên xe nhất định phải thắt dây an toàn.",
         "note": "Động từ: しめる.",
         "hanViet": "ĐẾ",
-        "audioText": "シートベルトをしめる"
+        "audioText": "シートベルト"
       },
       {
         "id": "n3_v_w2_d4_w20",
-        "word": "エンジンをかける",
-        "reading": "エンジンをかける",
+        "word": "エンジン",
+        "reading": "エンジン",
         "meaning": {
           "vi": "Khởi động động cơ, nổ máy",
           "jp": "エンジンをかける — Khởi động động cơ, nổ máy",
           "en": "Khởi động động cơ, nổ máy",
           "zh": "Khởi động động cơ, nổ máy"
         },
-        "exampleJa": "おかしいなあ、エンジンがなかなかかからない。",
+        "exampleJa": "エンジンをかける。（おかしいなあ、エンジンがなかなかかからない。）",
         "exampleVi": "Lạ thật đấy, máy mãi không nổ được.",
         "note": "エンジンがかかる (tự động từ: máy nổ).",
-        "audioText": "エンジンをかける"
+        "audioText": "エンジン"
       },
       {
         "id": "n3_v_w2_d4_w21",
@@ -4996,65 +4940,50 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d4_w22",
-        "word": "ハンドルをにぎる",
-        "reading": "ハンドルをにぎる",
+        "word": "ハンドルを",
+        "reading": "ハンドルを",
         "meaning": {
           "vi": "Cầm vô-lăng lái xe",
           "jp": "ハンドルをにぎる — Cầm vô-lăng lái xe",
           "en": "Cầm vô-lăng lái xe",
           "zh": "Cầm vô-lăng lái xe"
         },
-        "exampleJa": "お酒を飲んだら絶対にハンドルをにぎらない。",
+        "exampleJa": "ハンドルをにぎる。（お酒を飲んだら絶対にハンドルをにぎらない。）",
         "exampleVi": "Đã uống rượu thì tuyệt đối không cầm lái.",
         "note": "にぎる = nắm chặt.",
         "hanViet": "ÁC",
-        "audioText": "ハンドルをにぎる"
+        "audioText": "ハンドルを"
       },
       {
         "id": "n3_v_w2_d4_w23",
-        "word": "アクセルをふむ",
-        "reading": "アクセルをふむ",
+        "word": "アクセル",
+        "reading": "アクセル",
         "meaning": {
           "vi": "Đạp chân ga",
           "jp": "アクセルをふむ — Đạp chân ga",
           "en": "Đạp chân ga",
           "zh": "Đạp chân ga"
         },
-        "exampleJa": "アクセルをゆっくりふんで発進します。",
+        "exampleJa": "アクセルをふむ。（アクセルをゆっくりふんで発進します。）",
         "exampleVi": "Đạp nhẹ chân ga để khởi hành.",
         "note": "↔ ブレーキをふむ／かける (đạp phanh).",
         "hanViet": "ĐẠP",
-        "audioText": "アクセルをふむ"
+        "audioText": "アクセル"
       },
       {
         "id": "n3_v_w2_d4_w24",
-        "word": "ブレーキをかける",
-        "reading": "ブレーキをかける",
+        "word": "ブレーキ",
+        "reading": "ブレーキ",
         "meaning": {
           "vi": "Phanh xe, đạp thắng",
           "jp": "ブレーキをかける — Phanh xe, đạp thắng",
           "en": "Phanh xe, đạp thắng",
           "zh": "Phanh xe, đạp thắng"
         },
-        "exampleJa": "子どもが飛び出したので急ブレーキをかけた。",
+        "exampleJa": "ブレーキをかける。（子どもが飛び出したので急ブレーキをかけた。）",
         "exampleVi": "Có trẻ con lao ra nên tôi phải phanh gấp.",
         "note": "● 急ブレーキ (phanh gấp).",
-        "audioText": "ブレーキをかける"
-      },
-      {
-        "id": "n3_v_w2_d4_w25",
-        "word": "ライトをつける",
-        "reading": "ライトをつける",
-        "meaning": {
-          "vi": "Bật đèn pha xe",
-          "jp": "ライトをつける — Bật đèn pha xe",
-          "en": "Bật đèn pha xe",
-          "zh": "Bật đèn pha xe"
-        },
-        "exampleJa": "トンネルに入るときはライトをつけます。",
-        "exampleVi": "Khi vào đường hầm cần bật đèn xe.",
-        "note": "↔ ライトを消す (tắt đèn).",
-        "audioText": "ライトをつける"
+        "audioText": "ブレーキ"
       },
       {
         "id": "n3_v_w2_d4_w26",
@@ -5074,50 +5003,50 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d4_w27",
-        "word": "ガソリンスタンドに寄る",
-        "reading": "ガソリンスタンドによる",
+        "word": "寄る",
+        "reading": "よる",
         "meaning": {
           "vi": "Ghé vào trạm xăng",
           "jp": "ガソリンスタンドによる — Ghé vào trạm xăng",
           "en": "Ghé vào trạm xăng",
           "zh": "Ghé vào trạm xăng"
         },
-        "exampleJa": "ガソリンが少ないのでガソリンスタンドに寄ります。",
+        "exampleJa": "ガソリンスタンドに寄る。（ガソリンが少ないのでガソリンスタンドに寄ります。）",
         "exampleVi": "Sắp hết xăng nên tôi ghé vào trạm xăng.",
         "note": "寄る (よる) = tạt vào, ghé qua.",
         "hanViet": "KÝ",
-        "audioText": "ガソリンスタンドによる"
+        "audioText": "よる"
       },
       {
         "id": "n3_v_w2_d4_w28",
-        "word": "高速(道路)に乗る",
-        "reading": "こうそく(どうろ)にのる",
+        "word": "高速道路",
+        "reading": "こうそくどうろ",
         "meaning": {
           "vi": "Đi vào đường cao tốc",
           "jp": "こうそく(どうろ)にのる — Đi vào đường cao tốc",
           "en": "Đi vào đường cao tốc",
           "zh": "Đi vào đường cao tốc"
         },
-        "exampleJa": "時間がないから高速で行こうよ。",
+        "exampleJa": "高速道路に乗る。（時間がないから高速で行こうよ。）",
         "exampleVi": "Không có thời gian nên đi đường cao tốc thôi.",
         "note": "Thường gọi tắt là 高速 (こうそく).",
         "hanViet": "CAO TỐC ĐẠO LỘ",
-        "audioText": "こうそくどうろにのる"
+        "audioText": "こうそくどうろ"
       },
       {
         "id": "n3_v_w2_d4_w29",
-        "word": "タイヤがパンクする",
-        "reading": "タイヤがパンクする",
+        "word": "パンクする",
+        "reading": "パンクする",
         "meaning": {
           "vi": "Lốp xe bị thủng / nổ lốp",
           "jp": "タイヤがパンクする — Lốp xe bị thủng / nổ lốp",
           "en": "Lốp xe bị thủng / nổ lốp",
           "zh": "Lốp xe bị thủng / nổ lốp"
         },
-        "exampleJa": "くぎをふんでタイヤがパンクしてしまった。",
+        "exampleJa": "タイヤがパンクする。（くぎをふんでタイヤがパンクしてしまった。）",
         "exampleVi": "Đâm phải đinh nên lốp xe bị xịt mất rồi.",
         "note": "パンク = puncture (thủng lốp).",
-        "audioText": "タイヤがパンクする"
+        "audioText": "パンクする"
       }
     ]
   },
@@ -5322,19 +5251,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d5_w12",
-        "word": "回り道(を)する",
-        "reading": "まわりみち(を)する",
+        "word": "回り道",
+        "reading": "まわりみち",
         "meaning": {
           "vi": "Đi đường vòng",
           "jp": "まわりみち(を)する — Đi đường vòng",
           "en": "Đi đường vòng",
           "zh": "Đi đường vòng"
         },
-        "exampleJa": "工事のため回り道させられました。",
+        "exampleJa": "回り道をする。（工事のため回り道させられました。）",
         "exampleVi": "Vì đường thi công nên phải đi đường vòng.",
         "note": "Đồng nghĩa: 遠回りする ↔ 近道する (đi đường tắt).",
         "hanViet": "HỒI ĐẠO",
-        "audioText": "まわりみちをする"
+        "audioText": "まわりみち"
       },
       {
         "id": "n3_v_w2_d5_w13",
@@ -5354,211 +5283,211 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d5_w14",
-        "word": "近道(を)する",
-        "reading": "ちかみち(を)する",
+        "word": "近道",
+        "reading": "ちかみち",
         "meaning": {
           "vi": "Đi đường tắt",
           "jp": "ちかみち(を)する — Đi đường tắt",
           "en": "Đi đường tắt",
           "zh": "Đi đường tắt"
         },
-        "exampleJa": "急いでいたので公園の中を近道しました。",
+        "exampleJa": "近道をする。（急いでいたので公園の中を近道しました。）",
         "exampleVi": "Đang vội nên tôi đi đường tắt xuyên qua công viên.",
         "note": "↔ 回り道／遠回り.",
         "hanViet": "CẬN ĐẠO",
-        "audioText": "ちかみちをする"
+        "audioText": "ちかみち"
       },
       {
         "id": "n3_v_w2_d5_w15",
-        "word": "突き当たりを左に曲がる",
-        "reading": "つきあたりをひだりにまがる",
+        "word": "曲がる",
+        "reading": "まがる",
         "meaning": {
           "vi": "Đến cuối đường (ngã cụt/ngã ba chữ T) thì rẽ trái",
           "jp": "つきあたりをひだりにまがる — Đến cuối đường (ngã cụt/ngã ba chữ T) thì rẽ trái",
           "en": "Đến cuối đường (ngã cụt/ngã ba chữ T) thì rẽ trái",
           "zh": "Đến cuối đường (ngã cụt/ngã ba chữ T) thì rẽ trái"
         },
-        "exampleJa": "突き当たりを右に曲がると駅が見えます。",
+        "exampleJa": "突き当たりを左に曲がる。（突き当たりを右に曲がると駅が見えます。）",
         "exampleVi": "Đến cuối đường rẽ phải sẽ thấy nhà ga.",
         "note": "突き当たり = điểm cuối đường không đi thẳng được nữa.",
         "hanViet": "ĐỘT ĐƯƠNG / KHÚC",
-        "audioText": "つきあたりをひだりにまがる"
+        "audioText": "まがる"
       },
       {
         "id": "n3_v_w2_d5_w16",
-        "word": "バスが停車する",
-        "reading": "バスがていしゃする",
+        "word": "停車する",
+        "reading": "ていしゃする",
         "meaning": {
           "vi": "Xe buýt dừng lại (đón trả khách)",
           "jp": "バスがていしゃする — Xe buýt dừng lại (đón trả khách)",
           "en": "Xe buýt dừng lại (đón trả khách)",
           "zh": "Xe buýt dừng lại (đón trả khách)"
         },
-        "exampleJa": "バスが客を乗せるために停車しています。",
+        "exampleJa": "バスが停車する。（バスが客を乗せるために停車しています。）",
         "exampleVi": "Xe buýt đang dừng lại để đón khách.",
         "note": "↔ 発車する (khởi hành).",
         "hanViet": "ĐÌNH XA",
-        "audioText": "バスがていしゃする"
+        "audioText": "ていしゃする"
       },
       {
         "id": "n3_v_w2_d5_w17",
-        "word": "線路を越える",
-        "reading": "せんろをこえる",
+        "word": "越える",
+        "reading": "こえる",
         "meaning": {
           "vi": "Đi băng qua đường ray",
           "jp": "せんろをこえる — Đi băng qua đường ray",
           "en": "Đi băng qua đường ray",
           "zh": "Đi băng qua đường ray"
         },
-        "exampleJa": "線路を越えたらすくと思うけど。",
+        "exampleJa": "線路を越える。（線路を越えたらすくと思うけど。）",
         "exampleVi": "Qua khỏi đường ray chắc đường sẽ vắng hơn.",
         "note": "越える (こえる) = vượt qua.",
         "hanViet": "TUYẾN LỘ / VIỆT",
-        "audioText": "せんろをこえる"
+        "audioText": "こえる"
       },
       {
         "id": "n3_v_w2_d5_w18",
-        "word": "トラックを追い越す",
-        "reading": "トラックをおいこす",
+        "word": "追い越す",
+        "reading": "おいこす",
         "meaning": {
           "vi": "Vượt qua xe tải phía trước",
           "jp": "トラックをおいこす — Vượt qua xe tải phía trước",
           "en": "Vượt qua xe tải phía trước",
           "zh": "Vượt qua xe tải phía trước"
         },
-        "exampleJa": "タクシーは前を走るバスを追い越した。",
+        "exampleJa": "トラックを追い越す。（タクシーは前を走るバスを追い越した。）",
         "exampleVi": "Chiếc taxi đã vượt qua xe buýt chạy phía trước.",
         "note": "追い越す = tăng tốc vượt mặt xe trước.",
         "hanViet": "TRUY VIỆT",
-        "audioText": "トラックをおいこす"
+        "audioText": "おいこす"
       },
       {
         "id": "n3_v_w2_d5_w19",
-        "word": "時速100キロで走る",
-        "reading": "じそく100キロではしる",
+        "word": "時速",
+        "reading": "じそく",
         "meaning": {
-          "vi": "Chạy với vận tốc 100 km/giờ",
+          "vi": "Tốc độ theo giờ (km/h)",
           "jp": "じそく100キロではしる — Chạy với vận tốc 100 km/giờ",
           "en": "Chạy với vận tốc 100 km/giờ",
           "zh": "Chạy với vận tốc 100 km/giờ"
         },
-        "exampleJa": "高速道路を時速100キロで走ります。",
+        "exampleJa": "時速100キロで走る。",
         "exampleVi": "Chạy tốc độ 100 km/giờ trên cao tốc.",
         "note": "時速 (じそく) = vận tốc theo giờ.",
         "hanViet": "THỜI TỐC / TẨU",
-        "audioText": "じそくひゃくキロではしる"
+        "audioText": "じそく"
       },
       {
         "id": "n3_v_w2_d5_w20",
-        "word": "スピード違反で捕まる",
-        "reading": "スピードいはんでつかまる",
+        "word": "捕まる",
+        "reading": "つかまる",
         "meaning": {
           "vi": "Bị cảnh sát bắt vì chạy quá tốc độ",
           "jp": "スピードいはんでつかまる — Bị cảnh sát bắt vì chạy quá tốc độ",
           "en": "Bị cảnh sát bắt vì chạy quá tốc độ",
           "zh": "Bị cảnh sát bắt vì chạy quá tốc độ"
         },
-        "exampleJa": "スピード違反で警察に捕まってしまった。",
+        "exampleJa": "スピード違反で捕まる。（スピード違反で警察に捕まってしまった。）",
         "exampleVi": "Tôi bị cảnh sát bắt vì vi phạm tốc độ.",
         "note": "違反 (いはん) = vi phạm.",
         "hanViet": "VI PHẠM / BỘ",
-        "audioText": "スピードいはんでつかまる"
+        "audioText": "つかまる"
       },
       {
         "id": "n3_v_w2_d5_w21",
-        "word": "駐車違反をする",
-        "reading": "ちゅうしゃいはんをする",
+        "word": "駐車違反",
+        "reading": "ちゅうしゃいはん",
         "meaning": {
           "vi": "Đỗ xe sai quy định",
           "jp": "ちゅうしゃいはんをする — Đỗ xe sai quy định",
           "en": "Đỗ xe sai quy định",
           "zh": "Đỗ xe sai quy định"
         },
-        "exampleJa": "禁止の場所に止めて駐車違反をしてしまった。",
+        "exampleJa": "駐車違反をする。（禁止の場所に止めて駐車違反をしてしまった。）",
         "exampleVi": "Đỗ xe chỗ cấm nên bị phạt lỗi đỗ xe sai quy định.",
         "note": "駐車 = đỗ xe.",
         "hanViet": "TRÚ XA VI PHẠM",
-        "audioText": "ちゅうしゃいはんをする"
+        "audioText": "ちゅうしゃいはん"
       },
       {
         "id": "n3_v_w2_d5_w22",
-        "word": "信号を無視する",
-        "reading": "しんごうをむしする",
+        "word": "無視する",
+        "reading": "むしする",
         "meaning": {
           "vi": "Vượt đèn đỏ, phớt lờ tín hiệu",
           "jp": "しんごうをむしする — Vượt đèn đỏ, phớt lờ tín hiệu",
           "en": "Vượt đèn đỏ, phớt lờ tín hiệu",
           "zh": "Vượt đèn đỏ, phớt lờ tín hiệu"
         },
-        "exampleJa": "信号を無視して事故を起こしてしまった。",
+        "exampleJa": "信号を無視する。（信号を無視して事故を起こしてしまった。）",
         "exampleVi": "Vượt đèn đỏ nên đã gây ra tai nạn.",
         "note": "● 信号無視 (N: lỗi vượt đèn đỏ).",
         "hanViet": "TÍN HIỆU / VÔ THỊ",
-        "audioText": "しんごうをむしする"
+        "audioText": "むしする"
       },
       {
         "id": "n3_v_w2_d5_w23",
-        "word": "車をぶつける",
-        "reading": "くるまをぶつける",
+        "word": "ぶつける",
+        "reading": "ぶつける",
         "meaning": {
           "vi": "Đâm xe vào đâu đó",
           "jp": "くるまをぶつける — Đâm xe vào đâu đó",
           "en": "Đâm xe vào đâu đó",
           "zh": "Đâm xe vào đâu đó"
         },
-        "exampleJa": "駐車場の壁に車をぶつけてしまった。",
+        "exampleJa": "車をぶつける。（駐車場の壁に車をぶつけてしまった。）",
         "exampleVi": "Tôi lỡ đâm xe vào tường bãi đỗ xe.",
         "note": "● 車がぶつかる (tự: xe đâm vào nhau).",
         "hanViet": "XA",
-        "audioText": "くるまをぶつける"
+        "audioText": "ぶつける"
       },
       {
         "id": "n3_v_w2_d5_w24",
-        "word": "猫をひく",
-        "reading": "ねこをひく",
+        "word": "猫",
+        "reading": "ねこ",
         "meaning": {
           "vi": "Cán phải mèo (xe chẹt qua)",
           "jp": "ねこをひく — Cán phải mèo (xe chẹt qua)",
           "en": "Cán phải mèo (xe chẹt qua)",
           "zh": "Cán phải mèo (xe chẹt qua)"
         },
-        "exampleJa": "気をつけて、車にひかれるわよ！",
+        "exampleJa": "猫をひく。（気をつけて、車にひかれるわよ！）",
         "exampleVi": "Cẩn thận đấy, bị xe cán bây giờ!",
         "note": "● 猫が車にひかれる (bị động: bị xe cán).",
         "hanViet": "MIÊU",
-        "audioText": "ねこをひく"
+        "audioText": "ねこ"
       },
       {
         "id": "n3_v_w2_d5_w25",
-        "word": "(交通)事故にあう",
-        "reading": "(こうつう)じこにあう",
+        "word": "交通事故",
+        "reading": "こうつうじこ",
         "meaning": {
           "vi": "Gặp tai nạn giao thông",
           "jp": "(こうつう)じこにあう — Gặp tai nạn giao thông",
           "en": "Gặp tai nạn giao thông",
           "zh": "Gặp tai nạn giao thông"
         },
-        "exampleJa": "兄は交通事故にあって入院しました。",
+        "exampleJa": "交通事故にあう。（兄は交通事故にあって入院しました。）",
         "exampleVi": "Anh trai tôi bị tai nạn giao thông phải nhập viện.",
         "note": "Động từ đi kèm là あう (gặp điều xui rủi).",
         "hanViet": "GIAO THÔNG SỰ CỐ",
-        "audioText": "こうつうじこにあう"
+        "audioText": "こうつうじこ"
       },
       {
         "id": "n3_v_w2_d5_w26",
-        "word": "車に気をつける",
-        "reading": "くるまにきをつける",
+        "word": "車に気",
+        "reading": "くるまにき",
         "meaning": {
           "vi": "Cẩn thận xe cộ",
           "jp": "くるまにきをつける — Cẩn thận xe cộ",
           "en": "Cẩn thận xe cộ",
           "zh": "Cẩn thận xe cộ"
         },
-        "exampleJa": "交差点を渡るときは車に気をつけましょう。",
+        "exampleJa": "車に気をつける。（交差点を渡るときは車に気をつけましょう。）",
         "exampleVi": "Khi qua ngã tư hãy cẩn thận xe cộ.",
         "note": "An toàn giao thông: 安全運転 (lái xe an toàn).",
         "hanViet": "XA / KHÍ",
-        "audioText": "くるまにきをつける"
+        "audioText": "くるまにき"
       },
       {
         "id": "n3_v_w2_d5_w27",
@@ -5578,19 +5507,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d5_w28",
-        "word": "道路を横切る",
-        "reading": "どうろをよこぎる",
+        "word": "横切る",
+        "reading": "よこぎる",
         "meaning": {
           "vi": "Chạy cắt ngang qua đường",
           "jp": "どうろをよこぎる — Chạy cắt ngang qua đường",
           "en": "Chạy cắt ngang qua đường",
           "zh": "Chạy cắt ngang qua đường"
         },
-        "exampleJa": "急に猫が道路を横切りました。",
+        "exampleJa": "道路を横切る。（急に猫が道路を横切りました。）",
         "exampleVi": "Bất ngờ một con mèo chạy cắt ngang qua đường.",
         "note": "横切る = cắt ngang qua mặt.",
         "hanViet": "ĐẠO LỘ / HOÀNH THIẾT",
-        "audioText": "どうろをよこぎる"
+        "audioText": "よこぎる"
       }
     ]
   },
@@ -5746,20 +5675,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d6_w9",
-        "word": "お金をためる／貯金する",
-        "reading": "おかねをためる／ちょきんする",
+        "word": "ためる",
+        "reading": "ためる",
         "meaning": {
           "vi": "Tiết kiệm tiền, để dành tiền",
           "jp": "おかねをためる／ちょきんする — Tiết kiệm tiền, để dành tiền",
           "en": "Tiết kiệm tiền, để dành tiền",
           "zh": "Tiết kiệm tiền, để dành tiền"
         },
-        "exampleJa": "将来のためにできるだけ貯金しましょう。",
+        "exampleJa": "お金をためる／貯金する。（将来のためにできるだけ貯金しましょう。）",
         "exampleVi": "Hãy cố gắng tiết kiệm càng nhiều càng tốt cho tương lai.",
         "note": "貯金する = bỏ tiền tiết kiệm.",
         "hanViet": "TRỮ KIM",
-        "audioText": "おかねをためる",
-        "audioAlt": "ちょきんする"
+        "audioText": "ためる"
       },
       {
         "id": "n3_v_w2_d6_w10",
@@ -5779,36 +5707,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d6_w11",
-        "word": "給料を引き出す／下ろす",
-        "reading": "きゅうりょうをひきだす／おろす",
+        "word": "引き出す",
+        "reading": "ひきだす",
         "meaning": {
           "vi": "Rút tiền lương (từ tài khoản)",
           "jp": "きゅうりょうをひきだす／おろす — Rút tiền lương (từ tài khoản)",
           "en": "Rút tiền lương (từ tài khoản)",
           "zh": "Rút tiền lương (từ tài khoản)"
         },
-        "exampleJa": "今日は給料日だ。いくら下ろそうかな。",
+        "exampleJa": "給料を引き出す／下ろす。（今日は給料日だ。いくら下ろそうかな。）",
         "exampleVi": "Hôm nay ngày lĩnh lương. Rút bao nhiêu đây nhỉ.",
         "note": "引き出す (trang trọng) = 下ろす (thông dụng).",
         "hanViet": "CẤP LIỆU / DẪN XUẤT",
-        "audioText": "きゅうりょうをひきだす",
-        "audioAlt": "きゅうりょうをおろす"
+        "audioText": "ひきだす"
       },
       {
         "id": "n3_v_w2_d6_w12",
-        "word": "通帳記入をする",
-        "reading": "つうちょうきにゅうをする",
+        "word": "通帳記入",
+        "reading": "つうちょうきにゅう",
         "meaning": {
           "vi": "In cập nhật lịch sử giao dịch vào sổ ngân hàng",
           "jp": "つうちょうきにゅうをする — In cập nhật lịch sử giao dịch vào sổ ngân hàng",
           "en": "In cập nhật lịch sử giao dịch vào sổ ngân hàng",
           "zh": "In cập nhật lịch sử giao dịch vào sổ ngân hàng"
         },
-        "exampleJa": "ATMで通帳記入をして残高を確認します。",
+        "exampleJa": "通帳記入をする。（ATMで通帳記入をして残高を確認します。）",
         "exampleVi": "In cập nhật sổ ở ATM để kiểm tra số dư.",
         "note": "記入する = ghi vào, in vào.",
         "hanViet": "THÔNG TRƯỚNG KÝ NHẬP",
-        "audioText": "つうちょうきにゅうをする"
+        "audioText": "つうちょうきにゅう"
       },
       {
         "id": "n3_v_w2_d6_w13",
@@ -5860,83 +5787,83 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d6_w16",
-        "word": "口座を開く",
-        "reading": "こうざをひらく",
+        "word": "開く",
+        "reading": "ひらく",
         "meaning": {
           "vi": "Mở tài khoản ngân hàng",
           "jp": "こうざをひらく — Mở tài khoản ngân hàng",
           "en": "Mở tài khoản ngân hàng",
           "zh": "Mở tài khoản ngân hàng"
         },
-        "exampleJa": "日本に来たらまず銀行の口座を開きます。",
+        "exampleJa": "口座を開く。（日本に来たらまず銀行の口座を開きます。）",
         "exampleVi": "Sang Nhật việc đầu tiên là mở tài khoản ngân hàng.",
         "note": "口座 (こうざ) = tài khoản.",
         "hanViet": "KHẨU TỌA / KHAI",
-        "audioText": "こうざをひらく"
+        "audioText": "ひらく"
       },
       {
         "id": "n3_v_w2_d6_w17",
-        "word": "家賃を振り込む",
-        "reading": "やちんをふりこむ",
+        "word": "振り込む",
+        "reading": "ふりこむ",
         "meaning": {
           "vi": "Chuyển khoản tiền thuê nhà",
           "jp": "やちんをふりこむ — Chuyển khoản tiền thuê nhà",
           "en": "Chuyển khoản tiền thuê nhà",
           "zh": "Chuyển khoản tiền thuê nhà"
         },
-        "exampleJa": "月末までに大家さんの口座に家賃を振り込みます。",
+        "exampleJa": "家賃を振り込む。（月末までに大家さんの口座に家賃を振り込みます。）",
         "exampleVi": "Trước cuối tháng tôi chuyển khoản tiền nhà cho chủ nhà.",
         "note": "● 振り込み (N: việc chuyển khoản).",
         "hanViet": "GIA NHẬM / CHẤN",
-        "audioText": "やちんをふりこむ"
+        "audioText": "ふりこむ"
       },
       {
         "id": "n3_v_w2_d6_w18",
-        "word": "公共料金を支払う",
-        "reading": "こうきょうりょうきんをしはらう",
+        "word": "支払う",
+        "reading": "しはらう",
         "meaning": {
           "vi": "Thanh toán hóa đơn tiện ích công cộng (điện, nước, gas...)",
           "jp": "こうきょうりょうきんをしはらう — Thanh toán hóa đơn tiện ích công cộng (điện, nước, gas...)",
           "en": "Thanh toán hóa đơn tiện ích công cộng (điện, nước, gas...)",
           "zh": "Thanh toán hóa đơn tiện ích công cộng (điện, nước, gas...)"
         },
-        "exampleJa": "コンビニや郵便局で公共料金を支払います。",
+        "exampleJa": "公共料金を支払う。（コンビニや郵便局で公共料金を支払います。）",
         "exampleVi": "Tôi thanh toán hóa đơn điện nước ở cửa hàng tiện lợi hoặc bưu điện.",
         "note": "● 支払い (N: thanh toán).",
         "hanViet": "CÔNG CỘNG LIỆU KIM / CHI PHẤT",
-        "audioText": "こうきょうりょうきんをしはらう"
+        "audioText": "しはらう"
       },
       {
         "id": "n3_v_w2_d6_w19",
-        "word": "商品の代金を払う",
-        "reading": "しょうひんのだいきんをはらう",
+        "word": "代金",
+        "reading": "だいきん",
         "meaning": {
           "vi": "Trả tiền hàng hóa",
           "jp": "しょうひんのだいきんをはらう — Trả tiền hàng hóa",
           "en": "Trả tiền hàng hóa",
           "zh": "Trả tiền hàng hóa"
         },
-        "exampleJa": "商品の代金を現金で支払います。",
+        "exampleJa": "商品の代金を払う。（商品の代金を現金で支払います。）",
         "exampleVi": "Thanh toán tiền hàng bằng tiền mặt.",
         "note": "代金 (だいきん) = tiền hàng, giá tiền.",
         "hanViet": "THƯƠNG PHẨM / ĐẠI KIM",
-        "audioText": "しょうひんのだいきんをはらう"
+        "audioText": "だいきん"
       },
       {
         "id": "n3_v_w2_d6_w20",
-        "word": "窓口で両替をする",
-        "reading": "まどぐちでりょうがえをする",
+        "word": "窓口で両替",
+        "reading": "まどぐちでりょうがえ",
         "meaning": {
           "vi": "Đổi tiền tại quầy giao dịch",
           "jp": "まどぐちでりょうがえをする — Đổi tiền tại quầy giao dịch",
           "en": "Đổi tiền tại quầy giao dịch",
           "zh": "Đổi tiền tại quầy giao dịch"
         },
-        "exampleJa": "銀行の窓口でドルを円に両替します。",
+        "exampleJa": "窓口で両替をする。（銀行の窓口でドルを円に両替します。）",
         "exampleVi": "Đổi đô la sang yên tại quầy giao dịch ngân hàng.",
         "note": "両替 = đổi ngoại tệ hoặc đổi tiền lẻ.",
         "hanViet": "SONG KHẨU / LƯỠNG THẾ",
-        "audioText": "まどぐちでりょうがえをする"
+        "audioText": "まどぐちでりょうがえ"
       },
       {
         "id": "n3_v_w2_d6_w21",
@@ -5972,19 +5899,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d6_w23",
-        "word": "手数料がかかる",
-        "reading": "てすうりょうがかかる",
+        "word": "かかる",
+        "reading": "かかる",
         "meaning": {
           "vi": "Tốn phí giao dịch / phí thủ tục",
           "jp": "てすうりょうがかかる — Tốn phí giao dịch / phí thủ tục",
           "en": "Tốn phí giao dịch / phí thủ tục",
           "zh": "Tốn phí giao dịch / phí thủ tục"
         },
-        "exampleJa": "振り込みには手数料がかかります。",
-        "exampleVi": "Chuyển khoản sẽ mất phí giao dịch.",
+        "exampleJa": "手数料がかかる。（振り込みには手数料がかかります。）\n送料がかかる。",
+        "exampleVi": "Chuyển khoản sẽ mất phí giao dịch. / Tốn phí vận chuyển (phí ship)",
         "note": "Phân biệt với 送料 (phí vận chuyển hàng).",
         "hanViet": "THỦ SỐ LIỆU",
-        "audioText": "てすうりょうがかかる"
+        "audioText": "かかる"
       },
       {
         "id": "n3_v_w2_d6_w24",
@@ -6020,19 +5947,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w2_d6_w26",
-        "word": "手紙を速達で出す",
-        "reading": "てがみをそくたつでだす",
+        "word": "手紙を速達",
+        "reading": "てがみをそくたつ",
         "meaning": {
           "vi": "Gửi thư chuyển phát nhanh",
           "jp": "てがみをそくたつでだす — Gửi thư chuyển phát nhanh",
           "en": "Gửi thư chuyển phát nhanh",
           "zh": "Gửi thư chuyển phát nhanh"
         },
-        "exampleJa": "急ぐので手紙を速達で出しました。",
+        "exampleJa": "手紙を速達で出す。（急ぐので手紙を速達で出しました。）",
         "exampleVi": "Vì gấp nên tôi đã gửi thư chuyển phát nhanh.",
         "note": "速達 (そくたつ) = chuyển phát nhanh.",
         "hanViet": "TỐC ĐẠT",
-        "audioText": "てがみをそくたつでだす"
+        "audioText": "てがみをそくたつ"
       },
       {
         "id": "n3_v_w2_d6_w27",
@@ -6049,22 +5976,6 @@ export const VOCAB_N3_LESSONS = [
         "note": "Gói hàng gửi qua đường bưu điện.",
         "hanViet": "TIỂU BAO",
         "audioText": "こづつみ"
-      },
-      {
-        "id": "n3_v_w2_d6_w28",
-        "word": "送料がかかる",
-        "reading": "そうりょうがかかる",
-        "meaning": {
-          "vi": "Tốn phí vận chuyển (phí ship)",
-          "jp": "そうりょうがかかる — Tốn phí vận chuyển (phí ship)",
-          "en": "Tốn phí vận chuyển (phí ship)",
-          "zh": "Tốn phí vận chuyển (phí ship)"
-        },
-        "exampleJa": "1万円以上買うと送料はかかりません。",
-        "exampleVi": "Mua từ 1 vạn yên trở lên thì miễn phí vận chuyển.",
-        "note": "Phân biệt với 手数料 (phí thủ tục ngân hàng).",
-        "hanViet": "TỐNG LIỆU",
-        "audioText": "そうりょうがかかる"
       }
     ]
   },
@@ -6141,8 +6052,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d1_w4",
-        "word": "仲がいい",
-        "reading": "なかがいい",
+        "word": "仲",
+        "reading": "なか",
         "meaning": {
           "vi": "Quan hệ tốt, thân thiết",
           "jp": "なかがいい — Quan hệ tốt, thân thiết",
@@ -6153,7 +6064,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Hai anh em kia rất thân thiết với nhau.",
         "note": "↔ 仲が悪い (quan hệ không tốt).",
         "hanViet": "TRỌNG",
-        "audioText": "なかがいい"
+        "audioText": "なか"
       },
       {
         "id": "n3_v_w3_d1_w5",
@@ -6173,19 +6084,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d1_w6",
-        "word": "気になる",
-        "reading": "きになる",
+        "word": "気",
+        "reading": "き",
         "meaning": {
           "vi": "Để tâm, bận tâm, thấy tò mò/quan tâm",
           "jp": "きになる — Để tâm, bận tâm, thấy tò mò/quan tâm",
           "en": "Để tâm, bận tâm, thấy tò mò/quan tâm",
           "zh": "Để tâm, bận tâm, thấy tò mò/quan tâm"
         },
-        "exampleJa": "最近、田中さんのことがとても気になります。",
-        "exampleVi": "Gần đây tôi rất để tâm đến chuyện của anh Tanaka.",
+        "exampleJa": "気になる。（最近、田中さんのことがとても気になります。）\n気がある。",
+        "exampleVi": "Gần đây tôi rất để tâm đến chuyện của anh Tanaka. / Có ý thích, có tình cảm với ai đó",
         "note": "Trợ từ đi kèm: が (〜が気になる).",
         "hanViet": "KHÍ",
-        "audioText": "きになる"
+        "audioText": "き"
       },
       {
         "id": "n3_v_w3_d1_w7",
@@ -6253,19 +6164,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d1_w11",
-        "word": "コンサートにさそう",
-        "reading": "コンサートにさそう",
+        "word": "さそう",
+        "reading": "さそう",
         "meaning": {
           "vi": "Rủ đi nghe hòa nhạc / rủ đi đâu đó",
           "jp": "コンサートにさそう — Rủ đi nghe hòa nhạc / rủ đi đâu đó",
           "en": "Rủ đi nghe hòa nhạc / rủ đi đâu đó",
           "zh": "Rủ đi nghe hòa nhạc / rủ đi đâu đó"
         },
-        "exampleJa": "今度の日曜日、彼女をデートにさそいます。",
+        "exampleJa": "コンサートにさそう。（今度の日曜日、彼女をデートにさそいます。）",
         "exampleVi": "Chủ nhật tới tôi sẽ rủ cô ấy đi hẹn hò.",
         "note": "● さそわれる (bị động: được rủ).",
         "hanViet": "DỤ",
-        "audioText": "コンサートにさそう"
+        "audioText": "さそう"
       },
       {
         "id": "n3_v_w3_d1_w12",
@@ -6348,22 +6259,6 @@ export const VOCAB_N3_LESSONS = [
         "audioText": "ふられる"
       },
       {
-        "id": "n3_v_w3_d1_w17",
-        "word": "気がある",
-        "reading": "きがある",
-        "meaning": {
-          "vi": "Có ý thích, có tình cảm với ai đó",
-          "jp": "きがある — Có ý thích, có tình cảm với ai đó",
-          "en": "Có ý thích, có tình cảm với ai đó",
-          "zh": "Có ý thích, có tình cảm với ai đó"
-        },
-        "exampleJa": "彼はきっとあなたに気がありますよ。",
-        "exampleVi": "Chắc chắn là anh ấy có tình cảm với bạn đấy.",
-        "note": "Cụm thành ngữ chỉ sự cảm mến.",
-        "hanViet": "KHÍ",
-        "audioText": "きがある"
-      },
-      {
         "id": "n3_v_w3_d1_w18",
         "word": "あこがれる",
         "reading": "あこがれる",
@@ -6381,24 +6276,24 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d1_w19",
-        "word": "夢中になる",
-        "reading": "むちゅうになる",
+        "word": "夢中",
+        "reading": "むちゅう",
         "meaning": {
           "vi": "Say mê, mê mẩn quên hết mọi thứ",
           "jp": "むちゅうになる — Say mê, mê mẩn quên hết mọi thứ",
           "en": "Say mê, mê mẩn quên hết mọi thứ",
           "zh": "Say mê, mê mẩn quên hết mọi thứ"
         },
-        "exampleJa": "新しい趣味にすっかり夢中になっています。",
+        "exampleJa": "夢中になる。（新しい趣味にすっかり夢中になっています。）",
         "exampleVi": "Tôi hoàn toàn say mê sở thích mới.",
         "note": "● 〜に夢中だ.",
         "hanViet": "MỘNG TRUNG",
-        "audioText": "むちゅうになる"
+        "audioText": "むちゅう"
       },
       {
         "id": "n3_v_w3_d1_w20",
-        "word": "恋をする",
-        "reading": "こいをする",
+        "word": "恋",
+        "reading": "こい",
         "meaning": {
           "vi": "Yêu, phải lòng ai đó",
           "jp": "こいをする — Yêu, phải lòng ai đó",
@@ -6409,71 +6304,71 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Khi yêu ai đó mỗi ngày đều trở nên vui vẻ.",
         "note": "恋 (こい) = tình yêu đôi lứa.",
         "hanViet": "LUYẾN",
-        "audioText": "こいをする"
+        "audioText": "こい"
       },
       {
         "id": "n3_v_w3_d1_w21",
-        "word": "女性にもてる",
-        "reading": "じょせいにもてる",
+        "word": "もてる",
+        "reading": "もてる",
         "meaning": {
           "vi": "Được phụ nữ yêu thích, đào hoa",
           "jp": "じょせいにもてる — Được phụ nữ yêu thích, đào hoa",
           "en": "Được phụ nữ yêu thích, đào hoa",
           "zh": "Được phụ nữ yêu thích, đào hoa"
         },
-        "exampleJa": "田中課長は優しくて女性にたいへんもてる。",
+        "exampleJa": "女性にもてる。（田中課長は優しくて女性にたいへんもてる。）",
         "exampleVi": "Trưởng phòng Tanaka hiền hậu nên rất được lòng phái nữ.",
         "note": "もてる = có sức hút với người khác giới.",
         "hanViet": "NỮ TÍNH",
-        "audioText": "じょせいにもてる"
+        "audioText": "もてる"
       },
       {
         "id": "n3_v_w3_d1_w22",
-        "word": "(お)互いに気に入る",
-        "reading": "(お)たがいにきにいる",
+        "word": "お互いに気",
+        "reading": "おたがいにき",
         "meaning": {
           "vi": "Cả hai bên cùng ưng ý nhau",
           "jp": "(お)たがいにきにいる — Cả hai bên cùng ưng ý nhau",
           "en": "Cả hai bên cùng ưng ý nhau",
           "zh": "Cả hai bên cùng ưng ý nhau"
         },
-        "exampleJa": "お見合いで二人はお互いに気に入りました。",
+        "exampleJa": "お互いに気に入る。（お見合いで二人はお互いに気に入りました。）",
         "exampleVi": "Hai người đã cùng ưng ý nhau trong buổi xem mắt.",
         "note": "お互い = lẫn nhau.",
         "hanViet": "HỖ / KHÍ NHẬP",
-        "audioText": "おたがいにきにいる"
+        "audioText": "おたがいにき"
       },
       {
         "id": "n3_v_w3_d1_w23",
-        "word": "相手の予定を聞く",
-        "reading": "あいてのよていをきく",
+        "word": "予定",
+        "reading": "よてい",
         "meaning": {
           "vi": "Hỏi lịch trình của đối phương",
           "jp": "あいてのよていをきく — Hỏi lịch trình của đối phương",
           "en": "Hỏi lịch trình của đối phương",
           "zh": "Hỏi lịch trình của đối phương"
         },
-        "exampleJa": "デートにさそう前に相手の予定を聞きます。",
+        "exampleJa": "相手の予定を聞く。（デートにさそう前に相手の予定を聞きます。）",
         "exampleVi": "Trước khi rủ hẹn hò cần hỏi lịch của đối phương.",
         "note": "相手 (あいて) = đối phương.",
         "hanViet": "TƯƠNG THỦ / DỰ ĐỊNH",
-        "audioText": "あいてのよていをきく"
+        "audioText": "よてい"
       },
       {
         "id": "n3_v_w3_d1_w24",
-        "word": "都合をつける",
-        "reading": "つごうをつける",
+        "word": "都合",
+        "reading": "つごう",
         "meaning": {
           "vi": "Thu xếp thời gian/công việc cho rảnh",
           "jp": "つごうをつける — Thu xếp thời gian/công việc cho rảnh",
           "en": "Thu xếp thời gian/công việc cho rảnh",
           "zh": "Thu xếp thời gian/công việc cho rảnh"
         },
-        "exampleJa": "忙しいですが、何とか都合をつけて行きます。",
+        "exampleJa": "都合をつける。（忙しいですが、何とか都合をつけて行きます。）",
         "exampleVi": "Dù bận nhưng tôi sẽ cố thu xếp thời gian để đi.",
         "note": "● 都合がつく (sắp xếp được) ↔ 都合がつかない.",
         "hanViet": "ĐÔ HỢP",
-        "audioText": "つごうをつける"
+        "audioText": "つごう"
       },
       {
         "id": "n3_v_w3_d1_w25",
@@ -6542,19 +6437,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d1_w29",
-        "word": "結婚を申し込む",
-        "reading": "けっこんをもうしこむ",
+        "word": "申し込む",
+        "reading": "もうしこむ",
         "meaning": {
           "vi": "Cầu hôn, ngỏ lời kết hôn",
           "jp": "けっこんをもうしこむ — Cầu hôn, ngỏ lời kết hôn",
           "en": "Cầu hôn, ngỏ lời kết hôn",
           "zh": "Cầu hôn, ngỏ lời kết hôn"
         },
-        "exampleJa": "彼女に結婚を申し込みましたが断られました。",
+        "exampleJa": "結婚を申し込む。（彼女に結婚を申し込みましたが断られました。）",
         "exampleVi": "Tôi đã ngỏ lời cầu hôn cô ấy nhưng bị từ chối.",
         "note": "● 断る (ことわる: từ chối).",
         "hanViet": "KẾT HÔN / THÂN",
-        "audioText": "けっこんをもうしこむ"
+        "audioText": "もうしこむ"
       },
       {
         "id": "n3_v_w3_d1_w30",
@@ -6574,19 +6469,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d1_w31",
-        "word": "あいまいな返事をする",
-        "reading": "あいまいなへんじをする",
+        "word": "あいまいな返事",
+        "reading": "あいまいなへんじ",
         "meaning": {
           "vi": "Trả lời mập mờ, nước đôi",
           "jp": "あいまいなへんじをする — Trả lời mập mờ, nước đôi",
           "en": "Trả lời mập mờ, nước đôi",
           "zh": "Trả lời mập mờ, nước đôi"
         },
-        "exampleJa": "あいまいな返事はやめましょう。",
+        "exampleJa": "あいまいな返事をする。（あいまいな返事はやめましょう。）",
         "exampleVi": "Hãy dừng cách trả lời mập mờ nước đôi lại.",
         "note": "あいまい = không rõ ràng, mơ hồ.",
         "hanViet": "ÁI MUỘI / PHẢN SỰ",
-        "audioText": "あいまいなへんじをする"
+        "audioText": "あいまいなへんじ"
       }
     ]
   },
@@ -6835,35 +6730,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d2_w15",
-        "word": "歯をみがく",
-        "reading": "はをみがく",
+        "word": "みがく",
+        "reading": "みがく",
         "meaning": {
           "vi": "Đánh răng",
           "jp": "はをみがく — Đánh răng",
           "en": "Đánh răng",
           "zh": "Đánh răng"
         },
-        "exampleJa": "食事の後は必ず歯をみがきましょう。",
+        "exampleJa": "歯をみがく。（食事の後は必ず歯をみがきましょう。）",
         "exampleVi": "Sau bữa ăn nhất định phải đánh răng.",
         "note": "● 歯みがき (N: việc đánh răng).",
         "hanViet": "XỈ / MA",
-        "audioText": "はをみがく"
+        "audioText": "みがく"
       },
       {
         "id": "n3_v_w3_d2_w16",
-        "word": "歯みがき粉をつける",
-        "reading": "はみがきこをつける",
+        "word": "歯みがき粉",
+        "reading": "はみがきこ",
         "meaning": {
           "vi": "Bôi kem đánh răng (lên bàn chải)",
           "jp": "はみがきこをつける — Bôi kem đánh răng (lên bàn chải)",
           "en": "Bôi kem đánh răng (lên bàn chải)",
           "zh": "Bôi kem đánh răng (lên bàn chải)"
         },
-        "exampleJa": "歯ブラシに歯みがき粉をつけます。",
+        "exampleJa": "歯みがき粉をつける。（歯ブラシに歯みがき粉をつけます。）",
         "exampleVi": "Bóp kem đánh răng lên bàn chải.",
         "note": "Tuy viết 粉 (bột) nhưng ngày nay chỉ kem đánh răng dạng tuýp.",
         "hanViet": "XỈ MA PHẤN",
-        "audioText": "はみがきこをつける"
+        "audioText": "はみがきこ"
       },
       {
         "id": "n3_v_w3_d2_w17",
@@ -6883,85 +6778,83 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d2_w18",
-        "word": "ドライヤーで髪を乾かす",
-        "reading": "ドライヤーでかみをかわかす",
+        "word": "乾かす",
+        "reading": "かわかす",
         "meaning": {
           "vi": "Sấy khô tóc bằng máy sấy",
           "jp": "ドライヤーでかみをかわかす — Sấy khô tóc bằng máy sấy",
           "en": "Sấy khô tóc bằng máy sấy",
           "zh": "Sấy khô tóc bằng máy sấy"
         },
-        "exampleJa": "洗った後ドライヤーで髪を乾かします。",
+        "exampleJa": "ドライヤーで髪を乾かす。（洗った後ドライヤーで髪を乾かします。）",
         "exampleVi": "Gội đầu xong thì sấy khô tóc bằng máy sấy.",
         "note": "ドライヤー = máy sấy tóc.",
         "hanViet": "PHÁT / CÀN",
-        "audioText": "ドライヤーでかみをかわかす"
+        "audioText": "かわかす"
       },
       {
         "id": "n3_v_w3_d2_w19",
-        "word": "髪をとく／とかす",
-        "reading": "かみをとく／とかす",
+        "word": "髪",
+        "reading": "かみ",
         "meaning": {
           "vi": "Chải tóc",
           "jp": "かみをとく／とかす — Chải tóc",
           "en": "Chải tóc",
           "zh": "Chải tóc"
         },
-        "exampleJa": "鏡の前で髪をきれいにとかします。",
+        "exampleJa": "髪をとく／とかす。（鏡の前で髪をきれいにとかします。）",
         "exampleVi": "Chải tóc gọn gàng trước gương.",
         "note": "Chải cho mượt không bị rối.",
         "hanViet": "PHÁT",
-        "audioText": "かみをとく",
-        "audioAlt": "かみをとかす"
+        "audioText": "かみ"
       },
       {
         "id": "n3_v_w3_d2_w20",
-        "word": "(お)化粧をする",
-        "reading": "(お)けしょうをする",
+        "word": "お化粧",
+        "reading": "おけしょう",
         "meaning": {
           "vi": "Trang điểm",
           "jp": "(お)けしょうをする — Trang điểm",
           "en": "Trang điểm",
           "zh": "Trang điểm"
         },
-        "exampleJa": "出かける前に簡単にお化粧をします。",
+        "exampleJa": "お化粧をする。（出かける前に簡単にお化粧をします。）",
         "exampleVi": "Tôi trang điểm nhẹ trước khi ra ngoài.",
         "note": "● 化粧を落とす (tẩy trang).",
         "hanViet": "HÓA TRANG",
-        "audioText": "おけしょうをする"
+        "audioText": "おけしょう"
       },
       {
         "id": "n3_v_w3_d2_w21",
-        "word": "口紅を塗る／つける",
-        "reading": "くちべにをぬる／つける",
+        "word": "塗る",
+        "reading": "ぬる",
         "meaning": {
           "vi": "Đánh son môi",
           "jp": "くちべにをぬる／つける — Đánh son môi",
           "en": "Đánh son môi",
           "zh": "Đánh son môi"
         },
-        "exampleJa": "赤い口紅をぬって出かけます。",
+        "exampleJa": "口紅を塗る／つける。（赤い口紅をぬって出かけます。）",
         "exampleVi": "Thoa son đỏ rồi ra ngoài.",
         "note": "Dùng 塗る (ぬる) hoặc つける.",
         "hanViet": "KHẨU HỒNG / ĐỒ",
-        "audioText": "くちべにをぬる",
-        "audioAlt": "くちべにをつける"
+        "audioText": "ぬる"
       },
       {
         "id": "n3_v_w3_d2_w22",
-        "word": "服を着替える",
-        "reading": "ふくをきがえる",
+        "word": "着替える",
+        "reading": "きがえる",
         "meaning": {
           "vi": "Thay quần áo",
           "jp": "ふくをきがえる — Thay quần áo",
           "en": "Thay quần áo",
           "zh": "Thay quần áo"
         },
-        "exampleJa": "運動のあと汗をかいたので服を着替えました。",
+        "exampleJa": "服を着替える。（運動のあと汗をかいたので服を着替えました。）",
         "exampleVi": "Tập thể dục xong đổ mồ hôi nên tôi thay quần áo.",
         "note": "● 着替え (N: quần áo để thay).",
         "hanViet": "PHỤC / TRƯỚC THẾ",
-        "audioText": "ふくをきがえる"
+        "audioText": "きがえる"
       },
       {
         "id": "n3_v_w3_d2_w23",
@@ -7029,37 +6922,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d2_w27",
-        "word": "手袋をはめる／する",
-        "reading": "てぶくろをはめる／する",
+        "word": "はめる",
+        "reading": "はめる",
         "meaning": {
           "vi": "Đeo găng tay",
           "jp": "てぶくろをはめる／する — Đeo găng tay",
           "en": "Đeo găng tay",
           "zh": "Đeo găng tay"
         },
-        "exampleJa": "まだ小さいから一人で手袋をはめられない。",
-        "exampleVi": "Vì còn nhỏ nên bé chưa tự đeo găng tay được.",
+        "exampleJa": "手袋をはめる／する。（まだ小さいから一人で手袋をはめられない。）\n指輪をはめる／する。",
+        "exampleVi": "Vì còn nhỏ nên bé chưa tự đeo găng tay được. / Đeo nhẫn",
         "note": "はめる dùng cho găng tay và nhẫn.",
         "hanViet": "THỦ ĐẠI",
-        "audioText": "てぶくろをはめる",
-        "audioAlt": "てぶくろをする"
-      },
-      {
-        "id": "n3_v_w3_d2_w28",
-        "word": "指輪をはめる／する",
-        "reading": "ゆびわをはめる／する",
-        "meaning": {
-          "vi": "Đeo nhẫn",
-          "jp": "ゆびわをはめる／する — Đeo nhẫn",
-          "en": "Đeo nhẫn",
-          "zh": "Đeo nhẫn"
-        },
-        "exampleJa": "あら、すてきな指輪をはめているわね。",
-        "exampleVi": "Ôi, bạn đang đeo chiếc nhẫn đẹp quá nhỉ.",
-        "note": "Động từ: はめる hoặc する.",
-        "hanViet": "CHỈ LUÂN",
-        "audioText": "ゆびわをはめる",
-        "audioAlt": "ゆびわをする"
+        "audioText": "はめる"
       }
     ]
   },
@@ -7232,24 +7107,24 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d3_w10",
-        "word": "気に入る",
-        "reading": "きにいる",
+        "word": "気",
+        "reading": "き",
         "meaning": {
           "vi": "Ưng ý, thích",
           "jp": "きにいる — Ưng ý, thích",
           "en": "Ưng ý, thích",
           "zh": "Ưng ý, thích"
         },
-        "exampleJa": "形も気に入ったし、これいただくわ。",
+        "exampleJa": "気に入る。（形も気に入ったし、これいただくわ。）",
         "exampleVi": "Kiểu dáng cũng rất ưng, tôi lấy cái này nhé.",
         "note": "● お気に入り (N: món đồ yêu thích nhất).",
         "hanViet": "KHÍ NHẬP",
-        "audioText": "きにいる"
+        "audioText": "き"
       },
       {
         "id": "n3_v_w3_d3_w11",
-        "word": "お気に入り",
-        "reading": "おきにいり",
+        "word": "入り",
+        "reading": "いり",
         "meaning": {
           "vi": "Món đồ ưa thích nhất",
           "jp": "おきにいり — Món đồ ưa thích nhất",
@@ -7260,7 +7135,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Đây là chiếc túi yêu thích nhất của tôi.",
         "note": "Danh từ rất hay gặp trong đời sống.",
         "hanViet": "KHÍ NHẬP",
-        "audioText": "おきにいり"
+        "audioText": "いり"
       },
       {
         "id": "n3_v_w3_d3_w12",
@@ -7360,20 +7235,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d3_w18",
-        "word": "サイズを確かめる／確認する",
-        "reading": "サイズをたしかめる／かくにんする",
+        "word": "確かめる",
+        "reading": "たしかめる",
         "meaning": {
           "vi": "Kiểm tra kỹ kích cỡ",
           "jp": "サイズをたしかめる／かくにんする — Kiểm tra kỹ kích cỡ",
           "en": "Kiểm tra kỹ kích cỡ",
           "zh": "Kiểm tra kỹ kích cỡ"
         },
-        "exampleJa": "サイズを確かめてから買いましょう。",
+        "exampleJa": "サイズを確かめる／確認する。（サイズを確かめてから買いましょう。）",
         "exampleVi": "Hãy kiểm tra kỹ kích cỡ rồi hãy mua.",
         "note": "● サイズが合う (vừa kích cỡ).",
         "hanViet": "XÁC / XÁC NHẬN",
-        "audioText": "サイズをたしかめる",
-        "audioAlt": "サイズをかくにんする"
+        "audioText": "たしかめる"
       },
       {
         "id": "n3_v_w3_d3_w19",
@@ -7408,36 +7282,36 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d3_w21",
-        "word": "品物をかごに入れる",
-        "reading": "しなものをかごにいれる",
+        "word": "品物をかご",
+        "reading": "しなものをかご",
         "meaning": {
           "vi": "Cho hàng hóa vào giỏ mua hàng",
           "jp": "しなものをかごにいれる — Cho hàng hóa vào giỏ mua hàng",
           "en": "Cho hàng hóa vào giỏ mua hàng",
           "zh": "Cho hàng hóa vào giỏ mua hàng"
         },
-        "exampleJa": "欲しい品物をかごに入れてレジへ行きます。",
+        "exampleJa": "品物をかごに入れる。（欲しい品物をかごに入れてレジへ行きます。）",
         "exampleVi": "Cho món đồ muốn mua vào giỏ rồi ra quầy tính tiền.",
         "note": "かご = giỏ đựng đồ siêu thị.",
         "hanViet": "PHẨM VẬT",
-        "audioText": "しなものをかごにいれる"
+        "audioText": "しなものをかご"
       },
       {
         "id": "n3_v_w3_d3_w22",
-        "word": "セール／バーゲンで買う",
-        "reading": "セール／バーゲンでかう",
+        "word": "セール／バーゲン",
+        "reading": "セール／バーゲン",
         "meaning": {
-          "vi": "Mua trong đợt giảm giá",
+          "vi": "Đợt giảm giá, xả hàng",
           "jp": "セール／バーゲンでかう — Mua trong đợt giảm giá",
           "en": "Mua trong đợt giảm giá",
           "zh": "Mua trong đợt giảm giá"
         },
-        "exampleJa": "デパートのバーゲンで安いコートを買った。",
+        "exampleJa": "セール／バーゲンで買う。",
         "exampleVi": "Tôi đã mua chiếc áo khoác giá rẻ ở đợt giảm giá.",
         "note": "● デパートの特売品 (とくばいひん: hàng giảm giá đặc biệt).",
         "hanViet": "MẠI",
-        "audioText": "セールでかう",
-        "audioAlt": "バーゲンでかう"
+        "audioText": "セール",
+        "audioAlt": "バーゲン"
       },
       {
         "id": "n3_v_w3_d3_w23",
@@ -7506,35 +7380,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d3_w27",
-        "word": "得をする",
-        "reading": "とくをする",
+        "word": "得",
+        "reading": "とく",
         "meaning": {
           "vi": "Được lợi, có lời, hời",
           "jp": "とくをする — Được lợi, có lời, hời",
           "en": "Được lợi, có lời, hời",
           "zh": "Được lợi, có lời, hời"
         },
-        "exampleJa": "セールで買えてずいぶん得をしました。",
+        "exampleJa": "得をする。（セールで買えてずいぶん得をしました。）",
         "exampleVi": "Mua được dịp giảm giá nên lời được khá nhiều.",
         "note": "↔ 損をする (そんをする: bị thiệt, bị lỗ).",
         "hanViet": "ĐẮC",
-        "audioText": "とくをする"
+        "audioText": "とく"
       },
       {
         "id": "n3_v_w3_d3_w28",
-        "word": "損をする",
-        "reading": "そんをする",
+        "word": "損",
+        "reading": "そん",
         "meaning": {
           "vi": "Bị thiệt thòi, bị lỗ",
           "jp": "そんをする — Bị thiệt thòi, bị lỗ",
           "en": "Bị thiệt thòi, bị lỗ",
           "zh": "Bị thiệt thòi, bị lỗ"
         },
-        "exampleJa": "よく調べずに買って損をしてしまった。",
+        "exampleJa": "損をする。（よく調べずに買って損をしてしまった。）",
         "exampleVi": "Không tìm hiểu kỹ mà mua nên bị thiệt mất rồi.",
         "note": "↔ 得をする.",
         "hanViet": "TỔN",
-        "audioText": "そんをする"
+        "audioText": "そん"
       }
     ]
   },
@@ -7642,36 +7516,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d4_w6",
-        "word": "外食をする",
-        "reading": "がいしょくをする",
+        "word": "外食",
+        "reading": "がいしょく",
         "meaning": {
           "vi": "Đi ăn ngoài (ở nhà hàng/quán ăn)",
           "jp": "がいしょくをする — Đi ăn ngoài (ở nhà hàng/quán ăn)",
           "en": "Đi ăn ngoài (ở nhà hàng/quán ăn)",
           "zh": "Đi ăn ngoài (ở nhà hàng/quán ăn)"
         },
-        "exampleJa": "休日はたいてい外食をします。",
+        "exampleJa": "外食をする。（休日はたいてい外食をします。）",
         "exampleVi": "Ngày nghỉ tôi thường đi ăn ngoài.",
         "note": "↔ 自炊する (tự nấu ăn ở nhà).",
         "hanViet": "NGOẠI THỰC",
-        "audioText": "がいしょくをする"
+        "audioText": "がいしょく"
       },
       {
         "id": "n3_v_w3_d4_w7",
-        "word": "お昼を食べる／昼食をとる",
-        "reading": "おひるをたべる／ちゅうしょくをとる",
+        "word": "お昼",
+        "reading": "おひる",
         "meaning": {
           "vi": "Ăn trưa",
           "jp": "おひるをたべる／ちゅうしょくをとる — Ăn trưa",
           "en": "Ăn trưa",
           "zh": "Ăn trưa"
         },
-        "exampleJa": "もう1時だ。お昼にしよう。",
+        "exampleJa": "お昼を食べる／昼食をとる。（もう1時だ。お昼にしよう。）",
         "exampleVi": "1 giờ rồi kìa. Đi ăn trưa thôi.",
         "note": "● ランチ (bữa trưa kiểu Tây/quán ăn).",
         "hanViet": "TRÚ THỰC",
-        "audioText": "おひるをたべる",
-        "audioAlt": "ちゅうしょくをとる"
+        "audioText": "おひる"
       },
       {
         "id": "n3_v_w3_d4_w8",
@@ -7707,19 +7580,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d4_w10",
-        "word": "列に並ぶ",
-        "reading": "れつにならぶ",
+        "word": "並ぶ",
+        "reading": "ならぶ",
         "meaning": {
           "vi": "Xếp hàng",
           "jp": "れつにならぶ — Xếp hàng",
           "en": "Xếp hàng",
           "zh": "Xếp hàng"
         },
-        "exampleJa": "すごく長い列だね、おいしい店なのかな。",
+        "exampleJa": "列に並ぶ。（すごく長い列だね、おいしい店なのかな。）",
         "exampleVi": "Hàng xếp dài quá nhỉ, chắc là quán ngon lắm đây.",
         "note": "● 行列ができる (xếp thành hàng dài).",
         "hanViet": "LIỆT / TỊNH",
-        "audioText": "れつにならぶ"
+        "audioText": "ならぶ"
       },
       {
         "id": "n3_v_w3_d4_w11",
@@ -7771,8 +7644,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d4_w14",
-        "word": "量が多い",
-        "reading": "りょうがおおい",
+        "word": "量",
+        "reading": "りょう",
         "meaning": {
           "vi": "Khẩu phần nhiều, đầy đặn",
           "jp": "りょうがおおい — Khẩu phần nhiều, đầy đặn",
@@ -7783,39 +7656,39 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Quán ăn này vừa rẻ vừa nhiều nên sinh viên rất thích.",
         "note": "↔ 量が少ない (ít).",
         "hanViet": "LƯỢNG / ĐA",
-        "audioText": "りょうがおおい"
+        "audioText": "りょう"
       },
       {
         "id": "n3_v_w3_d4_w15",
-        "word": "注文が決まる",
-        "reading": "ちゅうもんがきまる",
+        "word": "決まる",
+        "reading": "きまる",
         "meaning": {
           "vi": "Đã chọn xong món để gọi",
           "jp": "ちゅうもんがきまる — Đã chọn xong món để gọi",
           "en": "Đã chọn xong món để gọi",
           "zh": "Đã chọn xong món để gọi"
         },
-        "exampleJa": "ご注文はお決まりですか。",
+        "exampleJa": "注文が決まる。（ご注文はお決まりですか。）",
         "exampleVi": "Quý khách đã chọn được món chưa ạ?",
         "note": "● 注文する / 注文を取る / 注文を受ける.",
         "hanViet": "CHÚ VĂN / QUYẾT",
-        "audioText": "ちゅうもんがきまる"
+        "audioText": "きまる"
       },
       {
         "id": "n3_v_w3_d4_w16",
-        "word": "デザートを追加する",
-        "reading": "デザートをついかする",
+        "word": "追加する",
+        "reading": "ついかする",
         "meaning": {
           "vi": "Gọi thêm món tráng miệng",
           "jp": "デザートをついかする — Gọi thêm món tráng miệng",
           "en": "Gọi thêm món tráng miệng",
           "zh": "Gọi thêm món tráng miệng"
         },
-        "exampleJa": "食後にデザートを追加してもいいですか。",
+        "exampleJa": "デザートを追加する。（食後にデザートを追加してもいいですか。）",
         "exampleVi": "Sau bữa ăn tôi gọi thêm món tráng miệng được không?",
         "note": "追加する = thêm vào, bổ sung.",
         "hanViet": "TRUY GIA",
-        "audioText": "デザートをついかする"
+        "audioText": "ついかする"
       },
       {
         "id": "n3_v_w3_d4_w17",
@@ -7835,35 +7708,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d4_w18",
-        "word": "食器を下げる",
-        "reading": "しょっきをさげる",
+        "word": "下げる",
+        "reading": "さげる",
         "meaning": {
           "vi": "Dọn bát đĩa ăn xong đi",
           "jp": "しょっきをさげる — Dọn bát đĩa ăn xong đi",
           "en": "Dọn bát đĩa ăn xong đi",
           "zh": "Dọn bát đĩa ăn xong đi"
         },
-        "exampleJa": "食器をおさげしてよろしいですか。",
+        "exampleJa": "食器を下げる。（食器をおさげしてよろしいですか。）",
         "exampleVi": "Tôi xin phép dọn bát đĩa đi có được không ạ?",
         "note": "Câu lịch sự của nhân viên nhà hàng.",
         "hanViet": "THỰC KHÍ / HẠ",
-        "audioText": "しょっきをさげる"
+        "audioText": "さげる"
       },
       {
         "id": "n3_v_w3_d4_w19",
-        "word": "料理を残す",
-        "reading": "りょうりをのこす",
+        "word": "残す",
+        "reading": "のこす",
         "meaning": {
           "vi": "Ăn thừa, để lại đồ ăn",
           "jp": "りょうりをのこす — Ăn thừa, để lại đồ ăn",
           "en": "Ăn thừa, để lại đồ ăn",
           "zh": "Ăn thừa, để lại đồ ăn"
         },
-        "exampleJa": "もったいないので残さず食べましょう。",
+        "exampleJa": "料理を残す。（もったいないので残さず食べましょう。）",
         "exampleVi": "Lãng phí lắm nên hãy ăn hết đừng để thừa.",
         "note": "● もったいない (lãng phí, uổng phí).",
         "hanViet": "LIỆU LÝ / TÀN",
-        "audioText": "りょうりをのこす"
+        "audioText": "のこす"
       },
       {
         "id": "n3_v_w3_d4_w20",
@@ -7970,19 +7843,19 @@ export const VOCAB_N3_LESSONS = [
     "words": [
       {
         "id": "n3_v_w3_d5_w1",
-        "word": "宴会を開く",
-        "reading": "えんかいをひらく",
+        "word": "開く",
+        "reading": "ひらく",
         "meaning": {
           "vi": "Tổ chức tiệc tùng, liên hoan",
           "jp": "えんかいをひらく — Tổ chức tiệc tùng, liên hoan",
           "en": "Tổ chức tiệc tùng, liên hoan",
           "zh": "Tổ chức tiệc tùng, liên hoan"
         },
-        "exampleJa": "年末に会社の仲間と宴会を開きます。",
+        "exampleJa": "宴会を開く。（年末に会社の仲間と宴会を開きます。）",
         "exampleVi": "Cuối năm chúng tôi tổ chức tiệc liên hoan với đồng nghiệp.",
         "note": "● 飲み会 (のみかい: buổi đi nhậu/giao lưu).",
         "hanViet": "YẾN HỘI / KHAI",
-        "audioText": "えんかいをひらく"
+        "audioText": "ひらく"
       },
       {
         "id": "n3_v_w3_d5_w2",
@@ -8034,20 +7907,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d5_w5",
-        "word": "(お)酒を注ぐ",
-        "reading": "(お)さけをつぐ／そそぐ",
+        "word": "注ぐ",
+        "reading": "つぐ",
         "meaning": {
           "vi": "Rót rượu (vào ly)",
           "jp": "(お)さけをつぐ／そそぐ — Rót rượu (vào ly)",
           "en": "Rót rượu (vào ly)",
           "zh": "Rót rượu (vào ly)"
         },
-        "exampleJa": "グラスが空になったらお酒を注ぎます。",
+        "exampleJa": "お酒を注ぐ。（グラスが空になったらお酒を注ぎます。）",
         "exampleVi": "Ly cạn rồi thì rót thêm rượu vào.",
         "note": "● お湯を注ぐ (そそぐ: rót nước sôi).",
         "hanViet": "TỬU / CHÚ",
-        "audioText": "おさけをつぐ",
-        "audioAlt": "おさけをそそぐ"
+        "audioText": "つぐ"
       },
       {
         "id": "n3_v_w3_d5_w6",
@@ -8130,19 +8002,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d5_w11",
-        "word": "ビールを一気に飲む",
-        "reading": "ビールをいっきにのむ",
+        "word": "ビールを一気",
+        "reading": "ビールをいっき",
         "meaning": {
           "vi": "Uống cạn ly bia một hơi",
           "jp": "ビールをいっきにのむ — Uống cạn ly bia một hơi",
           "en": "Uống cạn ly bia một hơi",
           "zh": "Uống cạn ly bia một hơi"
         },
-        "exampleJa": "仕事の後でビールを一気に飲みました。",
+        "exampleJa": "ビールを一気に飲む。（仕事の後でビールを一気に飲みました。）",
         "exampleVi": "Sau giờ làm tôi uống cạn một hơi ly bia.",
         "note": "一気に = liền một mạch, một hơi.",
         "hanViet": "NHẤT KHÍ / ẨM",
-        "audioText": "ビールをいっきにのむ"
+        "audioText": "ビールをいっき"
       },
       {
         "id": "n3_v_w3_d5_w12",
@@ -8177,19 +8049,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d5_w14",
-        "word": "(お)酒によう",
-        "reading": "(お)さけによう",
+        "word": "お酒",
+        "reading": "おさけ",
         "meaning": {
           "vi": "Say rượu",
           "jp": "(お)さけによう — Say rượu",
           "en": "Say rượu",
           "zh": "Say rượu"
         },
-        "exampleJa": "私はお酒に弱いのですぐによってしまいます。",
+        "exampleJa": "お酒によう。（私はお酒に弱いのですぐによってしまいます。）",
         "exampleVi": "Tôi tửu lượng kém nên rất nhanh say.",
         "note": "● 車によう (say xe), 船によう (say tàu biển).",
         "hanViet": "TỬU / TÚY",
-        "audioText": "おさけによう"
+        "audioText": "おさけ"
       },
       {
         "id": "n3_v_w3_d5_w15",
@@ -8321,19 +8193,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d5_w23",
-        "word": "グラスを割る",
-        "reading": "グラスをわる",
+        "word": "割る",
+        "reading": "わる",
         "meaning": {
           "vi": "Làm vỡ ly thủy tinh",
           "jp": "グラスをわる — Làm vỡ ly thủy tinh",
           "en": "Làm vỡ ly thủy tinh",
           "zh": "Làm vỡ ly thủy tinh"
         },
-        "exampleJa": "ワイングラスを倒して割ってしまった。",
+        "exampleJa": "グラスを割る。（ワイングラスを倒して割ってしまった。）",
         "exampleVi": "Làm đổ ly rượu vang vỡ mất rồi.",
         "note": "● グラスが割れる (tự: cái ly bị vỡ).",
         "hanViet": "CÁT",
-        "audioText": "グラスをわる"
+        "audioText": "わる"
       },
       {
         "id": "n3_v_w3_d5_w24",
@@ -8353,19 +8225,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d5_w25",
-        "word": "ほかの客に迷惑をかける",
-        "reading": "ほかのきゃくにめいわくをかける",
+        "word": "客に迷惑",
+        "reading": "きゃくにめいわく",
         "meaning": {
           "vi": "Làm phiền / gây rắc rối cho khách khác",
           "jp": "ほかのきゃくにめいわくをかける — Làm phiền / gây rắc rối cho khách khác",
           "en": "Làm phiền / gây rắc rối cho khách khác",
           "zh": "Làm phiền / gây rắc rối cho khách khác"
         },
-        "exampleJa": "他人に迷惑をかけないようにしましょう。",
+        "exampleJa": "ほかの客に迷惑をかける。（他人に迷惑をかけないようにしましょう。）",
         "exampleVi": "Hãy chú ý đừng làm phiền người khác.",
         "note": "● 迷惑がかかる (bị phiền hà).",
         "hanViet": "MÊ HOẶC",
-        "audioText": "ほかのきゃくにめいわくをかける"
+        "audioText": "きゃくにめいわく"
       }
     ]
   },
@@ -8408,19 +8280,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w2",
-        "word": "勘定を済ませる",
-        "reading": "かんじょうをすませる",
+        "word": "済ませる",
+        "reading": "すませる",
         "meaning": {
           "vi": "Thanh toán xong hóa đơn",
           "jp": "かんじょうをすませる — Thanh toán xong hóa đơn",
           "en": "Thanh toán xong hóa đơn",
           "zh": "Thanh toán xong hóa đơn"
         },
-        "exampleJa": "お勘定をお願いします。",
+        "exampleJa": "勘定を済ませる。（お勘定をお願いします。）",
         "exampleVi": "Xin vui lòng cho tính tiền ạ.",
         "note": "Đồng nghĩa: 会計を済ませる.",
         "hanViet": "KHÁM ĐỊNH / TẾ",
-        "audioText": "かんじょうをすませる"
+        "audioText": "すませる"
       },
       {
         "id": "n3_v_w3_d6_w3",
@@ -8440,19 +8312,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w4",
-        "word": "割り勘にする",
-        "reading": "わりかんにする",
+        "word": "割り勘",
+        "reading": "わりかん",
         "meaning": {
           "vi": "Chia đều tiền (mỗi người một phần bằng nhau)",
           "jp": "わりかんにする — Chia đều tiền (mỗi người một phần bằng nhau)",
           "en": "Chia đều tiền (mỗi người một phần bằng nhau)",
           "zh": "Chia đều tiền (mỗi người một phần bằng nhau)"
         },
-        "exampleJa": "今日の飲み会はみんなで割り勘にしよう。",
+        "exampleJa": "割り勘にする。（今日の飲み会はみんなで割り勘にしよう。）",
         "exampleVi": "Buổi nhậu hôm nay cả nhóm chia đều tiền nhé.",
         "note": "Khác với 別々に払う (ai gọi món nào tự trả món đó).",
         "hanViet": "CÁT KHÁM",
-        "audioText": "わりかんにする"
+        "audioText": "わりかん"
       },
       {
         "id": "n3_v_w3_d6_w5",
@@ -8472,67 +8344,67 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w6",
-        "word": "現金で払う",
-        "reading": "げんきんではらう",
+        "word": "現金",
+        "reading": "げんきん",
         "meaning": {
           "vi": "Trả bằng tiền mặt",
           "jp": "げんきんではらう — Trả bằng tiền mặt",
           "en": "Trả bằng tiền mặt",
           "zh": "Trả bằng tiền mặt"
         },
-        "exampleJa": "この店は現金でしか払えません。",
+        "exampleJa": "現金で払う。（この店は現金でしか払えません。）",
         "exampleVi": "Quán này chỉ nhận thanh toán bằng tiền mặt.",
         "note": "↔ カードで払う.",
         "hanViet": "HIỆN KIM",
-        "audioText": "げんきんではらう"
+        "audioText": "げんきん"
       },
       {
         "id": "n3_v_w3_d6_w7",
-        "word": "(クレジット)カードで払う",
-        "reading": "(クレジット)カードではらう",
+        "word": "クレジットカード",
+        "reading": "クレジットカード",
         "meaning": {
           "vi": "Thanh toán bằng thẻ tín dụng",
           "jp": "(クレジット)カードではらう — Thanh toán bằng thẻ tín dụng",
           "en": "Thanh toán bằng thẻ tín dụng",
           "zh": "Thanh toán bằng thẻ tín dụng"
         },
-        "exampleJa": "すみません、クレジットカードで払えますか。",
+        "exampleJa": "クレジットカードで払う。（すみません、クレジットカードで払えますか。）",
         "exampleVi": "Xin lỗi, tôi có thể trả bằng thẻ tín dụng không?",
         "note": "Rất phổ biến tại Nhật.",
         "hanViet": "PHẤT",
-        "audioText": "クレジットカードではらう"
+        "audioText": "クレジットカード"
       },
       {
         "id": "n3_v_w3_d6_w8",
-        "word": "カードの有効期限を確認する",
-        "reading": "カードのゆうこうきげんをかくにんする",
+        "word": "確認する",
+        "reading": "かくにんする",
         "meaning": {
           "vi": "Kiểm tra ngày hết hạn của thẻ",
           "jp": "カードのゆうこうきげんをかくにんする — Kiểm tra ngày hết hạn của thẻ",
           "en": "Kiểm tra ngày hết hạn của thẻ",
           "zh": "Kiểm tra ngày hết hạn của thẻ"
         },
-        "exampleJa": "カードの有効期限が切れそうだ。",
+        "exampleJa": "カードの有効期限を確認する。（カードの有効期限が切れそうだ。）",
         "exampleVi": "Thẻ tín dụng sắp hết hạn sử dụng rồi.",
         "note": "有効期限 (ゆうこうきげん) = thời hạn hiệu lực.",
         "hanViet": "HỮU HIỆU KỲ HẠN",
-        "audioText": "カードのゆうこうきげんをかくにんする"
+        "audioText": "かくにんする"
       },
       {
         "id": "n3_v_w3_d6_w9",
-        "word": "(お)札をくずす",
-        "reading": "(お)さつをくずす",
+        "word": "くずす",
+        "reading": "くずす",
         "meaning": {
           "vi": "Đổi tiền giấy tờ lớn ra tiền lẻ",
           "jp": "(お)さつをくずす — Đổi tiền giấy tờ lớn ra tiền lẻ",
           "en": "Đổi tiền giấy tờ lớn ra tiền lẻ",
           "zh": "Đổi tiền giấy tờ lớn ra tiền lẻ"
         },
-        "exampleJa": "一万円札を千円札にくずしてくださいませんか。",
+        "exampleJa": "お札をくずす。（一万円札を千円札にくずしてくださいませんか。）",
         "exampleVi": "Anh có thể đổi giúp tôi tờ 1 vạn yên sang tiền 1000 yên không?",
         "note": "くずす = chia nhỏ ra (tiền lẻ).",
         "hanViet": "TRÁT / BĂNG",
-        "audioText": "おさつをくずす"
+        "audioText": "くずす"
       },
       {
         "id": "n3_v_w3_d6_w10",
@@ -8552,20 +8424,20 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w11",
-        "word": "レシート／領収書をもらう",
-        "reading": "レシート／りょうしゅうしょをもらう",
+        "word": "レシート／領収書",
+        "reading": "レシート／りょうしゅうしょ",
         "meaning": {
-          "vi": "Lấy biên lai / hóa đơn đỏ",
+          "vi": "Biên lai / Hóa đơn",
           "jp": "レシート／りょうしゅうしょをもらう — Lấy biên lai / hóa đơn đỏ",
           "en": "Lấy biên lai / hóa đơn đỏ",
           "zh": "Lấy biên lai / hóa đơn đỏ"
         },
-        "exampleJa": "商品を取り替えるときは必ずレシートを持ってきてください。",
+        "exampleJa": "レシート／領収書をもらう。",
         "exampleVi": "Khi đổi hàng nhất định phải mang theo hóa đơn.",
         "note": "領収書 dùng thanh toán công ty.",
         "hanViet": "LĨNH THU THƯ",
-        "audioText": "レシートをもらう",
-        "audioAlt": "りょうしゅうしょをもらう"
+        "audioText": "レシート",
+        "audioAlt": "りょうしゅうしょ"
       },
       {
         "id": "n3_v_w3_d6_w12",
@@ -8600,83 +8472,83 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w14",
-        "word": "請求書が届く",
-        "reading": "せいきゅうしょがとどく",
+        "word": "届く",
+        "reading": "とどく",
         "meaning": {
           "vi": "Giấy báo thu tiền / hóa đơn yêu cầu thanh toán gửi tới",
           "jp": "せいきゅうしょがとどく — Giấy báo thu tiền / hóa đơn yêu cầu thanh toán gửi tới",
           "en": "Giấy báo thu tiền / hóa đơn yêu cầu thanh toán gửi tới",
           "zh": "Giấy báo thu tiền / hóa đơn yêu cầu thanh toán gửi tới"
         },
-        "exampleJa": "毎月20日にクレジットカードの請求書が届きます。",
+        "exampleJa": "請求書が届く。（毎月20日にクレジットカードの請求書が届きます。）",
         "exampleVi": "Ngày 20 hàng tháng giấy báo thanh toán thẻ gửi tới.",
         "note": "Phân biệt với 領収書 (biên lai đã trả tiền).",
         "hanViet": "THỈNH CẦU THƯ / GIỚI",
-        "audioText": "せいきゅうしょがとどく"
+        "audioText": "とどく"
       },
       {
         "id": "n3_v_w3_d6_w15",
-        "word": "費用がかかる",
-        "reading": "ひようがかかる",
+        "word": "かかる",
+        "reading": "かかる",
         "meaning": {
           "vi": "Tốn chi phí",
           "jp": "ひようがかかる — Tốn chi phí",
           "en": "Tốn chi phí",
           "zh": "Tốn chi phí"
         },
-        "exampleJa": "留学するにはかなりの費用がかかります。",
+        "exampleJa": "費用がかかる。（留学するにはかなりの費用がかかります。）",
         "exampleVi": "Đi du học tốn khá nhiều chi phí.",
         "note": "費用 = kinh phí, chi phí chung.",
         "hanViet": "PHÍ DỤNG",
-        "audioText": "ひようがかかる"
+        "audioText": "かかる"
       },
       {
         "id": "n3_v_w3_d6_w16",
-        "word": "今月の生活費が不足する",
-        "reading": "こんげつのせいかつひがふそくする",
+        "word": "不足する",
+        "reading": "ふそくする",
         "meaning": {
           "vi": "Thiếu sinh hoạt phí tháng này",
           "jp": "こんげつのせいかつひがふそくする — Thiếu sinh hoạt phí tháng này",
           "en": "Thiếu sinh hoạt phí tháng này",
           "zh": "Thiếu sinh hoạt phí tháng này"
         },
-        "exampleJa": "授業料を払ったら生活費がなくなってしまった。",
+        "exampleJa": "今月の生活費が不足する。（授業料を払ったら生活費がなくなってしまった。）",
         "exampleVi": "Đóng học phí xong là hết sạch sinh hoạt phí rồi.",
         "note": "● 交通費 (phí đi lại).",
         "hanViet": "SINH HOẠT PHÍ / BẤT TÚC",
-        "audioText": "こんげつのせいかつひがふそくする"
+        "audioText": "ふそくする"
       },
       {
         "id": "n3_v_w3_d6_w17",
-        "word": "お金が足りる",
-        "reading": "おかねがたりる",
+        "word": "足りる",
+        "reading": "たりる",
         "meaning": {
           "vi": "Đủ tiền",
           "jp": "おかねがたりる — Đủ tiền",
           "en": "Đủ tiền",
           "zh": "Đủ tiền"
         },
-        "exampleJa": "これだけあれば今月の食費は足ります。",
+        "exampleJa": "お金が足りる。（これだけあれば今月の食費は足ります。）",
         "exampleVi": "Có chừng này thì đủ tiền ăn tháng này rồi.",
         "note": "↔ 足りない (không đủ).",
         "hanViet": "TÚC",
-        "audioText": "おかねがたりる"
+        "audioText": "たりる"
       },
       {
         "id": "n3_v_w3_d6_w18",
-        "word": "食費を節約する",
-        "reading": "しょくひをせつやくする",
+        "word": "節約する",
+        "reading": "せつやくする",
         "meaning": {
           "vi": "Tiết kiệm tiền ăn",
           "jp": "しょくひをせつやくする — Tiết kiệm tiền ăn",
           "en": "Tiết kiệm tiền ăn",
           "zh": "Tiết kiệm tiền ăn"
         },
-        "exampleJa": "毎日自炊をして食費を節約しています。",
+        "exampleJa": "食費を節約する。（毎日自炊をして食費を節約しています。）",
         "exampleVi": "Tôi tự nấu ăn mỗi ngày để tiết kiệm tiền ăn.",
         "note": "節約する = tiết kiệm (tiền, điện, nước).",
         "hanViet": "THỰC PHÍ / TIẾT ƯỚC",
-        "audioText": "しょくひをせつやくする"
+        "audioText": "せつやくする"
       },
       {
         "id": "n3_v_w3_d6_w19",
@@ -8696,19 +8568,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w20",
-        "word": "貧乏になる",
-        "reading": "びんぼうになる",
+        "word": "貧乏",
+        "reading": "びんぼう",
         "meaning": {
           "vi": "Trở nên nghèo khó, túng thiếu",
           "jp": "びんぼうになる — Trở nên nghèo khó, túng thiếu",
           "en": "Trở nên nghèo khó, túng thiếu",
           "zh": "Trở nên nghèo khó, túng thiếu"
         },
-        "exampleJa": "むだづかいばかりしていると貧乏になりますよ。",
+        "exampleJa": "貧乏になる。（むだづかいばかりしていると貧乏になりますよ。）",
         "exampleVi": "Cứ tiêu xài phung phí mãi là sẽ nghèo đấy.",
         "note": "↔ お金持ちになる (trở nên giàu có).",
         "hanViet": "BẦN PHẠP",
-        "audioText": "びんぼうになる"
+        "audioText": "びんぼう"
       },
       {
         "id": "n3_v_w3_d6_w21",
@@ -8728,19 +8600,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w3_d6_w22",
-        "word": "借金をする",
-        "reading": "しゃっきんをする",
+        "word": "借金",
+        "reading": "しゃっきん",
         "meaning": {
           "vi": "Vay nợ, mắc nợ",
           "jp": "しゃっきんをする — Vay nợ, mắc nợ",
           "en": "Vay nợ, mắc nợ",
           "zh": "Vay nợ, mắc nợ"
         },
-        "exampleJa": "家を買うために銀行から借金をしました。",
+        "exampleJa": "借金をする。（家を買うために銀行から借金をしました。）",
         "exampleVi": "Tôi đã vay tiền ngân hàng để mua nhà.",
         "note": "● 借金を返す (trả nợ).",
         "hanViet": "TÁ KIM",
-        "audioText": "しゃっきんをする"
+        "audioText": "しゃっきん"
       }
     ]
   },
@@ -9073,19 +8945,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d1_w20",
-        "word": "バスで通学する",
-        "reading": "バスでつうがくする",
+        "word": "通学する",
+        "reading": "つうがくする",
         "meaning": {
           "vi": "Đi học bằng xe buýt",
           "jp": "バスでつうがくする — Đi học bằng xe buýt",
           "en": "Đi học bằng xe buýt",
           "zh": "Đi học bằng xe buýt"
         },
-        "exampleJa": "大学生の息子はバスで通学しています。",
+        "exampleJa": "バスで通学する。（大学生の息子はバスで通学しています。）",
         "exampleVi": "Con trai học đại học của tôi đi học bằng xe buýt.",
         "note": "● 通勤する (つうきんする: đi làm).",
         "hanViet": "THÔNG HỌC",
-        "audioText": "バスでつうがくする"
+        "audioText": "つうがくする"
       },
       {
         "id": "n3_v_w4_d1_w21",
@@ -9153,25 +9025,25 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d1_w25",
-        "word": "物差し／定規で測る",
-        "reading": "ものさし／じょうぎではかる",
+        "word": "物差し／定規",
+        "reading": "ものさし／じょうぎ",
         "meaning": {
-          "vi": "Đo chiều dài bằng thước kẻ",
+          "vi": "Thước kẻ",
           "jp": "ものさし／じょうぎではかる — Đo chiều dài bằng thước kẻ",
           "en": "Đo chiều dài bằng thước kẻ",
           "zh": "Đo chiều dài bằng thước kẻ"
         },
-        "exampleJa": "物差しで測ったら30センチありました。",
+        "exampleJa": "物差し／定規で測る。",
         "exampleVi": "Đo bằng thước kẻ thấy dài 30 cm.",
         "note": "測る (đo kích thước/nhiệt độ) khác 量る (cân nặng).",
         "hanViet": "ĐỊNH QUY / TRẮC",
-        "audioText": "ものさしではかる",
-        "audioAlt": "じょうぎではかる"
+        "audioText": "ものさし",
+        "audioAlt": "じょうぎ"
       },
       {
         "id": "n3_v_w4_d1_w26",
-        "word": "合計を出す",
-        "reading": "ごうけいをだす",
+        "word": "合計",
+        "reading": "ごうけい",
         "meaning": {
           "vi": "Tính tổng cộng",
           "jp": "ごうけいをだす — Tính tổng cộng",
@@ -9182,7 +9054,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Tính tổng lại thì thành 2 vạn yên.",
         "note": "合計 = tổng số.",
         "hanViet": "HỢP KẾ / XUẤT",
-        "audioText": "ごうけいをだす"
+        "audioText": "ごうけい"
       },
       {
         "id": "n3_v_w4_d1_w27",
@@ -9371,51 +9243,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d2_w10",
-        "word": "ゼミを取る",
-        "reading": "ゼミをとる",
+        "word": "ゼミ",
+        "reading": "ゼミ",
         "meaning": {
           "vi": "Đăng ký lớp thảo luận chuyên đề (Seminar)",
           "jp": "ゼミをとる — Đăng ký lớp thảo luận chuyên đề (Seminar)",
           "en": "Đăng ký lớp thảo luận chuyên đề (Seminar)",
           "zh": "Đăng ký lớp thảo luận chuyên đề (Seminar)"
         },
-        "exampleJa": "3年生から田中教授のゼミを取ります。",
+        "exampleJa": "ゼミを取る。（3年生から田中教授のゼミを取ります。）",
         "exampleVi": "Từ năm 3 tôi đăng ký lớp chuyên đề của giáo sư Tanaka.",
         "note": "ゼミ = seminar (nhóm nghiên cứu nhỏ cùng giáo sư).",
         "hanViet": "THỦ",
-        "audioText": "ゼミをとる"
+        "audioText": "ゼミ"
       },
       {
         "id": "n3_v_w4_d2_w11",
-        "word": "単位を取る",
-        "reading": "たんいをとる",
+        "word": "単位",
+        "reading": "たんい",
         "meaning": {
           "vi": "Đạt được tín chỉ môn học",
           "jp": "たんいをとる — Đạt được tín chỉ môn học",
           "en": "Đạt được tín chỉ môn học",
           "zh": "Đạt được tín chỉ môn học"
         },
-        "exampleJa": "卒業するためには全部で150単位取らないといけない。",
+        "exampleJa": "単位を取る。（卒業するためには全部で150単位取らないといけない。）",
         "exampleVi": "Để tốt nghiệp phải tích lũy đủ 150 tín chỉ.",
         "note": "↔ 単位を落とす (trượt môn, mất tín chỉ).",
         "hanViet": "ĐƠN VỊ / THỦ",
-        "audioText": "たんいをとる"
+        "audioText": "たんい"
       },
       {
         "id": "n3_v_w4_d2_w12",
-        "word": "講義を受ける",
-        "reading": "こうぎをうける",
+        "word": "受ける",
+        "reading": "うける",
         "meaning": {
           "vi": "Nghe bài giảng đại học",
           "jp": "こうぎをうける — Nghe bài giảng đại học",
           "en": "Nghe bài giảng đại học",
           "zh": "Nghe bài giảng đại học"
         },
-        "exampleJa": "居眠りしないでまじめに講義を受けましょう。",
+        "exampleJa": "講義を受ける。（居眠りしないでまじめに講義を受けましょう。）",
         "exampleVi": "Đừng ngủ gật mà hãy chăm chú nghe giảng.",
         "note": "● 補習 (học phụ đạo), 補講 (học bù).",
         "hanViet": "GIẢNG NGHĨA / THỤ",
-        "audioText": "こうぎをうける"
+        "audioText": "うける"
       },
       {
         "id": "n3_v_w4_d2_w13",
@@ -9436,68 +9308,68 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d2_w14",
-        "word": "進学を希望する",
-        "reading": "しんがくをきぼうする",
+        "word": "希望する",
+        "reading": "きぼうする",
         "meaning": {
           "vi": "Có nguyện vọng học lên bậc cao hơn",
           "jp": "しんがくをきぼうする — Có nguyện vọng học lên bậc cao hơn",
           "en": "Có nguyện vọng học lên bậc cao hơn",
           "zh": "Có nguyện vọng học lên bậc cao hơn"
         },
-        "exampleJa": "高校を卒業したら大学への進学を希望しています。",
+        "exampleJa": "進学を希望する。（高校を卒業したら大学への進学を希望しています。）",
         "exampleVi": "Tốt nghiệp cấp 3 xong tôi muốn học lên đại học.",
         "note": "進学 = học lên (cấp 3, đại học, cao học).",
         "hanViet": "TIẾN HỌC / HY VỌNG",
-        "audioText": "しんがくをきぼうする"
+        "audioText": "きぼうする"
       },
       {
         "id": "n3_v_w4_d2_w15",
-        "word": "合格発表を見に行く",
-        "reading": "ごうかくはっぴょうをみにいく",
+        "word": "合格発表を見",
+        "reading": "ごうかくはっぴょうをみ",
         "meaning": {
           "vi": "Đi xem kết quả thông báo trúng tuyển",
           "jp": "ごうかくはっぴょうをみにいく — Đi xem kết quả thông báo trúng tuyển",
           "en": "Đi xem kết quả thông báo trúng tuyển",
           "zh": "Đi xem kết quả thông báo trúng tuyển"
         },
-        "exampleJa": "どきどきしながら合格発表を見に行きました。",
+        "exampleJa": "合格発表を見に行く。（どきどきしながら合格発表を見に行きました。）",
         "exampleVi": "Tôi hồi hộp đi xem bảng công bố kết quả trúng tuyển.",
         "note": "● 合格する／受かる (đỗ) ↔ 不合格になる／落ちる (trượt).",
         "hanViet": "HỢP CÁCH PHÁT BIỂU",
-        "audioText": "ごうかくはっぴょうをみにいく"
+        "audioText": "ごうかくはっぴょうをみ"
       },
       {
         "id": "n3_v_w4_d2_w16",
-        "word": "授業料／学費を払う",
-        "reading": "じゅぎょうりょう／がくひをはらう",
+        "word": "授業料／学費",
+        "reading": "じゅぎょうりょう／がくひ",
         "meaning": {
-          "vi": "Đóng học phí",
+          "vi": "Học phí",
           "jp": "じゅぎょうりょう／がくひをはらう — Đóng học phí",
           "en": "Đóng học phí",
           "zh": "Đóng học phí"
         },
-        "exampleJa": "大学の学費は年々高くなっています。",
+        "exampleJa": "授業料／学費を払う。",
         "exampleVi": "Học phí đại học năm nào cũng tăng lên.",
         "note": "授業料 = tiền học phí.",
         "hanViet": "THỤ NGHIỆP LIỆU / HỌC PHÍ",
         "audioText": "じゅぎょうりょう",
-        "audioAlt": "がくひをはらう"
+        "audioAlt": "がくひ"
       },
       {
         "id": "n3_v_w4_d2_w17",
-        "word": "奨学金をもらう",
-        "reading": "しょうがくきんをもらう",
+        "word": "奨学金",
+        "reading": "しょうがくきん",
         "meaning": {
           "vi": "Nhận học bổng",
           "jp": "しょうがくきんをもらう — Nhận học bổng",
           "en": "Nhận học bổng",
           "zh": "Nhận học bổng"
         },
-        "exampleJa": "成績がよかったので学校から奨学金をもらった。",
+        "exampleJa": "奨学金をもらう。（成績がよかったので学校から奨学金をもらった。）",
         "exampleVi": "Vì thành tích tốt nên tôi nhận được học bổng của trường.",
         "note": "奨学金 = tiền học bổng khuyến học.",
         "hanViet": "TƯỞNG HỌC KIM",
-        "audioText": "しょうがくきんをもらう"
+        "audioText": "しょうがくきん"
       },
       {
         "id": "n3_v_w4_d2_w18",
@@ -9517,83 +9389,83 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d2_w19",
-        "word": "講義に間に合う",
-        "reading": "こうぎにまにあう",
+        "word": "講義に間",
+        "reading": "こうぎにま",
         "meaning": {
           "vi": "Kịp giờ bài giảng",
           "jp": "こうぎにまにあう — Kịp giờ bài giảng",
           "en": "Kịp giờ bài giảng",
           "zh": "Kịp giờ bài giảng"
         },
-        "exampleJa": "走って行ったので1時間目の講義に間に合った。",
+        "exampleJa": "講義に間に合う。（走って行ったので1時間目の講義に間に合った。）",
         "exampleVi": "Chạy vội nên tôi đã kịp giờ giảng tiết 1.",
         "note": "↔ 講義に遅刻する／遅れる (đi muộn).",
         "hanViet": "GIAN HỢP",
-        "audioText": "こうぎにまにあう"
+        "audioText": "こうぎにま"
       },
       {
         "id": "n3_v_w4_d2_w20",
-        "word": "成績がいい",
-        "reading": "せいせきがいい",
+        "word": "成績",
+        "reading": "せいせき",
         "meaning": {
           "vi": "Thành tích học tập tốt",
           "jp": "せいせきがいい — Thành tích học tập tốt",
           "en": "Thành tích học tập tốt",
           "zh": "Thành tích học tập tốt"
         },
-        "exampleJa": "毎日復習しているので成績がとてもいいです。",
+        "exampleJa": "成績がいい。（毎日復習しているので成績がとてもいいです。）",
         "exampleVi": "Vì ôn bài mỗi ngày nên thành tích rất tốt.",
         "note": "↔ 成績が悪い (thành tích kém).",
         "hanViet": "THÀNH TÍCH",
-        "audioText": "せいせきがいい"
+        "audioText": "せいせき"
       },
       {
         "id": "n3_v_w4_d2_w21",
-        "word": "授業中に居眠りをする",
-        "reading": "じゅぎょうちゅうにいねむりをする",
+        "word": "授業中に居眠り",
+        "reading": "じゅぎょうちゅうにいねむり",
         "meaning": {
           "vi": "Ngủ gật trong giờ học",
           "jp": "じゅぎょうちゅうにいねむりをする — Ngủ gật trong giờ học",
           "en": "Ngủ gật trong giờ học",
           "zh": "Ngủ gật trong giờ học"
         },
-        "exampleJa": "疲れていたので授業中に居眠りしてしまった。",
+        "exampleJa": "授業中に居眠りをする。（疲れていたので授業中に居眠りしてしまった。）",
         "exampleVi": "Mệt quá nên tôi đã lỡ ngủ gật trong giờ học.",
         "note": "居眠り = ngủ gật (khi đang ngồi).",
         "hanViet": "CƯ MIÊN",
-        "audioText": "じゅぎょうちゅうにいねむりをする"
+        "audioText": "じゅぎょうちゅうにいねむり"
       },
       {
         "id": "n3_v_w4_d2_w22",
-        "word": "授業をサボる",
-        "reading": "じゅぎょうをサボる",
+        "word": "サボる",
+        "reading": "サボる",
         "meaning": {
           "vi": "Trốn học, cúp tiết",
           "jp": "じゅぎょうをサボる — Trốn học, cúp tiết",
           "en": "Trốn học, cúp tiết",
           "zh": "Trốn học, cúp tiết"
         },
-        "exampleJa": "授業をサボって先生にしかられました。",
+        "exampleJa": "授業をサボる。（授業をサボって先生にしかられました。）",
         "exampleVi": "Trốn học nên bị thầy mắng.",
         "note": "サボる = trốn việc, lười biếng bỏ tiết.",
         "hanViet": "THỤ NGHIỆP",
-        "audioText": "じゅぎょうをサボる"
+        "audioText": "サボる"
       },
       {
         "id": "n3_v_w4_d2_w23",
-        "word": "単位を落とす",
-        "reading": "たんいをおとす",
+        "word": "落とす",
+        "reading": "おとす",
         "meaning": {
           "vi": "Trượt môn (không lấy được tín chỉ)",
           "jp": "たんいをおとす — Trượt môn (không lấy được tín chỉ)",
           "en": "Trượt môn (không lấy được tín chỉ)",
           "zh": "Trượt môn (không lấy được tín chỉ)"
         },
-        "exampleJa": "欠席が多すぎて英語の単位を落としてしまった。",
+        "exampleJa": "単位を落とす。（欠席が多すぎて英語の単位を落としてしまった。）",
         "exampleVi": "Nghỉ nhiều quá nên bị trượt mất tín chỉ tiếng Anh.",
         "note": "↔ 単位を取る.",
         "hanViet": "ĐƠN VỊ / LẠC",
-        "audioText": "たんいをおとす"
+        "audioText": "おとす"
       },
       {
         "id": "n3_v_w4_d2_w24",
@@ -9718,50 +9590,50 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d3_w5",
-        "word": "レポートをまとめる",
-        "reading": "レポートをまとめる",
+        "word": "まとめる",
+        "reading": "まとめる",
         "meaning": {
           "vi": "Tổng hợp, tóm tắt lại báo cáo",
           "jp": "レポートをまとめる — Tổng hợp, tóm tắt lại báo cáo",
           "en": "Tổng hợp, tóm tắt lại báo cáo",
           "zh": "Tổng hợp, tóm tắt lại báo cáo"
         },
-        "exampleJa": "調べたデータをわかりやすくレポートにまとめる。",
+        "exampleJa": "レポートをまとめる。（調べたデータをわかりやすくレポートにまとめる。）",
         "exampleVi": "Tổng hợp dữ liệu đã tra cứu thành bài báo cáo dễ hiểu.",
         "note": "まとめる = gom lại thành một chỉnh thể gọn gàng.",
-        "audioText": "レポートをまとめる"
+        "audioText": "まとめる"
       },
       {
         "id": "n3_v_w4_d3_w6",
-        "word": "レポートを仕上げる",
-        "reading": "レポートをしあげる",
+        "word": "仕上げる",
+        "reading": "しあげる",
         "meaning": {
           "vi": "Hoàn thiện xong bài báo cáo",
           "jp": "レポートをしあげる — Hoàn thiện xong bài báo cáo",
           "en": "Hoàn thiện xong bài báo cáo",
           "zh": "Hoàn thiện xong bài báo cáo"
         },
-        "exampleJa": "徹夜してやっとレポートを仕上げました。",
+        "exampleJa": "レポートを仕上げる。（徹夜してやっとレポートを仕上げました。）",
         "exampleVi": "Thức trắng đêm cuối cùng tôi cũng làm xong bài báo cáo.",
         "note": "● 仕上がる (tự động từ: đã hoàn tất).",
         "hanViet": "SĨ THƯỢNG",
-        "audioText": "レポートをしあげる"
+        "audioText": "しあげる"
       },
       {
         "id": "n3_v_w4_d3_w7",
-        "word": "レポートを提出する",
-        "reading": "レポートをていしゅつする",
+        "word": "提出する",
+        "reading": "ていしゅつする",
         "meaning": {
           "vi": "Nộp báo cáo / nộp bài tập",
           "jp": "レポートをていしゅつする — Nộp báo cáo / nộp bài tập",
           "en": "Nộp báo cáo / nộp bài tập",
           "zh": "Nộp báo cáo / nộp bài tập"
         },
-        "exampleJa": "今日レポートを提出しなければいけません。",
+        "exampleJa": "レポートを提出する。（今日レポートを提出しなければいけません。）",
         "exampleVi": "Hôm nay tôi phải nộp bài báo cáo.",
         "note": "● 提出期限 (hạn chót nộp bài).",
         "hanViet": "ĐỀ XUẤT",
-        "audioText": "レポートをていしゅつする"
+        "audioText": "ていしゅつする"
       },
       {
         "id": "n3_v_w4_d3_w8",
@@ -9781,19 +9653,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d3_w9",
-        "word": "先生に教わる",
-        "reading": "せんせいにおそわる",
+        "word": "教わる",
+        "reading": "おそわる",
         "meaning": {
           "vi": "Được thầy/cô dạy cho",
           "jp": "せんせいにおそわる — Được thầy/cô dạy cho",
           "en": "Được thầy/cô dạy cho",
           "zh": "Được thầy/cô dạy cho"
         },
-        "exampleJa": "今日の授業で敬語の使い方を教わった。",
+        "exampleJa": "先生に教わる。（今日の授業で敬語の使い方を教わった。）",
         "exampleVi": "Trong tiết hôm nay tôi đã được thầy dạy cách dùng kính ngữ.",
         "note": "教わる (được dạy) ↔ 教える (dạy cho ai).",
         "hanViet": "GIÁO",
-        "audioText": "せんせいにおそわる"
+        "audioText": "おそわる"
       },
       {
         "id": "n3_v_w4_d3_w10",
@@ -9829,19 +9701,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d3_w12",
-        "word": "試験で問われる",
-        "reading": "しけんでとわれる",
+        "word": "問われる",
+        "reading": "とわれる",
         "meaning": {
           "vi": "Được hỏi / ra đề trong kỳ thi",
           "jp": "しけんでとわれる — Được hỏi / ra đề trong kỳ thi",
           "en": "Được hỏi / ra đề trong kỳ thi",
           "zh": "Được hỏi / ra đề trong kỳ thi"
         },
-        "exampleJa": "試験で問われている問題の意味がわかった。",
+        "exampleJa": "試験で問われる。（試験で問われている問題の意味がわかった。）",
         "exampleVi": "Tôi đã hiểu ý nghĩa câu hỏi đặt ra trong bài thi.",
         "note": "● 問い (とい: câu hỏi trong đề bài).",
         "hanViet": "THÍ NGHIỆM / VẤN",
-        "audioText": "しけんでとわれる"
+        "audioText": "とわれる"
       },
       {
         "id": "n3_v_w4_d3_w13",
@@ -9941,19 +9813,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d3_w19",
-        "word": "試験が済む",
-        "reading": "しけんがすむ",
+        "word": "試験",
+        "reading": "しけん",
         "meaning": {
           "vi": "Thi xong, kết thúc kỳ thi",
           "jp": "しけんがすむ — Thi xong, kết thúc kỳ thi",
           "en": "Thi xong, kết thúc kỳ thi",
           "zh": "Thi xong, kết thúc kỳ thi"
         },
-        "exampleJa": "難しい試験がやっと済んでほっとしました。",
+        "exampleJa": "試験が済む。（難しい試験がやっと済んでほっとしました。）",
         "exampleVi": "Kỳ thi khó cuối cùng cũng xong nên tôi thở phào nhẹ nhõm.",
         "note": "済む (tự) ↔ 済ませる (tha: hoàn tất).",
         "hanViet": "THÍ NGHIỆM / TẾ",
-        "audioText": "しけんがすむ"
+        "audioText": "しけん"
       },
       {
         "id": "n3_v_w4_d3_w20",
@@ -10004,19 +9876,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d3_w23",
-        "word": "提出期限を守る",
-        "reading": "ていしゅつきげんをまもる",
+        "word": "守る",
+        "reading": "まもる",
         "meaning": {
           "vi": "Tuân thủ hạn chót nộp bài",
           "jp": "ていしゅつきげんをまもる — Tuân thủ hạn chót nộp bài",
           "en": "Tuân thủ hạn chót nộp bài",
           "zh": "Tuân thủ hạn chót nộp bài"
         },
-        "exampleJa": "レポートの提出期限は9月30日です。",
+        "exampleJa": "提出期限を守る。（レポートの提出期限は9月30日です。）",
         "exampleVi": "Hạn chót nộp báo cáo là ngày 30 tháng 9.",
         "note": "期限 (きげん) = thời hạn, hạn chót.",
         "hanViet": "ĐỀ XUẤT KỲ HẠN / THỦ",
-        "audioText": "ていしゅつきげんをまもる"
+        "audioText": "まもる"
       }
     ]
   },
@@ -10170,51 +10042,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d4_w9",
-        "word": "仕事を探す",
-        "reading": "しごとをさがす",
+        "word": "探す",
+        "reading": "さがす",
         "meaning": {
           "vi": "Tìm việc làm",
           "jp": "しごとをさがす — Tìm việc làm",
           "en": "Tìm việc làm",
           "zh": "Tìm việc làm"
         },
-        "exampleJa": "アルバイト雑誌を見て新しい仕事を探します。",
+        "exampleJa": "仕事を探す。（アルバイト雑誌を見て新しい仕事を探します。）",
         "exampleVi": "Xem tạp chí việc làm để tìm việc làm thêm mới.",
         "note": "探す = tìm kiếm.",
         "hanViet": "SỰ / THÁM",
-        "audioText": "しごとをさがす"
+        "audioText": "さがす"
       },
       {
         "id": "n3_v_w4_d4_w10",
-        "word": "履歴書を書く",
-        "reading": "りれきしょをかく",
+        "word": "履歴書",
+        "reading": "りれきしょ",
         "meaning": {
           "vi": "Viết sơ yếu lý lịch (CV)",
           "jp": "りれきしょをかく — Viết sơ yếu lý lịch (CV)",
           "en": "Viết sơ yếu lý lịch (CV)",
           "zh": "Viết sơ yếu lý lịch (CV)"
         },
-        "exampleJa": "面接の前に丁寧に履歴書を書きます。",
+        "exampleJa": "履歴書を書く。（面接の前に丁寧に履歴書を書きます。）",
         "exampleVi": "Viết sơ yếu lý lịch thật cẩn thận trước khi phỏng vấn.",
         "note": "Bắt buộc khi xin việc tại Nhật.",
         "hanViet": "LÝ LỊCH THƯ",
-        "audioText": "りれきしょをかく"
+        "audioText": "りれきしょ"
       },
       {
         "id": "n3_v_w4_d4_w11",
-        "word": "面接をする",
-        "reading": "めんせつをする",
+        "word": "面接",
+        "reading": "めんせつ",
         "meaning": {
           "vi": "Phỏng vấn xin việc",
           "jp": "めんせつをする — Phỏng vấn xin việc",
           "en": "Phỏng vấn xin việc",
           "zh": "Phỏng vấn xin việc"
         },
-        "exampleJa": "来週の月曜日にバイトの面接を受けます。",
+        "exampleJa": "面接をする。（来週の月曜日にバイトの面接を受けます。）",
         "exampleVi": "Thứ Hai tuần sau tôi sẽ đi phỏng vấn việc làm thêm.",
         "note": "● 面接を受ける (tham gia phỏng vấn).",
         "hanViet": "DIỆN TIẾP",
-        "audioText": "めんせつをする"
+        "audioText": "めんせつ"
       },
       {
         "id": "n3_v_w4_d4_w12",
@@ -10329,8 +10201,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d4_w19",
-        "word": "交通費が出る",
-        "reading": "こうつうひがでる",
+        "word": "交通費",
+        "reading": "こうつうひ",
         "meaning": {
           "vi": "Được công ty chi trả tiền đi lại",
           "jp": "こうつうひがでる — Được công ty chi trả tiền đi lại",
@@ -10341,7 +10213,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Vì có trợ cấp đi lại nên ở xa vẫn đi làm được.",
         "note": "Chính sách phúc lợi phổ biến tại Nhật.",
         "hanViet": "GIAO THÔNG PHÍ",
-        "audioText": "こうつうひがでる"
+        "audioText": "こうつうひ"
       },
       {
         "id": "n3_v_w4_d4_w20",
@@ -10361,85 +10233,83 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d4_w21",
-        "word": "お金をかせぐ",
-        "reading": "おかねをかせぐ",
+        "word": "かせぐ",
+        "reading": "かせぐ",
         "meaning": {
           "vi": "Kiếm tiền (bằng sức lao động)",
           "jp": "おかねをかせぐ — Kiếm tiền (bằng sức lao động)",
           "en": "Kiếm tiền (bằng sức lao động)",
           "zh": "Kiếm tiền (bằng sức lao động)"
         },
-        "exampleJa": "高校を卒業したら自分でお金をかせごう。",
+        "exampleJa": "お金をかせぐ。（高校を卒業したら自分でお金をかせごう。）",
         "exampleVi": "Tốt nghiệp cấp 3 xong tôi sẽ tự kiếm tiền.",
         "note": "Nhấn mạnh việc đi làm kiếm thu nhập.",
         "hanViet": "KIM / GIÁ",
-        "audioText": "おかねをかせぐ"
+        "audioText": "かせぐ"
       },
       {
         "id": "n3_v_w4_d4_w22",
-        "word": "お金をもうける",
-        "reading": "おかねをもうける",
+        "word": "もうける",
+        "reading": "もうける",
         "meaning": {
           "vi": "Kiếm được nhiều tiền, sinh lời (kinh doanh)",
           "jp": "おかねをもうける — Kiếm được nhiều tiền, sinh lời (kinh doanh)",
           "en": "Kiếm được nhiều tiền, sinh lời (kinh doanh)",
           "zh": "Kiếm được nhiều tiền, sinh lời (kinh doanh)"
         },
-        "exampleJa": "新しい商品がよく売れて店はたいへんもうかった。",
+        "exampleJa": "お金をもうける。（新しい商品がよく売れて店はたいへんもうかった。）",
         "exampleVi": "Sản phẩm mới bán chạy nên cửa hàng lời lớn.",
         "note": "● お金がもうかる (tự: có lãi, kiếm lời).",
         "hanViet": "KIM",
-        "audioText": "おかねをもうける"
+        "audioText": "もうける"
       },
       {
         "id": "n3_v_w4_d4_w23",
-        "word": "仕事を済ます／済ませる",
-        "reading": "しごとをすます／すませる",
+        "word": "済ます",
+        "reading": "すます",
         "meaning": {
           "vi": "Làm xong, hoàn tất công việc",
           "jp": "しごとをすます／すませる — Làm xong, hoàn tất công việc",
           "en": "Làm xong, hoàn tất công việc",
           "zh": "Làm xong, hoàn tất công việc"
         },
-        "exampleJa": "この仕事を済ませてからご飯にしよう。",
+        "exampleJa": "仕事を済ます／済ませる。（この仕事を済ませてからご飯にしよう。）",
         "exampleVi": "Làm xong việc này rồi hãy đi ăn cơm nhé.",
         "note": "Hoàn thành dứt điểm công việc.",
         "hanViet": "SỰ / TẾ",
-        "audioText": "しごとをすます",
-        "audioAlt": "しごとをすませる"
+        "audioText": "すます"
       },
       {
         "id": "n3_v_w4_d4_w24",
-        "word": "仕事をなまける",
-        "reading": "しごとをなまける",
+        "word": "なまける",
+        "reading": "なまける",
         "meaning": {
           "vi": "Lười biếng, chểnh mảng công việc",
           "jp": "しごとをなまける — Lười biếng, chểnh mảng công việc",
           "en": "Lười biếng, chểnh mảng công việc",
           "zh": "Lười biếng, chểnh mảng công việc"
         },
-        "exampleJa": "仕事をなまけていて昨日首になってしまった。",
+        "exampleJa": "仕事をなまける。（仕事をなまけていて昨日首になってしまった。）",
         "exampleVi": "Lười biếng làm việc nên hôm qua bị đuổi việc mất rồi.",
         "note": "● なまけ者 (kẻ lười biếng) ↔ 働き者 (người chăm chỉ).",
         "hanViet": "SỰ / LÃN",
-        "audioText": "しごとをなまける"
+        "audioText": "なまける"
       },
       {
         "id": "n3_v_w4_d4_w25",
-        "word": "首になる／やめさせられる",
-        "reading": "くびになる／やめさせられる",
+        "word": "首",
+        "reading": "くび",
         "meaning": {
           "vi": "Bị sa thải, bị đuổi việc",
           "jp": "くびになる／やめさせられる — Bị sa thải, bị đuổi việc",
           "en": "Bị sa thải, bị đuổi việc",
           "zh": "Bị sa thải, bị đuổi việc"
         },
-        "exampleJa": "遅刻ばかりしていたら仕事を首になった。",
+        "exampleJa": "首になる／やめさせられる。（遅刻ばかりしていたら仕事を首になった。）",
         "exampleVi": "Cứ đi muộn mãi nên đã bị đuổi việc.",
         "note": "首にする = sa thải ai đó; 首になる = bị sa thải.",
         "hanViet": "THỦ",
-        "audioText": "くびになる",
-        "audioAlt": "やめさせられる"
+        "audioText": "くび"
       }
     ]
   },
@@ -10527,19 +10397,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d5_w5",
-        "word": "初めてパソコンをさわる",
-        "reading": "はじめてパソコンをさわる",
+        "word": "さわる",
+        "reading": "さわる",
         "meaning": {
           "vi": "Lần đầu tiên chạm vào / dùng máy tính",
           "jp": "はじめてパソコンをさわる — Lần đầu tiên chạm vào / dùng máy tính",
           "en": "Lần đầu tiên chạm vào / dùng máy tính",
           "zh": "Lần đầu tiên chạm vào / dùng máy tính"
         },
-        "exampleJa": "母は今年初めてパソコンをさわりました。",
+        "exampleJa": "初めてパソコンをさわる。（母は今年初めてパソコンをさわりました。）",
         "exampleVi": "Mẹ tôi năm nay lần đầu tiên dùng máy tính.",
         "note": "● 初心者 (しょしんしゃ: người mới bắt đầu).",
         "hanViet": "XÚC",
-        "audioText": "はじめてパソコンをさわる"
+        "audioText": "さわる"
       },
       {
         "id": "n3_v_w4_d5_w6",
@@ -10559,35 +10429,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d5_w7",
-        "word": "入門講座を受ける",
-        "reading": "にゅうもんこうざをうける",
+        "word": "受ける",
+        "reading": "うける",
         "meaning": {
           "vi": "Học khóa nhập môn / cơ bản",
           "jp": "にゅうもんこうざをうける — Học khóa nhập môn / cơ bản",
           "en": "Học khóa nhập môn / cơ bản",
           "zh": "Học khóa nhập môn / cơ bản"
         },
-        "exampleJa": "パソコンに慣れるために入門講座を受けました。",
+        "exampleJa": "入門講座を受ける。（パソコンに慣れるために入門講座を受けました。）",
         "exampleVi": "Tôi đã học khóa nhập môn để làm quen với máy tính.",
         "note": "入門 = bước đầu nhập môn.",
         "hanViet": "NHẬP MÔN GIẢNG TỌA",
-        "audioText": "にゅうもんこうざをうける"
+        "audioText": "うける"
       },
       {
         "id": "n3_v_w4_d5_w8",
-        "word": "パソコンに慣れる",
-        "reading": "パソコンになれる",
+        "word": "慣れる",
+        "reading": "なれる",
         "meaning": {
           "vi": "Quen với việc sử dụng máy tính",
           "jp": "パソコンになれる — Quen với việc sử dụng máy tính",
           "en": "Quen với việc sử dụng máy tính",
           "zh": "Quen với việc sử dụng máy tính"
         },
-        "exampleJa": "パソコンは「習うより慣れろ」です。",
+        "exampleJa": "パソコンに慣れる。（パソコンは「習うより慣れろ」です。）",
         "exampleVi": "Máy tính thì 'trăm hay không bằng tay quen'.",
         "note": "慣れる (なれる) = trở nên quen thuộc.",
         "hanViet": "QUÁN",
-        "audioText": "パソコンになれる"
+        "audioText": "なれる"
       },
       {
         "id": "n3_v_w4_d5_w9",
@@ -10639,8 +10509,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d5_w12",
-        "word": "画面を見る",
-        "reading": "がめんをみる",
+        "word": "画面",
+        "reading": "がめん",
         "meaning": {
           "vi": "Nhìn màn hình",
           "jp": "がめんをみる — Nhìn màn hình",
@@ -10651,58 +10521,58 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Nhìn màn hình máy tính lâu sẽ bị mỏi mắt.",
         "note": "画面 (がめん) = màn hình hiển thị.",
         "hanViet": "HỌA DIỆN / KIẾN",
-        "audioText": "がめんをみる"
+        "audioText": "がめん"
       },
       {
         "id": "n3_v_w4_d5_w13",
-        "word": "ソフト(ウェア)をインストールする",
-        "reading": "ソフト(ウェア)をインストールする",
+        "word": "インストールする",
+        "reading": "インストールする",
         "meaning": {
           "vi": "Cài đặt phần mềm",
           "jp": "ソフト(ウェア)をインストールする — Cài đặt phần mềm",
           "en": "Cài đặt phần mềm",
           "zh": "Cài đặt phần mềm"
         },
-        "exampleJa": "新しいソフトをパソコンにインストールした。",
+        "exampleJa": "ソフトウェアをインストールする。（新しいソフトをパソコンにインストールした。）",
         "exampleVi": "Tôi đã cài đặt phần mềm mới vào máy tính.",
         "note": "ソフト = phần mềm (software).",
-        "audioText": "ソフトウェアをインストールする"
+        "audioText": "インストールする"
       },
       {
         "id": "n3_v_w4_d5_w14",
-        "word": "スタートボタンをクリックする",
-        "reading": "スタートボタンをクリックする",
+        "word": "クリックする",
+        "reading": "クリックする",
         "meaning": {
           "vi": "Nhấp chuột vào nút Start",
           "jp": "スタートボタンをクリックする — Nhấp chuột vào nút Start",
           "en": "Nhấp chuột vào nút Start",
           "zh": "Nhấp chuột vào nút Start"
         },
-        "exampleJa": "ネットで買い物するときOKボタンをクリックする。",
+        "exampleJa": "スタートボタンをクリックする。（ネットで買い物するときOKボタンをクリックする。）",
         "exampleVi": "Khi mua sắm online thì nhấp vào nút OK.",
         "note": "クリックする = click chuột.",
-        "audioText": "スタートボタンをクリックする"
+        "audioText": "クリックする"
       },
       {
         "id": "n3_v_w4_d5_w15",
-        "word": "ファイルを開く",
-        "reading": "ファイルをひらく",
+        "word": "開く",
+        "reading": "ひらく",
         "meaning": {
           "vi": "Mở tệp tin (file)",
           "jp": "ファイルをひらく — Mở tệp tin (file)",
           "en": "Mở tệp tin (file)",
           "zh": "Mở tệp tin (file)"
         },
-        "exampleJa": "送られてきた資料のファイルを開きます。",
+        "exampleJa": "ファイルを開く。（送られてきた資料のファイルを開きます。）",
         "exampleVi": "Mở tệp tài liệu vừa được gửi tới.",
         "note": "↔ ファイルを閉じる (とじる: đóng tệp).",
         "hanViet": "KHAI",
-        "audioText": "ファイルをひらく"
+        "audioText": "ひらく"
       },
       {
         "id": "n3_v_w4_d5_w16",
-        "word": "年賀状を作る",
-        "reading": "ねんがじょうをつくる",
+        "word": "年賀状",
+        "reading": "ねんがじょう",
         "meaning": {
           "vi": "Làm thiệp chúc Tết năm mới",
           "jp": "ねんがじょうをつくる — Làm thiệp chúc Tết năm mới",
@@ -10713,28 +10583,28 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Nghe nói năm nay mẹ sẽ làm thiệp chúc Tết bằng máy tính.",
         "note": "Thiệp chúc mừng năm mới gửi bưu điện ở Nhật.",
         "hanViet": "NIÊN HẠ TRẠNG",
-        "audioText": "ねんがじょうをつくる"
+        "audioText": "ねんがじょう"
       },
       {
         "id": "n3_v_w4_d5_w17",
-        "word": "(インター)ネットにつなぐ",
-        "reading": "(インター)ネットにつなぐ",
+        "word": "つなぐ",
+        "reading": "つなぐ",
         "meaning": {
           "vi": "Kết nối vào mạng Internet",
           "jp": "(インター)ネットにつなぐ — Kết nối vào mạng Internet",
           "en": "Kết nối vào mạng Internet",
           "zh": "Kết nối vào mạng Internet"
         },
-        "exampleJa": "インターネットは世界中につながっています。",
+        "exampleJa": "インターネットにつなぐ。（インターネットは世界中につながっています。）",
         "exampleVi": "Internet kết nối tới khắp mọi nơi trên thế giới.",
         "note": "● 世界中とつながる (kết nối toàn thế giới).",
         "hanViet": "HỆ",
-        "audioText": "インターネットにつなぐ"
+        "audioText": "つなぐ"
       },
       {
         "id": "n3_v_w4_d5_w18",
-        "word": "情報を得る",
-        "reading": "じょうほうをえる",
+        "word": "得る",
+        "reading": "える",
         "meaning": {
           "vi": "Thu thập / có được thông tin",
           "jp": "じょうほうをえる — Thu thập / có được thông tin",
@@ -10745,55 +10615,55 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Có thể cập nhật tin tức và thông tin mới nhất qua mạng.",
         "note": "得る (える) = thu được, đạt được.",
         "hanViet": "TÌNH BÁO / ĐẮC",
-        "audioText": "じょうほうをえる"
+        "audioText": "える"
       },
       {
         "id": "n3_v_w4_d5_w19",
-        "word": "オークションに出品する",
-        "reading": "オークションにしゅっぴんする",
+        "word": "出品する",
+        "reading": "しゅっぴんする",
         "meaning": {
           "vi": "Đăng bán món đồ lên trang đấu giá",
           "jp": "オークションにしゅっぴんする — Đăng bán món đồ lên trang đấu giá",
           "en": "Đăng bán món đồ lên trang đấu giá",
           "zh": "Đăng bán món đồ lên trang đấu giá"
         },
-        "exampleJa": "古いピアノをオークションに出品しました。",
+        "exampleJa": "オークションに出品する。（古いピアノをオークションに出品しました。）",
         "exampleVi": "Tôi đã đăng bán chiếc đàn piano cũ lên trang đấu giá.",
         "note": "● オークションに参加する (tham gia đấu giá).",
         "hanViet": "XUẤT PHẨM",
-        "audioText": "オークションにしゅっぴんする"
+        "audioText": "しゅっぴんする"
       },
       {
         "id": "n3_v_w4_d5_w20",
-        "word": "ホームページを作る",
-        "reading": "ホームページをつくる",
+        "word": "ホームページ",
+        "reading": "ホームページ",
         "meaning": {
           "vi": "Tạo trang web (website)",
           "jp": "ホームページをつくる — Tạo trang web (website)",
           "en": "Tạo trang web (website)",
           "zh": "Tạo trang web (website)"
         },
-        "exampleJa": "会社のホームページを新しく作りました。",
+        "exampleJa": "ホームページを作る。（会社のホームページを新しく作りました。）",
         "exampleVi": "Chúng tôi đã thiết kế lại trang web mới cho công ty.",
         "note": "Ở Nhật gọi chung cả website là ホームページ.",
         "hanViet": "TÁC",
-        "audioText": "ホームページをつくる"
+        "audioText": "ホームページ"
       },
       {
         "id": "n3_v_w4_d5_w21",
-        "word": "ブログを始める",
-        "reading": "ブログをはじめる",
+        "word": "始める",
+        "reading": "はじめる",
         "meaning": {
           "vi": "Bắt đầu viết blog",
           "jp": "ブログをはじめる — Bắt đầu viết blog",
           "en": "Bắt đầu viết blog",
           "zh": "Bắt đầu viết blog"
         },
-        "exampleJa": "毎日日記をブログに書いています。",
+        "exampleJa": "ブログを始める。（毎日日記をブログに書いています。）",
         "exampleVi": "Mỗi ngày tôi đều viết nhật ký lên blog.",
         "note": "Nhật ký trực tuyến cá nhân.",
         "hanViet": "THỦY",
-        "audioText": "ブログをはじめる"
+        "audioText": "はじめる"
       }
     ]
   },
@@ -10821,67 +10691,67 @@ export const VOCAB_N3_LESSONS = [
     "words": [
       {
         "id": "n3_v_w4_d6_w1",
-        "word": "メールを受信する",
-        "reading": "メールをじゅしんする",
+        "word": "受信する",
+        "reading": "じゅしんする",
         "meaning": {
           "vi": "Nhận email",
           "jp": "メールをじゅしんする — Nhận email",
           "en": "Nhận email",
           "zh": "Nhận email"
         },
-        "exampleJa": "パソコンを開いて新しいメールを受信します。",
+        "exampleJa": "メールを受信する。（パソコンを開いて新しいメールを受信します。）",
         "exampleVi": "Mở máy tính lên để nhận email mới.",
         "note": "● 受信トレイ (hộp thư đến). ↔ 送信する.",
         "hanViet": "THỤ TÍN",
-        "audioText": "メールをじゅしんする"
+        "audioText": "じゅしんする"
       },
       {
         "id": "n3_v_w4_d6_w2",
-        "word": "メールを送信する",
-        "reading": "メールをそうしんする",
+        "word": "送信する",
+        "reading": "そうしんする",
         "meaning": {
           "vi": "Gửi email đi",
           "jp": "メールをそうしんする — Gửi email đi",
           "en": "Gửi email đi",
           "zh": "Gửi email đi"
         },
-        "exampleJa": "間違いがないか確認してからメールを送信します。",
+        "exampleJa": "メールを送信する。（間違いがないか確認してからメールを送信します。）",
         "exampleVi": "Kiểm tra không có lỗi rồi mới bấm gửi email.",
         "note": "● 送信トレイ (hộp thư đi).",
         "hanViet": "TỐNG TÍN",
-        "audioText": "メールをそうしんする"
+        "audioText": "そうしんする"
       },
       {
         "id": "n3_v_w4_d6_w3",
-        "word": "メールに返信する",
-        "reading": "メールにへんしんする",
+        "word": "返信する",
+        "reading": "へんしんする",
         "meaning": {
           "vi": "Trả lời (hồi âm) email",
           "jp": "メールにへんしんする — Trả lời (hồi âm) email",
           "en": "Trả lời (hồi âm) email",
           "zh": "Trả lời (hồi âm) email"
         },
-        "exampleJa": "課長からのメールにすぐ返信しておきました。",
+        "exampleJa": "メールに返信する。（課長からのメールにすぐ返信しておきました。）",
         "exampleVi": "Tôi đã trả lời ngay email của trưởng phòng.",
         "note": "● 全員へ返信 (trả lời tất cả).",
         "hanViet": "PHẢN TÍN",
-        "audioText": "メールにへんしんする"
+        "audioText": "へんしんする"
       },
       {
         "id": "n3_v_w4_d6_w4",
-        "word": "メールを転送する",
-        "reading": "メールをてんそうする",
+        "word": "転送する",
+        "reading": "てんそうする",
         "meaning": {
           "vi": "Chuyển tiếp (forward) email",
           "jp": "メールをてんそうする — Chuyển tiếp (forward) email",
           "en": "Chuyển tiếp (forward) email",
           "zh": "Chuyển tiếp (forward) email"
         },
-        "exampleJa": "私に来たメールをあなたに転送します。",
+        "exampleJa": "メールを転送する。（私に来たメールをあなたに転送します。）",
         "exampleVi": "Tôi chuyển tiếp email gửi cho tôi sang cho bạn.",
         "note": "Gửi tiếp thư đã nhận cho người thứ ba.",
         "hanViet": "CHUYỂN TỐNG",
-        "audioText": "メールをてんそうする"
+        "audioText": "てんそうする"
       },
       {
         "id": "n3_v_w4_d6_w5",
@@ -10917,82 +10787,82 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d6_w7",
-        "word": "メールを整理する",
-        "reading": "メールをせいりする",
+        "word": "整理する",
+        "reading": "せいりする",
         "meaning": {
           "vi": "Sắp xếp, dọn dẹp hộp thư email",
           "jp": "メールをせいりする — Sắp xếp, dọn dẹp hộp thư email",
           "en": "Sắp xếp, dọn dẹp hộp thư email",
           "zh": "Sắp xếp, dọn dẹp hộp thư email"
         },
-        "exampleJa": "メールがたまったら時々整理しましょう。",
+        "exampleJa": "メールを整理する。（メールがたまったら時々整理しましょう。）",
         "exampleVi": "Email nhiều lên rồi thì thỉnh thoảng hãy sắp xếp gọn lại.",
         "note": "整理する = sắp xếp ngăn nắp.",
         "hanViet": "CHỈNH LÝ",
-        "audioText": "メールをせいりする"
+        "audioText": "せいりする"
       },
       {
         "id": "n3_v_w4_d6_w8",
-        "word": "メールをチェックする",
-        "reading": "メールをチェックする",
+        "word": "チェックする",
+        "reading": "チェックする",
         "meaning": {
           "vi": "Kiểm tra hộp thư email",
           "jp": "メールをチェックする — Kiểm tra hộp thư email",
           "en": "Kiểm tra hộp thư email",
           "zh": "Kiểm tra hộp thư email"
         },
-        "exampleJa": "毎朝出社したらまずメールをチェックします。",
+        "exampleJa": "メールをチェックする。（毎朝出社したらまずメールをチェックします。）",
         "exampleVi": "Mỗi sáng đến công ty việc đầu tiên là kiểm tra email.",
         "note": "チェックする = kiểm tra.",
-        "audioText": "メールをチェックする"
+        "audioText": "チェックする"
       },
       {
         "id": "n3_v_w4_d6_w9",
-        "word": "文字を入力する",
-        "reading": "もじをにゅうりょくする",
+        "word": "入力する",
+        "reading": "にゅうりょくする",
         "meaning": {
           "vi": "Nhập ký tự / gõ chữ",
           "jp": "もじをにゅうりょくする — Nhập ký tự / gõ chữ",
           "en": "Nhập ký tự / gõ chữ",
           "zh": "Nhập ký tự / gõ chữ"
         },
-        "exampleJa": "日本語をローマ字で入力するのに慣れています。",
+        "exampleJa": "文字を入力する。（日本語をローマ字で入力するのに慣れています。）",
         "exampleVi": "Tôi quen gõ tiếng Nhật bằng chữ cái La-tinh (Romaji).",
         "note": "● ローマ字で入力する.",
         "hanViet": "VĂN TỰ / NHẬP LỰC",
-        "audioText": "もじをにゅうりょくする"
+        "audioText": "にゅうりょくする"
       },
       {
         "id": "n3_v_w4_d6_w10",
-        "word": "漢字に変換する",
-        "reading": "かんじにへんかんする",
+        "word": "変換する",
+        "reading": "へんかんする",
         "meaning": {
           "vi": "Chuyển đổi sang chữ Hán (Kanji)",
           "jp": "かんじにへんかんする — Chuyển đổi sang chữ Hán (Kanji)",
           "en": "Chuyển đổi sang chữ Hán (Kanji)",
           "zh": "Chuyển đổi sang chữ Hán (Kanji)"
         },
-        "exampleJa": "パソコンで「はな」と入力して「花」に変換する。",
+        "exampleJa": "漢字に変換する。（パソコンで「はな」と入力して「花」に変換する。）",
         "exampleVi": "Gõ 'hana' trên máy tính rồi chuyển đổi thành chữ 「花」.",
         "note": "Nhấn phím Space để 変換 trên bộ gõ Nhật.",
         "hanViet": "HÁN TỰ / BIẾN HOÁN",
-        "audioText": "かんじにへんかんする"
+        "audioText": "へんかんする"
       },
       {
         "id": "n3_v_w4_d6_w11",
-        "word": "文字を挿入する",
-        "reading": "もじをそうにゅうする",
+        "word": "挿入する",
+        "reading": "そうにゅうする",
         "meaning": {
           "vi": "Chèn thêm chữ / hình ảnh vào giữa",
           "jp": "もじをそうにゅうする — Chèn thêm chữ / hình ảnh vào giữa",
           "en": "Chèn thêm chữ / hình ảnh vào giữa",
           "zh": "Chèn thêm chữ / hình ảnh vào giữa"
         },
-        "exampleJa": "文の途中に抜けていた文字を挿入します。",
+        "exampleJa": "文字を挿入する。（文の途中に抜けていた文字を挿入します。）",
         "exampleVi": "Chèn chữ bị thiếu vào giữa câu.",
         "note": "挿入 = chèn xen vào.",
         "hanViet": "SÁP NHẬP",
-        "audioText": "もじをそうにゅうする"
+        "audioText": "そうにゅうする"
       },
       {
         "id": "n3_v_w4_d6_w12",
@@ -11076,19 +10946,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d6_w17",
-        "word": "写真を添付する",
-        "reading": "しゃしんをてんぷする",
+        "word": "添付する",
+        "reading": "てんぷする",
         "meaning": {
           "vi": "Đính kèm tệp / hình ảnh vào email",
           "jp": "しゃしんをてんぷする — Đính kèm tệp / hình ảnh vào email",
           "en": "Đính kèm tệp / hình ảnh vào email",
           "zh": "Đính kèm tệp / hình ảnh vào email"
         },
-        "exampleJa": "履歴書をメールに添付して送ります。",
+        "exampleJa": "写真を添付する。（履歴書をメールに添付して送ります。）",
         "exampleVi": "Tôi đính kèm sơ yếu lý lịch vào email rồi gửi.",
         "note": "● 添付ファイル (tệp đính kèm).",
         "hanViet": "THIÊM PHÓ",
-        "audioText": "しゃしんをてんぷする"
+        "audioText": "てんぷする"
       },
       {
         "id": "n3_v_w4_d6_w18",
@@ -11108,35 +10978,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w4_d6_w19",
-        "word": "メールアドレスを登録する",
-        "reading": "メールアドレスをとうろくする",
+        "word": "登録する",
+        "reading": "とうろくする",
         "meaning": {
           "vi": "Lưu / đăng ký địa chỉ email vào danh bạ",
           "jp": "メールアドレスをとうろくする — Lưu / đăng ký địa chỉ email vào danh bạ",
           "en": "Lưu / đăng ký địa chỉ email vào danh bạ",
           "zh": "Lưu / đăng ký địa chỉ email vào danh bạ"
         },
-        "exampleJa": "新しい友達のアドレスをアドレス帳に登録した。",
+        "exampleJa": "メールアドレスを登録する。（新しい友達のアドレスをアドレス帳に登録した。）",
         "exampleVi": "Tôi đã lưu địa chỉ email của bạn mới vào sổ địa chỉ.",
         "note": "● アドレス帳 (danh bạ địa chỉ).",
         "hanViet": "ĐĂNG LỤC",
-        "audioText": "メールアドレスをとうろくする"
+        "audioText": "とうろくする"
       },
       {
         "id": "n3_v_w4_d6_w20",
-        "word": "送信が完了する",
-        "reading": "そうしんがかんりょうする",
+        "word": "完了する",
+        "reading": "かんりょうする",
         "meaning": {
           "vi": "Hoàn tất việc gửi đi",
           "jp": "そうしんがかんりょうする — Hoàn tất việc gửi đi",
           "en": "Hoàn tất việc gửi đi",
           "zh": "Hoàn tất việc gửi đi"
         },
-        "exampleJa": "「送信が完了しました」という表示が出ました。",
+        "exampleJa": "送信が完了する。（「送信が完了しました」という表示が出ました。）",
         "exampleVi": "Màn hình hiện thông báo 'Đã gửi đi thành công'.",
         "note": "完了する = hoàn thành xong xuôi.",
         "hanViet": "TỐNG TÍN / HOÀN LIỄU",
-        "audioText": "そうしんがかんりょうする"
+        "audioText": "かんりょうする"
       }
     ]
   },
@@ -11623,19 +11493,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d2_w2",
-        "word": "お辞儀をする",
-        "reading": "おじぎをする",
+        "word": "お辞儀",
+        "reading": "おじぎ",
         "meaning": {
           "vi": "Cúi đầu chào (kiểu Nhật)",
           "jp": "おじぎをする — Cúi đầu chào (kiểu Nhật)",
           "en": "Cúi đầu chào (kiểu Nhật)",
           "zh": "Cúi đầu chào (kiểu Nhật)"
         },
-        "exampleJa": "お客様にお辞儀をしてお迎えします。",
+        "exampleJa": "お辞儀をする。（お客様にお辞儀をしてお迎えします。）",
         "exampleVi": "Cúi chào để đón tiếp khách hàng.",
         "note": "Nghi thức chào hỏi tiêu chuẩn tại Nhật.",
         "hanViet": "TỪ NGHI",
-        "audioText": "おじぎをする"
+        "audioText": "おじぎ"
       },
       {
         "id": "n3_v_w5_d2_w3",
@@ -11704,19 +11574,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d2_w7",
-        "word": "名刺を交換する",
-        "reading": "めいしをこうかんする",
+        "word": "交換する",
+        "reading": "こうかんする",
         "meaning": {
           "vi": "Trao đổi danh thiếp",
           "jp": "めいしをこうかんする — Trao đổi danh thiếp",
           "en": "Trao đổi danh thiếp",
           "zh": "Trao đổi danh thiếp"
         },
-        "exampleJa": "会議の前に初めて会う人と名刺を交換します。",
+        "exampleJa": "名刺を交換する。（会議の前に初めて会う人と名刺を交換します。）",
         "exampleVi": "Trước cuộc họp tôi trao đổi danh thiếp với người mới gặp.",
         "note": "Nhận bằng hai tay và nói 「頂戴いたします」.",
         "hanViet": "DANH THÍCH / GIAO HOÁN",
-        "audioText": "めいしをこうかんする"
+        "audioText": "こうかんする"
       },
       {
         "id": "n3_v_w5_d2_w8",
@@ -11911,8 +11781,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d2_w20",
-        "word": "お気をつけて",
-        "reading": "おきをつけて",
+        "word": "つけて",
+        "reading": "つけて",
         "meaning": {
           "vi": "Đi đường cẩn thận nhé",
           "jp": "おきをつけて — Đi đường cẩn thận nhé",
@@ -11923,7 +11793,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Đường tối lắm nên anh đi đường cẩn thận nhé.",
         "note": "Câu tiễn khách ra về rất ấm áp.",
         "hanViet": "KHÍ",
-        "audioText": "おきをつけて"
+        "audioText": "つけて"
       },
       {
         "id": "n3_v_w5_d2_w21",
@@ -12028,19 +11898,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d3_w4",
-        "word": "常識がある",
-        "reading": "じょうしきがある",
+        "word": "常識",
+        "reading": "じょうしき",
         "meaning": {
           "vi": "Có hiểu biết thông thường / biết phép tắc xã hội",
           "jp": "じょうしきがある — Có hiểu biết thông thường / biết phép tắc xã hội",
           "en": "Có hiểu biết thông thường / biết phép tắc xã hội",
           "zh": "Có hiểu biết thông thường / biết phép tắc xã hội"
         },
-        "exampleJa": "大人として最低限の常識を身につけたい。",
+        "exampleJa": "常識がある。（大人として最低限の常識を身につけたい。）",
         "exampleVi": "Là người lớn cần trang bị kiến thức ứng xử tối thiểu.",
         "note": "↔ 非常識な (thiếu ý thức, vô duyên).",
         "hanViet": "THƯỜNG THỨC",
-        "audioText": "じょうしきがある"
+        "audioText": "じょうしき"
       },
       {
         "id": "n3_v_w5_d3_w5",
@@ -12060,8 +11930,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d3_w6",
-        "word": "責任感がある",
-        "reading": "せきにんかんがある",
+        "word": "責任感",
+        "reading": "せきにんかん",
         "meaning": {
           "vi": "Có tinh thần trách nhiệm",
           "jp": "せきにんかんがある — Có tinh thần trách nhiệm",
@@ -12072,12 +11942,12 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Vì là người có trách nhiệm nên rất yên tâm giao việc.",
         "note": "● 無責任な (vô trách nhiệm).",
         "hanViet": "TRÁCH NHIỆM CẢM",
-        "audioText": "せきにんかんがある"
+        "audioText": "せきにんかん"
       },
       {
         "id": "n3_v_w5_d3_w7",
-        "word": "心が広い",
-        "reading": "こころがひろい",
+        "word": "広い",
+        "reading": "ひろい",
         "meaning": {
           "vi": "Rộng lượng, bao dung",
           "jp": "こころがひろい — Rộng lượng, bao dung",
@@ -12088,23 +11958,23 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Đó là người rộng lượng, dù tôi mắc lỗi vẫn mỉm cười tha thứ.",
         "note": "↔ 心が狭い (hẹp hòi, ích kỷ).",
         "hanViet": "TÂM QUẢNG",
-        "audioText": "こころがひろい"
+        "audioText": "ひろい"
       },
       {
         "id": "n3_v_w5_d3_w8",
-        "word": "気がきく",
-        "reading": "きがきく",
+        "word": "気",
+        "reading": "き",
         "meaning": {
           "vi": "Tinh ý, chu đáo, nhanh nhạy",
           "jp": "きがきく — Tinh ý, chu đáo, nhanh nhạy",
           "en": "Tinh ý, chu đáo, nhanh nhạy",
           "zh": "Tinh ý, chu đáo, nhanh nhạy"
         },
-        "exampleJa": "彼女は気がきくので誰からも好かれます。",
-        "exampleVi": "Cô ấy rất tinh ý chu đáo nên ai cũng quý mến.",
+        "exampleJa": "彼女は気がきくので誰からも好かれます。\n気が弱い。",
+        "exampleVi": "Cô ấy rất tinh ý chu đáo nên ai cũng quý mến. / Nhút nhát, yếu đuối",
         "note": "Tự nhận ra việc cần giúp đỡ.",
         "hanViet": "KHÍ HIỆU",
-        "audioText": "きがきく"
+        "audioText": "き"
       },
       {
         "id": "n3_v_w5_d3_w9",
@@ -12266,8 +12136,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d3_w19",
-        "word": "気が短い",
-        "reading": "きがみじかい",
+        "word": "短い",
+        "reading": "みじかい",
         "meaning": {
           "vi": "Nóng tính, dễ nổi nóng",
           "jp": "きがみじかい — Nóng tính, dễ nổi nóng",
@@ -12278,23 +12148,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Vì nóng tính nên rất dễ nổi cáu đột ngột.",
         "note": "↔ 気が長い (kiên nhẫn).",
         "hanViet": "KHÍ ĐOẢN",
-        "audioText": "きがみじかい"
-      },
-      {
-        "id": "n3_v_w5_d3_w20",
-        "word": "気が弱い",
-        "reading": "きがよわい",
-        "meaning": {
-          "vi": "Nhút nhát, yếu đuối",
-          "jp": "きがよわい — Nhút nhát, yếu đuối",
-          "en": "Nhút nhát, yếu đuối",
-          "zh": "Nhút nhát, yếu đuối"
-        },
-        "exampleJa": "気が弱いので大勢の前で話すのが苦手です。",
-        "exampleVi": "Vì nhút nhát nên tôi ngại nói trước đám đông.",
-        "note": "↔ 気が強い (mạnh mẽ).",
-        "hanViet": "KHÍ NHƯỢC",
-        "audioText": "きがよわい"
+        "audioText": "みじかい"
       },
       {
         "id": "n3_v_w5_d3_w21",
@@ -12401,35 +12255,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d4_w2",
-        "word": "目がかゆい",
-        "reading": "めがかゆい",
+        "word": "かゆい",
+        "reading": "かゆい",
         "meaning": {
           "vi": "Ngứa mắt",
           "jp": "めがかゆい — Ngứa mắt",
           "en": "Ngứa mắt",
           "zh": "Ngứa mắt"
         },
-        "exampleJa": "目がかゆくても汚い手でこすってはいけません。",
+        "exampleJa": "目がかゆい。（目がかゆくても汚い手でこすってはいけません。）",
         "exampleVi": "Dù ngứa mắt cũng không được dụi bằng tay bẩn.",
         "note": "かゆい = ngứa ngáy.",
         "hanViet": "MỤC",
-        "audioText": "めがかゆい"
+        "audioText": "かゆい"
       },
       {
         "id": "n3_v_w5_d4_w3",
-        "word": "鼻がつまる",
-        "reading": "はながつまる",
+        "word": "つまる",
+        "reading": "つまる",
         "meaning": {
           "vi": "Nghẹt mũi, tắc mũi",
           "jp": "はながつまる — Nghẹt mũi, tắc mũi",
           "en": "Nghẹt mũi, tắc mũi",
           "zh": "Nghẹt mũi, tắc mũi"
         },
-        "exampleJa": "風邪で鼻がつまって味がよくわかりません。",
+        "exampleJa": "鼻がつまる。（風邪で鼻がつまって味がよくわかりません。）",
         "exampleVi": "Bị cảm nghẹt mũi nên ăn không thấy rõ vị.",
         "note": "● 鼻水が出る (chảy nước mũi).",
         "hanViet": "TỊ / CẬT",
-        "audioText": "はながつまる"
+        "audioText": "つまる"
       },
       {
         "id": "n3_v_w5_d4_w4",
@@ -12481,147 +12335,147 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d4_w7",
-        "word": "寒気がする",
-        "reading": "さむけがする",
+        "word": "寒気",
+        "reading": "さむけ",
         "meaning": {
           "vi": "Thấy ớn lạnh, rét run",
           "jp": "さむけがする — Thấy ớn lạnh, rét run",
           "en": "Thấy ớn lạnh, rét run",
           "zh": "Thấy ớn lạnh, rét run"
         },
-        "exampleJa": "急に寒気がしてきたので風邪かもしれません。",
+        "exampleJa": "寒気がする。（急に寒気がしてきたので風邪かもしれません。）",
         "exampleVi": "Bỗng nhiên thấy ớn lạnh, có khi bị cảm rồi.",
         "note": "Dấu hiệu đầu tiên khi sắp sốt.",
         "hanViet": "HÀN KHÍ",
-        "audioText": "さむけがする"
+        "audioText": "さむけ"
       },
       {
         "id": "n3_v_w5_d4_w8",
-        "word": "頭痛がする",
-        "reading": "ずつうがする",
+        "word": "頭痛",
+        "reading": "ずつう",
         "meaning": {
           "vi": "Bị đau đầu",
           "jp": "ずつうがする — Bị đau đầu",
           "en": "Bị đau đầu",
           "zh": "Bị đau đầu"
         },
-        "exampleJa": "パソコンの見すぎでひどい頭痛がします。",
+        "exampleJa": "頭痛がする。（パソコンの見すぎでひどい頭痛がします。）",
         "exampleVi": "Nhìn máy tính nhiều quá nên đau đầu dữ dội.",
         "note": "● 腹痛 (đau bụng), 腰痛 (đau lưng), 歯痛 (đau răng).",
         "hanViet": "ĐẦU THỐNG",
-        "audioText": "ずつうがする"
+        "audioText": "ずつう"
       },
       {
         "id": "n3_v_w5_d4_w9",
-        "word": "肩がこる",
-        "reading": "かたがこる",
+        "word": "肩",
+        "reading": "かた",
         "meaning": {
           "vi": "Đau mỏi vai gáy",
           "jp": "かたがこる — Đau mỏi vai gáy",
           "en": "Đau mỏi vai gáy",
           "zh": "Đau mỏi vai gáy"
         },
-        "exampleJa": "ずっと同じ姿勢でいて肩がこりました。",
+        "exampleJa": "肩がこる。（ずっと同じ姿勢でいて肩がこりました。）",
         "exampleVi": "Ngồi mãi một tư thế nên bị mỏi vai gáy.",
         "note": "● 肩こり (N: chứng đau mỏi vai gáy).",
         "hanViet": "KIÊN / NGƯNG",
-        "audioText": "かたがこる"
+        "audioText": "かた"
       },
       {
         "id": "n3_v_w5_d4_w10",
-        "word": "腰が痛い",
-        "reading": "こしがいたい",
+        "word": "痛い",
+        "reading": "いたい",
         "meaning": {
           "vi": "Đau thắt lưng",
           "jp": "こしがいたい — Đau thắt lưng",
           "en": "Đau thắt lưng",
           "zh": "Đau thắt lưng"
         },
-        "exampleJa": "重い荷物を運んで腰が痛くなりました。",
+        "exampleJa": "腰が痛い。（重い荷物を運んで腰が痛くなりました。）",
         "exampleVi": "Bê đồ nặng nên bị đau lưng.",
         "note": "● ぎっくり腰 (trẹo lưng đột ngột).",
         "hanViet": "YÊU THỐNG",
-        "audioText": "こしがいたい"
+        "audioText": "いたい"
       },
       {
         "id": "n3_v_w5_d4_w11",
-        "word": "胃がもたれる",
-        "reading": "いがもたれる",
+        "word": "もたれる",
+        "reading": "もたれる",
         "meaning": {
           "vi": "Đầy bụng, nặng bụng, khó tiêu",
           "jp": "いがもたれる — Đầy bụng, nặng bụng, khó tiêu",
           "en": "Đầy bụng, nặng bụng, khó tiêu",
           "zh": "Đầy bụng, nặng bụng, khó tiêu"
         },
-        "exampleJa": "脂っこいものを食べすぎて胃がもたれている。",
+        "exampleJa": "胃がもたれる。（脂っこいものを食べすぎて胃がもたれている。）",
         "exampleVi": "Ăn quá nhiều đồ dầu mỡ nên thấy đầy bụng khó tiêu.",
         "note": "Cảm giác thức ăn chưa tiêu hóa trong dạ dày.",
         "hanViet": "VỊ",
-        "audioText": "いがもたれる"
+        "audioText": "もたれる"
       },
       {
         "id": "n3_v_w5_d4_w12",
-        "word": "食欲がない",
-        "reading": "しょくよくがない",
+        "word": "食欲",
+        "reading": "しょくよく",
         "meaning": {
           "vi": "Không muốn ăn, chán ăn",
           "jp": "しょくよくがない — Không muốn ăn, chán ăn",
           "en": "Không muốn ăn, chán ăn",
           "zh": "Không muốn ăn, chán ăn"
         },
-        "exampleJa": "夏バテで全然食欲がありません。",
+        "exampleJa": "食欲がない。（夏バテで全然食欲がありません。）",
         "exampleVi": "Bị kiệt sức do nắng hè nên hoàn toàn không thèm ăn.",
         "note": "↔ 食欲がある (ăn ngon miệng).",
         "hanViet": "THỰC DỤC",
-        "audioText": "しょくよくがない"
+        "audioText": "しょくよく"
       },
       {
         "id": "n3_v_w5_d4_w13",
-        "word": "下痢をする",
-        "reading": "げりをする",
+        "word": "下痢",
+        "reading": "げり",
         "meaning": {
           "vi": "Bị tiêu chảy, đau bụng đi ngoài",
           "jp": "げりをする — Bị tiêu chảy, đau bụng đi ngoài",
           "en": "Bị tiêu chảy, đau bụng đi ngoài",
           "zh": "Bị tiêu chảy, đau bụng đi ngoài"
         },
-        "exampleJa": "冷たいものを飲みすぎて下痢をしてしまった。",
+        "exampleJa": "下痢をする。（冷たいものを飲みすぎて下痢をしてしまった。）",
         "exampleVi": "Uống nhiều đồ lạnh quá nên bị tiêu chảy.",
         "note": "↔ 便秘になる (bị táo bón).",
         "hanViet": "HẠ LỴ",
-        "audioText": "げりをする"
+        "audioText": "げり"
       },
       {
         "id": "n3_v_w5_d4_w14",
-        "word": "便秘になる",
-        "reading": "べんぴになる",
+        "word": "便秘",
+        "reading": "べんぴ",
         "meaning": {
           "vi": "Bị táo bón",
           "jp": "べんぴになる — Bị táo bón",
           "en": "Bị táo bón",
           "zh": "Bị táo bón"
         },
-        "exampleJa": "野菜不足のせいで最近便秘ぎみです。",
+        "exampleJa": "便秘になる。（野菜不足のせいで最近便秘ぎみです。）",
         "exampleVi": "Vì ăn thiếu rau nên dạo này hơi bị táo bón.",
         "note": "↔ 下痢.",
         "hanViet": "TIỆN BÍ",
-        "audioText": "べんぴになる"
+        "audioText": "べんぴ"
       },
       {
         "id": "n3_v_w5_d4_w15",
-        "word": "吐き気がする",
-        "reading": "はきけがする",
+        "word": "吐き気",
+        "reading": "はきけ",
         "meaning": {
           "vi": "Buồn nôn",
           "jp": "はきけがする — Buồn nôn",
           "en": "Buồn nôn",
           "zh": "Buồn nôn"
         },
-        "exampleJa": "気分が悪くて吐き気がします。",
+        "exampleJa": "吐き気がする。（気分が悪くて吐き気がします。）",
         "exampleVi": "Trong người khó chịu và thấy buồn nôn.",
         "note": "● 吐く (nôn mửa).",
         "hanViet": "THỔ KHÍ",
-        "audioText": "はきけがする"
+        "audioText": "はきけ"
       },
       {
         "id": "n3_v_w5_d4_w16",
@@ -12640,19 +12494,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d4_w17",
-        "word": "寝不足になる",
-        "reading": "ねぶそくになる",
+        "word": "寝不足",
+        "reading": "ねぶそく",
         "meaning": {
           "vi": "Bị thiếu ngủ",
           "jp": "ねぶそくになる — Bị thiếu ngủ",
           "en": "Bị thiếu ngủ",
           "zh": "Bị thiếu ngủ"
         },
-        "exampleJa": "試験勉強で毎日寝不足です。",
+        "exampleJa": "寝不足になる。（試験勉強で毎日寝不足です。）",
         "exampleVi": "Ôn thi nên ngày nào tôi cũng thiếu ngủ.",
         "note": "● 睡眠不足 (すいみんぶそく: thiếu ngủ).",
         "hanViet": "TẨM BẤT TÚC",
-        "audioText": "ねぶそくになる"
+        "audioText": "ねぶそく"
       },
       {
         "id": "n3_v_w5_d4_w18",
@@ -12719,35 +12573,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d4_w22",
-        "word": "傷が治る",
-        "reading": "きずがなおる",
+        "word": "治る",
+        "reading": "なおる",
         "meaning": {
           "vi": "Vết thương lành lại",
           "jp": "きずがなおる — Vết thương lành lại",
           "en": "Vết thương lành lại",
           "zh": "Vết thương lành lại"
         },
-        "exampleJa": "薬を塗ったら傷がきれいに治りました。",
+        "exampleJa": "傷が治る。（薬を塗ったら傷がきれいに治りました。）",
         "exampleVi": "Bôi thuốc xong vết thương đã lành đẹp.",
         "note": "傷 (きず) = vết thương, vết xước.",
         "hanViet": "THƯƠNG / TRỊ",
-        "audioText": "きずがなおる"
+        "audioText": "なおる"
       },
       {
         "id": "n3_v_w5_d4_w23",
-        "word": "虫に刺される",
-        "reading": "むしにさされる",
+        "word": "刺される",
+        "reading": "さされる",
         "meaning": {
           "vi": "Bị côn trùng/muỗi đốt",
           "jp": "むしにさされる — Bị côn trùng/muỗi đốt",
           "en": "Bị côn trùng/muỗi đốt",
           "zh": "Bị côn trùng/muỗi đốt"
         },
-        "exampleJa": "公園で蚊に3か所も刺されました。",
+        "exampleJa": "虫に刺される。（公園で蚊に3か所も刺されました。）",
         "exampleVi": "Ở công viên tôi bị muỗi đốt tận 3 nốt.",
         "note": "● 蚊 (か: con muỗi).",
         "hanViet": "TRÙNG / THÍCH",
-        "audioText": "むしにさされる"
+        "audioText": "さされる"
       },
       {
         "id": "n3_v_w5_d4_w24",
@@ -12766,35 +12620,34 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d4_w25",
-        "word": "マスクをする／つける",
-        "reading": "マスクをする／つける",
+        "word": "マスク",
+        "reading": "マスク",
         "meaning": {
           "vi": "Đeo khẩu trang",
           "jp": "マスクをする／つける — Đeo khẩu trang",
           "en": "Đeo khẩu trang",
           "zh": "Đeo khẩu trang"
         },
-        "exampleJa": "風邪をうつさないようにマスクをします。",
+        "exampleJa": "マスクをする／つける。（風邪をうつさないようにマスクをします。）",
         "exampleVi": "Đeo khẩu trang để không lây cảm cho người khác.",
         "note": "Động từ: する hoặc つける.",
-        "audioText": "マスクをする",
-        "audioAlt": "マスクをつける"
+        "audioText": "マスク"
       },
       {
         "id": "n3_v_w5_d4_w26",
-        "word": "薬を飲む",
-        "reading": "くすりをのむ",
+        "word": "薬",
+        "reading": "くすり",
         "meaning": {
           "vi": "Uống thuốc",
           "jp": "くすりをのむ — Uống thuốc",
           "en": "Uống thuốc",
           "zh": "Uống thuốc"
         },
-        "exampleJa": "食後にこの薬を1日3回飲んでください。",
+        "exampleJa": "薬を飲む。（食後にこの薬を1日3回飲んでください。）",
         "exampleVi": "Hãy uống thuốc này ngày 3 lần sau bữa ăn.",
         "note": "Trang trọng hơn: 服用する (ふくようする).",
         "hanViet": "DƯỢC / ẨM",
-        "audioText": "くすりをのむ"
+        "audioText": "くすり"
       }
     ]
   },
@@ -12902,8 +12755,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d5_w6",
-        "word": "背が高い",
-        "reading": "せがたかい",
+        "word": "背",
+        "reading": "せ",
         "meaning": {
           "vi": "Cao (chiều cao cơ thể)",
           "jp": "せがたかい — Cao (chiều cao cơ thể)",
@@ -12914,12 +12767,12 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Em trai tôi cao hơn tôi tận 10 cm.",
         "note": "↔ 背が低い (thấp).",
         "hanViet": "BỐI CAO",
-        "audioText": "せがたかい"
+        "audioText": "せ"
       },
       {
         "id": "n3_v_w5_d5_w7",
-        "word": "顔色が悪い",
-        "reading": "かおいろがわるい",
+        "word": "顔色",
+        "reading": "かおいろ",
         "meaning": {
           "vi": "Sắc mặt kém, xanh xao",
           "jp": "かおいろがわるい — Sắc mặt kém, xanh xao",
@@ -12930,7 +12783,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Trông sắc mặt cậu hơi xanh xao, trong người không khỏe à?",
         "note": "↔ 顔色がいい (sắc mặt hồng hào).",
         "hanViet": "NHAN SẮC ÁC",
-        "audioText": "かおいろがわるい"
+        "audioText": "かおいろ"
       },
       {
         "id": "n3_v_w5_d5_w8",
@@ -12982,8 +12835,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d5_w11",
-        "word": "年を取る",
-        "reading": "としをとる",
+        "word": "年",
+        "reading": "とし",
         "meaning": {
           "vi": "Có tuổi, già đi",
           "jp": "としをとる — Có tuổi, già đi",
@@ -12994,7 +12847,7 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Có tuổi rồi thì trí nhớ giảm sút dần.",
         "note": "● 年寄り (người cao tuổi).",
         "hanViet": "NIÊN THỦ",
-        "audioText": "としをとる"
+        "audioText": "とし"
       },
       {
         "id": "n3_v_w5_d5_w12",
@@ -13094,19 +12947,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w5_d5_w18",
-        "word": "湿気が多い",
-        "reading": "しっけがおおい",
+        "word": "湿気",
+        "reading": "しっけ",
         "meaning": {
           "vi": "Độ ẩm cao, ẩm thấp",
           "jp": "しっけがおおい — Độ ẩm cao, ẩm thấp",
           "en": "Độ ẩm cao, ẩm thấp",
           "zh": "Độ ẩm cao, ẩm thấp"
         },
-        "exampleJa": "梅雨の時期は湿気が多くて洗濯物が乾かない。",
+        "exampleJa": "湿気が多い。（梅雨の時期は湿気が多くて洗濯物が乾かない。）",
         "exampleVi": "Mùa mưa ẩm thấp nên quần áo phơi không khô.",
         "note": "● 乾燥する (khô hanh).",
         "hanViet": "THẤP KHÍ",
-        "audioText": "しっけがおおい"
+        "audioText": "しっけ"
       },
       {
         "id": "n3_v_w5_d5_w19",
@@ -14995,83 +14848,51 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w6_d4_w19",
-        "word": "気をつける",
-        "reading": "きをつける",
+        "word": "気",
+        "reading": "き",
         "meaning": {
           "vi": "Cẩn thận, chú ý",
           "jp": "きをつける — Cẩn thận, chú ý",
           "en": "Cẩn thận, chú ý",
           "zh": "Cẩn thận, chú ý"
         },
-        "exampleJa": "風邪をひかないように気をつけてください。",
-        "exampleVi": "Hãy cẩn thận đừng để bị cảm nhé.",
+        "exampleJa": "気をつける。（風邪をひかないように気をつけてください。）\n気に入る。\n気にする。",
+        "exampleVi": "Hãy cẩn thận đừng để bị cảm nhé. / Ưng ý, thích thú / Để bụng, bận tâm lo nghĩ",
         "note": "Cụm cố định với 気.",
         "hanViet": "KHÍ",
-        "audioText": "きをつける"
+        "audioText": "き"
       },
       {
         "id": "n3_v_w6_d4_w20",
-        "word": "気がつく",
-        "reading": "きがつく",
+        "word": "つく",
+        "reading": "つく",
         "meaning": {
           "vi": "Nhận ra, phát hiện ra",
           "jp": "きがつく — Nhận ra, phát hiện ra",
           "en": "Nhận ra, phát hiện ra",
           "zh": "Nhận ra, phát hiện ra"
         },
-        "exampleJa": "家に着いてから傘を忘れたことに気がついた。",
+        "exampleJa": "気がつく。（家に着いてから傘を忘れたことに気がついた。）",
         "exampleVi": "Về đến nhà tôi mới nhận ra mình để quên ô.",
         "note": "Đồng nghĩa: 気づく (きづく).",
         "hanViet": "KHÍ PHÓ",
-        "audioText": "きがつく"
-      },
-      {
-        "id": "n3_v_w6_d4_w21",
-        "word": "気に入る",
-        "reading": "きにいる",
-        "meaning": {
-          "vi": "Ưng ý, thích thú",
-          "jp": "きにいる — Ưng ý, thích thú",
-          "en": "Ưng ý, thích thú",
-          "zh": "Ưng ý, thích thú"
-        },
-        "exampleJa": "プレゼントした時計をとても気に入ってくれた。",
-        "exampleVi": "Anh ấy rất ưng ý chiếc đồng hồ tôi tặng.",
-        "note": "Trợ từ が (〜が気に入る).",
-        "hanViet": "KHÍ NHẬP",
-        "audioText": "きにいる"
-      },
-      {
-        "id": "n3_v_w6_d4_w22",
-        "word": "気にする",
-        "reading": "きにする",
-        "meaning": {
-          "vi": "Để bụng, bận tâm lo nghĩ",
-          "jp": "きにする — Để bụng, bận tâm lo nghĩ",
-          "en": "Để bụng, bận tâm lo nghĩ",
-          "zh": "Để bụng, bận tâm lo nghĩ"
-        },
-        "exampleJa": "小さな失敗はそんなに気にしないでください。",
-        "exampleVi": "Xin đừng bận tâm quá về lỗi nhỏ đó.",
-        "note": "Khác 気になる (tự nhiên thấy lo/tò mò trong lòng).",
-        "hanViet": "KHÍ",
-        "audioText": "きにする"
+        "audioText": "つく"
       },
       {
         "id": "n3_v_w6_d4_w23",
-        "word": "間に合う",
-        "reading": "まにあう",
+        "word": "間",
+        "reading": "ま",
         "meaning": {
           "vi": "Kịp giờ, kịp lúc",
           "jp": "まにあう — Kịp giờ, kịp lúc",
           "en": "Kịp giờ, kịp lúc",
           "zh": "Kịp giờ, kịp lúc"
         },
-        "exampleJa": "急いだので最終電車にぎりぎり間に合った。",
+        "exampleJa": "間に合う。（急いだので最終電車にぎりぎり間に合った。）",
         "exampleVi": "Vội vàng chạy nên tôi kịp chuyến tàu cuối trong gang tấc.",
         "note": "↔ 間に合わない (không kịp).",
         "hanViet": "GIAN HỢP",
-        "audioText": "まにあう"
+        "audioText": "ま"
       },
       {
         "id": "n3_v_w6_d4_w24",
@@ -15115,37 +14936,19 @@ export const VOCAB_N3_LESSONS = [
     "words": [
       {
         "id": "n3_v_w6_d5_w1",
-        "word": "風邪／病気にかかる",
-        "reading": "かぜ／びょうきにかかる",
+        "word": "かかる",
+        "reading": "かかる",
         "meaning": {
-          "vi": "Bị mắc bệnh / bị cảm cúm",
+          "vi": "Mắc (bệnh), tốn (thời gian/tiền)",
           "jp": "かぜ／びょうきにかかる — Bị mắc bệnh / bị cảm cúm",
           "en": "Bị mắc bệnh / bị cảm cúm",
           "zh": "Bị mắc bệnh / bị cảm cúm"
         },
-        "exampleJa": "先週インフルエンザにかかって寝込んでいました。",
-        "exampleVi": "Tuần trước tôi bị mắc cúm nên phải nằm liệt giường.",
+        "exampleJa": "風邪／病気にかかる。\n時間／お金がかかる。",
+        "exampleVi": "Tuần trước tôi bị mắc cúm nên phải nằm liệt giường. / Tốn thời gian / tốn tiền bạc.",
         "note": "Động từ かかる dùng khi nhiễm bệnh.",
         "hanViet": "PHONG TÀ / BỆNH KHÍ",
-        "audioText": "かぜにかかる",
-        "audioAlt": "びょうきにかかる"
-      },
-      {
-        "id": "n3_v_w6_d5_w2",
-        "word": "時間／お金がかかる",
-        "reading": "じかん／おかねがかかる",
-        "meaning": {
-          "vi": "Tốn thời gian / tốn tiền bạc",
-          "jp": "じかん／おかねがかかる — Tốn thời gian / tốn tiền bạc",
-          "en": "Tốn thời gian / tốn tiền bạc",
-          "zh": "Tốn thời gian / tốn tiền bạc"
-        },
-        "exampleJa": "家から駅まで歩いて15分かかります。",
-        "exampleVi": "Đi bộ từ nhà ra ga mất 15 phút.",
-        "note": "Tốn chi phí, công sức, thời gian.",
-        "hanViet": "THỜI GIAN / KIM",
-        "audioText": "じかんがかかる",
-        "audioAlt": "おかねがかかる"
+        "audioText": "かかる"
       },
       {
         "id": "n3_v_w6_d5_w3",
@@ -15164,147 +14967,113 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w6_d5_w4",
-        "word": "エンジンがかかる",
-        "reading": "エンジンがかかる",
+        "word": "かかる",
+        "reading": "かかる",
         "meaning": {
           "vi": "Động cơ nổ máy, khởi động được",
           "jp": "エンジンがかかる — Động cơ nổ máy, khởi động được",
           "en": "Động cơ nổ máy, khởi động được",
           "zh": "Động cơ nổ máy, khởi động được"
         },
-        "exampleJa": "寒すぎて車のエンジンがなかなかかからない。",
-        "exampleVi": "Lạnh quá nên máy ô tô mãi không nổ được.",
+        "exampleJa": "エンジンがかかる。（寒すぎて車のエンジンがなかなかかからない。）\n迷惑がかかる。",
+        "exampleVi": "Lạnh quá nên máy ô tô mãi không nổ được. / Gây phiền hà cho người khác (tự động từ)",
         "note": "↔ エンジンをかける (đề máy).",
-        "audioText": "エンジンがかかる"
-      },
-      {
-        "id": "n3_v_w6_d5_w5",
-        "word": "迷惑がかかる",
-        "reading": "めいわくがかかる",
-        "meaning": {
-          "vi": "Gây phiền hà cho người khác (tự động từ)",
-          "jp": "めいわくがかかる — Gây phiền hà cho người khác (tự động từ)",
-          "en": "Gây phiền hà cho người khác (tự động từ)",
-          "zh": "Gây phiền hà cho người khác (tự động từ)"
-        },
-        "exampleJa": "遅れるとみんなに迷惑がかかりますよ。",
-        "exampleVi": "Đi muộn sẽ gây phiền cho mọi người đấy.",
-        "note": "↔ 迷惑をかける (làm phiền ai đó).",
-        "hanViet": "MÊ HOẶC",
-        "audioText": "めいわくがかかる"
+        "audioText": "かかる"
       },
       {
         "id": "n3_v_w6_d5_w6",
-        "word": "めがね／サングラスをかける",
-        "reading": "めがね／サングラスをかける",
+        "word": "かける",
+        "reading": "かける",
         "meaning": {
-          "vi": "Đeo kính / đeo kính râm",
+          "vi": "Đeo (kính), rưới/rắc (gia vị)",
           "jp": "めがね／サングラスをかける — Đeo kính / đeo kính râm",
           "en": "Đeo kính / đeo kính râm",
           "zh": "Đeo kính / đeo kính râm"
         },
-        "exampleJa": "細かい字を読むときはめがねをかけます。",
-        "exampleVi": "Khi đọc chữ nhỏ tôi đeo kính vào.",
+        "exampleJa": "めがね／サングラスをかける。\nソース／塩をかける。",
+        "exampleVi": "Khi đọc chữ nhỏ tôi đeo kính vào. / Rưới nước sốt / rắc muối lên món ăn.",
         "note": "● 言葉をかける (bắt chuyện), 電話をかける (gọi điện).",
-        "audioText": "めがねをかける",
-        "audioAlt": "サングラスをかける"
+        "audioText": "かける"
       },
       {
         "id": "n3_v_w6_d5_w7",
-        "word": "心配をかける",
-        "reading": "しんぱいをかける",
+        "word": "心配",
+        "reading": "しんぱい",
         "meaning": {
           "vi": "Làm ai đó lo lắng",
           "jp": "しんぱいをかける — Làm ai đó lo lắng",
           "en": "Làm ai đó lo lắng",
           "zh": "Làm ai đó lo lắng"
         },
-        "exampleJa": "両親に心配をかけないように気をつけます。",
+        "exampleJa": "心配をかける。（両親に心配をかけないように気をつけます。）",
         "exampleVi": "Tôi chú ý để không làm bố mẹ phải lo lắng.",
         "note": "● 時間をかける (dành nhiều thời gian cho việc gì).",
         "hanViet": "TÂM PHỐI",
-        "audioText": "しんぱいをかける"
-      },
-      {
-        "id": "n3_v_w6_d5_w8",
-        "word": "ソース／塩をかける",
-        "reading": "ソース／しおをかける",
-        "meaning": {
-          "vi": "Rưới nước sốt / rắc muối lên món ăn",
-          "jp": "ソース／しおをかける — Rưới nước sốt / rắc muối lên món ăn",
-          "en": "Rưới nước sốt / rắc muối lên món ăn",
-          "zh": "Rưới nước sốt / rắc muối lên món ăn"
-        },
-        "exampleJa": "とんかつにソースをかけて食べます。",
-        "exampleVi": "Rưới nước sốt lên thịt chiên xù rồi ăn.",
-        "note": "Rưới, phủ chất lỏng/gia vị lên trên.",
-        "hanViet": "DIÊM",
-        "audioText": "ソースをかける",
-        "audioAlt": "しおをかける"
+        "audioText": "しんぱい"
       },
       {
         "id": "n3_v_w6_d5_w9",
-        "word": "いすに腰をかける",
-        "reading": "いすにこしをかける",
+        "word": "いすに腰",
+        "reading": "いすにこし",
         "meaning": {
           "vi": "Ngồi xuống ghế",
           "jp": "いすにこしをかける — Ngồi xuống ghế",
           "en": "Ngồi xuống ghế",
           "zh": "Ngồi xuống ghế"
         },
-        "exampleJa": "どうぞこちらにおかけください。",
+        "exampleJa": "いすに腰をかける。（どうぞこちらにおかけください。）",
         "exampleVi": "Xin mời quý khách ngồi ở đây ạ.",
         "note": "Cách nói lịch sự của 座る (すわる).",
         "hanViet": "YÊU",
-        "audioText": "いすにこしをかける"
+        "audioText": "いすにこし"
       },
       {
         "id": "n3_v_w6_d5_w10",
-        "word": "写真をとる",
-        "reading": "しゃしんをとる",
+        "word": "写真",
+        "reading": "しゃしん",
         "meaning": {
           "vi": "Chụp ảnh",
           "jp": "しゃしんをとる — Chụp ảnh",
           "en": "Chụp ảnh",
           "zh": "Chụp ảnh"
         },
-        "exampleJa": "みんなで記念の写真をとりましょう。",
+        "exampleJa": "写真をとる。（みんなで記念の写真をとりましょう。）",
         "exampleVi": "Mọi người cùng chụp ảnh kỷ niệm nhé.",
         "note": "Viết Kanji: 撮る.",
         "hanViet": "TẢ CHÂN / TOÁT",
-        "audioText": "しゃしんをとる"
+        "audioText": "しゃしん"
       },
       {
         "id": "n3_v_w6_d5_w11",
-        "word": "メモをとる",
-        "reading": "メモをとる",
+        "word": "メモ",
+        "reading": "メモ",
         "meaning": {
           "vi": "Ghi chép lại (ghi chú)",
           "jp": "メモをとる — Ghi chép lại (ghi chú)",
           "en": "Ghi chép lại (ghi chú)",
           "zh": "Ghi chép lại (ghi chú)"
         },
-        "exampleJa": "大事なポイントはノートにメモをとります。",
+        "exampleJa": "メモをとる。（大事なポイントはノートにメモをとります。）",
         "exampleVi": "Tôi ghi chú lại những điểm quan trọng vào vở.",
         "note": "● 連絡をとる (giữ liên lạc).",
         "hanViet": "THỦ",
-        "audioText": "メモをとる"
+        "audioText": "メモ"
       },
       {
         "id": "n3_v_w6_d5_w12",
-        "word": "連絡をとる",
-        "reading": "れんらくをとる",
+        "word": "連絡",
+        "reading": "れんらく",
         "meaning": {
           "vi": "Liên lạc với nhau",
           "jp": "れんらくをとる — Liên lạc với nhau",
           "en": "Liên lạc với nhau",
           "zh": "Liên lạc với nhau"
         },
-        "exampleJa": "着いたらすぐに連絡をとってください。",
+        "exampleJa": "連絡をとる。（着いたらすぐに連絡をとってください。）",
         "exampleVi": "Đến nơi hãy liên lạc ngay nhé.",
         "note": "Trao đổi thông tin qua lại.",
         "hanViet": "LIÊN LẠC / THỦ",
-        "audioText": "れんらくをとる"
+        "audioText": "れんらく"
       },
       {
         "id": "n3_v_w6_d5_w13",
@@ -15324,19 +15093,19 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w6_d5_w14",
-        "word": "年をとる",
-        "reading": "としをとる",
+        "word": "年",
+        "reading": "とし",
         "meaning": {
           "vi": "Lớn tuổi lên, già đi",
           "jp": "としをとる — Lớn tuổi lên, già đi",
           "en": "Lớn tuổi lên, già đi",
           "zh": "Lớn tuổi lên, già đi"
         },
-        "exampleJa": "年をとってもずっと学び続けたいです。",
+        "exampleJa": "年をとる。（年をとってもずっと学び続けたいです。）",
         "exampleVi": "Dù có tuổi rồi tôi vẫn muốn học tập suốt đời.",
         "note": "Động từ とる đi với tuổi tác.",
         "hanViet": "NIÊN THỦ",
-        "audioText": "としをとる"
+        "audioText": "とし"
       },
       {
         "id": "n3_v_w6_d5_w15",
@@ -15356,8 +15125,8 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w6_d5_w16",
-        "word": "バランスをとる",
-        "reading": "バランスをとる",
+        "word": "バランス",
+        "reading": "バランス",
         "meaning": {
           "vi": "Giữ thăng bằng / cân bằng",
           "jp": "バランスをとる — Giữ thăng bằng / cân bằng",
@@ -15368,71 +15137,71 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Cân bằng giữa công việc và gia đình rất quan trọng.",
         "note": "● バランスがとれる (đạt được sự cân bằng).",
         "hanViet": "THỦ",
-        "audioText": "バランスをとる"
+        "audioText": "バランス"
       },
       {
         "id": "n3_v_w6_d5_w17",
-        "word": "帽子をとる",
-        "reading": "ぼうしをとる",
+        "word": "帽子",
+        "reading": "ぼうし",
         "meaning": {
           "vi": "Bỏ mũ / tháo mũ ra",
           "jp": "ぼうしをとる — Bỏ mũ / tháo mũ ra",
           "en": "Bỏ mũ / tháo mũ ra",
           "zh": "Bỏ mũ / tháo mũ ra"
         },
-        "exampleJa": "部屋に入るときは帽子をとりましょう。",
+        "exampleJa": "帽子をとる。（部屋に入るときは帽子をとりましょう。）",
         "exampleVi": "Khi vào phòng hãy tháo mũ ra.",
         "note": "Tương đương 脱ぐ (cởi bỏ).",
         "hanViet": "MẠO TỬ / THỦ",
-        "audioText": "ぼうしをとる"
+        "audioText": "ぼうし"
       },
       {
         "id": "n3_v_w6_d5_w18",
-        "word": "席をとる",
-        "reading": "せきをとる",
+        "word": "席",
+        "reading": "せき",
         "meaning": {
           "vi": "Giữ chỗ ngồi, đặt chỗ trước",
           "jp": "せきをとる — Giữ chỗ ngồi, đặt chỗ trước",
           "en": "Giữ chỗ ngồi, đặt chỗ trước",
           "zh": "Giữ chỗ ngồi, đặt chỗ trước"
         },
-        "exampleJa": "先に行って食堂の席をとっておきますね。",
+        "exampleJa": "席をとる。（先に行って食堂の席をとっておきますね。）",
         "exampleVi": "Để tôi đi trước giữ sẵn chỗ ở nhà ăn nhé.",
         "note": "● ホテルをとる (đặt phòng khách sạn).",
         "hanViet": "TỊCH THỦ",
-        "audioText": "せきをとる"
+        "audioText": "せき"
       },
       {
         "id": "n3_v_w6_d5_w19",
-        "word": "出前をとる",
-        "reading": "でまえをとる",
+        "word": "出前",
+        "reading": "でまえ",
         "meaning": {
           "vi": "Đặt giao đồ ăn tận nơi",
           "jp": "でまえをとる — Đặt giao đồ ăn tận nơi",
           "en": "Đặt giao đồ ăn tận nơi",
           "zh": "Đặt giao đồ ăn tận nơi"
         },
-        "exampleJa": "雨なので昼ごはんはピザの出前をとった。",
+        "exampleJa": "出前をとる。（雨なので昼ごはんはピザの出前をとった。）",
         "exampleVi": "Trời mưa nên bữa trưa tôi gọi giao pizza tận nhà.",
         "note": "Gọi giao thức ăn đến nhà/văn phòng.",
         "hanViet": "XUẤT TIỀN / THỦ",
-        "audioText": "でまえをとる"
+        "audioText": "でまえ"
       },
       {
         "id": "n3_v_w6_d5_w20",
-        "word": "責任をとる",
-        "reading": "せきにんをとる",
+        "word": "責任",
+        "reading": "せきにん",
         "meaning": {
           "vi": "Chịu trách nhiệm",
           "jp": "せきにんをとる — Chịu trách nhiệm",
           "en": "Chịu trách nhiệm",
           "zh": "Chịu trách nhiệm"
         },
-        "exampleJa": "自分のやったことには自分で責任をとります。",
+        "exampleJa": "責任をとる。（自分のやったことには自分で責任をとります。）",
         "exampleVi": "Tôi sẽ tự chịu trách nhiệm về việc mình đã làm.",
         "note": "Cụm rất hay gặp trong công sở và đề N3.",
         "hanViet": "TRÁCH NHIỆM / THỦ",
-        "audioText": "せきにんをとる"
+        "audioText": "せきにん"
       }
     ]
   },
@@ -15460,8 +15229,8 @@ export const VOCAB_N3_LESSONS = [
     "words": [
       {
         "id": "n3_v_w6_d6_w1",
-        "word": "結婚式をあげる",
-        "reading": "けっこんしきをあげる",
+        "word": "結婚式",
+        "reading": "けっこんしき",
         "meaning": {
           "vi": "Tổ chức lễ cưới",
           "jp": "けっこんしきをあげる — Tổ chức lễ cưới",
@@ -15472,167 +15241,167 @@ export const VOCAB_N3_LESSONS = [
         "exampleVi": "Ngày 10 tháng sau mình tổ chức đám cưới ở Hawaii đấy.",
         "note": "Viết Kanji: 挙げる.",
         "hanViet": "KẾT HÔN THỨC / CỬ",
-        "audioText": "けっこんしきをあげる"
+        "audioText": "けっこんしき"
       },
       {
         "id": "n3_v_w6_d6_w2",
-        "word": "例をあげる",
-        "reading": "れいをあげる",
+        "word": "例",
+        "reading": "れい",
         "meaning": {
           "vi": "Đưa ra ví dụ",
           "jp": "れいをあげる — Đưa ra ví dụ",
           "en": "Đưa ra ví dụ",
           "zh": "Đưa ra ví dụ"
         },
-        "exampleJa": "わかりやすい例をあげて説明してください。",
+        "exampleJa": "例をあげる。（わかりやすい例をあげて説明してください。）",
         "exampleVi": "Hãy đưa ra ví dụ dễ hiểu để giải thích.",
         "note": "Liệt kê, nêu dẫn chứng.",
         "hanViet": "LỆ / CỬ",
-        "audioText": "れいをあげる"
+        "audioText": "れい"
       },
       {
         "id": "n3_v_w6_d6_w3",
-        "word": "スピードをあげる",
-        "reading": "スピードをあげる",
+        "word": "スピード",
+        "reading": "スピード",
         "meaning": {
           "vi": "Tăng tốc độ",
           "jp": "スピードをあげる — Tăng tốc độ",
           "en": "Tăng tốc độ",
           "zh": "Tăng tốc độ"
         },
-        "exampleJa": "もう少しスピードをあげて作業しましょう。",
+        "exampleJa": "スピードをあげる。（もう少しスピードをあげて作業しましょう。）",
         "exampleVi": "Hãy tăng tốc độ làm việc lên thêm chút nữa.",
         "note": "↔ スピードを落とす (giảm tốc độ).",
         "hanViet": "THƯỢNG",
-        "audioText": "スピードをあげる"
+        "audioText": "スピード"
       },
       {
         "id": "n3_v_w6_d6_w4",
-        "word": "実力をあげる",
-        "reading": "じつりょくをあげる",
+        "word": "実力",
+        "reading": "じつりょく",
         "meaning": {
           "vi": "Nâng cao năng lực thực tế",
           "jp": "じつりょくをあげる — Nâng cao năng lực thực tế",
           "en": "Nâng cao năng lực thực tế",
           "zh": "Nâng cao năng lực thực tế"
         },
-        "exampleJa": "毎日練習して日本語の実力をあげたい。",
+        "exampleJa": "実力をあげる。（毎日練習して日本語の実力をあげたい。）",
         "exampleVi": "Luyện tập mỗi ngày để nâng cao thực lực tiếng Nhật.",
         "note": "● 成績があがる (thành tích tăng lên).",
         "hanViet": "THỰC LỰC / THƯỢNG",
-        "audioText": "じつりょくをあげる"
+        "audioText": "じつりょく"
       },
       {
         "id": "n3_v_w6_d6_w5",
-        "word": "効果が上がる",
-        "reading": "こうかがあがる",
+        "word": "上がる",
+        "reading": "あがる",
         "meaning": {
           "vi": "Đạt được hiệu quả cao",
           "jp": "こうかがあがる — Đạt được hiệu quả cao",
           "en": "Đạt được hiệu quả cao",
           "zh": "Đạt được hiệu quả cao"
         },
-        "exampleJa": "新しい勉強法に変えてから効果が上がってきた。",
+        "exampleJa": "効果が上がる。（新しい勉強法に変えてから効果が上がってきた。）",
         "exampleVi": "Từ khi đổi cách học mới đã thấy đạt hiệu quả rõ rệt.",
         "note": "● 効果がある (có hiệu quả).",
         "hanViet": "HIỆU QUẢ / THƯỢNG",
-        "audioText": "こうかがあがる"
+        "audioText": "あがる"
       },
       {
         "id": "n3_v_w6_d6_w6",
-        "word": "都合をつける",
-        "reading": "つごうをつける",
+        "word": "都合",
+        "reading": "つごう",
         "meaning": {
           "vi": "Thu xếp thời gian/công việc",
           "jp": "つごうをつける — Thu xếp thời gian/công việc",
           "en": "Thu xếp thời gian/công việc",
           "zh": "Thu xếp thời gian/công việc"
         },
-        "exampleJa": "なんとか都合をつけて結婚式に来てね。",
+        "exampleJa": "都合をつける。（なんとか都合をつけて結婚式に来てね。）",
         "exampleVi": "Cố gắng thu xếp thời gian đến dự đám cưới mình nhé.",
         "note": "● 都合がつく (có thể thu xếp được).",
         "hanViet": "ĐÔ HỢP",
-        "audioText": "つごうをつける"
+        "audioText": "つごう"
       },
       {
         "id": "n3_v_w6_d6_w7",
-        "word": "日記をつける",
-        "reading": "にっきをつける",
+        "word": "日記",
+        "reading": "にっき",
         "meaning": {
           "vi": "Viết nhật ký (ghi chép đều đặn)",
           "jp": "にっきをつける — Viết nhật ký (ghi chép đều đặn)",
           "en": "Viết nhật ký (ghi chép đều đặn)",
           "zh": "Viết nhật ký (ghi chép đều đặn)"
         },
-        "exampleJa": "日本語で毎日日記をつけています。",
+        "exampleJa": "日記をつける。（日本語で毎日日記をつけています。）",
         "exampleVi": "Tôi viết nhật ký bằng tiếng Nhật mỗi ngày.",
         "note": "● 家計簿をつける (ghi sổ chi tiêu).",
         "hanViet": "NHẬT KÝ",
-        "audioText": "にっきをつける"
+        "audioText": "にっき"
       },
       {
         "id": "n3_v_w6_d6_w8",
-        "word": "印をつける",
-        "reading": "しるしをつける",
+        "word": "印",
+        "reading": "しるし",
         "meaning": {
           "vi": "Đánh dấu (vào chỗ quan trọng/sai)",
           "jp": "しるしをつける — Đánh dấu (vào chỗ quan trọng/sai)",
           "en": "Đánh dấu (vào chỗ quan trọng/sai)",
           "zh": "Đánh dấu (vào chỗ quan trọng/sai)"
         },
-        "exampleJa": "間違えた問題に赤ペンで印をつけます。",
+        "exampleJa": "印をつける。（間違えた問題に赤ペンで印をつけます。）",
         "exampleVi": "Dùng bút đỏ đánh dấu vào các câu làm sai.",
         "note": "印 (しるし) = dấu hiệu, ký hiệu đánh dấu.",
         "hanViet": "ẤN",
-        "audioText": "しるしをつける"
+        "audioText": "しるし"
       },
       {
         "id": "n3_v_w6_d6_w9",
-        "word": "条件をつける",
-        "reading": "じょうけんをつける",
+        "word": "条件",
+        "reading": "じょうけん",
         "meaning": {
           "vi": "Đặt ra điều kiện",
           "jp": "じょうけんをつける — Đặt ra điều kiện",
           "en": "Đặt ra điều kiện",
           "zh": "Đặt ra điều kiện"
         },
-        "exampleJa": "契約するときにいくつか条件をつけました。",
+        "exampleJa": "条件をつける。（契約するときにいくつか条件をつけました。）",
         "exampleVi": "Khi ký hợp đồng tôi đã đặt ra vài điều kiện.",
         "note": "● 値段をつける (định giá bán).",
         "hanViet": "ĐIỀU KIỆN",
-        "audioText": "じょうけんをつける"
+        "audioText": "じょうけん"
       },
       {
         "id": "n3_v_w6_d6_w10",
-        "word": "名前をつける",
-        "reading": "なまえをつける",
+        "word": "名前",
+        "reading": "なまえ",
         "meaning": {
           "vi": "Đặt tên (cho con, thú cưng, dự án)",
           "jp": "なまえをつける — Đặt tên (cho con, thú cưng, dự án)",
           "en": "Đặt tên (cho con, thú cưng, dự án)",
           "zh": "Đặt tên (cho con, thú cưng, dự án)"
         },
-        "exampleJa": "生まれた赤ちゃんに素敵な名前をつけました。",
+        "exampleJa": "名前をつける。（生まれた赤ちゃんに素敵な名前をつけました。）",
         "exampleVi": "Tôi đã đặt một cái tên thật đẹp cho em bé mới sinh.",
         "note": "Động từ cố định cho đặt tên.",
         "hanViet": "DANH TIỀN",
-        "audioText": "なまえをつける"
+        "audioText": "なまえ"
       },
       {
         "id": "n3_v_w6_d6_w11",
-        "word": "自信がつく",
-        "reading": "じしんがつく",
+        "word": "自信",
+        "reading": "じしん",
         "meaning": {
           "vi": "Có thêm sự tự tin",
           "jp": "じしんがつく — Có thêm sự tự tin",
           "en": "Có thêm sự tự tin",
           "zh": "Có thêm sự tự tin"
         },
-        "exampleJa": "試験に合格して少し自信がつきました。",
+        "exampleJa": "自信がつく。（試験に合格して少し自信がつきました。）",
         "exampleVi": "Thi đỗ rồi nên tôi có thêm chút tự tin.",
         "note": "● 実力がつく (có năng lực), 体力がつく (có thể lực).",
         "hanViet": "TỰ TÍN / PHÓ",
-        "audioText": "じしんがつく"
+        "audioText": "じしん"
       },
       {
         "id": "n3_v_w6_d6_w12",
@@ -15651,35 +15420,35 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w6_d6_w13",
-        "word": "ため息をつく",
-        "reading": "ためいきをつく",
+        "word": "ため息",
+        "reading": "ためいき",
         "meaning": {
           "vi": "Thở dài",
           "jp": "ためいきをつく — Thở dài",
           "en": "Thở dài",
           "zh": "Thở dài"
         },
-        "exampleJa": "失敗して思わず深いため息をついた。",
+        "exampleJa": "ため息をつく。（失敗して思わず深いため息をついた。）",
         "exampleVi": "Thất bại nên tôi bất giác thở dài một tiếng.",
         "note": "Biểu thị sự mệt mỏi hoặc thất vọng.",
         "hanViet": "TỨC",
-        "audioText": "ためいきをつく"
+        "audioText": "ためいき"
       },
       {
         "id": "n3_v_w6_d6_w14",
-        "word": "席につく",
-        "reading": "せきにつく",
+        "word": "席",
+        "reading": "せき",
         "meaning": {
           "vi": "Ngồi vào chỗ (vào vị trí)",
           "jp": "せきにつく — Ngồi vào chỗ (vào vị trí)",
           "en": "Ngồi vào chỗ (vào vị trí)",
           "zh": "Ngồi vào chỗ (vào vị trí)"
         },
-        "exampleJa": "授業が始まりますから席についてください。",
+        "exampleJa": "席につく。（授業が始まりますから席についてください。）",
         "exampleVi": "Tiết học sắp bắt đầu rồi, mời các em ngồi vào chỗ.",
         "note": "● 仕事につく (có được việc làm / nhận chức).",
         "hanViet": "TỊCH / TỰU",
-        "audioText": "せきにつく"
+        "audioText": "せき"
       },
       {
         "id": "n3_v_w6_d6_w15",
@@ -15699,83 +15468,67 @@ export const VOCAB_N3_LESSONS = [
       },
       {
         "id": "n3_v_w6_d6_w16",
-        "word": "電話を切る",
-        "reading": "でんわをきる",
+        "word": "電話",
+        "reading": "でんわ",
         "meaning": {
           "vi": "Cúp máy, tắt điện thoại",
           "jp": "でんわをきる — Cúp máy, tắt điện thoại",
           "en": "Cúp máy, tắt điện thoại",
           "zh": "Cúp máy, tắt điện thoại"
         },
-        "exampleJa": "話が終わったので静かに電話を切りました。",
+        "exampleJa": "電話を切る。（話が終わったので静かに電話を切りました。）",
         "exampleVi": "Nói chuyện xong tôi nhẹ nhàng gác máy.",
         "note": "● 電源を切る (tắt nguồn điện).",
         "hanViet": "ĐIỆN THOẠI / THIẾT",
-        "audioText": "でんわをきる"
+        "audioText": "でんわ"
       },
       {
         "id": "n3_v_w6_d6_w17",
-        "word": "期限が切れる",
-        "reading": "きげんがきれる",
+        "word": "切れる",
+        "reading": "きれる",
         "meaning": {
           "vi": "Hết hạn (hạn sử dụng, hạn thẻ, visa)",
           "jp": "きげんがきれる — Hết hạn (hạn sử dụng, hạn thẻ, visa)",
           "en": "Hết hạn (hạn sử dụng, hạn thẻ, visa)",
           "zh": "Hết hạn (hạn sử dụng, hạn thẻ, visa)"
         },
-        "exampleJa": "パスポートの有効期限が来月切れます。",
-        "exampleVi": "Hộ chiếu sẽ hết hạn vào tháng sau.",
+        "exampleJa": "期限が切れる。（パスポートの有効期限が来月切れます。）\n電池が切れる。",
+        "exampleVi": "Hộ chiếu sẽ hết hạn vào tháng sau. / Hết pin",
         "note": "● 電池が切れる (hết pin), 息が切れる (hết hơi).",
         "hanViet": "KỲ HẠN / THIẾT",
-        "audioText": "きげんがきれる"
-      },
-      {
-        "id": "n3_v_w6_d6_w18",
-        "word": "電池が切れる",
-        "reading": "でんちがきれる",
-        "meaning": {
-          "vi": "Hết pin",
-          "jp": "でんちがきれる — Hết pin",
-          "en": "Hết pin",
-          "zh": "Hết pin"
-        },
-        "exampleJa": "リモコンの電池が切れて動かなくなった。",
-        "exampleVi": "Điều khiển hết pin nên không bấm được nữa.",
-        "note": "● バッテリーが切れる (hết pin máy/điện thoại).",
-        "hanViet": "ĐIỆN TRÌ / THIẾT",
-        "audioText": "でんちがきれる"
+        "audioText": "きれる"
       },
       {
         "id": "n3_v_w6_d6_w19",
-        "word": "縁を切る",
-        "reading": "えんをきる",
+        "word": "縁",
+        "reading": "えん",
         "meaning": {
           "vi": "Cắt đứt quan hệ",
           "jp": "えんをきる — Cắt đứt quan hệ",
           "en": "Cắt đứt quan hệ",
           "zh": "Cắt đứt quan hệ"
         },
-        "exampleJa": "ひどい裏切りにあって彼と縁を切った。",
+        "exampleJa": "縁を切る。（ひどい裏切りにあって彼と縁を切った。）",
         "exampleVi": "Bị phản bội nặng nề nên tôi đã cắt đứt quan hệ với anh ta.",
         "note": "縁 (えん) = nhân duyên, mối quan hệ.",
         "hanViet": "DUYÊN / THIẾT",
-        "audioText": "えんをきる"
+        "audioText": "えん"
       },
       {
         "id": "n3_v_w6_d6_w20",
-        "word": "ハンドルを切る",
-        "reading": "ハンドルをきる",
+        "word": "ハンドル",
+        "reading": "ハンドル",
         "meaning": {
           "vi": "Đánh vô-lăng, bẻ lái (trái/phải)",
           "jp": "ハンドルをきる — Đánh vô-lăng, bẻ lái (trái/phải)",
           "en": "Đánh vô-lăng, bẻ lái (trái/phải)",
           "zh": "Đánh vô-lăng, bẻ lái (trái/phải)"
         },
-        "exampleJa": "急カーブでハンドルを大きく右に切った。",
+        "exampleJa": "ハンドルを切る。（急カーブでハンドルを大きく右に切った。）",
         "exampleVi": "Ở khúc cua gấp tôi đánh mạnh tay lái sang phải.",
         "note": "Động từ chuyên dùng khi lái xe.",
         "hanViet": "THIẾT",
-        "audioText": "ハンドルをきる"
+        "audioText": "ハンドル"
       },
       {
         "id": "n3_v_w6_d6_w21",

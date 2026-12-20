@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.73';
+export const APP_VERSION = 'Ver.sw01.76';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,22 +11,22 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Dọn sạch toàn bộ lỗi reading N3/N2 (1.868 từ) & nâng cấp phát âm MP3 ưu tiên + dự phòng giọng nữ mượt trên iOS, Android và PC!',
+  headline: 'Gộp các dạng đề Test nhanh thành từng 問題 chuẩn, thêm hộp thoại xác nhận khi bấm Test nhanh & khử trùng lặp ふりがな toàn hệ thống trên từng giao diện!',
   highlights: [
     {
-      icon: '🧹',
-      title: 'Dọn sạch lỗi reading, OCR & thêm trường audioText riêng cho 1.868 từ vựng N3 & N2',
-      desc: 'Sửa sạch 321 mục từ N2 bị mất okurigana, dính chữ OCR/tiếng Việt, lỗi biến âm (返品, 分別, 従業員, 中小企業, 店舗, 審判, 罰金, 分類, 暗算, 技術的に, 犠牲にする...) và thêm đủ する cho động từ nhóm 3 cùng 75 cách đọc phụ audioAlt cho N3.'
+      icon: '📋',
+      title: 'Gộp các câu cùng yêu cầu đề bài thành từng 問題1, 問題2, 問題3... gọn gàng',
+      desc: 'Các dòng 正しいほうを選びなさい, （　）にはどれが入りますか…, （　）に入れるのに最もよいもの…, 説明に最もあうことば…, 【　】に意味が最も近いもの…, つぎのことばの使い方… chỉ hiển thị 1 lần ở đầu mỗi 問題.'
     },
     {
-      icon: '🔊',
-      title: 'Kiến trúc phát âm lai MP3 ưu tiên + fallback giọng nữ mượt mà trên iOS, Android & PC',
-      desc: 'Tái sử dụng 1 HTMLAudioElement duy nhất giữ mở khóa trên iOS Safari, cache lỗi 404 tự chuyển tức thì về giọng nữ Web Speech API, sửa cleanSingleSegment() giữ nguyên (お)/(アルミ)/(洗濯用)... và bỏ trễ bất đồng bộ trên iOS.'
+      icon: '✅',
+      title: 'Thêm hộp thoại thông báo xác nhận lại khi nhấn vào “Test nhanh”',
+      desc: 'Hiển thị rõ tên bài học, số câu hỏi (練習 & 実戦問題) cùng 2 nút Hủy / Xác nhận bắt đầu trước khi mở hoặc làm lại bài Test nhanh.'
     },
     {
-      icon: '🎚️',
-      title: 'Thêm nút chỉnh tốc độ 1.0× / 0.8× & nút nghe cách đọc phụ ② cho từ N3 có dấu ／',
-      desc: 'Lưu tùy chọn tốc độ đọc bền vững trên thiết bị và kèm sẵn script scripts/export-tts-manifest.mjs để xuất danh sách 1.943 clip MP3 khi cần tạo âm thanh phòng thu.'
+      icon: '🔤',
+      title: 'Khử trùng lặp 振り仮名 toàn hệ thống trên cùng 1 giao diện / bài học',
+      desc: 'Bổ sung RubyGlobalDeduplicator áp dụng toàn ứng dụng: mỗi chữ 漢字 giống nhau chỉ hiện 振り仮名 ở lần xuất hiện đầu tiên trong 1 giao diện, xóa sạch các 振り仮名 lặp lại phía sau.'
     }
   ]
 };
