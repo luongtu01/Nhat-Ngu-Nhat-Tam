@@ -1,7 +1,7 @@
 // =============================================================================
-// NGÂN HÀNG 150 BỘ ĐỀ LUYỆN THI JLPT (30 BỘ ĐỀ x 5 CẤP ĐỘ: N5, N4, N3, N2, N1)
-// - Tên chuẩn: Đề số 01 -> Đề số 30 (không dòng mô tả dư thừa).
-// - 300 câu hỏi độc lập / cấp độ -> 30 bộ đề KHÔNG TRÙNG NHAU câu hỏi nào!
+// NGÂN HÀNG 75 BỘ ĐỀ LUYỆN THI JLPT (15 BỘ ĐỀ x 5 CẤP ĐỘ: N5, N4, N3, N2, N1)
+// - Tên chuẩn: Đề số 01 -> Đề số 15 (20 câu / đề, 300 câu độc lập / cấp độ).
+// - Tổng cộng 1.500 câu hỏi độc lập, KHÔNG TRÙNG NHAU giữa các bộ đề!
 // - Tích hợp cách đọc Hiragana chuẩn theo định dạng đề thi thực tế.
 // =============================================================================
 

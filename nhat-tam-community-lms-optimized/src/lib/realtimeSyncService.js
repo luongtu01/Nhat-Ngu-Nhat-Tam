@@ -6,6 +6,7 @@ import {
   deleteDoc,
   getDoc,
   getDocs,
+  getCountFromServer,
   query,
   where,
   orderBy,
@@ -23,7 +24,7 @@ import { INITIAL_USERS } from '../data/initialData';
 import { getMaintenanceState } from './maintenanceSchedule';
 
 export const USERS_DIRECTORY_PAGE_SIZE = 300;
-export const ONLINE_USERS_MAX_LIMIT = 150;
+export const ONLINE_USERS_MAX_LIMIT = 350;
 
 export function detectDeviceOs() {
   if (isIosDevice()) return 'iOS';
@@ -32,7 +33,7 @@ export function detectDeviceOs() {
 }
 
 // Ngưỡng hết hạn trạng thái Online (10 phút không có nhịp tim hoạt động -> tự động coi là Offline để tránh "online ảo")
-export const ONLINE_STALE_TIMEOUT_MS = 10 * 60 * 1000;
+export const ONLINE_STALE_TIMEOUT_MS = 20 * 60 * 1000;
 
 function isPrimarySuperAdminRecord(user) {
   if (!user) return false;
@@ -341,7 +342,7 @@ const presenceMemo = {
   isOnline: null,
   lastWriteAt: 0
 };
-const ONLINE_REFRESH_COOLDOWN_MS = 3 * 60 * 1000;
+const ONLINE_REFRESH_COOLDOWN_MS = 8 * 60 * 1000;
 
 export async function syncUserPresence(userId, isOnline, meta = {}) {
   if (!isFirebaseConfigured || !db || !userId) return;
@@ -513,6 +514,108 @@ export function subscribeSingleUserFromFirestore(userId, callback, onMissingCall
 }
 
 // Lắng nghe thời gian thực CHỈ những tài khoản đang Online (where isOnline == true) — không tải toàn bộ hàng chục nghìn user!
+// Đếm số user đang Online bằng Aggregation Query (tốn đúng 1 lượt đọc cho tới 1.000 user!)
+export async function fetchOnlineUsersCountFromFirestore() {
+  if (!isFirebaseConfigured || !db) return null;
+  try {
+    const q = query(collection(db, getEnvCollection('users')), where('isOnline', '==', true));
+    const snap = await getCountFromServer(q);
+    return Number(snap.data()?.count) || 0;
+  } catch (err) {
+    console.warn('[Sync] fetchOnlineUsersCount:', err?.code || err?.message);
+    return null;
+  }
+}
+
+// Tải danh sách user đang Online theo yêu cầu bằng getDocs (thay thế onSnapshot N^2 khi 300 user đồng thời)
+export async function fetchOnlineUsersSnapshotFromFirestore(maxOnline = ONLINE_USERS_MAX_LIMIT) {
+  if (!isFirebaseConfigured || !db) return [];
+  try {
+    const q = query(
+      collection(db, getEnvCollection('users')),
+      where('isOnline', '==', true),
+      limit(maxOnline)
+    );
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
+  } catch (err) {
+    console.warn('[Sync] fetchOnlineUsersSnapshot:', err?.code || err?.message);
+    return [];
+  }
+}
+
+// Tải điểm Quiz & Luyện đề của RIÊNG 1 user (chỉ tốn 1 lượt đọc khi mở tab Luyện đề)
+export async function fetchSingleUserQuizProgressFromFirestore(userId) {
+  if (!isFirebaseConfigured || !db || !userId) return null;
+  try {
+    const snap = await getDoc(doc(db, getEnvCollection('quizProgress'), userId));
+    if (!snap.exists()) return null;
+    const data = snap.data() || {};
+    return {
+      collections: data.collections && typeof data.collections === 'object' ? data.collections : {},
+      examScores: data.examScores && typeof data.examScores === 'object' ? data.examScores : {}
+    };
+  } catch (err) {
+    console.warn('[Sync] fetchSingleUserQuizProgress:', err?.code || err?.message);
+    return null;
+  }
+}
+
+// Tải bảng xếp hạng Quiz bằng getDocs (có cache phía App — không giữ onSnapshot toàn bảng khi không cần)
+export async function fetchAllQuizProgressFromFirestore(maxDocs = 500) {
+  if (!isFirebaseConfigured || !db) return { progressMap: {}, examMap: {} };
+  try {
+    const snap = await getDocs(query(collection(db, getEnvCollection('quizProgress')), limit(maxDocs)));
+    const progressMap = {};
+    const examMap = {};
+    snap.docs.forEach((d) => {
+      const data = d.data() || {};
+      progressMap[d.id] = data.collections && typeof data.collections === 'object' ? data.collections : {};
+      if (data.examScores && typeof data.examScores === 'object') {
+        examMap[d.id] = data.examScores;
+      }
+    });
+    return { progressMap, examMap };
+  } catch (err) {
+    console.warn('[Sync] fetchAllQuizProgress:', err?.code || err?.message);
+    return { progressMap: {}, examMap: {} };
+  }
+}
+
+// Tải danh sách Lớp học nhẹ bằng getDocs (dùng cho phân loại học viên theo Lớp trong "Xem kết quả" & "Bảng xếp hạng")
+export async function fetchClassesSnapshotFromFirestore(maxClasses = 200) {
+  if (!isFirebaseConfigured || !db) return [];
+  try {
+    const snap = await getDocs(query(collection(db, getEnvCollection('classes')), limit(maxClasses)));
+    const list = [];
+    snap.docs.forEach((d) => {
+      const data = d.data() || {};
+      if (
+        d.id === 'nt_attendance_forms_v1' ||
+        d.id === 'nt_class_bulletins_v1' ||
+        d.id.startsWith('nt_config_') ||
+        d.id.startsWith('nt_mood_') ||
+        d.id.startsWith('nt_kanji_') ||
+        data.recordType
+      ) {
+        return;
+      }
+      list.push({
+        id: d.id,
+        ...data,
+        teacherIds: Array.isArray(data.teacherIds) ? data.teacherIds : [],
+        studentIds: Array.isArray(data.studentIds) ? data.studentIds : []
+      });
+    });
+    return list;
+  } catch (err) {
+    console.warn('[Sync] fetchClassesSnapshot:', err?.code || err?.message);
+    return [];
+  }
+}
+
 export function subscribeOnlineUsersFromFirestore(callback, maxOnline = ONLINE_USERS_MAX_LIMIT) {
   if (!isFirebaseConfigured || !db) return () => {};
   const q = query(
@@ -896,16 +999,29 @@ export function subscribeUserNotificationsFromFirestore(userId, callback) {
     callback(sorted, { isInitial });
   };
 
+  let unsubAllFallback = null;
   const unsubAll = onSnapshot(
-    query(collRef, where('targetUserId', '==', 'ALL'), limit(25)),
+    query(collRef, where('targetUserId', '==', 'ALL'), orderBy('ts', 'desc'), limit(25)),
     (snap) => {
       allReady = true;
       broadcastNotis = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       emitMerged();
     },
     (err) => {
-      allReady = true;
-      console.warn('[Sync] subscribeUserNotis (ALL):', err?.code || err?.message);
+      console.warn('[Sync] subscribeUserNotis (ALL indexed fallback):', err?.code || err?.message);
+      if (!unsubAllFallback) {
+        unsubAllFallback = onSnapshot(
+          query(collRef, where('targetUserId', '==', 'ALL'), limit(40)),
+          (fbSnap) => {
+            allReady = true;
+            broadcastNotis = fbSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            emitMerged();
+          },
+          () => {
+            allReady = true;
+          }
+        );
+      }
     }
   );
 
@@ -924,6 +1040,7 @@ export function subscribeUserNotificationsFromFirestore(userId, callback) {
 
   return () => {
     unsubAll();
+    if (typeof unsubAllFallback === 'function') unsubAllFallback();
     unsubMe();
   };
 }

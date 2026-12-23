@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.76';
+export const APP_VERSION = 'Ver.sw01.79';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,22 +11,22 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Gộp các dạng đề Test nhanh thành từng 問題 chuẩn, thêm hộp thoại xác nhận khi bấm Test nhanh & khử trùng lặp ふりがな toàn hệ thống trên từng giao diện!',
+  headline: 'Sửa lỗi build Vercel (SyntaxError learnLessonOverridesService.js) & chuẩn hóa import LessonsTab!',
   highlights: [
     {
-      icon: '📋',
-      title: 'Gộp các câu cùng yêu cầu đề bài thành từng 問題1, 問題2, 問題3... gọn gàng',
-      desc: 'Các dòng 正しいほうを選びなさい, （　）にはどれが入りますか…, （　）に入れるのに最もよいもの…, 説明に最もあうことば…, 【　】に意味が最も近いもの…, つぎのことばの使い方… chỉ hiển thị 1 lần ở đầu mỗi 問題.'
+      icon: '🔧',
+      title: 'Fix triệt để lỗi deploy Vercel trong Ver.sw01.78',
+      desc: 'Xóa dấu ngoặc đóng dư và biến thừa sharedUnsubFallback trong src/lib/learnLessonOverridesService.js từng gây lỗi cú pháp khi Vite/Rollup đóng gói.'
     },
     {
-      icon: '✅',
-      title: 'Thêm hộp thoại thông báo xác nhận lại khi nhấn vào “Test nhanh”',
-      desc: 'Hiển thị rõ tên bài học, số câu hỏi (練習 & 実戦問題) cùng 2 nút Hủy / Xác nhận bắt đầu trước khi mở hoặc làm lại bài Test nhanh.'
+      icon: '🧹',
+      title: 'Chuẩn hóa thứ tự import & dọn biến thừa',
+      desc: 'Đưa toàn bộ lệnh import trong src/features/LessonsTab.jsx lên đầu tệp, xóa biến fallback thừa trong contentTextOverridesService.js và đồng bộ câu dịch uiTranslator.js.'
     },
     {
-      icon: '🔤',
-      title: 'Khử trùng lặp 振り仮名 toàn hệ thống trên cùng 1 giao diện / bài học',
-      desc: 'Bổ sung RubyGlobalDeduplicator áp dụng toàn ứng dụng: mỗi chữ 漢字 giống nhau chỉ hiện 振り仮名 ở lần xuất hiện đầu tiên trong 1 giao diện, xóa sạch các 振り仮名 lặp lại phía sau.'
+      icon: '🔒',
+      title: 'Giữ trọn toàn bộ tính năng tối ưu 300 user & bảo trì bắt buộc đăng xuất',
+      desc: 'Kế thừa đầy đủ các nâng cấp của Ver.sw01.78 (bắt buộc đăng xuất tất cả user lúc 00:00 JST, chỉ ID luongtu1st đăng nhập lại trong giờ bảo trì, phân loại Xem kết quả theo Lớp học, tách Tab Luyện đề & Bảng xếp hạng).'
     }
   ]
 };

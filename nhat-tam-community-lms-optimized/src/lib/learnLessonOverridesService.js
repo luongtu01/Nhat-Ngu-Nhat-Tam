@@ -1,4 +1,4 @@
-import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 import { loadLocalState, saveLocalState } from './storage';
@@ -7,17 +7,16 @@ const LEARN_OVERRIDES_DOC_ID = 'nt_config_learn_lessons_overrides_v1';
 const LOCAL_OVERRIDES_KEY = 'nt_learn_lesson_overrides_v1';
 
 let cachedOverrides = loadLocalState(LOCAL_OVERRIDES_KEY, {});
-let sharedUnsubPrimary = null;
-let sharedUnsubFallback = null;
+const LOCAL_OVERRIDES_FETCHED_AT_KEY = 'nt_learn_lesson_overrides_fetched_at_v1';
+const LEARN_OVERRIDES_TTL_MS = 30 * 60 * 1000;
+let inFlightLearnFetch = null;
 const listeners = new Set();
 
 function notifyAll() {
   listeners.forEach((cb) => {
     try {
       cb(cachedOverrides);
-    } catch {
-      // Bỏ qua lỗi callback đơn lẻ
-    }
+    } catch {}
   });
 }
 
@@ -28,38 +27,30 @@ function mergeIncomingMap(incoming) {
   notifyAll();
 }
 
-function ensureSharedSubscription() {
+async function ensureSharedSubscription() {
   if (!isFirebaseConfigured || !db) return;
-  if (!sharedUnsubPrimary) {
-    const primaryRef = doc(db, getEnvCollection('systemConfigs'), LEARN_OVERRIDES_DOC_ID);
-    sharedUnsubPrimary = onSnapshot(
-      primaryRef,
-      (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() || {};
-        if (data.lessons && typeof data.lessons === 'object') {
-          mergeIncomingMap(data.lessons);
+  const lastAt = Number(loadLocalState(LOCAL_OVERRIDES_FETCHED_AT_KEY, 0)) || 0;
+  if (lastAt > 0 && Date.now() - lastAt < LEARN_OVERRIDES_TTL_MS) return;
+  if (inFlightLearnFetch) return;
+
+  inFlightLearnFetch = (async () => {
+    try {
+      const snap = await getDoc(doc(db, getEnvCollection('systemConfigs'), LEARN_OVERRIDES_DOC_ID));
+      if (snap.exists() && snap.data()?.lessons && typeof snap.data().lessons === 'object') {
+        mergeIncomingMap(snap.data().lessons);
+      } else {
+        const fb = await getDoc(doc(db, getEnvCollection('classes'), LEARN_OVERRIDES_DOC_ID)).catch(() => null);
+        if (fb?.exists() && fb.data()?.lessons && typeof fb.data().lessons === 'object') {
+          mergeIncomingMap(fb.data().lessons);
         }
-      },
-      (err) => console.warn('[LearnEdit] subscribePrimary:', err?.code || err?.message)
-    );
-  }
-  if (!sharedUnsubFallback) {
-    const fallbackRef = doc(db, getEnvCollection('classes'), LEARN_OVERRIDES_DOC_ID);
-    sharedUnsubFallback = onSnapshot(
-      fallbackRef,
-      (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() || {};
-        if (data.lessons && typeof data.lessons === 'object') {
-          mergeIncomingMap(data.lessons);
-        }
-      },
-      () => {
-        // Bỏ qua nếu chưa có bản ghi dự phòng
       }
-    );
-  }
+      saveLocalState(LOCAL_OVERRIDES_FETCHED_AT_KEY, Date.now());
+    } catch (err) {
+      console.warn('[LearnEdit] fetch:', err?.code || err?.message);
+    } finally {
+      inFlightLearnFetch = null;
+    }
+  })();
 }
 
 export function getCachedLearnLessonOverrides() {
@@ -72,16 +63,6 @@ export function subscribeLearnLessonOverrides(callback) {
   ensureSharedSubscription();
   return () => {
     listeners.delete(callback);
-    if (listeners.size === 0) {
-      if (sharedUnsubPrimary) {
-        sharedUnsubPrimary();
-        sharedUnsubPrimary = null;
-      }
-      if (sharedUnsubFallback) {
-        sharedUnsubFallback();
-        sharedUnsubFallback = null;
-      }
-    }
   };
 }
 

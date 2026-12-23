@@ -1,40 +1,54 @@
-import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 import { loadLocalState, saveLocalState } from './storage';
 
 const DISPLAY_ORDER_DOC_ID = 'nt_config_display_order_v1';
 const LOCAL_ORDER_KEY = 'nt_display_order_map_v1';
+const LOCAL_ORDER_FETCHED_AT_KEY = 'nt_display_order_fetched_at_v1';
+const ORDER_CACHE_TTL_MS = 30 * 60 * 1000;
 
 let cachedOrderMap = loadLocalState(LOCAL_ORDER_KEY, {});
-let sharedUnsub = null;
+let inFlight = null;
 const listeners = new Set();
 
 function notifyAll() {
   listeners.forEach((cb) => {
     try {
       cb(cachedOrderMap);
-    } catch {
-      // Bỏ qua lỗi callback đơn lẻ
-    }
+    } catch {}
   });
 }
 
-function ensureSharedSubscription() {
-  if (sharedUnsub || !isFirebaseConfigured || !db) return;
-  const docRef = doc(db, getEnvCollection('systemConfigs'), DISPLAY_ORDER_DOC_ID);
-  sharedUnsub = onSnapshot(
-    docRef,
-    (snap) => {
-      if (!snap.exists()) return;
-      const data = snap.data() || {};
-      const incoming = data.orders && typeof data.orders === 'object' ? data.orders : {};
-      cachedOrderMap = { ...cachedOrderMap, ...incoming };
-      saveLocalState(LOCAL_ORDER_KEY, cachedOrderMap);
-      notifyAll();
-    },
-    (err) => console.warn('[Order] subscribeDisplayOrders:', err?.code || err?.message)
-  );
+async function fetchDisplayOrdersOnce({ force = false } = {}) {
+  if (!isFirebaseConfigured || !db) return cachedOrderMap;
+  const lastAt = Number(loadLocalState(LOCAL_ORDER_FETCHED_AT_KEY, 0)) || 0;
+  if (!force && lastAt > 0 && Date.now() - lastAt < ORDER_CACHE_TTL_MS) {
+    return cachedOrderMap;
+  }
+  if (inFlight) return inFlight;
+
+  inFlight = (async () => {
+    try {
+      const snap = await getDoc(doc(db, getEnvCollection('systemConfigs'), DISPLAY_ORDER_DOC_ID));
+      if (snap.exists()) {
+        const incoming = snap.data()?.orders;
+        if (incoming && typeof incoming === 'object') {
+          cachedOrderMap = { ...cachedOrderMap, ...incoming };
+          saveLocalState(LOCAL_ORDER_KEY, cachedOrderMap);
+          notifyAll();
+        }
+      }
+      saveLocalState(LOCAL_ORDER_FETCHED_AT_KEY, Date.now());
+    } catch (err) {
+      console.warn('[Order] fetchDisplayOrders:', err?.code || err?.message);
+    } finally {
+      inFlight = null;
+    }
+    return cachedOrderMap;
+  })();
+
+  return inFlight;
 }
 
 export function getCachedDisplayOrderMap() {
@@ -44,13 +58,9 @@ export function getCachedDisplayOrderMap() {
 export function subscribeDisplayOrders(callback) {
   listeners.add(callback);
   callback(cachedOrderMap);
-  ensureSharedSubscription();
+  fetchDisplayOrdersOnce();
   return () => {
     listeners.delete(callback);
-    if (listeners.size === 0 && sharedUnsub) {
-      sharedUnsub();
-      sharedUnsub = null;
-    }
   };
 }
 
@@ -74,6 +84,7 @@ export async function saveDisplayOrderForScope(scopeKey, orderedIds = [], update
       },
       { merge: true }
     );
+    saveLocalState(LOCAL_ORDER_FETCHED_AT_KEY, Date.now());
     return true;
   } catch (err) {
     console.warn('[Order] saveDisplayOrder:', err?.code || err?.message);

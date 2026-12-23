@@ -3,7 +3,7 @@ import { PRIMARY_SUPER_ADMIN_USERNAME } from './constants';
 import { INITIAL_USERS } from '../data/initialData';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
-import { hashPassword, saveAuthSession } from './storage';
+import { clearAuthSession, hashPassword, legacyPlainHash, loadAuthSessionMeta, saveAuthSession } from './storage';
 
 // Lịch bảo trì tự động hằng ngày theo Giờ Nhật Bản (JST = UTC+9):
 // Từ 00:00:00 đến 03:59:59 JST; từ 04:00:00 JST trở đi mở lại bình thường.
@@ -13,7 +13,6 @@ export const MAINTENANCE_END_HOUR = 4;
 export const MAINTENANCE_END_MINUTE = 0;
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const DAY_SECONDS = 24 * 60 * 60;
 const END_SECONDS = MAINTENANCE_END_HOUR * 3600 + MAINTENANCE_END_MINUTE * 60; // 14400s (04:00:00)
 
 function pad2(num) {
@@ -49,6 +48,7 @@ export function getMaintenanceState(nowMs = Date.now()) {
 
   return {
     isMaintenance,
+    isApproachingMaintenance: jst.hours === 23 && jst.minutes >= 58,
     remainingSeconds,
     countdown: {
       hours: pad2(cHours),
@@ -61,30 +61,16 @@ export function getMaintenanceState(nowMs = Date.now()) {
   };
 }
 
-
 // Tính mốc thời gian (UTC ms) của lần bắt đầu bảo trì 00:00:00 JST gần nhất <= nowMs
 export function getLastMaintenanceStartMs(nowMs = Date.now()) {
   const jstDate = new Date(nowMs + JST_OFFSET_MS);
   const y = jstDate.getUTCFullYear();
   const m = jstDate.getUTCMonth();
   const d = jstDate.getUTCDate();
-
-  // Mốc 00:00:00 JST của ngày hiện tại (quy đổi về UTC ms)
   return Date.UTC(y, m, d, MAINTENANCE_START_HOUR, MAINTENANCE_START_MINUTE, 0, 0) - JST_OFFSET_MS;
 }
 
-// Kiểm tra xem phiên đăng nhập có bị hết hạn do đã bước qua khung giờ bảo trì 00:00 JST hay không
-export function isSessionExpiredByMaintenance(sessionMeta, nowMs = Date.now()) {
-  if (!sessionMeta?.userId) return false;
-  if (isMaintenanceExemptSession(sessionMeta.userId)) return false;
-  const maint = getMaintenanceState(nowMs);
-  if (maint.isMaintenance) return true;
-  const lastCutoffMs = getLastMaintenanceStartMs(nowMs);
-  const loggedInAt = typeof sessionMeta.loggedInAt === 'number' ? sessionMeta.loggedInAt : 0;
-  return loggedInAt < lastCutoffMs;
-}
-
-// Kiểm tra xem phiên đăng nhập hiện tại có phải tài khoản gốc luongtu1st không
+// Kiểm tra xem tài khoản có phải ID gốc luongtu1st không
 export function isMaintenanceExemptSession(sessionUid) {
   if (!sessionUid) return false;
   if (sessionUid === 'u_super_admin') return true;
@@ -110,6 +96,43 @@ export function isMaintenanceExemptSession(sessionUid) {
   return false;
 }
 
+/**
+ * Quy tắc đăng xuất bắt buộc khi đến giờ bảo trì (00:00:00 JST):
+ * 1. MỌI phiên đăng nhập tạo TRƯỚC mốc 00:00:00 JST hôm nay (loggedInAt < lastCutoffMs)
+ *    đều BẮT BUỘC đăng xuất — áp dụng cho TẤT CẢ user (kể cả ID: luongtu1st!).
+ * 2. Trong khung giờ bảo trì (00:00:00 – 03:59:59 JST):
+ *    - Chỉ duy nhất ID: luongtu1st đã chủ động đăng nhập LẠI sau 00:00:00 JST mới được phép hoạt động.
+ *    - Mọi tài khoản khác đều bắt buộc đăng xuất.
+ */
+export function isSessionExpiredByMaintenance(sessionMeta, nowMs = Date.now()) {
+  if (!sessionMeta?.userId) return false;
+  const lastCutoffMs = getLastMaintenanceStartMs(nowMs);
+  const loggedInAt = typeof sessionMeta.loggedInAt === 'number' ? sessionMeta.loggedInAt : 0;
+
+  if (loggedInAt < lastCutoffMs) {
+    return true;
+  }
+
+  const maint = getMaintenanceState(nowMs);
+  if (maint.isMaintenance) {
+    return !isMaintenanceExemptSession(sessionMeta.userId);
+  }
+
+  return false;
+}
+
+export function enforceMaintenanceLogoutSync(nowMs = Date.now()) {
+  const meta = loadAuthSessionMeta();
+  const uid = meta?.userId || null;
+  if (!uid) return { loggedOut: false, previousUid: null, activeUid: null };
+
+  if (isSessionExpiredByMaintenance(meta, nowMs)) {
+    clearAuthSession();
+    return { loggedOut: true, previousUid: uid, activeUid: null };
+  }
+  return { loggedOut: false, previousUid: null, activeUid: uid };
+}
+
 // Cho phép duy nhất tài khoản ID: luongtu1st đăng nhập trong khung giờ bảo trì
 export async function loginMaintenanceSuperAdmin(usernameInput, passwordInput) {
   const cleanUser = String(usernameInput || '').trim().toLowerCase();
@@ -123,7 +146,6 @@ export async function loginMaintenanceSuperAdmin(usernameInput, passwordInput) {
     (u) => String(u.username || '').trim().toLowerCase() === PRIMARY_SUPER_ADMIN_USERNAME
   );
 
-  // Ưu tiên lấy mật khẩu mới nhất của luongtu1st từ Firestore (nếu đã đổi mật khẩu)
   if (isFirebaseConfigured && db) {
     try {
       const snap = await getDoc(doc(db, getEnvCollection('users'), 'u_super_admin'));
@@ -135,7 +157,6 @@ export async function loginMaintenanceSuperAdmin(usernameInput, passwordInput) {
     }
   }
 
-  // Kiểm tra thêm trong localStorage nếu có bản mới hơn
   if (typeof localStorage !== 'undefined') {
     try {
       const raw = localStorage.getItem('nt_users_v8');
@@ -158,7 +179,7 @@ export async function loginMaintenanceSuperAdmin(usernameInput, passwordInput) {
   if (!targetAdmin) return { ok: false, reason: 'invalid' };
 
   const hashed = await hashPassword(cleanPass);
-  const plainB64 = 'plain_' + btoa(unescape(encodeURIComponent(cleanPass)));
+  const plainB64 = legacyPlainHash(cleanPass);
   const isMatch =
     (targetAdmin.passwordHash && targetAdmin.passwordHash === hashed) ||
     (targetAdmin.fallbackPlainB64 && targetAdmin.fallbackPlainB64 === plainB64);
@@ -167,6 +188,7 @@ export async function loginMaintenanceSuperAdmin(usernameInput, passwordInput) {
     return { ok: false, reason: 'wrong_password' };
   }
 
-  saveAuthSession(targetAdmin.id || 'u_super_admin', true);
-  return { ok: true, userId: targetAdmin.id || 'u_super_admin' };
+  const adminUid = targetAdmin.id || 'u_super_admin';
+  saveAuthSession(adminUid, true);
+  return { ok: true, userId: adminUid };
 }

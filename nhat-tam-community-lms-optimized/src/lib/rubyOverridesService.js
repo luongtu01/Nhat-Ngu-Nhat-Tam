@@ -1,27 +1,25 @@
-import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 import { loadLocalState, saveLocalState } from './storage';
 
 const RUBY_OVERRIDES_DOC_ID = 'nt_config_ruby_overrides_v1';
 const LOCAL_RUBY_OVERRIDES_KEY = 'nt_ruby_overrides_v1';
+const LOCAL_RUBY_FETCHED_AT_KEY = 'nt_ruby_overrides_fetched_at_v1';
+const RUBY_CACHE_TTL_MS = 30 * 60 * 1000;
 
 let cachedRubyMap = loadLocalState(LOCAL_RUBY_OVERRIDES_KEY, {});
 if (!cachedRubyMap || typeof cachedRubyMap !== 'object' || Array.isArray(cachedRubyMap)) {
   cachedRubyMap = {};
 }
-
-let unsubPrimary = null;
-let unsubFallback = null;
+let inFlightFetch = null;
 const listeners = new Set();
 
 function notifyAll() {
   listeners.forEach((cb) => {
     try {
       cb(cachedRubyMap);
-    } catch {
-      // Bỏ qua lỗi callback đơn lẻ
-    }
+    } catch {}
   });
 }
 
@@ -32,34 +30,35 @@ function setRubyMap(incoming, replace = false) {
   notifyAll();
 }
 
-function ensureSub() {
-  if (!isFirebaseConfigured || !db) return;
-  if (!unsubPrimary) {
-    unsubPrimary = onSnapshot(
-      doc(db, getEnvCollection('systemConfigs'), RUBY_OVERRIDES_DOC_ID),
-      (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() || {};
-        if (data.items && typeof data.items === 'object') {
-          setRubyMap(data.items, true);
-        }
-      },
-      (err) => console.warn('[RubyEdit] primary sub:', err?.code || err?.message)
-    );
+async function fetchRubyOverridesOnce({ force = false } = {}) {
+  if (!isFirebaseConfigured || !db) return cachedRubyMap;
+  const lastAt = Number(loadLocalState(LOCAL_RUBY_FETCHED_AT_KEY, 0)) || 0;
+  if (!force && lastAt > 0 && Date.now() - lastAt < RUBY_CACHE_TTL_MS) {
+    return cachedRubyMap;
   }
-  if (!unsubFallback) {
-    unsubFallback = onSnapshot(
-      doc(db, getEnvCollection('classes'), RUBY_OVERRIDES_DOC_ID),
-      (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() || {};
-        if (data.items && typeof data.items === 'object') {
-          setRubyMap(data.items, true);
+  if (inFlightFetch) return inFlightFetch;
+
+  inFlightFetch = (async () => {
+    try {
+      const snap = await getDoc(doc(db, getEnvCollection('systemConfigs'), RUBY_OVERRIDES_DOC_ID));
+      if (snap.exists() && snap.data()?.items && typeof snap.data().items === 'object') {
+        setRubyMap(snap.data().items, true);
+      } else {
+        const fbSnap = await getDoc(doc(db, getEnvCollection('classes'), RUBY_OVERRIDES_DOC_ID)).catch(() => null);
+        if (fbSnap?.exists() && fbSnap.data()?.items && typeof fbSnap.data().items === 'object') {
+          setRubyMap(fbSnap.data().items, true);
         }
-      },
-      () => {}
-    );
-  }
+      }
+      saveLocalState(LOCAL_RUBY_FETCHED_AT_KEY, Date.now());
+    } catch (err) {
+      console.warn('[RubyEdit] fetch:', err?.code || err?.message);
+    } finally {
+      inFlightFetch = null;
+    }
+    return cachedRubyMap;
+  })();
+
+  return inFlightFetch;
 }
 
 export function getCachedRubyOverrides() {
@@ -69,19 +68,9 @@ export function getCachedRubyOverrides() {
 export function subscribeRubyOverrides(callback) {
   listeners.add(callback);
   callback(cachedRubyMap);
-  ensureSub();
+  fetchRubyOverridesOnce();
   return () => {
     listeners.delete(callback);
-    if (listeners.size === 0) {
-      if (unsubPrimary) {
-        unsubPrimary();
-        unsubPrimary = null;
-      }
-      if (unsubFallback) {
-        unsubFallback();
-        unsubFallback = null;
-      }
-    }
   };
 }
 
@@ -93,6 +82,7 @@ async function persistRubyMap(nextMap, updatedBy = '') {
       { items: nextMap, updatedBy: String(updatedBy || ''), updatedAt: serverTimestamp() },
       { merge: true }
     );
+    saveLocalState(LOCAL_RUBY_FETCHED_AT_KEY, Date.now());
     return true;
   } catch (err) {
     console.warn('[RubyEdit] primary write fallback:', err?.code || err?.message);
@@ -108,6 +98,7 @@ async function persistRubyMap(nextMap, updatedBy = '') {
         },
         { merge: true }
       );
+      saveLocalState(LOCAL_RUBY_FETCHED_AT_KEY, Date.now());
       return true;
     } catch (fallbackErr) {
       console.error('[RubyEdit] save failed:', fallbackErr);
@@ -116,11 +107,6 @@ async function persistRubyMap(nextMap, updatedBy = '') {
   }
 }
 
-/**
- * Lưu chỉnh sửa 1 mục thẻ Ruby.
- * - reading = chuỗi Kana -> đổi/thêm cách đọc cho kanjiWord
- * - reading = '' -> ẩn hoàn toàn ふりがな cho kanjiWord trên toàn hệ thống
- */
 export async function saveRubyOverride(kanjiWord, reading, updatedBy = '') {
   const key = String(kanjiWord || '').trim();
   if (!key) return false;
@@ -130,9 +116,6 @@ export async function saveRubyOverride(kanjiWord, reading, updatedBy = '') {
   return persistRubyMap(nextMap, updatedBy);
 }
 
-/**
- * Xóa bản ghi đè của 1 từ (khôi phục lại cách đọc mặc định của hệ thống).
- */
 export async function resetRubyOverride(kanjiWord, updatedBy = '') {
   const key = String(kanjiWord || '').trim();
   if (!key) return false;

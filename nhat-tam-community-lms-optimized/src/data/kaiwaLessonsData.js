@@ -12,17 +12,17 @@ export const KAIWA_TIERS = [
   {
     "id": "N3A",
     "label": "N3A (Tuần 1–2)",
-    "subtitle": "14 bài Kaiwa"
+    "subtitle": "14 bài Hội thoại"
   },
   {
     "id": "N3B",
     "label": "N3B (Tuần 3–4)",
-    "subtitle": "13 bài Kaiwa"
+    "subtitle": "13 bài Hội thoại"
   },
   {
     "id": "N3C",
     "label": "N3C (Tuần 5–6)",
-    "subtitle": "14 bài Kaiwa"
+    "subtitle": "14 bài Hội thoại"
   }
 ];
 

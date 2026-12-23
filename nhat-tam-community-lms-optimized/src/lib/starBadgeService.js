@@ -1,28 +1,41 @@
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  onSnapshot,
+  query,
+  setDoc,
+  serverTimestamp
+} from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
-import { clearAuthSession, getOrCreateDeviceId, loadLocalState, saveLocalState } from './storage';
-
-// =============================================================================
-// HỆ THỐNG HUY HIỆU "⭐" 4 CẤP ĐỘ MÀU & THEO DÕI LƯỢT XEM QUẢNG CÁO
-// - Lv 1 (Đỏ): Tất cả Giáo viên thiện nguyện tự động có Lv 1, hoặc 1–99 lượt xem QC
-// - Lv 2 (Xanh lá cây): Đủ 100 lượt xem quảng cáo (100–199)
-// - Lv 3 (Vàng): Đủ 200 lượt xem quảng cáo (200–299)
-// - Lv 4 (Bạc): Đủ 300+ lượt xem quảng cáo
-// - Hạn mức ngầm: tối đa 10 video/ngày, mỗi lượt cách nhau trên 5 phút (300.000ms)
-// =============================================================================
+import {
+  clearAuthSession,
+  getOrCreateDeviceId,
+  loadAuthSession,
+  loadLocalState,
+  saveLocalState
+} from './storage';
 
 export const STAR_DAILY_AD_LIMIT = 10;
-export const STAR_AD_COOLDOWN_MS = 5 * 60 * 1000 + 1000; // > 5 phút (5 phút 01 giây)
+export const STAR_AD_COOLDOWN_MS = 5 * 60 * 1000 + 1000;
 
-const STAR_BADGE_DOC_ID = 'nt_config_star_badges_v1';
+const LEGACY_STAR_BADGE_DOC_ID = 'nt_config_star_badges_v1';
 const LOCAL_STAR_MAP_KEY = 'nt_star_badge_records_v1';
-
-const DEVICE_SESSIONS_DOC_ID = 'nt_config_device_sessions_v1';
+const LOCAL_STAR_FETCHED_AT_KEY = 'nt_star_badge_fetched_at_v2';
+const STAR_SELF_TTL_MS = 15 * 60 * 1000;
+const STAR_ALL_TTL_MS = 2 * 60 * 1000;
 const LOCAL_DEVICE_SESSIONS_KEY = 'nt_device_sessions_map_v1';
 
 let cachedStarMap = loadLocalState(LOCAL_STAR_MAP_KEY, {});
-let sharedStarUnsub = null;
+if (!cachedStarMap || typeof cachedStarMap !== 'object' || Array.isArray(cachedStarMap)) {
+  cachedStarMap = {};
+}
+const lastSelfFetchMap = {};
+let lastAllFetchAt = 0;
+const legacyMigratedUsers = new Set();
 const starListeners = new Set();
 
 function notifyStarListeners() {
@@ -33,37 +46,114 @@ function notifyStarListeners() {
   });
 }
 
+function mergeStarRecords(incomingMap) {
+  if (!incomingMap || typeof incomingMap !== 'object') return;
+  let changed = false;
+  const next = { ...cachedStarMap };
+  Object.entries(incomingMap).forEach(([uid, rec]) => {
+    if (!uid || !rec || typeof rec !== 'object') return;
+    const prev = next[uid];
+    const prevViews = Number(prev?.totalViews) || 0;
+    const incViews = Number(rec.totalViews) || 0;
+    const prevUpdated = Number(prev?.updatedAt) || 0;
+    const incUpdated = Number(rec.updatedAt) || 0;
+    if (!prev || incViews > prevViews || incUpdated > prevUpdated) {
+      next[uid] = { ...(prev || {}), ...rec };
+      changed = true;
+    }
+  });
+  if (changed) {
+    cachedStarMap = next;
+    saveLocalState(LOCAL_STAR_MAP_KEY, cachedStarMap);
+    notifyStarListeners();
+  }
+}
+
 function getJstDateKey(nowMs = Date.now()) {
   const jstDate = new Date(nowMs + 9 * 60 * 60 * 1000);
   return jstDate.toISOString().slice(0, 10);
 }
 
-export function subscribeStarBadgeRecords(callback) {
+export async function fetchSingleUserStarBadge(userId, { force = false } = {}) {
+  if (!userId || !isFirebaseConfigured || !db) return cachedStarMap[userId] || null;
+  const now = Date.now();
+  if (!force && lastSelfFetchMap[userId] && now - lastSelfFetchMap[userId] < STAR_SELF_TTL_MS) {
+    return cachedStarMap[userId] || null;
+  }
+  lastSelfFetchMap[userId] = now;
+
+  try {
+    const snap = await getDoc(doc(db, getEnvCollection('starBadges'), userId));
+    if (snap.exists()) {
+      mergeStarRecords({ [userId]: snap.data() });
+      return cachedStarMap[userId] || null;
+    }
+    if (!legacyMigratedUsers.has(userId)) {
+      legacyMigratedUsers.add(userId);
+      const legacySnap = await getDoc(doc(db, getEnvCollection('systemConfigs'), LEGACY_STAR_BADGE_DOC_ID));
+      if (legacySnap.exists()) {
+        const byUser = legacySnap.data()?.byUser || {};
+        if (byUser[userId]) {
+          mergeStarRecords({ [userId]: byUser[userId] });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[StarBadge] fetchSingle:', err?.code || err?.message);
+  }
+  return cachedStarMap[userId] || null;
+}
+
+export async function fetchAllStarBadgesForAdmin({ force = false } = {}) {
+  if (!isFirebaseConfigured || !db) return cachedStarMap;
+  const now = Date.now();
+  if (!force && lastAllFetchAt > 0 && now - lastAllFetchAt < STAR_ALL_TTL_MS) {
+    return cachedStarMap;
+  }
+  lastAllFetchAt = now;
+
+  try {
+    const [newSnap, legacySnap] = await Promise.all([
+      getDocs(query(collection(db, getEnvCollection('starBadges')), limit(400))).catch(() => null),
+      getDoc(doc(db, getEnvCollection('systemConfigs'), LEGACY_STAR_BADGE_DOC_ID)).catch(() => null)
+    ]);
+    const combined = {};
+    if (legacySnap?.exists()) {
+      const byUser = legacySnap.data()?.byUser || {};
+      Object.assign(combined, byUser);
+    }
+    if (newSnap && !newSnap.empty) {
+      newSnap.docs.forEach((d) => {
+        const rec = d.data() || {};
+        const prev = combined[d.id];
+        if (!prev || (Number(rec.totalViews) || 0) >= (Number(prev.totalViews) || 0)) {
+          combined[d.id] = rec;
+        }
+      });
+    }
+    mergeStarRecords(combined);
+    saveLocalState(LOCAL_STAR_FETCHED_AT_KEY, now);
+  } catch (err) {
+    console.warn('[StarBadge] fetchAllForAdmin:', err?.code || err?.message);
+  }
+  return cachedStarMap;
+}
+
+export function subscribeStarBadgeRecords(callback, options = {}) {
   starListeners.add(callback);
   callback(cachedStarMap);
 
-  if (!sharedStarUnsub && isFirebaseConfigured && db) {
-    const docRef = doc(db, getEnvCollection('systemConfigs'), STAR_BADGE_DOC_ID);
-    sharedStarUnsub = onSnapshot(
-      docRef,
-      (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() || {};
-        const incoming = data.byUser && typeof data.byUser === 'object' ? data.byUser : {};
-        cachedStarMap = { ...cachedStarMap, ...incoming };
-        saveLocalState(LOCAL_STAR_MAP_KEY, cachedStarMap);
-        notifyStarListeners();
-      },
-      (err) => console.warn('[StarBadge] subscribe:', err?.code || err?.message)
-    );
+  if (options?.includeAll) {
+    fetchAllStarBadgesForAdmin({ force: Boolean(options.force) });
+  } else {
+    const uid = options?.targetUserId || loadAuthSession();
+    if (uid) {
+      fetchSingleUserStarBadge(uid, { force: Boolean(options?.force) });
+    }
   }
 
   return () => {
     starListeners.delete(callback);
-    if (starListeners.size === 0 && sharedStarUnsub) {
-      sharedStarUnsub();
-      sharedStarUnsub = null;
-    }
   };
 }
 
@@ -92,13 +182,13 @@ export function computeUserStarBadge(user, starMap) {
 
   let level = 0;
   if (totalViews >= 300) {
-    level = 4; // Bạc
+    level = 4;
   } else if (totalViews >= 200) {
-    level = 3; // Vàng
+    level = 3;
   } else if (totalViews >= 100) {
-    level = 2; // Xanh lá cây
+    level = 2;
   } else if (totalViews >= 1 || isVolunteerTeacher) {
-    level = 1; // Đỏ (tất cả Giáo viên thiện nguyện tự động có Lv 1)
+    level = 1;
   }
 
   const metaByLevel = {
@@ -155,7 +245,6 @@ export function computeUserStarBadge(user, starMap) {
 export function getAdCooldownRemainingMs(starMap, userId, nowMs = Date.now()) {
   const rec = getUserAdRecord(starMap, userId);
   if (rec.dailyViews >= STAR_DAILY_AD_LIMIT) {
-    // Hết hạn mức 10 video trong ngày -> khóa đến sang ngày mới (JST)
     const jstNow = new Date(nowMs + 9 * 60 * 60 * 1000);
     const nextJstMidnightUtcMs =
       Date.UTC(jstNow.getUTCFullYear(), jstNow.getUTCMonth(), jstNow.getUTCDate() + 1, 0, 0, 0) -
@@ -176,7 +265,6 @@ export async function recordCompletedAdView(user) {
   const nowMs = Date.now();
   const current = getUserAdRecord(cachedStarMap, user.id);
 
-  // Kiểm tra điều kiện hợp lệ (tối đa 10/ngày, cách nhau > 5 phút)
   if (current.dailyViews >= STAR_DAILY_AD_LIMIT) return current;
   if (current.lastCompletedAt > 0 && nowMs - current.lastCompletedAt < STAR_AD_COOLDOWN_MS) {
     return current;
@@ -199,27 +287,27 @@ export async function recordCompletedAdView(user) {
 
   if (isFirebaseConfigured && db) {
     try {
-      const docRef = doc(db, getEnvCollection('systemConfigs'), STAR_BADGE_DOC_ID);
       await setDoc(
-        docRef,
-        {
-          byUser: { [user.id]: nextRecord },
-          updatedAt: serverTimestamp()
-        },
+        doc(db, getEnvCollection('starBadges'), user.id),
+        { ...nextRecord, serverUpdatedAt: serverTimestamp() },
         { merge: true }
       );
-    } catch (err) {
-      console.warn('[StarBadge] recordCompletedAdView:', err?.code || err?.message);
+    } catch {
+      try {
+        await setDoc(
+          doc(db, getEnvCollection('systemConfigs'), LEGACY_STAR_BADGE_DOC_ID),
+          { byUser: { [user.id]: nextRecord }, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+      } catch (e2) {
+        console.warn('[StarBadge] recordCompletedAdView:', e2?.code || e2?.message);
+      }
     }
   }
 
   return nextRecord;
 }
 
-// =============================================================================
-// GIỚI HẠN ĐĂNG NHẬP TỐI ĐA 2 THIẾT BỊ / TÀI KHOẢN
-// Khi đăng nhập thêm ở thiết bị thứ 3 -> tự động đẩy thiết bị thứ 1 đăng xuất
-// =============================================================================
 function detectCompactDeviceOs() {
   if (typeof navigator === 'undefined') return 'Web';
   const ua = navigator.userAgent || '';
@@ -231,41 +319,43 @@ function detectCompactDeviceOs() {
 export async function registerActiveDeviceSession(userId) {
   if (!userId || !isFirebaseConfigured || !db) return;
   const deviceId = getOrCreateDeviceId();
-  const docRef = doc(db, getEnvCollection('systemConfigs'), DEVICE_SESSIONS_DOC_ID);
+  const userSessionRef = doc(db, getEnvCollection('deviceSessions'), userId);
 
   try {
-    const snap = await getDoc(docRef);
+    const snap = await getDoc(userSessionRef);
     const data = snap.exists() ? snap.data() || {} : {};
-    const byUser = data.byUser && typeof data.byUser === 'object' ? data.byUser : {};
-    const prevList = Array.isArray(byUser[userId]) ? byUser[userId] : [];
+    const prevList = Array.isArray(data.sessions) ? data.sessions : [];
 
-    // Nếu thiết bị này đã nằm trong danh sách 2 thiết bị hiện hành -> chỉ cập nhật dấu thời gian
     const alreadyActive = prevList.some((s) => s && s.deviceId === deviceId);
-    let nextSessions;
     if (alreadyActive) {
-      nextSessions = prevList.map((s) =>
-        s && s.deviceId === deviceId ? { ...s, lastSeenAt: Date.now() } : s
-      );
-    } else {
-      // Thêm thiết bị mới và giữ đúng 2 thiết bị gần nhất -> thiết bị thứ 1 tự động bị loại
-      nextSessions = [
-        ...prevList.filter((s) => s && s.deviceId),
-        {
-          deviceId,
-          deviceOs: detectCompactDeviceOs(),
-          loginAt: Date.now(),
-          lastSeenAt: Date.now()
-        }
-      ].slice(-2);
+      const existing = prevList.find((s) => s && s.deviceId === deviceId);
+      if (existing && Date.now() - (Number(existing.lastSeenAt) || 0) < 10 * 60 * 1000) {
+        return;
+      }
     }
+
+    const nextSessions = alreadyActive
+      ? prevList.map((s) =>
+          s && s.deviceId === deviceId ? { ...s, lastSeenAt: Date.now() } : s
+        )
+      : [
+          ...prevList.filter((s) => s && s.deviceId),
+          {
+            deviceId,
+            deviceOs: detectCompactDeviceOs(),
+            loginAt: Date.now(),
+            lastSeenAt: Date.now()
+          }
+        ].slice(-2);
 
     const localCache = loadLocalState(LOCAL_DEVICE_SESSIONS_KEY, {});
     saveLocalState(LOCAL_DEVICE_SESSIONS_KEY, { ...localCache, [userId]: nextSessions });
 
     await setDoc(
-      docRef,
+      userSessionRef,
       {
-        byUser: { [userId]: nextSessions },
+        userId,
+        sessions: nextSessions,
         updatedAt: serverTimestamp()
       },
       { merge: true }
@@ -285,14 +375,13 @@ export function subscribeTwoDeviceEnforcement(userId, onEvicted) {
     registeredDone = true;
   });
 
-  const docRef = doc(db, getEnvCollection('systemConfigs'), DEVICE_SESSIONS_DOC_ID);
+  const userSessionRef = doc(db, getEnvCollection('deviceSessions'), userId);
   const unsub = onSnapshot(
-    docRef,
+    userSessionRef,
     (snap) => {
       if (!registeredDone || evictedTriggered || !snap.exists()) return;
       const data = snap.data() || {};
-      const byUser = data.byUser && typeof data.byUser === 'object' ? data.byUser : {};
-      const list = Array.isArray(byUser[userId]) ? byUser[userId] : null;
+      const list = Array.isArray(data.sessions) ? data.sessions : null;
       if (!list || list.length === 0) return;
 
       const stillAllowed = list.some((s) => s && s.deviceId === deviceId);

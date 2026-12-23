@@ -115,35 +115,44 @@ export function parseAppUrl(rawPathname = null, rawSearch = null) {
     };
   }
 
-  // 3. Phúc lợi: /phucloi | /phucloi/luyen-de(/jlpt|kaigo|shakai) | /phucloi/tai-lieu | /phucloi/bang-xep-hang
-  if (s0 === 'phucloi' || s0 === 'welfare') {
-    let welfareFolder = null; // null | 'exams' | 'materials' | 'leaderboard'
-    let welfareTrack = null;  // null | 'jlpt' | 'kaigo_fukushishi' | 'shakai_fukushishi'
-    if (s1 === 'luyen-de' || s1 === 'luyende' || s1 === 'exams') {
-      welfareFolder = 'exams';
-      if (s2 === 'jlpt') welfareTrack = 'jlpt';
-      else if (s2 === 'kaigo' || s2 === 'kaigo-fukushishi') welfareTrack = 'kaigo_fukushishi';
-      else if (s2 === 'shakai' || s2 === 'shakai-fukushishi') welfareTrack = 'shakai_fukushishi';
-      else if (s2 === 'so-tay-cau-sai' || s2 === 'mistakes') welfareTrack = 'mistake_notebook';
-    } else if (s1 === 'tai-lieu' || s1 === 'tailieu' || s1 === 'materials') {
-      welfareFolder = 'materials';
-    } else if (s1 === 'bang-xep-hang' || s1 === 'bangxephang' || s1 === 'leaderboard') {
-      welfareFolder = 'leaderboard';
+  // 3. Tab Luyện đề: /luyende (/jlpt | /kaigo | /shakai | /so-tay-cau-sai) + tương thích ngược /phucloi/*
+  if (s0 === 'luyende' || s0 === 'luyen-de' || s0 === 'phucloi' || s0 === 'welfare' || s0 === 'exams') {
+    if (s1 === 'bang-xep-hang' || s1 === 'bangxephang' || s1 === 'leaderboard') {
+      return {
+        pathname: '/bang-xep-hang',
+        tab: 'leaderboard',
+        isExplicitDeepLink: true
+      };
     }
+    if (s1 === 'tai-lieu' || s1 === 'tailieu' || s1 === 'materials') {
+      return {
+        pathname: '/tuvung/tai-lieu-hoc-tap',
+        tab: 'lessons',
+        lessonsSection: 'vocab',
+        openStudyMaterials: true,
+        isExplicitDeepLink: true
+      };
+    }
+    const trackSeg = (s1 === 'luyen-de' || s1 === 'luyende' || s1 === 'exams') ? s2 : s1;
+    let welfareTrack = null;
+    if (trackSeg === 'jlpt') welfareTrack = 'jlpt';
+    else if (trackSeg === 'kaigo' || trackSeg === 'kaigo-fukushishi') welfareTrack = 'kaigo_fukushishi';
+    else if (trackSeg === 'shakai' || trackSeg === 'shakai-fukushishi') welfareTrack = 'shakai_fukushishi';
+    else if (trackSeg === 'so-tay-cau-sai' || trackSeg === 'mistakes') welfareTrack = 'mistake_notebook';
     return {
       pathname,
       tab: 'welfare',
-      welfareFolder,
+      welfareFolder: 'exams',
       welfareTrack,
       isExplicitDeepLink: true
     };
   }
 
-  // 4. Nhóm học tập: /nhom
-  if (s0 === 'nhom' || s0 === 'groups') {
+  // 4. Tab Bảng xếp hạng: /bang-xep-hang (thay thế tab Nhóm)
+  if (s0 === 'bang-xep-hang' || s0 === 'bangxephang' || s0 === 'leaderboard' || s0 === 'nhom' || s0 === 'groups') {
     return {
-      pathname,
-      tab: 'groups',
+      pathname: '/bang-xep-hang',
+      tab: 'leaderboard',
       isExplicitDeepLink: true
     };
   }
@@ -173,11 +182,13 @@ export function parseAppUrl(rawPathname = null, rawSearch = null) {
       }
     }
 
+    const openStudyMaterials = s1 === 'tai-lieu-hoc-tap' || s1 === 'tailieu' || s1 === 'materials';
     return {
       pathname,
       tab: 'lessons',
       lessonsSection: 'vocab',
       openLearnWithNhatTam: isLearnTogether,
+      openStudyMaterials,
       learnLevel,
       learnFolderId,
       learnLessonId,

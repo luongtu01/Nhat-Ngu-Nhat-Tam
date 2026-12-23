@@ -37,10 +37,10 @@ const EXACT_TRANSLATIONS = {
   'Xác nhận bắt đầu': { jp: '開始する', en: 'Start Now', zh: '确认开始' },
   'Xác nhận chỉnh sửa văn bản': { jp: 'テキスト編集の確認', en: 'Confirm Text Edit', zh: '确认编辑文本' },
   'Xác nhận chỉnh sửa': { jp: '編集を開始', en: 'Confirm Edit', zh: '确认编辑' },
-  'KAIWA • N3A • N3B • N3C': { jp: '会話（Kaiwa）・N3A・N3B・N3C', en: 'KAIWA • N3A • N3B • N3C', zh: '会话・N3A・N3B・N3C' },
+  'Hội thoại • N3A • N3B • N3C': { jp: '会話・N3A・N3B・N3C', en: 'Conversation • N3A • N3B • N3C', zh: '会话・N3A・N3B・N3C' },
   'Mở giáo án →': { jp: '授業案を開く →', en: 'Open Plan →', zh: '打开教案 →' },
   'Mở bài →': { jp: 'レッスンを開く →', en: 'Open Lesson →', zh: '打开课程 →' },
-  'Danh sách Giáo án Kaiwa': { jp: '会話授業案一覧', en: 'Kaiwa Lesson List', zh: '会话教案列表' },
+  'Danh sách Giáo án Hội thoại': { jp: '会話授業案一覧', en: 'Conversation Lesson List', zh: '会话教案列表' },
   'Quay lại Giáo án bài giảng': { jp: '授業案一覧へ戻る', en: 'Back to Lesson Plans', zh: '返回教案列表' },
   'Đoạn hội thoại mẫu đang được ẩn để học viên luyện nói tự nhiên': { jp: '自然な会話練習のためモデル会話を非表示にしています', en: 'Sample dialogue is hidden for natural speaking practice', zh: '示范对话已隐藏，便于自然口语练习' },
   'Tải lại ngay': { jp: '今すぐ再読み込み', en: 'Reload Now', zh: '立即刷新' },
@@ -54,8 +54,8 @@ const EXACT_TRANSLATIONS = {
 
   '13 lĩnh vực 介護': { jp: '介護福祉士 13科目別', en: '13 Kaigo Subjects', zh: '介护福祉士 13个科目' },
   '20 lĩnh vực 社会 theo 新カリキュラム 19 môn': { jp: '社会福祉士 20科目別（新カリキュラム19科目対応）', en: '20 Shakai Subjects (New 19-Subject Curriculum)', zh: '社会福祉士 20个科目（新课程19科）' },
-  'Giáo án bài giảng Kaiwa': { jp: '会話授業案（Kaiwa）', en: 'Kaiwa Lesson Plans', zh: '会话教案（Kaiwa）' },
-  'Giáo án Kaiwa theo chủ đề': { jp: 'テーマ別 会話授業案', en: 'Topic-Based Kaiwa Lessons', zh: '按主题分类的会话教案' },
+  'Giáo án bài giảng': { jp: '授業案・指導案', en: 'Lesson Plans', zh: '教学教案' },
+  'Giáo án bài giảng Hội thoại': { jp: 'テーマ別 会話授業案', en: 'Conversation Lesson Plans', zh: '会话教学教案' },
   'Trọn bộ 6 tuần: N3A • N3B • N3C': { jp: '全6週間：N3A・N3B・N3C', en: 'Complete 6 Weeks: N3A • N3B • N3C', zh: '共6周：N3A • N3B • N3C' },
   'Đoạn hội thoại mẫu': { jp: 'モデル会話', en: 'Sample Dialogue', zh: '示范对话' },
   'Ẩn hội thoại': { jp: '会話を隠す', en: 'Hide Dialogue', zh: '隐藏对话' },
@@ -363,16 +363,16 @@ const EXACT_TRANSLATIONS = {
   'Chia sẻ': { jp: '共有する', en: 'Share', zh: '分享' },
   'Huỷ chia sẻ': { jp: '共有を解除', en: 'Unshare', zh: '取消分享' },
   'Mở': { jp: '開く', en: 'Open', zh: '打开' },
-  'Đã chia sẻ (Phúc lợi)': { jp: '共有済み（福祉タブ）', en: 'Shared (Welfare)', zh: '已分享（福祉）' },
+  'Đã chia sẻ (Tài liệu học tập)': { jp: '共有済み（学習資料）', en: 'Shared (Study Materials)', zh: '已分享（学习资料）' },
   'Mở / Tải về': { jp: '開く / ダウンロード', en: 'Open / Download', zh: '打开 / 下载' },
   'Tải về': { jp: 'ダウンロード', en: 'Download', zh: '下载' },
   '📚 Kho tài liệu của Nhất Tâm': { jp: '📚 一心 共有資料ライブラリ', en: '📚 Nhat Tam Document Vault', zh: '📚 一心共享资料库' },
   'Quay lại tất cả thư mục': { jp: 'すべてのフォルダへ戻る', en: 'Back to All Folders', zh: '返回所有文件夹' },
   'Chưa có tài liệu nào trong mục này': { jp: 'このフォルダにはまだ資料がありません', en: 'No documents in this folder yet', zh: '此目录暂无资料' },
-  'Xác nhận chia sẻ tài liệu vào Phúc lợi': {
-    jp: '福祉タブへの資料共有の確認',
-    en: 'Confirm Sharing Material to Welfare',
-    zh: '确认将资料分享至福祉专区'
+  'Xác nhận chia sẻ vào Tài liệu học tập': {
+    jp: '学習資料への共有確認',
+    en: 'Confirm Sharing to Study Materials',
+    zh: '确认将资料分享至学习资料专区'
   },
   'Xác nhận chia sẻ': { jp: '共有を確定する', en: 'Confirm Share', zh: '确认分享' },
   'Xác nhận duyệt quyền truy cập Kho tài liệu': {

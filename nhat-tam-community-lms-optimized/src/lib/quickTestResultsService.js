@@ -107,20 +107,9 @@ function handleIncomingSnapshot(rawItems) {
 
 function ensureSubscription() {
   if (!isFirebaseConfigured || !db) return;
-  if (!unsubPrimary) {
-    unsubPrimary = onSnapshot(
-      doc(db, getEnvCollection('systemConfigs'), QUICK_TEST_RESULTS_DOC_ID),
-      (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() || {};
-        if (Array.isArray(data.items)) {
-          handleIncomingSnapshot(data.items);
-        }
-      },
-      (err) => console.warn('[QuickTestResults] primary sub:', err?.code || err?.message)
-    );
-  }
-  if (!unsubFallback) {
+  const attachFallback = () => {
+    if (unsubFallback || !isFirebaseConfigured || !db) return;
+
     unsubFallback = onSnapshot(
       doc(db, getEnvCollection('classes'), QUICK_TEST_RESULTS_DOC_ID),
       (snap) => {
@@ -133,6 +122,20 @@ function ensureSubscription() {
       () => {
         // Bỏ qua nếu chưa có bản ghi dự phòng
       }
+    );
+  };
+  if (!unsubPrimary) {
+
+    unsubPrimary = onSnapshot(
+      doc(db, getEnvCollection('systemConfigs'), QUICK_TEST_RESULTS_DOC_ID),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        if (Array.isArray(data.items)) {
+          handleIncomingSnapshot(data.items);
+        }
+      },
+      (err) => { console.warn('[QuickTestResults] primary sub:', err?.code || err?.message); attachFallback(); }
     );
   }
 }

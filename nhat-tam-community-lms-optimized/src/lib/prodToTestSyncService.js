@@ -24,6 +24,8 @@ export const SYNCABLE_FIRESTORE_COLLECTIONS = [
   { id: 'notifications', label: 'Thông báo hệ thống' },
   { id: 'supportRequests', label: 'Yêu cầu hỗ trợ (☎️)' },
   { id: 'reports', label: 'Báo lỗi & Phản hồi' },
+  { id: 'deviceSessions', label: 'Phiên đăng nhập thiết bị' },
+  { id: 'starBadges', label: 'Huy hiệu ⭐ & Lượt xem QC' },
   { id: 'systemConfigs', label: 'Cấu hình sắp xếp & Phân quyền' }
 ];
 
