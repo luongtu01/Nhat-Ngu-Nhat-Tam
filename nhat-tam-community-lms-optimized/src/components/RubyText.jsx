@@ -220,15 +220,36 @@ export function alignRubyParts(surface, reading) {
   return out;
 }
 
+function extractKanjiChars(str) {
+  const matches = String(str || '').match(/[一-龥々]/g);
+  return matches || [];
+}
+
+function isKanjiAlreadySeen(kanjiStr, seenSet) {
+  if (!seenSet || !kanjiStr) return false;
+  if (seenSet.has(kanjiStr)) return true;
+  const chars = extractKanjiChars(kanjiStr);
+  return chars.length > 0 && chars.every((ch) => seenSet.has(ch));
+}
+
+function markKanjiSeen(kanjiStr, seenSet) {
+  if (!seenSet || !kanjiStr) return;
+  seenSet.add(kanjiStr);
+  const chars = extractKanjiChars(kanjiStr);
+  for (let i = 0; i < chars.length; i += 1) {
+    seenSet.add(chars[i]);
+  }
+}
+
 function pushAlignedNodes(result, surface, reading, seenKanji, keyPrefix, keyCounter) {
   const parts = alignRubyParts(surface, reading);
   for (const p of parts) {
     if (p.kanji && p.rt) {
       const dedupeKey = `${p.kanji}|${p.rt}`;
-      if (seenKanji && seenKanji.has(dedupeKey)) {
+      if (seenKanji && isKanjiAlreadySeen(p.kanji, seenKanji)) {
         result.push(p.kanji);
       } else {
-        if (seenKanji) seenKanji.add(dedupeKey);
+        if (seenKanji) markKanjiSeen(p.kanji, seenKanji);
         result.push(
           <ruby
             key={`${keyPrefix}_${keyCounter.n++}`}
@@ -544,8 +565,8 @@ function runGlobalRubyDedupe() {
     }
     if (el.closest('[aria-hidden="true"], .hidden')) continue;
 
-    const key = el.getAttribute('data-ruby-key');
-    if (!key) continue;
+    const kanji = el.getAttribute('data-ruby-kanji') || (el.getAttribute('data-ruby-key') || '').split('|')[0];
+    if (!kanji) continue;
 
     const dialog = el.closest('[role="dialog"]');
     let bucket = seenMain;
@@ -557,10 +578,13 @@ function runGlobalRubyDedupe() {
       }
     }
 
-    if (bucket.has(key)) {
+    // Khử trùng lặp theo chữ 漢字 trên cùng 1 giao diện:
+    // Nếu từ 漢字 này hoặc TOÀN BỘ các chữ 漢字 bên trong nó đã hiển thị ふりがな trước đó
+    // (VD: 介護福祉士 -> 介護, 社会福祉士 -> 社会, 科目別 -> 科目別) -> ẩn <rt> ngay!
+    if (isKanjiAlreadySeen(kanji, bucket)) {
       if (el.getAttribute('data-ruby-dup') !== '1') toMarkDup.push(el);
     } else {
-      bucket.add(key);
+      markKanjiSeen(kanji, bucket);
       if (el.hasAttribute('data-ruby-dup')) toClearDup.push(el);
     }
   }
