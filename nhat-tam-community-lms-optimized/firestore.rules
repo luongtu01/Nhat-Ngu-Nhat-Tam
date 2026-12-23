@@ -88,8 +88,7 @@ service cloud.firestore {
 
     // 5. Thông báo thời gian thực
     match /notifications/{notiId} {
-      allow read, create, update: if true;
-      allow delete: if false;
+      allow read, create, update, delete: if true;
     }
 
     // 5b. Điểm tích lũy Quiz, Luyện đề & Bảng xếp hạng
@@ -105,6 +104,16 @@ service cloud.firestore {
 
     // 5d. Cấu hình hệ thống (thứ tự hiển thị, phân quyền thư mục, huy hiệu sao, nội dung bài học)
     match /systemConfigs/{docId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // 5e. Phiên đăng nhập thiết bị tách riêng từng user (tối ưu 300+ user đồng thời)
+    match /deviceSessions/{userId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // 5f. Huy hiệu ⭐ & lượt xem quảng cáo tách riêng từng user
+    match /starBadges/{userId} {
       allow read, create, update, delete: if true;
     }
 

@@ -1,4 +1,4 @@
-const APP_SW_VERSION = 'Ver.sw01.76';
+const APP_SW_VERSION = 'Ver.sw01.79';
 const CACHE_NAME = `nhat-tam-lms-${APP_SW_VERSION}`;
 const ASSETS = [
   '/manifest.webmanifest',
