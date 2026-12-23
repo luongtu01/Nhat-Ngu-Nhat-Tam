@@ -1,13 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import {
   Eye, FileText, BookOpen, Lock, Sparkles,
-  Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight
+  Trash2, Plus, Search, ArrowLeft, FolderPlus, ChevronRight, Download, ExternalLink
 } from 'lucide-react';
 import { canUserAccessDocumentVault, canUserSeeLessons, canUserSeeMaterialsTab } from '../lib/constants';
-import { DocumentVaultSection } from './DocumentVaultSection';
-import { LearnWithNhatTamSection } from './LearnWithNhatTamSection';
-import { DokkaiN3Section } from './DokkaiN3Section';
-import { KaiwaLessonsSection } from './KaiwaLessonsSection';
+import { detectFileCategory, formatFileSize, triggerVaultFileDownload } from '../lib/documentVaultService';
 import { DOKKAI_N3_LESSONS } from '../data/dokkaiN3Data';
 import { LESSON_LEVELS } from '../data/lessonsArchive';
 import { TOPIC_COLOR_STYLES } from '../data/vocabTopics';
@@ -21,12 +18,44 @@ import {
   useReorderController
 } from '../components/ReorderControls';
 
+const DocumentVaultSection = lazy(() =>
+  import('./DocumentVaultSection').then((m) => ({ default: m.DocumentVaultSection }))
+);
+const LearnWithNhatTamSection = lazy(() =>
+  import('./LearnWithNhatTamSection').then((m) => ({ default: m.LearnWithNhatTamSection }))
+);
+const DokkaiN3Section = lazy(() =>
+  import('./DokkaiN3Section').then((m) => ({ default: m.DokkaiN3Section }))
+);
+const KaiwaLessonsSection = lazy(() =>
+  import('./KaiwaLessonsSection').then((m) => ({ default: m.KaiwaLessonsSection }))
+);
+
+const STUDY_MATERIAL_TYPE_META = {
+  pdf: { label: 'PDF', badge: 'bg-rose-100 text-rose-700' },
+  word: { label: 'Word', badge: 'bg-blue-100 text-blue-700' },
+  excel: { label: 'Excel', badge: 'bg-emerald-100 text-emerald-700' },
+  slide: { label: 'Slide', badge: 'bg-amber-100 text-amber-800' },
+  image: { label: 'Ảnh', badge: 'bg-purple-100 text-purple-700' },
+  audio: { label: 'Audio', badge: 'bg-cyan-100 text-cyan-700' },
+  other: { label: 'Tệp', badge: 'bg-slate-100 text-slate-700' }
+};
+
+function SectionSpinner() {
+  return (
+    <div className="py-12 flex items-center justify-center text-xs font-semibold text-slate-500">
+      Đang tải nội dung...
+    </div>
+  );
+}
+
 const COLOR_OPTIONS = ['rose', 'emerald', 'indigo', 'teal', 'amber', 'purple'];
 const EMOJI_OPTIONS = ['📌', '🌸', '📘', '🩺', '⚖️', '🗣️', '🇯🇵', '⭐'];
 
 export function LessonsTab({
   t,
   lessons = [],
+  classes = [],
   users = [],
   vaultFolders = [],
   vaultFiles = [],
@@ -87,6 +116,10 @@ export function LessonsTab({
     Boolean(hasUrlLearnEntry || initialParsedRoute.openLearnWithNhatTam)
   );
   const [openPersonalVocabFolder, setOpenPersonalVocabFolder] = useState(false);
+  const [openStudyMaterialsFolder, setOpenStudyMaterialsFolder] = useState(() =>
+    Boolean(initialParsedRoute.openStudyMaterials)
+  );
+  const [studyMaterialQuery, setStudyMaterialQuery] = useState('');
   const [openDokkaiN3, setOpenDokkaiN3] = useState(false);
   const [openKaiwa, setOpenKaiwa] = useState(false);
 
@@ -114,6 +147,7 @@ export function LessonsTab({
       setLessonsSubTab('vault');
       setSelectedLesson(null);
       setOpenLearnWithNhatTam(false);
+      setOpenStudyMaterialsFolder(false);
     }
   }, [forcedSubTab, canAccessVault]);
 
@@ -130,10 +164,12 @@ export function LessonsTab({
   useEffect(() => {
     if (section === 'lessons' && canSeeMaterials) {
       syncBrowserUrl(lessonsSubTab === 'vault' ? '/tailieu/kho-tai-lieu' : '/tailieu/giao-an');
+    } else if (section === 'vocab' && openStudyMaterialsFolder) {
+      syncBrowserUrl('/tuvung/tai-lieu-hoc-tap');
     } else if (section === 'vocab' && !openLearnWithNhatTam) {
       syncBrowserUrl('/tuvung');
     }
-  }, [section, lessonsSubTab, canSeeMaterials, openLearnWithNhatTam]);
+  }, [section, lessonsSubTab, canSeeMaterials, openLearnWithNhatTam, openStudyMaterialsFolder]);
 
   const activeTopic = useMemo(
     () => vocabTopics.find((tp) => tp.id === selectedTopicId) || null,
@@ -169,8 +205,32 @@ export function LessonsTab({
     showToast
   });
 
+  const sharedStudyMaterialsRaw = useMemo(() => {
+    const q = studyMaterialQuery.trim().toLowerCase();
+    return (vaultFiles || [])
+      .filter((item) => Boolean(item?.sharedToWelfare))
+      .filter((item) => {
+        if (!q) return true;
+        return (
+          (item.name || '').toLowerCase().includes(q) ||
+          (item.note || '').toLowerCase().includes(q) ||
+          (item.uploaderName || '').toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => (b.sharedToWelfareAt || b.ts || 0) - (a.sharedToWelfareAt || a.ts || 0));
+  }, [vaultFiles, studyMaterialQuery]);
+
+  const materialsReorderCtrl = useReorderController({
+    scopeKey: 'welfare_shared_materials',
+    items: sharedStudyMaterialsRaw,
+    currentUser,
+    t,
+    showToast
+  });
+
   const filteredLessons = lessonsReorderCtrl.orderedItems;
   const orderedVocabTopics = vocabTopicsReorderCtrl.orderedItems;
+  const sharedStudyMaterials = materialsReorderCtrl.orderedItems;
 
   const wordsInActiveTopic = useMemo(() => {
     if (!selectedTopicId) return [];
@@ -232,6 +292,7 @@ export function LessonsTab({
             onClick={() => {
               setSection('lessons');
               setOpenLearnWithNhatTam(false);
+              setOpenStudyMaterialsFolder(false);
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
               section === 'lessons' ? 'bg-slate-900 text-white shadow' : 'text-slate-600 hover:bg-slate-100'
@@ -300,7 +361,7 @@ export function LessonsTab({
           )}
 
           {lessonsSubTab === 'vault' && canAccessVault && (
-            <DocumentVaultSection
+            <Suspense fallback={<SectionSpinner />}><DocumentVaultSection
               t={t}
               currentUser={currentUser}
               users={users}
@@ -320,24 +381,24 @@ export function LessonsTab({
               onShareVaultFileToWelfare={onShareVaultFileToWelfare}
               onUnshareVaultFileToWelfare={onUnshareVaultFileToWelfare}
               showToast={showToast}
-            />
+            /></Suspense>
           )}
 
           {lessonsSubTab === 'plans' && canSeeLessons && (
             openDokkaiN3 ? (
-              <DokkaiN3Section
+              <Suspense fallback={<SectionSpinner />}><DokkaiN3Section
                 t={t}
                 currentUser={currentUser}
                 isGuestMode={false}
                 onBack={() => setOpenDokkaiN3(false)}
                 showToast={showToast}
-              />
+              /></Suspense>
             ) : openKaiwa ? (
-              <KaiwaLessonsSection
+              <Suspense fallback={<SectionSpinner />}><KaiwaLessonsSection
                 currentUser={currentUser}
                 onBack={() => setOpenKaiwa(false)}
                 showToast={showToast}
-              />
+              /></Suspense>
             ) : !selectedLesson ? (
               <div className="space-y-4">
                 <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-3 shadow-md">
@@ -375,28 +436,30 @@ export function LessonsTab({
                   <ReorderToolbar controller={lessonsReorderCtrl} t={t} />
                 </div>
 
-                {/* Mục Giáo án Kaiwa (Thực tế 2026–2027) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpenDokkaiN3(false);
-                    setOpenKaiwa(true);
-                  }}
-                  className="w-full text-left rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-800 text-white shadow-md hover:shadow-lg transition flex items-center justify-between gap-3 group"
-                >
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20">
-                      <span>💬</span>
-                      <span>KAIWA • N3A • N3B • N3C</span>
+                {/* Mục Giáo án bài giảng (Hội thoại) — CHỈ hiển thị trong mục N3 */}
+                {lessonLevel === 'N3' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenDokkaiN3(false);
+                      setOpenKaiwa(true);
+                    }}
+                    className="w-full text-left rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-800 text-white shadow-md hover:shadow-lg transition flex items-center justify-between gap-3 group"
+                  >
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20">
+                        <span>💬</span>
+                        <span>Hội thoại • N3A • N3B • N3C</span>
+                      </div>
+                      <h3 className="font-black text-base sm:text-lg">
+                        Giáo án bài giảng
+                      </h3>
                     </div>
-                    <h3 className="font-black text-base sm:text-lg">
-                      Giáo án bài giảng Kaiwa
-                    </h3>
-                  </div>
-                  <span className="shrink-0 px-3.5 py-2 rounded-xl bg-white text-teal-900 text-xs font-extrabold group-hover:translate-x-0.5 transition-transform">
-                    Mở giáo án →
-                  </span>
-                </button>
+                    <span className="shrink-0 px-3.5 py-2 rounded-xl bg-white text-teal-900 text-xs font-extrabold group-hover:translate-x-0.5 transition-transform">
+                      Mở giáo án →
+                    </span>
+                  </button>
+                )}
 
                 {lessonLevel === 'N3' && (
                   <div className="bg-gradient-to-r from-indigo-700 via-blue-700 to-teal-600 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -562,10 +625,12 @@ export function LessonsTab({
 
       {section === 'vocab' && (
         openLearnWithNhatTam ? (
-          <LearnWithNhatTamSection
+          <Suspense fallback={<SectionSpinner />}><LearnWithNhatTamSection
             t={t}
             lang={activeLang}
             currentUser={currentUser}
+            classes={classes}
+            users={users}
             isGuestMode={false}
             initialLessonId={urlLearnLessonId || null}
             initialFolderId={urlLearnFolderId || null}
@@ -574,7 +639,7 @@ export function LessonsTab({
               if (onAddVocab) onAddVocab(entry);
             }}
             showToast={showToast}
-          />
+          /></Suspense>
         ) : activeTopic ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -748,8 +813,140 @@ export function LessonsTab({
               </div>
             )}
           </div>
+        ) : openStudyMaterialsFolder ? (
+          <div className="max-w-4xl mx-auto space-y-4">
+            <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white rounded-3xl p-5 shadow-lg space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOpenStudyMaterialsFolder(false)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl transition"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{t.common.back || 'Quay lại'}</span>
+                </button>
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-white/15">
+                  {sharedStudyMaterials.length} tài liệu học tập
+                </span>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="text-3xl leading-none shrink-0" aria-hidden="true">📒</span>
+                <div>
+                  <h2 className="font-extrabold text-lg sm:text-xl">
+                    {t.welfare.folderMaterialsTitle || 'Tài liệu học tập'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-emerald-100 mt-0.5 leading-relaxed">
+                    {t.welfare.folderMaterialsDesc ||
+                      'Kho tài liệu học tập chọn lọc được chia sẻ công khai từ Kho tài liệu Nhất Tâm.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={studyMaterialQuery}
+                  onChange={(e) => setStudyMaterialQuery(e.target.value)}
+                  placeholder="Tìm tên tài liệu học tập hoặc ghi chú..."
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                />
+              </div>
+              <ReorderToolbar controller={materialsReorderCtrl} t={t} />
+            </div>
+
+            {sharedStudyMaterials.length === 0 ? (
+              <div className="bg-white rounded-2xl p-10 border border-slate-200 text-center space-y-2">
+                <div className="text-3xl">📒</div>
+                <p className="font-bold text-sm text-slate-800">
+                  Chưa có tài liệu học tập nào được chia sẻ tại đây
+                </p>
+                <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                  Các tài liệu học tập từ Kho tài liệu sau khi được Admin chia sẻ sẽ hiển thị tại mục này để tất cả thành viên cùng học tập.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {sharedStudyMaterials.map((item, idx) => {
+                  const catKey = item.category || detectFileCategory(item.name, item.mimeType);
+                  const meta = STUDY_MATERIAL_TYPE_META[catKey] || STUDY_MATERIAL_TYPE_META.other;
+                  return (
+                    <div
+                      key={item.id}
+                      className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3"
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        {item.coverUrl ? (
+                          <img
+                            src={item.coverUrl}
+                            alt={item.name}
+                            className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 shadow-2xs"
+                          />
+                        ) : (
+                          <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-[11px] ${meta.badge}`}>
+                            {meta.label}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <h3 className="font-extrabold text-sm text-slate-900 break-words leading-snug">
+                            {item.name}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                            <span>{formatFileSize(item.sizeBytes)}</span>
+                            <span>•</span>
+                            <span>Chia sẻ bởi {item.sharedToWelfareBy || item.uploaderName}</span>
+                          </div>
+                          {item.note && (
+                            <p className="text-xs text-slate-600 whitespace-pre-line line-clamp-4">{item.note}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      {materialsReorderCtrl.isReordering ? (
+                        <div className="pt-2 border-t border-slate-100 flex justify-end">
+                          <ReorderItemButtons
+                            itemId={item.id}
+                            index={idx}
+                            total={sharedStudyMaterials.length}
+                            onMove={materialsReorderCtrl.moveItem}
+                            t={t}
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const ok = triggerVaultFileDownload(item);
+                            if (!ok && showToast) {
+                              showToast('Không thể mở tài liệu này trên thiết bị hiện tại.');
+                            }
+                          }}
+                          className="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition"
+                        >
+                          {item.externalUrl ? (
+                            <>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>Mở & Xem tài liệu</span>
+                            </>
+                          ) : (
+                            <>
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Tải về & Xem</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         ) : !openPersonalVocabFolder ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Thư mục 1: Học cùng Nhất Tâm */}
             <div className="rounded-3xl p-5 bg-gradient-to-br from-rose-600 via-pink-600 to-amber-500 text-white shadow-md flex flex-col justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
@@ -804,6 +1001,35 @@ export function LessonsTab({
               >
                 <BookOpen className="w-4 h-4" />
                 <span>Mở Kho từ vựng</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Thư mục 3: 📒 Tài liệu học tập (chuyển từ Tab Phúc lợi sang) */}
+            <div className="rounded-3xl p-5 bg-white border-2 border-emerald-200 shadow-sm flex flex-col justify-between gap-4">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+                  📒
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Thư mục 3 • {sharedStudyMaterials.length} tài liệu
+                  </span>
+                  <h2 className="font-black text-base sm:text-lg text-slate-900 leading-snug">
+                    {t.welfare.folderMaterialsTitle || 'Tài liệu học tập'}
+                  </h2>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {t.welfare.folderMaterialsDesc || 'Kho tài liệu học tập chọn lọc được chia sẻ công khai cho toàn thể cộng đồng Nhất Tâm.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpenStudyMaterialsFolder(true)}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition"
+              >
+                <FileText className="w-4 h-4" />
+                <span>Mở {t.welfare.folderMaterialsTitle || 'Tài liệu học tập'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -1051,6 +1277,7 @@ export function LessonsTab({
 
       <ReorderConfirmModals controller={lessonsReorderCtrl} t={t} />
       <ReorderConfirmModals controller={vocabTopicsReorderCtrl} t={t} />
+      <ReorderConfirmModals controller={materialsReorderCtrl} t={t} />
     </div>
   );
 }

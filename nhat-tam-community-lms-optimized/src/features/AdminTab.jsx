@@ -146,9 +146,15 @@ export function AdminTab({
   const [healthMoodFilter, setHealthMoodFilter] = useState('all');
   const [healthSearch, setHealthSearch] = useState('');
 
-  useEffect(() => subscribeMoodHealthLogs(setMoodHealthLogs), []);
+  useEffect(() => {
+    if (section !== 'health') return undefined;
+    return subscribeMoodHealthLogs(setMoodHealthLogs);
+  }, [section]);
 
-  React.useEffect(() => subscribeStarBadgeRecords(setStarBadgeMap), []);
+  React.useEffect(() => {
+    if (section !== 'stars') return undefined;
+    return subscribeStarBadgeRecords(setStarBadgeMap, { includeAll: true });
+  }, [section]);
 
   // Phát thông báo & xử lý báo cáo
   const [broadcastText, setBroadcastText] = useState('');

@@ -65,6 +65,8 @@ export function LearnWithNhatTamSection({
   t,
   lang = 'vi',
   currentUser = null,
+  classes = [],
+  users = [],
   isGuestMode = false,
   lockedLessonId = null,
   lockedFolderId = null,
@@ -168,6 +170,7 @@ export function LearnWithNhatTamSection({
   const [kanjiN3Results, setKanjiN3Results] = useState(() => getCachedKanjiN3QuickTestResults());
   const [resultsScope, setResultsScope] = useState('current'); // 'current' | 'all'
   const [resultsSearch, setResultsSearch] = useState('');
+  const [resultsClassFilter, setResultsClassFilter] = useState('all'); // 'all' | classId | 'unassigned'
   const [resultsTick, setResultsTick] = useState(() => Date.now());
 
   useEffect(() => subscribeKanjiN3QuickTestResults(setKanjiN3Results), []);
@@ -1475,28 +1478,152 @@ export function LearnWithNhatTamSection({
               const scoped = resultsScope === 'current'
                 ? activePool.filter((r) => r.lessonId === activeLesson.id)
                 : activePool;
+
+              // Ánh xạ userId / username -> danh sách Lớp học mà học viên đang tham gia
+              const userIdByUsername = new Map();
+              (users || []).forEach((u) => {
+                if (u?.username && u?.id) {
+                  userIdByUsername.set(String(u.username).trim().toLowerCase(), u.id);
+                }
+              });
+
+              const classesByUid = new Map();
+              const allClassesSorted = [...(classes || [])].sort((a, b) =>
+                String(a.code || a.title || '').localeCompare(String(b.code || b.title || ''), 'vi')
+              );
+              allClassesSorted.forEach((cls) => {
+                if (!cls?.id) return;
+                const memberIds = new Set([...(cls.studentIds || []), ...(cls.teacherIds || [])]);
+                memberIds.forEach((uid) => {
+                  const arr = classesByUid.get(uid) || [];
+                  arr.push(cls);
+                  classesByUid.set(uid, arr);
+                });
+              });
+
+              const resolveItemClasses = (item) => {
+                const direct = item?.userId ? classesByUid.get(item.userId) : null;
+                if (direct && direct.length > 0) return direct;
+                const uname = String(item?.username || '').trim().toLowerCase();
+                const mappedUid = uname ? userIdByUsername.get(uname) : null;
+                if (mappedUid && classesByUid.has(mappedUid)) return classesByUid.get(mappedUid);
+                return [];
+              };
+
+              // Gắn lớp học cho từng lượt nộp bài & lọc theo tìm kiếm
               const q = resultsSearch.trim().toLowerCase();
-              const filtered = scoped.filter((r) => {
+              const enrichedScoped = scoped.map((r) => {
+                const itemClasses = resolveItemClasses(r);
+                return { ...r, _classes: itemClasses };
+              });
+
+              const searchMatched = enrichedScoped.filter((r) => {
                 if (!q) return true;
+                const classNamesStr = r._classes.map((c) => `${c.code || ''} ${c.title || ''}`).join(' ').toLowerCase();
                 return (
                   (r.userName || '').toLowerCase().includes(q) ||
                   (r.username || '').toLowerCase().includes(q) ||
-                  (r.lessonTitle || '').toLowerCase().includes(q)
+                  (r.lessonTitle || '').toLowerCase().includes(q) ||
+                  classNamesStr.includes(q)
                 );
               });
 
+              // Xây dựng các nhóm phân loại tách biệt theo từng Lớp học
+              const classBuckets = [];
+              allClassesSorted.forEach((cls) => {
+                const itemsInClass = searchMatched.filter((r) => r._classes.some((c) => c.id === cls.id));
+                if (itemsInClass.length > 0 || resultsClassFilter === cls.id) {
+                  classBuckets.push({
+                    id: cls.id,
+                    label: cls.code ? `${cls.code} • ${cls.title}` : cls.title,
+                    category: cls.category || '',
+                    items: itemsInClass
+                  });
+                }
+              });
+
+              const unassignedItems = searchMatched.filter((r) => r._classes.length === 0);
+              if (unassignedItems.length > 0 || resultsClassFilter === 'unassigned') {
+                classBuckets.push({
+                  id: 'unassigned',
+                  label: 'Chưa xếp lớp / Thành viên tự do',
+                  category: '',
+                  items: unassignedItems
+                });
+              }
+
+              const visibleBuckets =
+                resultsClassFilter === 'all'
+                  ? classBuckets
+                  : classBuckets.filter((b) => b.id === resultsClassFilter);
+
+              const displayedItems =
+                resultsClassFilter === 'all'
+                  ? searchMatched
+                  : visibleBuckets.flatMap((b) => b.items);
+
               const avgPct =
-                scoped.length > 0
-                  ? Math.round(scoped.reduce((sum, r) => sum + (Number(r.percent) || 0), 0) / scoped.length)
+                displayedItems.length > 0
+                  ? Math.round(
+                      displayedItems.reduce((sum, r) => sum + (Number(r.percent) || 0), 0) /
+                        displayedItems.length
+                    )
                   : 0;
-              const passCnt = scoped.filter((r) => (Number(r.percent) || 0) >= 80).length;
+              const passCnt = displayedItems.filter((r) => (Number(r.percent) || 0) >= 80).length;
 
               return (
                 <>
+                  {/* Thanh chọn phân loại học viên theo từng Lớp học */}
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                    <span className="text-slate-500 mr-1">🏫 Lớp học:</span>
+                    <button
+                      type="button"
+                      onClick={() => setResultsClassFilter('all')}
+                      className={`px-3 py-1.5 rounded-xl border transition ${
+                        resultsClassFilter === 'all'
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      Tất cả lớp ({searchMatched.length})
+                    </button>
+                    {allClassesSorted.map((cls) => {
+                      const cnt = enrichedScoped.filter((r) => r._classes.some((c) => c.id === cls.id)).length;
+                      if (cnt === 0 && resultsClassFilter !== cls.id) return null;
+                      return (
+                        <button
+                          key={cls.id}
+                          type="button"
+                          onClick={() => setResultsClassFilter(cls.id)}
+                          className={`px-3 py-1.5 rounded-xl border transition ${
+                            resultsClassFilter === cls.id
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50'
+                          }`}
+                        >
+                          {cls.code ? `${cls.code} • ` : ''}{cls.title} ({cnt})
+                        </button>
+                      );
+                    })}
+                    {enrichedScoped.some((r) => r._classes.length === 0) && (
+                      <button
+                        type="button"
+                        onClick={() => setResultsClassFilter('unassigned')}
+                        className={`px-3 py-1.5 rounded-xl border transition ${
+                          resultsClassFilter === 'unassigned'
+                            ? 'bg-amber-500 text-slate-950 border-amber-500'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50'
+                        }`}
+                      >
+                        Chưa xếp lớp ({enrichedScoped.filter((r) => r._classes.length === 0).length})
+                      </button>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-3 gap-2.5">
                     <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
                       <p className="text-[11px] font-bold text-slate-500">Lượt nộp (90 phút)</p>
-                      <p className="font-black text-lg text-slate-900 mt-0.5">{scoped.length}</p>
+                      <p className="font-black text-lg text-slate-900 mt-0.5">{displayedItems.length}</p>
                     </div>
                     <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
                       <p className="text-[11px] font-bold text-indigo-700">Điểm trung bình</p>
@@ -1514,61 +1641,107 @@ export function LearnWithNhatTamSection({
                       type="text"
                       value={resultsSearch}
                       onChange={(e) => setResultsSearch(e.target.value)}
-                      placeholder="Tìm theo tên, ID thành viên hoặc tên bài học..."
+                      placeholder="Tìm theo tên, ID thành viên, tên lớp học hoặc tên bài học..."
                       className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
                     />
                   </div>
 
-                  {filtered.length === 0 ? (
+                  {visibleBuckets.length === 0 || displayedItems.length === 0 ? (
                     <div className="py-10 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
                       Chưa có kết quả Test nhanh nào trong 90 phút gần nhất.
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl max-h-[58dvh] overflow-y-auto bg-white">
-                      {filtered.map((item) => {
-                        const pct = Number(item.percent) || 0;
-                        const scoreCls =
-                          pct >= 80
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : pct >= 50
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
-                              : 'bg-rose-50 text-rose-800 border-rose-200';
-                        const timeLabel = item.completedAt
-                          ? new Date(item.completedAt).toLocaleTimeString('vi-VN', {
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })
-                          : '';
+                    <div className="space-y-3.5 max-h-[60dvh] overflow-y-auto pr-0.5">
+                      {visibleBuckets.map((bucket) => {
+                        const bAvg =
+                          bucket.items.length > 0
+                            ? Math.round(
+                                bucket.items.reduce((s, x) => s + (Number(x.percent) || 0), 0) /
+                                  bucket.items.length
+                              )
+                            : 0;
+                        const isUnassigned = bucket.id === 'unassigned';
                         return (
                           <div
-                            key={item.id}
-                            className="p-3.5 hover:bg-slate-50/80 flex flex-wrap items-center justify-between gap-3 transition"
+                            key={bucket.id}
+                            className={`rounded-2xl border overflow-hidden ${
+                              isUnassigned ? 'border-amber-200 bg-amber-50/20' : 'border-indigo-200 bg-white'
+                            }`}
                           >
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-extrabold text-sm text-slate-900 truncate">
-                                  {item.userName}
+                            <div
+                              className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b ${
+                                isUnassigned
+                                  ? 'bg-amber-50 border-amber-200 text-amber-950'
+                                  : 'bg-indigo-50/80 border-indigo-200 text-indigo-950'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-base leading-none shrink-0">
+                                  {isUnassigned ? '👤' : '🏫'}
                                 </span>
-                                {item.username && (
-                                  <span className="text-[11px] text-slate-500">@{item.username}</span>
-                                )}
-                                {timeLabel && (
-                                  <span className="text-[11px] text-slate-400">• Nộp lúc {timeLabel}</span>
-                                )}
+                                <h4 className="font-extrabold text-xs sm:text-sm truncate">
+                                  {bucket.label}
+                                </h4>
                               </div>
-                              {resultsScope === 'all' && item.lessonTitle && (
-                                <p className="text-xs text-slate-600 truncate">{item.lessonTitle}</p>
-                              )}
+                              <div className="flex items-center gap-1.5 text-[11px] font-bold shrink-0">
+                                <span className="px-2 py-0.5 rounded-full bg-white/80 border border-black/10">
+                                  {bucket.items.length} lượt nộp
+                                </span>
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                  TB {bAvg}%
+                                </span>
+                              </div>
                             </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className={`px-2.5 py-1 rounded-xl border text-xs font-black ${scoreCls}`}>
-                                {item.correctCount}/{item.totalCount} ({pct}%)
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">
-                                <Clock className="w-3 h-3" />
-                                <span>{formatQuickTestRemainingLabel(item, nowMs)}</span>
-                              </span>
+                            <div className="divide-y divide-slate-100 bg-white">
+                              {bucket.items.map((item) => {
+                                const pct = Number(item.percent) || 0;
+                                const scoreCls =
+                                  pct >= 80
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    : pct >= 50
+                                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                      : 'bg-rose-50 text-rose-800 border-rose-200';
+                                const timeLabel = item.completedAt
+                                  ? new Date(item.completedAt).toLocaleTimeString('vi-VN', {
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })
+                                  : '';
+                                return (
+                                  <div
+                                    key={`${bucket.id}_${item.id}`}
+                                    className="p-3.5 hover:bg-slate-50/80 flex flex-wrap items-center justify-between gap-3 transition"
+                                  >
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <span className="font-extrabold text-sm text-slate-900 truncate">
+                                          {item.userName}
+                                        </span>
+                                        {item.username && (
+                                          <span className="text-[11px] text-slate-500">@{item.username}</span>
+                                        )}
+                                        {timeLabel && (
+                                          <span className="text-[11px] text-slate-400">• Nộp lúc {timeLabel}</span>
+                                        )}
+                                      </div>
+                                      {resultsScope === 'all' && item.lessonTitle && (
+                                        <p className="text-xs text-slate-600 truncate">{item.lessonTitle}</p>
+                                      )}
+                                    </div>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <span className={`px-2.5 py-1 rounded-xl border text-xs font-black ${scoreCls}`}>
+                                        {item.correctCount}/{item.totalCount} ({pct}%)
+                                      </span>
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-bold">
+                                        <Clock className="w-3 h-3" />
+                                        <span>{formatQuickTestRemainingLabel(item, nowMs)}</span>
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
                         );

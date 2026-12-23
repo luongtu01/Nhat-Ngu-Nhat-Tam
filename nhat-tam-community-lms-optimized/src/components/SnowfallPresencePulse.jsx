@@ -27,6 +27,9 @@ export function SnowfallPresencePulse() {
   const [fadingOut, setFadingOut] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+      return undefined;
+    }
     let waitTimer = null;
     let fadeTimer = null;
     let stopTimer = null;

@@ -101,11 +101,18 @@ function escapeRegex(str) {
 
 const SINGLE_PATTERN = `(${SINGLE_ENTRIES.map(([k]) => escapeRegex(k)).join('|')})`;
 
-function buildMergedRegex(entries, customKeys) {
+const MERGED_REGEX_CACHE = new Map();
+
+function buildMergedRegex(entries, customKeys, cacheTag = 'all') {
+  const cleanCustom = (customKeys || []).filter(Boolean);
+  const cacheKey = cleanCustom.length > 0 ? `${cacheTag}::${cleanCustom.slice().sort().join('\u0001')}` : `${cacheTag}::base`;
+  if (MERGED_REGEX_CACHE.has(cacheKey)) {
+    return MERGED_REGEX_CACHE.get(cacheKey);
+  }
   const mergedKeys = [];
   const seen = new Set();
-  for (const ck of customKeys) {
-    if (ck && !seen.has(ck)) {
+  for (const ck of cleanCustom) {
+    if (!seen.has(ck)) {
       seen.add(ck);
       mergedKeys.push(ck);
     }
@@ -118,10 +125,13 @@ function buildMergedRegex(entries, customKeys) {
   }
   mergedKeys.sort((a, b) => b.length - a.length);
   const dictPattern = mergedKeys.map(escapeRegex).join('|');
-  return new RegExp(
+  const compiled = new RegExp(
     `([一-龥々]+)｛([ぁ-んァ-ヶー]+)｝|(${dictPattern})|${SINGLE_PATTERN}`,
     'g'
   );
+  if (MERGED_REGEX_CACHE.size > 16) MERGED_REGEX_CACHE.clear();
+  MERGED_REGEX_CACHE.set(cacheKey, compiled);
+  return compiled;
 }
 
 const BASE_ALL_REGEX = buildMergedRegex(ALL_ENTRIES, []);
@@ -472,7 +482,7 @@ export function RubyText({
     const dict = isN2 ? N2_MAP : ALL_MAP;
     const regex =
       customKeys.length > 0
-        ? buildMergedRegex(isN2 ? N2_ENTRIES : ALL_ENTRIES, customKeys)
+        ? buildMergedRegex(isN2 ? N2_ENTRIES : ALL_ENTRIES, customKeys, isN2 ? 'n2' : 'all')
         : isN2
           ? BASE_N2_REGEX
           : BASE_ALL_REGEX;
@@ -523,18 +533,16 @@ function runGlobalRubyDedupe() {
 
   const seenMain = new Set();
   const seenByDialog = new Map();
+  const toMarkDup = [];
+  const toClearDup = [];
 
   for (let i = 0; i < rubies.length; i += 1) {
     const el = rubies[i];
     if (el.closest('[data-ruby-no-dedupe="1"]')) {
-      if (el.hasAttribute('data-ruby-dup')) el.removeAttribute('data-ruby-dup');
+      if (el.hasAttribute('data-ruby-dup')) toClearDup.push(el);
       continue;
     }
-
-    // Bỏ qua phần tử đang ẩn hoàn toàn (hidden / display:none / aria-hidden) để không cướp lượt hiển thị đầu tiên
-    if (el.closest('[aria-hidden="true"]') || el.getClientRects().length === 0) {
-      continue;
-    }
+    if (el.closest('[aria-hidden="true"], .hidden')) continue;
 
     const key = el.getAttribute('data-ruby-key');
     if (!key) continue;
@@ -550,63 +558,69 @@ function runGlobalRubyDedupe() {
     }
 
     if (bucket.has(key)) {
-      if (el.getAttribute('data-ruby-dup') !== '1') {
-        el.setAttribute('data-ruby-dup', '1');
-      }
+      if (el.getAttribute('data-ruby-dup') !== '1') toMarkDup.push(el);
     } else {
       bucket.add(key);
-      if (el.hasAttribute('data-ruby-dup')) {
-        el.removeAttribute('data-ruby-dup');
+      if (el.hasAttribute('data-ruby-dup')) toClearDup.push(el);
+    }
+  }
+
+  for (let i = 0; i < toMarkDup.length; i += 1) toMarkDup[i].setAttribute('data-ruby-dup', '1');
+  for (let i = 0; i < toClearDup.length; i += 1) toClearDup[i].removeAttribute('data-ruby-dup');
+}
+
+function mutationTouchesRuby(mutations) {
+  for (let i = 0; i < mutations.length; i += 1) {
+    const m = mutations[i];
+    if (m.type !== 'childList') continue;
+    for (let j = 0; j < m.addedNodes.length; j += 1) {
+      const node = m.addedNodes[j];
+      if (node.nodeType === 1 && (node.tagName === 'RUBY' || (node.querySelector && node.querySelector('ruby.nt-ruby-clean')))) {
+        return true;
+      }
+    }
+    for (let j = 0; j < m.removedNodes.length; j += 1) {
+      const node = m.removedNodes[j];
+      if (node.nodeType === 1 && (node.tagName === 'RUBY' || (node.querySelector && node.querySelector('ruby.nt-ruby-clean')))) {
+        return true;
       }
     }
   }
+  return false;
 }
 
 export function RubyGlobalDeduplicator() {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
 
-    let microScheduled = false;
+    let timerId = null;
     let rafId = null;
 
-    const scheduleFast = () => {
-      if (microScheduled) return;
-      microScheduled = true;
-      queueMicrotask(() => {
-        microScheduled = false;
-        runGlobalRubyDedupe();
-      });
-    };
-
-    const scheduleFrame = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        runGlobalRubyDedupe();
-      });
+    const scheduleDebounced = () => {
+      if (timerId !== null) return;
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          runGlobalRubyDedupe();
+        });
+      }, 80);
     };
 
     runGlobalRubyDedupe();
 
-    const observer = new MutationObserver(() => {
-      scheduleFast();
+    const observer = new MutationObserver((mutations) => {
+      if (mutationTouchesRuby(mutations)) scheduleDebounced();
     });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true
-    });
-
-    window.addEventListener('resize', scheduleFrame);
-    window.addEventListener(RUBY_SYNC_EVENT, scheduleFrame);
-    document.addEventListener('click', scheduleFrame, true);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener(RUBY_SYNC_EVENT, scheduleDebounced);
 
     return () => {
       observer.disconnect();
+      if (timerId !== null) window.clearTimeout(timerId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', scheduleFrame);
-      window.removeEventListener(RUBY_SYNC_EVENT, scheduleFrame);
-      document.removeEventListener('click', scheduleFrame, true);
+      window.removeEventListener(RUBY_SYNC_EVENT, scheduleDebounced);
     };
   }, []);
 

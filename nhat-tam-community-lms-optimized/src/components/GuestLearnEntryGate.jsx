@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
-  Users, Video, GraduationCap, UsersRound, BookOpen, Lock,
+  Users, Video, GraduationCap, Trophy, BookOpen, Lock,
   Smartphone, Menu, ChevronDown, ChevronRight, LogIn, X,
   BookMarked, ArrowLeft, CheckCircle2, Sparkles, Home
 } from 'lucide-react';
@@ -147,7 +147,7 @@ export function GuestLearnEntryGate({ children }) {
     { id: 'feed', label: t.tabs.feed, icon: Users, locked: isGuestMode },
     { id: 'classes', label: t.tabs.classes, icon: Video, locked: isGuestMode },
     { id: 'welfare', label: t.tabs.welfare, icon: GraduationCap, locked: isGuestMode },
-    { id: 'groups', label: t.tabs.groups, icon: UsersRound, locked: isGuestMode },
+    { id: 'leaderboard', label: t.tabs.leaderboard || 'Bảng xếp hạng', icon: Trophy, locked: isGuestMode },
     { id: 'vocab', label: t.tabs.vocabOnly, icon: BookOpen, locked: false }
   ];
 

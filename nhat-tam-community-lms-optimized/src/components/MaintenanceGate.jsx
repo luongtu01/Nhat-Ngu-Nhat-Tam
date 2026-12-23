@@ -3,22 +3,31 @@ import { Wrench, Clock, ShieldCheck, LogIn, X, Eye, EyeOff } from 'lucide-react'
 import { TRANSLATIONS } from '../lib/i18n';
 import { APP_VERSION, formatAppVersion } from '../lib/constants';
 import {
+  enforceMaintenanceLogoutSync,
   getMaintenanceState,
   isMaintenanceExemptSession,
-  isSessionExpiredByMaintenance,
   loginMaintenanceSuperAdmin
 } from '../lib/maintenanceSchedule';
-import { clearAuthSession, loadAuthSession, loadAuthSessionMeta, loadLocalState, saveLocalState } from '../lib/storage';
+import { loadLocalState, saveLocalState } from '../lib/storage';
 import { sweepStaleAndMaintenanceOnlineUsersInFirestore, syncUserPresence } from '../lib/realtimeSyncService';
 import { LanguageFlagSwitcher } from './LanguageFlagSwitcher';
 
 export function MaintenanceGate({ children }) {
-  const [maintState, setMaintState] = useState(() => getMaintenanceState(Date.now()));
-  const [sessionUid, setSessionUid] = useState(() => loadAuthSession());
-  const [wasAutoLoggedOut, setWasAutoLoggedOut] = useState(false);
+  const initialGateRef = useRef(null);
+  if (initialGateRef.current === null) {
+    const nowMs = Date.now();
+    const enforced = enforceMaintenanceLogoutSync(nowMs);
+    initialGateRef.current = {
+      maint: getMaintenanceState(nowMs),
+      enforced
+    };
+  }
+
+  const [maintState, setMaintState] = useState(() => initialGateRef.current.maint);
+  const [sessionUid, setSessionUid] = useState(() => initialGateRef.current.enforced.activeUid);
+  const [wasAutoLoggedOut, setWasAutoLoggedOut] = useState(() => initialGateRef.current.enforced.loggedOut);
   const [lang, setLang] = useState(() => loadLocalState('nt_lang_v14', 'vi'));
 
-  // Cổng đăng nhập bảo trì dành riêng cho tài khoản ID: luongtu1st
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [adminIdInput, setAdminIdInput] = useState('');
   const [adminPassInput, setAdminPassInput] = useState('');
@@ -27,48 +36,72 @@ export function MaintenanceGate({ children }) {
   const [adminLoggingIn, setAdminLoggingIn] = useState(false);
 
   const prevMaintRef = useRef(maintState.isMaintenance);
+  const sweptMaintRef = useRef(false);
+
+  useEffect(() => {
+    const prevUid = initialGateRef.current?.enforced?.previousUid;
+    if (initialGateRef.current?.enforced?.loggedOut && prevUid) {
+      try {
+        syncUserPresence(prevUid, false, { force: true });
+      } catch {}
+    }
+  }, []);
 
   useEffect(() => {
     saveLocalState('nt_lang_v14', lang);
   }, [lang]);
 
-  // Kiểm tra giờ Nhật Bản mỗi giây để tự động bật bảo trì lúc 00:00:00 và tự mở lại lúc 04:00:00
   useEffect(() => {
-    const tick = () => {
-      const next = getMaintenanceState(Date.now());
-      setMaintState(next);
-      setSessionUid(loadAuthSession());
-    };
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    const fastMode = maintState.isMaintenance || maintState.isApproachingMaintenance;
+    const intervalMs = fastMode ? 1000 : 15_000;
 
-  const isExempt = isMaintenanceExemptSession(sessionUid);
+    const runCheck = () => {
+      const nowMs = Date.now();
+      const next = getMaintenanceState(nowMs);
+      const enforced = enforceMaintenanceLogoutSync(nowMs);
 
-  const sweptMaintRef = useRef(false);
-
-  // Tự động đăng xuất TẤT CẢ tài khoản (trừ luongtu1st) khi:
-  // 1) Đang trong khung giờ bảo trì (00:00 – 03:59:59 JST)
-  // 2) Hoặc user mở lại máy sau 04:00 nhưng phiên đăng nhập cũ tạo từ TRƯỚC mốc 00:00 JST (bị bỏ sót khi máy tắt lúc bảo trì)
-  useEffect(() => {
-    const meta = loadAuthSessionMeta();
-    const currentUid = meta?.userId || null;
-
-    if (currentUid && isSessionExpiredByMaintenance(meta, Date.now())) {
-      clearAuthSession();
-      setSessionUid(null);
-      setWasAutoLoggedOut(true);
-      try {
-        syncUserPresence(currentUid, false, { force: true });
-      } catch {
-        // Bỏ qua nếu offline
+      if (enforced.loggedOut && enforced.previousUid) {
+        setWasAutoLoggedOut(true);
+        setSessionUid(null);
+        try {
+          syncUserPresence(enforced.previousUid, false, { force: true });
+        } catch {}
+        try {
+          window.dispatchEvent(new CustomEvent('nt_maintenance_force_logout'));
+        } catch {}
+      } else {
+        setSessionUid((prevUid) => (prevUid === enforced.activeUid ? prevUid : enforced.activeUid));
       }
-    }
 
+      setMaintState((prev) => {
+        if (
+          !prev.isMaintenance &&
+          !next.isMaintenance &&
+          prev.isApproachingMaintenance === next.isApproachingMaintenance
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    };
+
+    const timer = setInterval(runCheck, intervalMs);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        runCheck();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [maintState.isMaintenance, maintState.isApproachingMaintenance]);
+
+  useEffect(() => {
     if (!maintState.isMaintenance) {
       sweptMaintRef.current = false;
       if (prevMaintRef.current) {
-        // Vừa kết thúc bảo trì (04:00:00 JST) -> mở lại bình thường
         setShowAdminLogin(false);
         setAdminLoginError('');
       }
@@ -77,13 +110,13 @@ export function MaintenanceGate({ children }) {
     }
 
     prevMaintRef.current = true;
-
-    // Khi tài khoản luongtu1st hoạt động trong giờ bảo trì -> tự động quét & đưa toàn bộ user thường đang bị kẹt isOnline=true trên Firestore về Offline
-    if (isMaintenanceExemptSession(currentUid) && !sweptMaintRef.current) {
+    if (sessionUid && isMaintenanceExemptSession(sessionUid) && !sweptMaintRef.current) {
       sweptMaintRef.current = true;
       sweepStaleAndMaintenanceOnlineUsersInFirestore({ force: true });
     }
   }, [maintState.isMaintenance, sessionUid]);
+
+  const canBypassInMaintenance = Boolean(sessionUid && isMaintenanceExemptSession(sessionUid));
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.vi;
   const mt = t.maintenance || {
@@ -97,24 +130,22 @@ export function MaintenanceGate({ children }) {
     minutesUnit: 'Phút',
     secondsUnit: 'Giây',
     jstClockLabel: 'Giờ Nhật Bản hiện tại',
-    autoLoggedOutNotice: 'Tài khoản của bạn đã được tự động đăng xuất an toàn để phục vụ quá trình bảo trì hệ thống.',
+    autoLoggedOutNotice: 'Tất cả tài khoản đã được tự động đăng xuất khi bước vào khung giờ bảo trì hệ thống.',
     adminBypassBanner: 'Chế độ bảo trì (00:00 – 03:59:59 JST) • Chỉ tài khoản luongtu1st đang hoạt động • Mở lại sau',
     adminLoginTrigger: 'Đăng nhập bảo trì',
     adminLoginTitle: 'Đăng nhập bảo trì hệ thống',
     adminIdPlaceholder: 'Nhập ID đăng nhập...',
     adminPassPlaceholder: 'Nhập mật khẩu...',
     adminLoginBtn: 'Đăng nhập',
-    adminOnlyError: 'Hệ thống đang bảo trì (00:00 – 03:59:59 giờ Nhật Bản). Vui lòng quay lại sau 04:00!',
+    adminOnlyError: 'Hệ thống đang bảo trì (00:00 – 03:59:59 giờ Nhật Bản). Chỉ tài khoản ID: luongtu1st mới có thể đăng nhập trong khung giờ này!',
     adminWrongPassError: 'Mật khẩu không chính xác. Vui lòng thử lại.'
   };
 
-  // Ngoài khung giờ bảo trì (04:00:00 – 23:29:59 JST): hoạt động bình thường 100%
   if (!maintState.isMaintenance) {
     return children;
   }
 
-  // Trong khung giờ bảo trì, nếu đang đăng nhập bằng ID: luongtu1st -> cho phép sử dụng bình thường kèm thanh trạng thái gọn ở trên cùng
-  if (isExempt) {
+  if (canBypassInMaintenance) {
     return (
       <>
         <div className="sticky top-0 z-[80] bg-slate-900 text-amber-200 border-b border-amber-500/30 px-3 py-1.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold shadow-sm">
@@ -151,10 +182,8 @@ export function MaintenanceGate({ children }) {
     }
   };
 
-  // Màn hình "Hệ thống đang bảo trì" kèm đếm ngược trực tiếp cho tất cả user khác
   return (
     <div className="min-h-dvh bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
-      {/* Thanh đổi ngôn ngữ góc trên phải */}
       <div className="fixed top-3 right-3 sm:top-5 sm:right-5 z-20">
         <LanguageFlagSwitcher lang={lang} onChange={setLang} />
       </div>
@@ -185,7 +214,6 @@ export function MaintenanceGate({ children }) {
           </div>
         </div>
 
-        {/* Đồng hồ đếm ngược đến 04:00 JST */}
         <div className="bg-slate-950/55 border border-white/15 rounded-2xl p-4 space-y-2.5">
           <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
             {mt.countdownLabel}
@@ -218,7 +246,6 @@ export function MaintenanceGate({ children }) {
           </div>
         </div>
 
-        {/* Thông tin khung giờ bảo trì & thời điểm mở lại */}
         <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 text-left space-y-1.5 text-xs text-indigo-100 leading-relaxed">
           <p>
             <strong className="text-amber-300">{mt.scheduleLabel}:</strong>{' '}
@@ -241,15 +268,14 @@ export function MaintenanceGate({ children }) {
               setShowAdminLogin(true);
               setAdminLoginError('');
             }}
-            className="inline-flex items-center gap-1 text-indigo-200/80 hover:text-white transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-100 hover:text-white font-bold transition"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
             <span>{mt.adminLoginTrigger}</span>
           </button>
         </div>
       </div>
 
-      {/* Hộp thoại đăng nhập dành riêng cho tài khoản ID: luongtu1st trong thời gian bảo trì */}
       {showAdminLogin && (
         <div
           role="dialog"

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspens
 import {
   Users, Video, BookOpen, Shield, Lock, GraduationCap,
   Smartphone, ExternalLink, CheckCircle2, X, ShieldCheck,
-  Loader2, ArrowLeft, UsersRound
+  Loader2, ArrowLeft, Trophy
 } from 'lucide-react';
 
 import { TRANSLATIONS } from './lib/i18n';
@@ -75,7 +75,11 @@ import {
   sweepStaleAndMaintenanceOnlineUsersInFirestore,
   syncUserPresence,
   subscribeSingleUserFromFirestore,
-  subscribeOnlineUsersFromFirestore,
+  fetchOnlineUsersCountFromFirestore,
+  fetchOnlineUsersSnapshotFromFirestore,
+  fetchSingleUserQuizProgressFromFirestore,
+  fetchAllQuizProgressFromFirestore,
+  fetchClassesSnapshotFromFirestore,
   fetchUsersDirectoryPage,
   saveFriendRequestToFirestore,
   deleteFriendRequestFromFirestore,
@@ -89,13 +93,11 @@ import {
   deleteGroupFromFirestore,
   addGroupMessageToFirestore,
   recallGroupMessageInFirestore,
-  subscribeGroupsFromFirestore,
   saveNotificationToFirestore,
   markNotificationReadInFirestore,
   subscribeUserNotificationsFromFirestore,
   saveUserQuizProgressToFirestore,
   saveUserExamScoresToFirestore,
-  subscribeQuizProgressFromFirestore,
   saveSupportRequestToFirestore,
   updateSupportRequestInFirestore,
   deleteSupportRequestFromFirestore,
@@ -150,7 +152,7 @@ const AboutTab = lazy(() => import('./features/AboutTab').then((m) => ({ default
 const FeedTab = lazy(() => import('./features/FeedTab').then((m) => ({ default: m.FeedTab })));
 const ClassesTab = lazy(() => import('./features/ClassesTab').then((m) => ({ default: m.ClassesTab })));
 const WelfareTab = lazy(() => import('./features/WelfareTab').then((m) => ({ default: m.WelfareTab })));
-const GroupsTab = lazy(() => import('./features/GroupsTab').then((m) => ({ default: m.GroupsTab })));
+const WelfareLeaderboardView = lazy(() => import('./features/welfare/WelfareLeaderboardView').then((m) => ({ default: m.WelfareLeaderboardView })));
 const LessonsTab = lazy(() => import('./features/LessonsTab').then((m) => ({ default: m.LessonsTab })));
 const AdminTab = lazy(() => import('./features/AdminTab').then((m) => ({ default: m.AdminTab })));
 const NotificationsTab = lazy(() => import('./features/NotificationsTab').then((m) => ({ default: m.NotificationsTab })));
@@ -266,10 +268,22 @@ export default function App() {
     )
   );
   const [currentUserId, setCurrentUserId] = useState(() => loadAuthSession());
+
+  // Đồng bộ đăng xuất tức thì trong React state khi MaintenanceGate kích hoạt bảo trì lúc 00:00 JST
+  useEffect(() => {
+    const onMaintLogout = () => {
+      setCurrentUserId(null);
+    };
+    window.addEventListener('nt_maintenance_force_logout', onMaintLogout);
+    return () => window.removeEventListener('nt_maintenance_force_logout', onMaintLogout);
+  }, []);
   const [hasMoreUsers, setHasMoreUsers] = useState(false);
   const [loadingMoreUsers, setLoadingMoreUsers] = useState(false);
   const usersLastDocRef = useRef(null);
-  const usersDirFetchedAtRef = useRef(0);
+  const usersDirFetchedAtRef = useRef(Number(loadLocalState('nt_users_dir_fetched_at_v1', 0)) || 0);
+  const quizBoardFetchedAtRef = useRef(0);
+  const classesSnapFetchedAtRef = useRef(0);
+  const [serverOnlineCount, setServerOnlineCount] = useState(null);
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
   const [attendanceForms, setAttendanceForms] = useState(() =>
     loadLocalState('nt_attendance_forms_v34', [])
@@ -851,13 +865,15 @@ export default function App() {
   const handleRefreshUsersDirectory = useCallback(async ({ force = false } = {}) => {
     if (!isFirebaseConfigured) return;
     const nowMs = Date.now();
-    if (!force && usersDirFetchedAtRef.current > 0 && nowMs - usersDirFetchedAtRef.current < 5 * 60 * 1000) {
+    if (!force && usersDirFetchedAtRef.current > 0 && nowMs - usersDirFetchedAtRef.current < 6 * 60 * 60 * 1000 && (latestContextRef.current.users || []).length > 1) {
       return;
     }
     setLoadingMoreUsers(true);
     try {
       const res = await fetchUsersDirectoryPage(null, USERS_DIRECTORY_PAGE_SIZE);
-      usersDirFetchedAtRef.current = Date.now();
+      const fetchedTs = Date.now();
+      usersDirFetchedAtRef.current = fetchedTs;
+      saveLocalState('nt_users_dir_fetched_at_v1', fetchedTs);
       usersLastDocRef.current = res.lastDocSnap || null;
       setHasMoreUsers(Boolean(res.hasMore));
 
@@ -903,11 +919,12 @@ export default function App() {
   useEffect(() => {
     if (!isFirebaseConfigured || !currentUserId) return undefined;
 
-    // 1. Nạp danh bạ tài khoản 1 lần (có cache 5 phút)
-    handleRefreshUsersDirectory({ force: false });
+    // 1. Chỉ tải danh bạ khi bộ nhớ đệm đã quá 6 giờ hoặc đang trống (tránh 300 user đọc lại 300 doc lúc đăng nhập)
+    if ((latestContextRef.current.users || []).length <= 2) {
+      handleRefreshUsersDirectory({ force: false });
+    }
 
     // 2. Lắng nghe thời gian thực DUY NHẤT tài liệu của chính user đang đăng nhập (1 lượt đọc)
-    // Nếu tài khoản bị quản trị viên xóa khỏi Firestore -> đăng xuất & xóa ngay khỏi bộ nhớ đệm cục bộ
     const unsubSelf = subscribeSingleUserFromFirestore(
       currentUserId,
       (selfDoc) => {
@@ -929,14 +946,18 @@ export default function App() {
       }
     );
 
-    // 3. Lắng nghe CHỈ danh sách user đang Online (where isOnline == true) kèm debounce 450ms để chống giật khi 100 user đăng nhập cùng lúc
-    let onlineDebounceTimer = null;
-    const unsubOnlineUsers = subscribeOnlineUsersFromFirestore((onlineList) => {
-      if (onlineDebounceTimer) clearTimeout(onlineDebounceTimer);
-      onlineDebounceTimer = setTimeout(() => {
-        syncIncomingUsersBatch(onlineList, { replaceOnlineFlags: true });
-      }, 450);
-    }, ONLINE_USERS_MAX_LIMIT);
+    // 3. Đếm số người đang Online bằng Aggregation Query (getCountFromServer = 1 read mỗi 5 phút!)
+    //    Loại bỏ hoàn toàn N^2 fan-out từ onSnapshot danh sách Online cho 300 user đồng thời.
+    let onlineCountMounted = true;
+    const pollOnlineCount = async () => {
+      if (document.visibilityState === 'hidden') return;
+      const cnt = await fetchOnlineUsersCountFromFirestore();
+      if (onlineCountMounted && typeof cnt === 'number') {
+        setServerOnlineCount(Math.max(1, cnt));
+      }
+    };
+    pollOnlineCount();
+    const onlineCountTimer = setInterval(pollOnlineCount, 5 * 60 * 1000);
 
     // 4. Lắng nghe lời mời kết bạn CỦA RIÊNG USER HIỆN TẠI
     const unsubFriends = subscribeUserFriendRequestsFromFirestore(currentUserId, (cloudFr) => {
@@ -1075,9 +1096,9 @@ export default function App() {
     });
 
     return () => {
-      if (onlineDebounceTimer) clearTimeout(onlineDebounceTimer);
+      onlineCountMounted = false;
+      clearInterval(onlineCountTimer);
       unsubSelf();
-      unsubOnlineUsers();
       unsubFriends();
       unsubChats();
       unsubNotis();
@@ -1169,25 +1190,38 @@ export default function App() {
     };
   }, [needClassesSync]);
 
-  const needGroupsSync = Boolean(currentUserId) && activeTab === 'groups';
+  // Tải danh sách user Online & danh bạ theo yêu cầu khi mở Chat / Bảng xếp hạng / Quản trị (tiết kiệm >95% lượt đọc)
   useEffect(() => {
-    if (!isFirebaseConfigured || !needGroupsSync) return undefined;
-    const unsubGroups = subscribeGroupsFromFirestore((cloudGroups) => {
-      const cleaned = (Array.isArray(cloudGroups) ? cloudGroups : []).map((g) => ({
-        ...g,
-        messages: (g.messages || []).filter(
-          (m) =>
-            m?.id &&
-            !hiddenGroupMsgIdsRef.current.has(m.id) &&
-            !(Array.isArray(m.deletedForUserIds) && m.deletedForUserIds.includes(currentUserId))
-        )
-      }));
-      setGroups(cleaned);
-    });
-    return () => unsubGroups();
-  }, [needGroupsSync]);
+    if (!isFirebaseConfigured || !currentUserId) return;
+    if (dockPanel === 'chat' || activeTab === 'admin') {
+      fetchOnlineUsersSnapshotFromFirestore(ONLINE_USERS_MAX_LIMIT).then((onlineList) => {
+        if (Array.isArray(onlineList) && onlineList.length > 0) {
+          syncIncomingUsersBatch(onlineList, { replaceOnlineFlags: true });
+        }
+      });
+    }
+    if (dockPanel === 'chat' || activeTab === 'leaderboard') {
+      handleRefreshUsersDirectory({ force: false });
+    }
+  }, [currentUserId, dockPanel, activeTab, syncIncomingUsersBatch, handleRefreshUsersDirectory]);
 
-  const needVaultSync = Boolean(currentUserId) && (activeTab === 'lessons' || activeTab === 'welfare');
+  // Nạp danh sách Lớp học bằng getDocs (cache 10 phút) cho tab Tài liệu (Xem kết quả theo Lớp) & Bảng xếp hạng
+  useEffect(() => {
+    if (!isFirebaseConfigured || !currentUserId) return;
+    if (activeTab !== 'lessons' && activeTab !== 'leaderboard') return;
+    const nowMs = Date.now();
+    if (classesSnapFetchedAtRef.current > 0 && nowMs - classesSnapFetchedAtRef.current < 10 * 60 * 1000 && classes.length > 0) {
+      return;
+    }
+    classesSnapFetchedAtRef.current = nowMs;
+    fetchClassesSnapshotFromFirestore().then((list) => {
+      if (Array.isArray(list) && list.length > 0) {
+        setClasses(list);
+      }
+    });
+  }, [currentUserId, activeTab, classes.length]);
+
+  const needVaultSync = Boolean(currentUserId) && activeTab === 'lessons';
   useEffect(() => {
     if (!isFirebaseConfigured || !needVaultSync) return undefined;
     const unsubVaultFolders = subscribeVaultFoldersFromFirestore((cloudFolders) => {
@@ -1218,19 +1252,35 @@ export default function App() {
     };
   }, [needVaultSync]);
 
-  const needQuizSync = Boolean(currentUserId) && (activeTab === 'welfare' || activeTab === 'admin');
+  // Tối ưu điểm Quiz & Luyện đề cho 300 user:
+  // - Tab Luyện đề ('welfare'): chỉ tải đúng 1 doc của chính user hiện tại (1 read!).
+  // - Tab Bảng xếp hạng ('leaderboard') & Quản trị ('admin'): tải bằng getDocs có cache 3 phút (không mở listener toàn bảng).
   useEffect(() => {
-    if (!isFirebaseConfigured || !needQuizSync) return undefined;
-    const unsubQuizProgress = subscribeQuizProgressFromFirestore(
-      (cloudProgress) => {
-        setQuizProgressByUser((prev) => ({ ...prev, ...cloudProgress }));
-      },
-      (cloudExamMap) => {
-        setExamScoresByUser((prev) => ({ ...prev, ...cloudExamMap }));
+    if (!isFirebaseConfigured || !currentUserId) return;
+    if (activeTab === 'welfare') {
+      fetchSingleUserQuizProgressFromFirestore(currentUserId).then((selfRes) => {
+        if (!selfRes) return;
+        setQuizProgressByUser((prev) => ({ ...prev, [currentUserId]: selfRes.collections }));
+        setExamScoresByUser((prev) => ({ ...prev, [currentUserId]: selfRes.examScores }));
+      });
+      return;
+    }
+    if (activeTab === 'leaderboard' || activeTab === 'admin') {
+      const nowMs = Date.now();
+      if (activeTab === 'leaderboard' && quizBoardFetchedAtRef.current > 0 && nowMs - quizBoardFetchedAtRef.current < 3 * 60 * 1000) {
+        return;
       }
-    );
-    return () => unsubQuizProgress();
-  }, [needQuizSync]);
+      quizBoardFetchedAtRef.current = nowMs;
+      fetchAllQuizProgressFromFirestore(500).then(({ progressMap, examMap }) => {
+        if (progressMap && Object.keys(progressMap).length > 0) {
+          setQuizProgressByUser((prev) => ({ ...prev, ...progressMap }));
+        }
+        if (examMap && Object.keys(examMap).length > 0) {
+          setExamScoresByUser((prev) => ({ ...prev, ...examMap }));
+        }
+      });
+    }
+  }, [currentUserId, activeTab]);
 
   const needReportsSync = Boolean(currentUserId) && (activeTab === 'admin' || Boolean(reportContext));
   useEffect(() => {
@@ -1581,7 +1631,7 @@ export default function App() {
       if (document.visibilityState === 'visible' && navigator.onLine !== false) {
         markOnline(true);
       }
-    }, 4 * 60 * 1000);
+    }, 10 * 60 * 1000);
 
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -1642,7 +1692,7 @@ export default function App() {
 
   // Tự động dọn các tài khoản bị kẹt Online (đóng máy đột ngột hoặc còn sót khi vào giờ bảo trì) khi Quản trị viên hoạt động
   useEffect(() => {
-    if (!isFirebaseConfigured || !currentUser || !isAnyAdminRole(getEffectiveSystemRole(currentUser))) {
+    if (!isFirebaseConfigured || !currentUser || !isPrimarySuperAdmin(currentUser)) {
       return undefined;
     }
     const runSweep = async (force = false) => {
@@ -1655,14 +1705,17 @@ export default function App() {
       }
     };
     runSweep(true);
-    const sweepTimer = setInterval(() => runSweep(false), 3 * 60 * 1000);
+    const sweepTimer = setInterval(() => runSweep(false), 10 * 60 * 1000);
     return () => clearInterval(sweepTimer);
   }, [currentUser?.id, currentUser?.systemRole]);
 
-  const onlineCount = useMemo(
-    () => users.filter((u) => isUserOnlineNow(u, presenceClockTick)).length,
-    [users, presenceClockTick]
-  );
+  const onlineCount = useMemo(() => {
+    const localCnt = users.filter((u) => isUserOnlineNow(u, presenceClockTick)).length;
+    if (typeof serverOnlineCount === 'number' && serverOnlineCount > 0) {
+      return Math.max(serverOnlineCount, localCnt > 0 ? 1 : 0);
+    }
+    return localCnt;
+  }, [users, presenceClockTick, serverOnlineCount]);
 
   const unreadByPeer = useMemo(() => {
     if (!currentUser) return {};
@@ -1867,7 +1920,7 @@ export default function App() {
         setLessonsForcedSubTab('vault');
         setActiveTab('lessons');
       } else if (noti.type === 'group_invite' || noti.type === 'group_request') {
-        setActiveTab('groups');
+        setActiveTab('leaderboard');
       } else {
         setActiveTab('feed');
         if (noti.relatedPostId) {
@@ -3068,7 +3121,7 @@ export default function App() {
 
   const handleAskAiExplain = useCallback(
     (promptText) => {
-      setActiveTab('groups');
+      setActiveTab('leaderboard');
       if (currentUser && isSuperOrDeputy(currentUser.systemRole)) {
         lookupWithDictionary(promptText, 'vocab');
       } else {
@@ -3503,8 +3556,8 @@ export default function App() {
       await saveVaultFileToFirestore(updatedDoc);
       showToast(
         nextShared
-          ? `📒 Đã chia sẻ "${target.name}" vào mục Tài liệu học tập của tab Phúc lợi!`
-          : `✓ Đã huỷ chia sẻ "${target.name}" khỏi tab Phúc lợi.`
+          ? `📒 Đã chia sẻ "${target.name}" vào mục Tài liệu học tập (Tab Tài liệu / Từ vựng)!`
+          : `✓ Đã huỷ chia sẻ "${target.name}" khỏi mục Tài liệu học tập.`
       );
     },
     [currentUser, showToast]
@@ -3985,13 +4038,13 @@ export default function App() {
     }
   }, [currentUser, canSeeAdminTab, activeTab]);
 
-  // Tab điều hướng chính: đổi "Gia sư" -> "Nhóm" (groups)
+  // Tab điều hướng chính: Cộng đồng | Lớp học | Luyện đề | Bảng xếp hạng | Tài liệu (Từ vựng) | Quản trị
   const navItems = useMemo(
     () => [
       { id: 'feed', label: t.tabs.feed, icon: Users },
       { id: 'classes', label: t.tabs.classes, icon: Video },
       { id: 'welfare', label: t.tabs.welfare, icon: GraduationCap },
-      { id: 'groups', label: t.tabs.groups, icon: UsersRound, badge: pendingGroupInviteCount },
+      { id: 'leaderboard', label: t.tabs.leaderboard || 'Bảng xếp hạng', icon: Trophy },
       {
         id: 'lessons',
         label: userCanSeeMaterials ? t.tabs.lessons : t.tabs.vocabOnly,
@@ -3999,7 +4052,7 @@ export default function App() {
       },
       ...(canSeeAdminTab ? [{ id: 'admin', label: t.tabs.admin, icon: Shield }] : [])
     ],
-    [t, canSeeAdminTab, userCanSeeMaterials, pendingGroupInviteCount]
+    [t, canSeeAdminTab, userCanSeeMaterials]
   );
 
   const myReports = useMemo(
@@ -4335,34 +4388,15 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'groups' && (
-            <GroupsTab
-              t={t}
-              activeTheme={activeTheme}
-              currentUser={currentUser}
+          {activeTab === 'leaderboard' && (
+            <WelfareLeaderboardView
               users={users}
-              acceptedFriendIds={acceptedFriendIds}
-              groups={groups}
-              onCreateGroup={handleCreateGroup}
-              onInviteFriendToGroup={handleInviteFriendToGroup}
-              onRespondGroupInvite={handleRespondGroupInvite}
-              onRequestJoinGroup={handleRequestJoinGroup}
-              onRespondJoinRequest={handleRespondJoinRequest}
-              onSendGroupMessage={handleSendGroupMessage}
-              onRecallGroupMessage={handleRecallGroupMessage}
-              onDeleteGroupMessageForMe={handleDeleteGroupMessageForMe}
-              onLeaveGroup={handleLeaveGroup}
-              onDeleteGroup={handleDeleteGroup}
+              classes={classes}
+              currentUser={currentUser}
+              quizProgressByUser={quizProgressByUser}
+              onCommitQuizResult={handleCommitQuizResult}
+              onBackToFolders={null}
               onViewProfile={setProfileUser}
-              aiMode={aiMode}
-              setAiMode={setAiMode}
-              aiInput={aiInput}
-              setAiInput={setAiInput}
-              aiLoading={aiLoading}
-              aiMessages={aiMessages}
-              onSendAi={handleSendAi}
-              onQuickLookup={lookupWithDictionary}
-              onSaveVocab={handleSaveVocab}
             />
           )}
 
@@ -4370,6 +4404,7 @@ export default function App() {
             <LessonsTab
               t={t}
               lessons={INITIAL_LESSONS}
+              classes={classes}
               users={users}
               vaultFolders={vaultFolders}
               vaultFiles={vaultFiles}

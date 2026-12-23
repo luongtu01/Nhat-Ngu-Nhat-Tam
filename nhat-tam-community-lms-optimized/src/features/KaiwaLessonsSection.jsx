@@ -137,7 +137,7 @@ export function KaiwaLessonsSection({
       );
       setEditDraft(null);
       if (showToast) {
-        showToast(ok ? '✓ Đã lưu chỉnh sửa hội thoại mẫu Kaiwa!' : 'Đã lưu cục bộ (chưa đồng bộ được đám mây).');
+        showToast(ok ? '✓ Đã lưu chỉnh sửa hội thoại mẫu!' : 'Đã lưu cục bộ (chưa đồng bộ được đám mây).');
       }
     } finally {
       setSavingEdit(false);
@@ -171,7 +171,7 @@ export function KaiwaLessonsSection({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Danh sách Giáo án Kaiwa</span>
+            <span>Danh sách Giáo án Hội thoại</span>
           </button>
 
           <div className="flex items-center gap-1.5">
@@ -480,7 +480,7 @@ export function KaiwaLessonsSection({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Chỉnh sửa giáo án Kaiwa"
+            aria-label="Chỉnh sửa giáo án Hội thoại"
             className="fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
           >
             <form
@@ -677,7 +677,7 @@ export function KaiwaLessonsSection({
         <div className="flex items-center gap-2">
           <span className="text-2xl">💬</span>
           <div>
-            <h2 className="font-black text-lg sm:text-xl">Giáo án Kaiwa theo chủ đề</h2>
+            <h2 className="font-black text-lg sm:text-xl">Giáo án bài giảng Hội thoại</h2>
             <p className="text-xs sm:text-sm text-teal-100">
               Trọn bộ 6 tuần: N3A • N3B • N3C
             </p>
@@ -718,7 +718,7 @@ export function KaiwaLessonsSection({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Tìm bài giảng Kaiwa theo chủ đề, ngữ pháp hoặc từ vựng..."
+          placeholder="Tìm bài giảng Hội thoại theo chủ đề, ngữ pháp hoặc từ vựng..."
           className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
         />
       </div>

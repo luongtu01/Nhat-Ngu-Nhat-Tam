@@ -598,7 +598,7 @@ export function DocumentVaultSection({
         ...docTarget,
         sharedToWelfare: false
       });
-      if (showToast) showToast(vt.unsharedWelfareToast || '✓ Đã huỷ chia sẻ tài liệu khỏi mục Phúc lợi.');
+      if (showToast) showToast(vt.unsharedWelfareToast || '✓ Đã huỷ chia sẻ tài liệu khỏi mục Tài liệu học tập.');
     }
   };
 
@@ -822,7 +822,7 @@ export function DocumentVaultSection({
               <div className="min-w-0">
                 <p className="font-bold text-xs text-slate-800">{vt.fileCoverLabel || 'Ảnh đại diện của Tệp (tùy chọn)'}</p>
                 <p className="text-[11px] text-slate-500 truncate">
-                  {vt.fileCoverHint || 'Hiển thị trực quan trên thẻ tài liệu trong Kho tài liệu & Phúc lợi'}
+                  {vt.fileCoverHint || 'Hiển thị trực quan trên thẻ tài liệu trong Kho tài liệu & Tài liệu học tập'}
                 </p>
               </div>
             </div>
@@ -1863,7 +1863,7 @@ export function DocumentVaultSection({
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
             <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
-              {vt.confirmShareWelfareTitle || 'Xác nhận chia sẻ tài liệu vào Phúc lợi'}
+              {vt.confirmShareWelfareTitle || 'Xác nhận chia sẻ vào Tài liệu học tập'}
             </h4>
             <p className="text-xs sm:text-sm text-slate-700 bg-rose-50/60 border border-rose-200 rounded-xl p-3">
               <strong>{pendingShareDoc.name}</strong> {vt.confirmShareWelfareDesc || 'sẽ hiển thị trong thư mục 📒 Tài liệu học tập để toàn thể thành viên cùng xem.'}
@@ -1895,7 +1895,7 @@ export function DocumentVaultSection({
               {vt.confirmUnshareWelfareTitle || 'Xác nhận huỷ chia sẻ tài liệu'}
             </h4>
             <p className="text-xs sm:text-sm text-slate-700 bg-amber-50/70 border border-amber-200 rounded-xl p-3">
-              {vt.confirmUnshareWelfareDesc || 'Bạn có chắc chắn muốn gỡ tài liệu này khỏi thư mục 📒 Tài liệu học tập của tab Phúc lợi không?'}{' '}
+              {vt.confirmUnshareWelfareDesc || 'Bạn có chắc chắn muốn gỡ tài liệu này khỏi thư mục 📒 Tài liệu học tập không?'}{' '}
               <strong className="text-slate-900">{pendingUnshareDoc.name}</strong>
             </p>
             <div className="flex gap-2.5">

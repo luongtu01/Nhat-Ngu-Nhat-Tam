@@ -59,7 +59,7 @@ function ClassesVisualCard() {
         <div className="p-2 rounded-xl bg-white border border-slate-200 text-slate-800">
           <span className="text-sm block">📖</span>
           <span className="text-[10px] font-extrabold">Tự học</span>
-          <span className="block text-[9px] text-slate-500">Nhóm mở</span>
+          <span className="block text-[9px] text-slate-500">Top 10 Quiz</span>
         </div>
       </div>
 
@@ -139,7 +139,7 @@ function StudyToolsVisualCard() {
         <div className="rounded-xl bg-emerald-100/90 border border-emerald-300 p-2.5 space-y-1">
           <div className="flex items-center gap-1.5">
             <span className="text-sm">💬</span>
-            <p className="text-[11px] font-extrabold text-emerald-950">Nhóm &amp; Chat 4 dòng</p>
+            <p className="text-[11px] font-extrabold text-emerald-950">Bảng xếp hạng &amp; Chat</p>
           </div>
           <p className="text-[10px] text-emerald-900 leading-snug">
             Lập nhóm tự học, nhắn tin dễ đọc &amp; thu hồi tin nhắn tức thì.
@@ -286,7 +286,7 @@ export function UserGuideModal({
                 </div>
                 <div>
                   <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
-                    3. Các tính năng hữu ích trong tab Phúc lợi
+                    3. Luyện đề chuyên sâu trong tab Luyện đề
                   </h4>
                   <p className="text-xs text-slate-500">
                     Tự ôn luyện mỗi ngày với kho đề thi, tài liệu &amp; Quiz có giải thích chi tiết
@@ -326,7 +326,7 @@ export function UserGuideModal({
               </div>
               <div>
                 <h4 className="font-extrabold text-slate-900 text-sm sm:text-base">
-                  4. Sổ Từ vựng, Nhóm tự học &amp; Nhắn tin tiện lợi
+                  4. Bảng xếp hạng, Từ vựng &amp; Nhắn tin tiện lợi
                 </h4>
                 <p className="text-xs text-slate-500">
                   Cá nhân hóa việc học và trao đổi mọi lúc trên điện thoại
@@ -337,7 +337,7 @@ export function UserGuideModal({
             <StudyToolsVisualCard />
 
             <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-              Lưu từ mới vào Từ vựng theo chủ đề, tạo Nhóm học tập cùng bạn bè, nhắn tin thoải mái và gửi yêu cầu bất cứ lúc nào qua nút ☎️ Liên hệ Admin.
+              Đua Top tại tab Bảng xếp hạng, học từ mới cùng Tài liệu học tập trong mục Từ vựng, nhắn tin thoải mái và gửi yêu cầu bất cứ lúc nào qua nút ☎️ Liên hệ Admin.
             </p>
           </section>
         </div>

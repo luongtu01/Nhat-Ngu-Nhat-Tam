@@ -336,7 +336,7 @@ export function useAppUpdater({ onToast }) {
     }
 
     checkForUpdate({ manual: false });
-    const intervalId = setInterval(() => checkForUpdate({ manual: false }), 3 * 60 * 1000);
+    const intervalId = setInterval(() => checkForUpdate({ manual: false }), 15 * 60 * 1000);
     const onFocus = () => checkForUpdate({ manual: false });
     const onVisibility = () => {
       if (document.visibilityState === 'visible') checkForUpdate({ manual: false });

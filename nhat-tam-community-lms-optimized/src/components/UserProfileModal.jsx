@@ -47,7 +47,7 @@ export function UserProfileModal({
   const [showPasswordChangeConfirm, setShowPasswordChangeConfirm] = useState(false);
   const [starBadgeMap, setStarBadgeMap] = useState({});
 
-  useEffect(() => subscribeStarBadgeRecords(setStarBadgeMap), []);
+  useEffect(() => subscribeStarBadgeRecords(setStarBadgeMap, { targetUserId: targetUser?.id }), [targetUser?.id]);
 
   // Đồng bộ lại Avatar từ Firestore / IndexedDB
   useEffect(() => {
