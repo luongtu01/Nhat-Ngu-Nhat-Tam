@@ -1,15 +1,9 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.79`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.80`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Các bản sửa lỗi trong phiên bản `Ver.sw01.79`
-1. **Fix lỗi deploy Vercel (SyntaxError / Unexpected token `}`):**
-   - Khắc phục dấu ngoặc `}` dư và biến chưa khai báo `sharedUnsubFallback` trong `src/lib/learnLessonOverridesService.js` (dòng 66–73).
-2. **Chuẩn hóa mã nguồn:**
-   - Đưa toàn bộ câu lệnh `import` trong `src/features/LessonsTab.jsx` lên đầu tệp (trước các khai báo `lazy(...)`, hằng số và component nội bộ).
-   - Xóa các biến fallback không còn dùng (`unsubDokkaiFallback`, `unsubExamFallback`, `unsubKaiwaFallback`) và khối `if` rỗng trong `src/lib/contentTextOverridesService.js`.
-   - Đồng bộ chuỗi dịch `Xác nhận chia sẻ vào Tài liệu học tập` trong `src/lib/uiTranslator.js`.
-3. **Kế thừa trọn vẹn toàn bộ nâng cấp từ `Ver.sw01.78`:**
-   - Bảo trì bắt buộc đăng xuất tất cả user lúc `00:00:00 JST` (chỉ duy nhất `ID: luongtu1st` có thể đăng nhập lại trong khung `00:00–03:59:59 JST`).
-   - Tối ưu chịu tải 300 user đồng thời (IndexedDB cache, tách `deviceSessions/{uid}` & `starBadges/{uid}`, `getCountFromServer`, lazy-loading).
-   - Cơ cấu tab mới: *Luyện đề*, *Bảng xếp hạng*, chuyển *Tài liệu học tập* vào mục *Từ vựng*, phân loại *Xem kết quả* theo từng *Lớp học*, và *Giáo án bài giảng* (*Hội thoại*) chỉ hiển thị ở mục `N3`.
+## Thay đổi trong phiên bản `Ver.sw01.80`
+1. **Khử trùng lặp 振り仮名 chặt chẽ theo từng chữ 漢字 trên cùng giao diện (`src/components/RubyText.jsx`):**
+   - Trong cùng 1 màn hình/bài học, nếu một từ hoặc toàn bộ các chữ 漢字 bên trong từ đã hiển thị 振り仮名 ở vị trí trước đó (ví dụ: `介護福祉士` → `介護`, `社会福祉士` → `社会`, `科目別` → `科目別`, `日本語` → `日本`...), các lần lặp lại phía sau sẽ tự động ẩn 振り仮名 (và giữ nguyên quy tắc không bao giờ gắn 送り仮名 lên trên chữ 漢字).
+2. **Đổi mục “Yêu đời” thành “Mệt mỏi” (`😮‍💨`) (`src/lib/moodHealthService.js`, `src/lib/uiTranslator.js`):**
+   - Cập nhật đồng bộ 5 trạng thái tâm trạng trong hộp thoại *“Hôm nay tâm trạng của bạn như thế nào?”* và thống kê *Sức khỏe 💚* trong tab *Quản trị* (giữ tương thích ngược hiển thị các bản ghi cũ trước đó).
