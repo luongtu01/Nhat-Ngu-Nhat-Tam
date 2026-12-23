@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.79';
+export const APP_VERSION = 'Ver.sw01.80';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,22 +11,17 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Sửa lỗi build Vercel (SyntaxError learnLessonOverridesService.js) & chuẩn hóa import LessonsTab!',
+  headline: 'Nâng cấp khử trùng lặp ふりがな theo từng chữ 漢字 & đổi mục tâm trạng sang “Mệt mỏi 😮‍💨”!',
   highlights: [
     {
-      icon: '🔧',
-      title: 'Fix triệt để lỗi deploy Vercel trong Ver.sw01.78',
-      desc: 'Xóa dấu ngoặc đóng dư và biến thừa sharedUnsubFallback trong src/lib/learnLessonOverridesService.js từng gây lỗi cú pháp khi Vite/Rollup đóng gói.'
+      icon: '🔤',
+      title: 'Khử trùng lặp 振り仮名 theo từng chữ 漢字 trên cùng một giao diện',
+      desc: 'Các chữ 漢字 đã hiển thị 振り仮名 ở phía trên (như 介護 trong 介護福祉士, 社会 trong 社会福祉士...) sẽ tự động ẩn 振り仮名 ở các lần lặp lại phía sau trong cùng giao diện.'
     },
     {
-      icon: '🧹',
-      title: 'Chuẩn hóa thứ tự import & dọn biến thừa',
-      desc: 'Đưa toàn bộ lệnh import trong src/features/LessonsTab.jsx lên đầu tệp, xóa biến fallback thừa trong contentTextOverridesService.js và đồng bộ câu dịch uiTranslator.js.'
-    },
-    {
-      icon: '🔒',
-      title: 'Giữ trọn toàn bộ tính năng tối ưu 300 user & bảo trì bắt buộc đăng xuất',
-      desc: 'Kế thừa đầy đủ các nâng cấp của Ver.sw01.78 (bắt buộc đăng xuất tất cả user lúc 00:00 JST, chỉ ID luongtu1st đăng nhập lại trong giờ bảo trì, phân loại Xem kết quả theo Lớp học, tách Tab Luyện đề & Bảng xếp hạng).'
+      icon: '😮‍💨',
+      title: 'Đổi mục “Yêu đời” thành “Mệt mỏi 😮‍💨” trong Check-in tâm trạng',
+      desc: 'Cập nhật đồng bộ trong hộp thoại “Hôm nay tâm trạng của bạn như thế nào?” và mục Sức khỏe 💚 trong tab Quản trị.'
     }
   ]
 };

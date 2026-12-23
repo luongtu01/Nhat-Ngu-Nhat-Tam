@@ -16,11 +16,11 @@ export const MOOD_OPTIONS = [
     activeCls: 'bg-emerald-600 text-white border-emerald-600 ring-4 ring-emerald-200'
   },
   {
-    id: 'joyful',
-    label: 'Yêu đời',
-    emoji: '🥰',
-    chipCls: 'bg-rose-50 text-rose-800 border-rose-200',
-    activeCls: 'bg-rose-600 text-white border-rose-600 ring-4 ring-rose-200'
+    id: 'tired',
+    label: 'Mệt mỏi',
+    emoji: '😮‍💨',
+    chipCls: 'bg-slate-100 text-slate-800 border-slate-300',
+    activeCls: 'bg-slate-700 text-white border-slate-700 ring-4 ring-slate-200'
   },
   {
     id: 'sad',
@@ -46,7 +46,18 @@ export const MOOD_OPTIONS = [
 ];
 
 export function getMoodOptionById(moodId) {
-  return MOOD_OPTIONS.find((m) => m.id === moodId) || MOOD_OPTIONS[0];
+  const found = MOOD_OPTIONS.find((m) => m.id === moodId);
+  if (found) return found;
+  if (moodId === 'joyful') {
+    return {
+      id: 'joyful',
+      label: 'Yêu đời',
+      emoji: '🥰',
+      chipCls: 'bg-rose-50 text-rose-800 border-rose-200',
+      activeCls: 'bg-rose-600 text-white border-rose-600 ring-4 ring-rose-200'
+    };
+  }
+  return MOOD_OPTIONS[0];
 }
 
 function getTodayDateKeyJst() {

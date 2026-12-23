@@ -38,6 +38,7 @@ const EXACT_TRANSLATIONS = {
   'Xác nhận chỉnh sửa văn bản': { jp: 'テキスト編集の確認', en: 'Confirm Text Edit', zh: '确认编辑文本' },
   'Xác nhận chỉnh sửa': { jp: '編集を開始', en: 'Confirm Edit', zh: '确认编辑' },
   'Hội thoại • N3A • N3B • N3C': { jp: '会話・N3A・N3B・N3C', en: 'Conversation • N3A • N3B • N3C', zh: '会话・N3A・N3B・N3C' },
+  'Mệt mỏi': { jp: '疲れた', en: 'Tired', zh: '疲惫' },
   'Mở giáo án →': { jp: '授業案を開く →', en: 'Open Plan →', zh: '打开教案 →' },
   'Mở bài →': { jp: 'レッスンを開く →', en: 'Open Lesson →', zh: '打开课程 →' },
   'Danh sách Giáo án Hội thoại': { jp: '会話授業案一覧', en: 'Conversation Lesson List', zh: '会话教案列表' },
