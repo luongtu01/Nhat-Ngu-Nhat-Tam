@@ -271,7 +271,7 @@ export function WelfareLeaderboardView({
       role="dialog"
       aria-modal="true"
       aria-label={pendingActionConfirm.title}
-      className="fixed inset-0 z-[110] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-[110] bg-slate-950/80 flex items-center justify-center p-4"
     >
       <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
         <div className="flex items-start justify-between gap-2">
@@ -489,19 +489,19 @@ export function WelfareLeaderboardView({
             </h3>
 
             <div className="grid grid-cols-3 gap-2.5 max-w-lg mx-auto pt-2">
-              <div className="bg-white/15 backdrop-blur-xs rounded-2xl p-3 border border-white/25">
+              <div className="bg-white/15  rounded-2xl p-3 border border-white/25">
                 <p className="text-[11px] opacity-90">Trả lời đúng lượt này</p>
                 <p className="font-black text-lg sm:text-xl mt-0.5">
                   {lastAttemptSummary.correctCountInRun}/{lastAttemptSummary.totalQuestions}
                 </p>
               </div>
-              <div className="bg-white/15 backdrop-blur-xs rounded-2xl p-3 border border-white/25">
+              <div className="bg-white/15  rounded-2xl p-3 border border-white/25">
                 <p className="text-[11px] opacity-90">Điểm mới cộng thêm</p>
                 <p className="font-black text-lg sm:text-xl mt-0.5 text-amber-200">
                   +{lastAttemptSummary.newlyEarnedPoints} điểm
                 </p>
               </div>
-              <div className="bg-white/15 backdrop-blur-xs rounded-2xl p-3 border border-white/25">
+              <div className="bg-white/15  rounded-2xl p-3 border border-white/25">
                 <p className="text-[11px] opacity-90">Tổng điểm chủ đề</p>
                 <p className="font-black text-lg sm:text-xl mt-0.5">
                   {lastAttemptSummary.updatedTotalScore}/{MAX_COLLECTION_SCORE}
@@ -661,7 +661,7 @@ export function WelfareLeaderboardView({
               </p>
             </div>
 
-            <div className="bg-white/12 backdrop-blur-xs border border-white/20 rounded-2xl p-3.5 shrink-0 min-w-[230px]">
+            <div className="bg-white/12  border border-white/20 rounded-2xl p-3.5 shrink-0 min-w-[230px]">
               <p className="text-[11px] text-amber-200 font-bold">
                 Thành tích của bạn ở chủ đề này
               </p>

@@ -75,6 +75,10 @@ import {
   sweepStaleAndMaintenanceOnlineUsersInFirestore,
   syncUserPresence,
   subscribeSingleUserFromFirestore,
+  subscribePendingClassroomRequestsFromFirestore,
+  subscribePendingVaultRequestsFromFirestore,
+  fetchAdminUsersFromFirestore,
+  fetchSingleUserFromFirestore,
   fetchOnlineUsersCountFromFirestore,
   fetchOnlineUsersSnapshotFromFirestore,
   fetchSingleUserQuizProgressFromFirestore,
@@ -283,6 +287,8 @@ export default function App() {
   const usersDirFetchedAtRef = useRef(Number(loadLocalState('nt_users_dir_fetched_at_v1', 0)) || 0);
   const quizBoardFetchedAtRef = useRef(0);
   const classesSnapFetchedAtRef = useRef(0);
+  const prevPendingClassroomIdsRef = useRef(new Set());
+  const prevPendingVaultIdsRef = useRef(new Set());
   const [serverOnlineCount, setServerOnlineCount] = useState(null);
   const [classes, setClasses] = useState(() => loadLocalState('nt_classes_v8', INITIAL_CLASSES));
   const [attendanceForms, setAttendanceForms] = useState(() =>
@@ -956,7 +962,7 @@ export default function App() {
       }
     };
     pollOnlineCount();
-    const onlineCountIntervalMs = (2.5 * 60 * 1000) + Math.floor(Math.random() * 45_000);
+    const onlineCountIntervalMs = (10 * 60 * 1000) + Math.floor(Math.random() * 60_000);
     const onlineCountTimer = setInterval(pollOnlineCount, onlineCountIntervalMs);
     const handleOnlineCountVisibility = () => {
       if (document.visibilityState === 'visible') {
@@ -1269,12 +1275,29 @@ export default function App() {
         if (!selfRes) return;
         setQuizProgressByUser((prev) => ({ ...prev, [currentUserId]: selfRes.collections }));
         setExamScoresByUser((prev) => ({ ...prev, [currentUserId]: selfRes.examScores }));
+        if (selfRes.examScores && typeof selfRes.examScores === 'object' && Object.keys(selfRes.examScores).length > 0) {
+          setExamScores((prev) => {
+            const merged = { ...(prev || {}) };
+            let changed = false;
+            Object.entries(selfRes.examScores).forEach(([setId, cloudRec]) => {
+              if (!cloudRec || typeof cloudRec !== 'object') return;
+              const localRec = merged[setId];
+              const cloudBest = Number(cloudRec.best) || 0;
+              const localBest = Number(localRec?.best) || 0;
+              if (!localRec || cloudBest > localBest) {
+                merged[setId] = { ...(localRec || {}), ...cloudRec, best: Math.max(cloudBest, localBest) };
+                changed = true;
+              }
+            });
+            return changed ? merged : prev;
+          });
+        }
       });
       return;
     }
     if (activeTab === 'leaderboard' || activeTab === 'admin') {
       const nowMs = Date.now();
-      if (activeTab === 'leaderboard' && quizBoardFetchedAtRef.current > 0 && nowMs - quizBoardFetchedAtRef.current < 3 * 60 * 1000) {
+      if (activeTab === 'leaderboard' && quizBoardFetchedAtRef.current > 0 && nowMs - quizBoardFetchedAtRef.current < 10 * 60 * 1000) {
         return;
       }
       quizBoardFetchedAtRef.current = nowMs;
@@ -1289,37 +1312,106 @@ export default function App() {
     }
   }, [currentUserId, activeTab]);
 
-  const needReportsSync = Boolean(currentUserId) && (activeTab === 'admin' || Boolean(reportContext));
-  useEffect(() => {
-    if (!isFirebaseConfigured || !needReportsSync) return undefined;
-    const viewerIsAdmin = Boolean(
-      latestContextRef.current.currentUser &&
-      isAnyAdminRole(latestContextRef.current.currentUser.systemRole)
-    );
-    const unsubReports = subscribeUserReportsFromFirestore(currentUserId, viewerIsAdmin, (cloudReports) => {
-      setReports(cloudReports);
-    });
-    return () => unsubReports();
-  }, [needReportsSync, currentUserId]);
-
-  const needSupportSync = Boolean(currentUserId) && dockPanel === 'support';
-  useEffect(() => {
-    if (!isFirebaseConfigured || !needSupportSync) return undefined;
-    const viewerIsAdmin = Boolean(
-      latestContextRef.current.currentUser &&
-      isAnyAdminRole(latestContextRef.current.currentUser.systemRole)
-    );
-    const unsubSupport = subscribeUserSupportRequestsFromFirestore(currentUserId, viewerIsAdmin, (cloudSupport) => {
-      setSupportRequests(cloudSupport);
-    });
-    return () => unsubSupport();
-  }, [needSupportSync, currentUserId]);
-
   const currentUser = useMemo(() => {
     const found = users.find((u) => u.id === currentUserId) || null;
     if (found && found.accessStatus === 'revoked') return null;
     return found;
   }, [users, currentUserId]);
+
+  const currentUserEffectiveRole = getEffectiveSystemRole(currentUser);
+  const currentUserIsAnyAdmin = Boolean(currentUser && isAnyAdminRole(currentUserEffectiveRole));
+  const currentUserIsSuperOrDeputy = Boolean(currentUser && isSuperOrDeputy(currentUserEffectiveRole));
+
+  // Lắng nghe thời gian thực các yêu cầu xin vào phòng học (cho Phó Super Admin / Super Admin)
+  // & tự động làm mới user vừa rời khỏi danh sách chờ (khi Admin khác đã duyệt)
+  useEffect(() => {
+    if (!isFirebaseConfigured || !currentUserId || !currentUserIsSuperOrDeputy) return undefined;
+    const unsubPendingClassroom = subscribePendingClassroomRequestsFromFirestore((pendingTeachers) => {
+      const safeList = Array.isArray(pendingTeachers) ? pendingTeachers : [];
+      const nextIds = new Set(safeList.map((u) => u?.id).filter(Boolean));
+      const resolvedIds = Array.from(prevPendingClassroomIdsRef.current).filter((id) => !nextIds.has(id));
+      prevPendingClassroomIdsRef.current = nextIds;
+
+      if (safeList.length > 0) {
+        syncIncomingUsersBatch(safeList);
+      }
+      if (resolvedIds.length > 0) {
+        Promise.all(resolvedIds.map((uid) => fetchSingleUserFromFirestore(uid))).then((freshDocs) => {
+          const valid = freshDocs.filter(Boolean);
+          if (valid.length > 0) {
+            syncIncomingUsersBatch(valid);
+          } else {
+            const resolvedSet = new Set(resolvedIds);
+            setUsers((prev) =>
+              (prev || []).map((u) =>
+                resolvedSet.has(u.id) && u.classroomAccessRequest?.status === 'pending'
+                  ? { ...u, classroomAccessRequest: null }
+                  : u
+              )
+            );
+          }
+        });
+      }
+    });
+    return () => {
+      prevPendingClassroomIdsRef.current = new Set();
+      unsubPendingClassroom();
+    };
+  }, [currentUserId, currentUserIsSuperOrDeputy, syncIncomingUsersBatch]);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured || !currentUserId || !currentUserIsAnyAdmin) return undefined;
+    const unsubPendingVault = subscribePendingVaultRequestsFromFirestore((pendingVaultUsers) => {
+      const safeList = Array.isArray(pendingVaultUsers) ? pendingVaultUsers : [];
+      const nextIds = new Set(safeList.map((u) => u?.id).filter(Boolean));
+      const resolvedIds = Array.from(prevPendingVaultIdsRef.current).filter((id) => !nextIds.has(id));
+      prevPendingVaultIdsRef.current = nextIds;
+
+      if (safeList.length > 0) {
+        syncIncomingUsersBatch(safeList);
+      }
+      if (resolvedIds.length > 0) {
+        Promise.all(resolvedIds.map((uid) => fetchSingleUserFromFirestore(uid))).then((freshDocs) => {
+          const valid = freshDocs.filter(Boolean);
+          if (valid.length > 0) {
+            syncIncomingUsersBatch(valid);
+          } else {
+            const resolvedSet = new Set(resolvedIds);
+            setUsers((prev) =>
+              (prev || []).map((u) =>
+                resolvedSet.has(u.id) && u.vaultAccessRequest?.status === 'pending'
+                  ? { ...u, vaultAccessRequest: null }
+                  : u
+              )
+            );
+          }
+        });
+      }
+    });
+    return () => {
+      prevPendingVaultIdsRef.current = new Set();
+      unsubPendingVault();
+    };
+  }, [currentUserId, currentUserIsAnyAdmin, syncIncomingUsersBatch]);
+
+  const needReportsSync = Boolean(currentUserId) && (activeTab === 'admin' || Boolean(reportContext));
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needReportsSync) return undefined;
+    const unsubReports = subscribeUserReportsFromFirestore(currentUserId, currentUserIsAnyAdmin, (cloudReports) => {
+      setReports(cloudReports);
+    });
+    return () => unsubReports();
+  }, [needReportsSync, currentUserId, currentUserIsAnyAdmin]);
+
+  // Admin luôn lắng nghe yêu cầu hỗ trợ để hiện chấm đỏ & rung nút ☎️; user thường chỉ tải khi mở ☎️
+  const needSupportSync = Boolean(currentUserId) && (dockPanel === 'support' || currentUserIsAnyAdmin);
+  useEffect(() => {
+    if (!isFirebaseConfigured || !needSupportSync) return undefined;
+    const unsubSupport = subscribeUserSupportRequestsFromFirestore(currentUserId, currentUserIsAnyAdmin, (cloudSupport) => {
+      setSupportRequests(cloudSupport);
+    });
+    return () => unsubSupport();
+  }, [needSupportSync, currentUserId, currentUserIsAnyAdmin]);
 
 
 
@@ -1638,7 +1730,7 @@ export default function App() {
       if (document.visibilityState === 'visible' && navigator.onLine !== false) {
         markOnline(true);
       }
-    }, (3 * 60 * 1000) + Math.floor(Math.random() * 30_000));
+    }, (10 * 60 * 1000) + Math.floor(Math.random() * 60_000));
 
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -1690,16 +1782,21 @@ export default function App() {
 
   const [presenceClockTick, setPresenceClockTick] = useState(() => Date.now());
 
+  const needPresenceClockTick = dockPanel === 'chat' || activeTab === 'admin';
   useEffect(() => {
+    if (!needPresenceClockTick) return undefined;
+    setPresenceClockTick(Date.now());
     const timer = setInterval(() => {
-      setPresenceClockTick(Date.now());
+      if (document.visibilityState === 'visible') {
+        setPresenceClockTick(Date.now());
+      }
     }, 60_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [needPresenceClockTick]);
 
   // Tự động dọn các tài khoản bị kẹt Online (đóng máy đột ngột hoặc còn sót khi vào giờ bảo trì) khi Quản trị viên hoạt động
   useEffect(() => {
-    if (!isFirebaseConfigured || !currentUser || !isAnyAdminRole(getEffectiveSystemRole(currentUser))) {
+    if (!isFirebaseConfigured || !currentUser || !isPrimarySuperAdmin(currentUser)) {
       return undefined;
     }
     const runSweep = async (force = false) => {
@@ -1716,7 +1813,7 @@ export default function App() {
       }
     };
     runSweep(true);
-    const sweepTimer = setInterval(() => runSweep(false), 5 * 60 * 1000);
+    const sweepTimer = setInterval(() => runSweep(false), 15 * 60 * 1000);
     return () => clearInterval(sweepTimer);
   }, [currentUser?.id, currentUser?.systemRole]);
 
@@ -3141,7 +3238,7 @@ export default function App() {
 
   const handleAskAiExplain = useCallback(
     (promptText) => {
-      setActiveTab('leaderboard');
+      setActiveTab('lessons');
       if (currentUser && isSuperOrDeputy(currentUser.systemRole)) {
         lookupWithDictionary(promptText, 'vocab');
       } else {
@@ -3262,38 +3359,44 @@ export default function App() {
       setUsers((prev) =>
         prev.map((u) => (u.id === currentUser.id ? { ...u, ...userPatch } : u))
       );
-      await updateUserInFirestore(currentUser.id, userPatch, { ...currentUser, ...userPatch });
+      const savedOk = await updateUserInFirestore(currentUser.id, userPatch, { ...currentUser, ...userPatch });
 
       const classLabel = targetClass ? ` (${targetClass.code} - ${targetClass.title})` : '';
-      users
-        .filter((u) => isSuperOrDeputy(u.systemRole))
-        .forEach((adminUser) => {
-          pushNotification({
-            targetUserId: adminUser.id,
-            type: 'classroom_access_request',
-            detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu xin cấp quyền vào phòng học${classLabel}.`,
-            isAdminBroadcast: false,
-            relatedUserId: currentUser.id,
-            relatedClassId: targetClass?.id || '',
-            relatedClassCode: targetClass?.code || ''
-          });
+      const cloudAdmins = await fetchAdminUsersFromFirestore({ includeRegularAdmin: false });
+      const adminMap = new Map();
+      (users || []).filter((u) => isSuperOrDeputy(u.systemRole)).forEach((a) => adminMap.set(a.id, a));
+      (cloudAdmins || []).forEach((a) => adminMap.set(a.id, a));
+      Array.from(adminMap.values()).forEach((adminUser) => {
+        pushNotification({
+          targetUserId: adminUser.id,
+          type: 'classroom_access_request',
+          detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu xin cấp quyền vào phòng học${classLabel}.`,
+          isAdminBroadcast: false,
+          relatedUserId: currentUser.id,
+          relatedClassId: targetClass?.id || '',
+          relatedClassCode: targetClass?.code || ''
         });
-      showToast('✓ Đã gửi yêu cầu chờ Admin duyệt');
+      });
+      showToast(
+        savedOk || !isFirebaseConfigured
+          ? '✓ Đã gửi yêu cầu chờ Admin duyệt'
+          : 'Đã lưu tạm yêu cầu (chưa đồng bộ được lên đám mây — hãy kiểm tra mạng và gửi lại).'
+      );
     },
     [currentUser, classes, users, pushNotification, showToast]
   );
 
   // Chỉ Phó Super Admin và Super Admin có quyền "Cấp quyền vào phòng học" cho Giáo viên thiện nguyện (tối đa 1 lớp)
   const handleToggleClassroomAccess = useCallback(
-    async (targetUid) => {
+    async (targetUid, explicitClassId = '') => {
       if (!currentUser) return;
       const effectiveRole = getEffectiveSystemRole(currentUser);
       if (!isSuperOrDeputy(effectiveRole)) return;
       const target = users.find((u) => u.id === targetUid);
       if (!target) return;
 
-      const nextApproved = !target.classroomAccessApproved;
-      const requestedClassId = target.classroomAccessRequest?.classId || target.approvedClassroomId || '';
+      const nextApproved = explicitClassId ? true : !target.classroomAccessApproved;
+      const requestedClassId = explicitClassId || target.classroomAccessRequest?.classId || target.approvedClassroomId || '';
       const targetClassObj = requestedClassId ? classes.find((c) => c.id === requestedClassId) : null;
 
       const nextReq = nextApproved
@@ -3321,22 +3424,25 @@ export default function App() {
       );
       await updateUserInFirestore(targetUid, userPatch, { ...target, ...userPatch });
 
-      // Đồng bộ danh sách giáo viên của lớp học (đảm bảo giáo viên chỉ thuộc duy nhất 1 lớp được duyệt)
+      // Đồng bộ danh sách giáo viên — CHỈ ghi Firestore các lớp thực sự thay đổi (tránh ghi đè toàn bộ lớp)
       if (targetClassObj) {
+        const modifiedClasses = [];
         const syncedClasses = classes.map((c) => {
-          const filteredTeachers = (c.teacherIds || []).filter((id) => id !== targetUid);
-          if (nextApproved && c.id === targetClassObj.id) {
-            return { ...c, teacherIds: [...filteredTeachers, targetUid] };
-          }
-          if (!nextApproved && c.id === targetClassObj.id) {
-            return { ...c, teacherIds: filteredTeachers };
-          }
-          return { ...c, teacherIds: filteredTeachers };
+          const prevTeachers = Array.isArray(c.teacherIds) ? c.teacherIds : [];
+          const hadTeacher = prevTeachers.includes(targetUid);
+          const shouldHave = nextApproved && c.id === targetClassObj.id;
+          if (hadTeacher === shouldHave) return c;
+          const nextTeachers = shouldHave
+            ? [...prevTeachers.filter((id) => id !== targetUid), targetUid]
+            : prevTeachers.filter((id) => id !== targetUid);
+          const updatedCls = { ...c, teacherIds: nextTeachers };
+          modifiedClasses.push(updatedCls);
+          return updatedCls;
         });
         setClasses(syncedClasses);
-        await Promise.allSettled(
-          syncedClasses.map((c) => saveClassToFirestore(c))
-        );
+        if (modifiedClasses.length > 0) {
+          await Promise.allSettled(modifiedClasses.map((c) => saveClassToFirestore(c)));
+        }
       }
 
       if (nextApproved) {
@@ -3383,6 +3489,36 @@ export default function App() {
         };
         setClasses((prev) => prev.map((cls) => (cls.id === classId ? updatedClassObj : cls)));
         saveClassToFirestore(updatedClassObj);
+
+        // Đồng bộ trạng thái classroomAccessApproved khi Admin thêm/gỡ Giáo viên thiện nguyện khỏi lớp
+        if (roleInClass === 'teacher' && targetUser && targetUser.memberType === 'teacher') {
+          if (!exists) {
+            const teacherPatch = {
+              classroomAccessApproved: true,
+              approvedClassroomId: targetClassObj.id,
+              approvedClassroomName: `${targetClassObj.code} - ${targetClassObj.title}`,
+              classroomAccessRequest: {
+                status: 'approved',
+                classId: targetClassObj.id,
+                classCode: targetClassObj.code || '',
+                classTitle: targetClassObj.title || '',
+                reviewedAt: Date.now(),
+                reviewedBy: currentUser.name
+              }
+            };
+            setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...teacherPatch } : u)));
+            updateUserInFirestore(userId, teacherPatch, { ...targetUser, ...teacherPatch });
+          } else if (targetUser.approvedClassroomId === classId) {
+            const revokePatch = {
+              classroomAccessApproved: false,
+              approvedClassroomId: '',
+              approvedClassroomName: '',
+              classroomAccessRequest: null
+            };
+            setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...revokePatch } : u)));
+            updateUserInFirestore(userId, revokePatch, { ...targetUser, ...revokePatch });
+          }
+        }
       }
       showToast('✓');
     },
@@ -3600,33 +3736,37 @@ export default function App() {
     [currentUser, quizProgressByUser]
   );
 
-  const handleRequestVaultAccess = useCallback(() => {
+  const handleRequestVaultAccess = useCallback(async () => {
     if (!currentUser) return;
     const reqObj = { status: 'pending', requestedAt: Date.now() };
     setUsers((prev) =>
       prev.map((u) => (u.id === currentUser.id ? { ...u, vaultAccessRequest: reqObj } : u))
     );
-    updateUserInFirestore(
+    await updateUserInFirestore(
       currentUser.id,
       { vaultAccessRequest: reqObj },
       { ...currentUser, vaultAccessRequest: reqObj }
     );
-    users
+    const cloudAdmins = await fetchAdminUsersFromFirestore({ includeRegularAdmin: true });
+    const adminMap = new Map();
+    (users || [])
       .filter(
         (u) =>
           u.systemRole === SYSTEM_ROLES.ADMIN ||
           u.systemRole === SYSTEM_ROLES.DEPUTY_SUPER_ADMIN ||
           u.systemRole === SYSTEM_ROLES.SUPER_ADMIN
       )
-      .forEach((adminUser) => {
-        pushNotification({
-          targetUserId: adminUser.id,
-          type: 'vault_request',
-          detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu quyền truy cập đầy đủ Kho tài liệu.`,
-          isAdminBroadcast: false,
-          relatedUserId: currentUser.id
-        });
+      .forEach((a) => adminMap.set(a.id, a));
+    (cloudAdmins || []).forEach((a) => adminMap.set(a.id, a));
+    Array.from(adminMap.values()).forEach((adminUser) => {
+      pushNotification({
+        targetUserId: adminUser.id,
+        type: 'vault_request',
+        detail: `${currentUser.name} (@${currentUser.username}) đã gửi yêu cầu quyền truy cập đầy đủ Kho tài liệu.`,
+        isAdminBroadcast: false,
+        relatedUserId: currentUser.id
       });
+    });
     showToast('Đã gửi yêu cầu quyền truy cập đầy đủ tới Admin / Phó Super Admin / Super Admin!');
   }, [currentUser, users, pushNotification, showToast]);
 
@@ -4526,7 +4666,8 @@ export default function App() {
         onResolveSupportRequest={handleResolveSupportRequest}
         onDeleteSupportRequest={handleDeleteSupportRequest}
         onViewProfile={setProfileUser}
-      />
+        showToast={showToast}
+        />
 
       {/* Cụm nút nổi ♥️ Quảng cáo, 🌐 Thông báo & 💬 Chat góc dưới bên phải */}
       <FloatingActionDock
@@ -4620,9 +4761,15 @@ export default function App() {
           userName={currentUser.name}
           onSkip={() => setShowMoodCheckin(false)}
           onSubmit={async (moodId, noteText) => {
-            await submitUserMoodCheckin(currentUser, moodId, noteText);
-            setShowMoodCheckin(false);
-            showToast('✓ Cảm ơn bạn đã chia sẻ tâm trạng hôm nay!');
+            try {
+              await submitUserMoodCheckin(currentUser, moodId, noteText);
+              showToast('✓ Cảm ơn bạn đã chia sẻ tâm trạng hôm nay!');
+            } catch (err) {
+              console.warn('[MoodCheckin] submit error:', err);
+              showToast('✓ Đã lưu tâm trạng cục bộ.');
+            } finally {
+              setShowMoodCheckin(false);
+            }
           }}
         />
       )}
@@ -4798,7 +4945,7 @@ export default function App() {
       />
 
       {!isAppInstalled && showInstallModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 pb-8 sm:p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60  flex items-center justify-center p-4 pb-8 sm:p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-5 pb-8 sm:pb-7 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
@@ -4843,7 +4990,7 @@ export default function App() {
       )}
 
       {teamsModalClass && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/60  flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">

@@ -12,7 +12,7 @@ export function KaigoPracticeView({
   t,
   currentUser = null,
   showToast,
-  examScores,
+  examScores = {},
   onSaveScore,
   onBackToHub,
   onAskAiExplain,
@@ -155,10 +155,19 @@ export function KaigoPracticeView({
                 <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-[1.9]"><RubyText text={item.titleJa} level="N3" enabled={showRuby} /></h3>
                 <p className="text-xs font-semibold text-emerald-700">{item.titleVi}</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-sm text-slate-800 whitespace-pre-line leading-[2.1]"><RubyText text={item.summaryJa} level="N3" enabled={showRuby} /></p>
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                {String(item.summaryJa || '').split('\n').filter(Boolean).map((line, idx) => (
+                  <p key={idx} className="text-sm text-slate-800 leading-[2.15]">
+                    <RubyText text={line} level="N3" enabled={showRuby} />
+                  </p>
+                ))}
               </div>
-              <p className="text-xs sm:text-sm text-slate-700"><strong>Tóm tắt:</strong> {item.summaryVi}</p>
+              <div className="space-y-1.5 text-xs sm:text-sm text-slate-700 bg-emerald-50/40 border border-emerald-100 rounded-xl p-3.5">
+                <p className="font-extrabold text-emerald-800 text-xs uppercase tracking-wide">Tóm tắt trọng tâm</p>
+                {String(item.summaryVi || '').split('\n').filter(Boolean).map((line, idx) => (
+                  <p key={idx} className="leading-relaxed">{line}</p>
+                ))}
+              </div>
               <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
                 <Award className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span><strong>Điểm cần nhớ:</strong> {item.reviewCheck}</span>

@@ -7,6 +7,8 @@ import { RubyText, RubyToggleControl, useRubyEnabled } from '../components/RubyT
 import { ExamRunner } from './welfare/ExamRunner';
 import { clearMistakeQuestions, subscribeMistakeQuestions } from '../lib/mistakeReviewStore';
 import { parseAppUrl, syncBrowserUrl } from '../lib/appRouter';
+import { SHAKAI_EXAM_SETS } from '../data/shakaiExamBank';
+import { KAIGO_EXAM_SETS } from '../data/kaigoExamBank';
 
 const JlptPracticeView = lazy(() =>
   import('./welfare/JlptPracticeView').then((m) => ({ default: m.JlptPracticeView }))
@@ -347,9 +349,25 @@ export function WelfareTab({
   }
 
   const safeExamScores = examScores || {};
-  const jlptDone = Object.keys(safeExamScores).filter((k) => k.startsWith('jlpt_')).length;
-  const kaigoDone = Object.keys(safeExamScores).filter((k) => k.startsWith('kaigo_')).length;
-  const shakaiDone = Object.keys(safeExamScores).filter((k) => k.startsWith('shakai_')).length;
+  const jlptDone = Math.min(
+    75,
+    Object.keys(safeExamScores).filter((k) => /^jlpt_n[1-5]_set_\d+$/.test(k)).length
+  );
+  const kaigoDone = KAIGO_EXAM_SETS.filter((s) => {
+    if (safeExamScores[s.id]) return true;
+    if (Array.isArray(s.subSets) && s.subSets.length > 0) {
+      return s.subSets.every((sub) => Boolean(safeExamScores[sub.id]));
+    }
+    return false;
+  }).length;
+  const shakaiDone = SHAKAI_EXAM_SETS.filter((s) => {
+    if (s.comingSoon) return false;
+    if (safeExamScores[s.id]) return true;
+    if (Array.isArray(s.subSets) && s.subSets.length > 0) {
+      return s.subSets.every((sub) => Boolean(safeExamScores[sub.id]));
+    }
+    return false;
+  }).length;
 
     const tracks = [
       {
@@ -378,7 +396,7 @@ export function WelfareTab({
         id: 'shakai_fukushishi',
         title: t.welfare.shakaiTitle,
         badge: '20 Lĩnh vực (科目別 1〜20)',
-        desc: '20 lĩnh vực 社会 theo 新カリキュラム 19 môn',
+        desc: '20 lĩnh vực 社会 (đã mở 科目 01〜15 • 科目 16〜20 đang cập nhật)',
         progress: `${shakaiDone}/20 lĩnh vực đã làm`,
         icon: GraduationCap,
         gradient: 'from-rose-600 to-red-700',

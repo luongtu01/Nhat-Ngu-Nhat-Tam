@@ -14,7 +14,7 @@ export function JlptPracticeView({
   t,
   currentUser = null,
   showToast,
-  examScores,
+  examScores = {},
   onSaveScore,
   onBackToHub,
   onAskAiExplain,

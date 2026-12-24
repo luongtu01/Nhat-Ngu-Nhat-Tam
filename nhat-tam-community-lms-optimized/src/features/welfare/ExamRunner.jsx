@@ -494,7 +494,7 @@ export function ExamRunner({
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">
               {trackLabel}
             </span>
-            <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">{examSet.title}</h3>
+            <h3 className="font-extrabold text-slate-900 text-sm sm:text-base leading-[1.8]"><RubyText text={examSet.title} level={rubyLevel || 'N4'} enabled={showRuby} /></h3>
             <span className="text-[11px] font-semibold text-slate-500">
               • {localQuestions.length} câu
             </span>

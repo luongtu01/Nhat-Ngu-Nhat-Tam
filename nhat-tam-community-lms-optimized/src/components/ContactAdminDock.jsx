@@ -112,6 +112,8 @@ export function ContactAdminDock({
   onResolveSupportRequest,
   onDeleteSupportRequest,
   onViewProfile
+,
+  showToast
 }) {
   const textareaRef = useRef(null);
   const starHubRef = useRef(null);
@@ -649,7 +651,7 @@ export function ContactAdminDock({
       {evictedDeviceAlert && (
         <div
           role="alert"
-          className="fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[120] bg-slate-950/75  flex items-center justify-center p-4"
         >
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl border border-amber-200 space-y-2.5">
             <div className="text-3xl">📱</div>
@@ -703,7 +705,7 @@ export function ContactAdminDock({
                 '--nt-orbit-radius': `${STAR_ORBIT_RADIUS}px`,
                 transitionDelay: starMenuOpen ? `${item.delayMs}ms` : '0ms'
               }}
-              className={`nt-star-orbit-item before:content-[''] before:absolute before:-inset-2 before:rounded-full w-12 h-12 rounded-full border shadow-md backdrop-blur-md flex items-center justify-center cursor-pointer ${item.btnClass}`}
+              className={`nt-star-orbit-item before:content-[''] before:absolute before:-inset-2 before:rounded-full w-12 h-12 rounded-full border shadow-md  flex items-center justify-center cursor-pointer ${item.btnClass}`}
             >
               <span
                 className={`nt-star-orbit-emoji text-xl leading-none select-none drop-shadow-xs transition-transform duration-150 ${
@@ -731,7 +733,7 @@ export function ContactAdminDock({
             aria-haspopup="menu"
             aria-label="Tiện ích & Huy hiệu ⭐ Nhất Tâm"
             title={myStarBadge.level > 0 ? `Huy hiệu ⭐ (${myStarBadge.labelVi})` : 'Tiện ích & Thông báo Nhất Tâm'}
-            className={`nt-star-3d-orb relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-[52px] h-[52px] rounded-full border-2 backdrop-blur-md flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
+            className={`nt-star-3d-orb relative z-10 before:content-[''] before:absolute before:-inset-1 before:rounded-full w-[52px] h-[52px] rounded-full border-2  flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
               starMenuOpen || anySubPanelOpen
                 ? `opacity-100 ring-4 ring-amber-300/50 ${myStarBadge.hubClass}`
                 : `opacity-90 hover:opacity-100 ${myStarBadge.hubClass}`
@@ -761,7 +763,7 @@ export function ContactAdminDock({
           onMouseDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[105] bg-slate-950/80 flex items-center justify-center p-4"
         >
           <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-red-200 space-y-4">
             <div className="flex items-start justify-between gap-2">
@@ -826,6 +828,7 @@ export function ContactAdminDock({
         onClose={() => setShowAdsModal(false)}
         t={t}
         currentUser={currentUser}
+        showToast={showToast}
       />
     </>
   );

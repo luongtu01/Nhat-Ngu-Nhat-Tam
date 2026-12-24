@@ -12,7 +12,7 @@ export function ShakaiPracticeView({
   t,
   currentUser = null,
   showToast,
-  examScores,
+  examScores = {},
   onSaveScore,
   onBackToHub,
   onAskAiExplain,
@@ -23,6 +23,7 @@ export function ShakaiPracticeView({
   const [activeSet, setActiveSet] = useState(null);
   const [expandedParentSetId, setExpandedParentSetId] = useState(null);
   const [pendingStartSet, setPendingStartSet] = useState(null);
+  const [subjectFilter, setSubjectFilter] = useState('all');
 
   const sets = useMemo(() => getShakaiExamSets(), []);
   const expandedParentSet = useMemo(
@@ -38,7 +39,8 @@ export function ShakaiPracticeView({
     return false;
   };
 
-  const completedCount = sets.filter(isSubjectCompleted).length;
+  const activeSets = useMemo(() => sets.filter((s) => !s.comingSoon), [sets]);
+  const completedCount = activeSets.filter(isSubjectCompleted).length;
 
   if (activeSet) {
     return (
@@ -129,7 +131,7 @@ export function ShakaiPracticeView({
           <div className="flex flex-wrap items-center gap-2">
             <RubyToggleControl enabled={showRuby} onChange={setShowRuby} />
             <span className="text-xs font-semibold text-slate-500">
-              Hoàn thành: <strong className="text-rose-700">{completedCount}/{sets.length}</strong> bộ đề
+              Hoàn thành: <strong className="text-rose-700">{completedCount}/{activeSets.length}</strong> môn đã mở
             </span>
           </div>
         </div>
@@ -155,7 +157,7 @@ export function ShakaiPracticeView({
                   key={sub.id}
                   type="button"
                   onClick={() => setPendingStartSet(sub)}
-                  className="bg-white hover:border-rose-400 hover:shadow-md border border-slate-200 rounded-2xl p-4 text-left transition flex flex-col justify-between gap-3 group"
+                  className="min-h-[172px] bg-white hover:border-rose-400 hover:shadow-md border border-slate-200 rounded-2xl p-4 text-left transition flex flex-col gap-3 group"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -181,7 +183,7 @@ export function ShakaiPracticeView({
                     {sub.subtitleVi && <p className="text-xs font-medium text-slate-500">{sub.subtitleVi}</p>}
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
+                  <div className="mt-auto pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
                     <span>{rec ? 'Luyện lại chương này' : 'Bắt đầu chương này'}</span>
                     <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -232,12 +234,63 @@ export function ShakaiPracticeView({
           })()}
         </div>
       ) : viewMode === 'sets' ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {sets.map((s) => {
-            const hasSubSets = Array.isArray(s.subSets) && s.subSets.length > 0;
-            const record = examScores[s.id];
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: `Tất cả (${sets.length})` },
+              { id: 'open', label: `Đã mở (${activeSets.length})` },
+              { id: 'updating', label: `Đang cập nhật (${sets.length - activeSets.length})` }
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setSubjectFilter(f.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                  subjectFilter === f.id
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-rose-300'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {sets
+            .filter((s) => {
+              if (subjectFilter === 'open') return !s.comingSoon;
+              if (subjectFilter === 'updating') return Boolean(s.comingSoon);
+              return true;
+            })
+            .map((s) => {
+            const isUpdating = Boolean(s.comingSoon);
+            const hasSubSets = !isUpdating && Array.isArray(s.subSets) && s.subSets.length > 0;
+            const record = !isUpdating ? examScores[s.id] : null;
             const doneSubCount = hasSubSets ? s.subSets.filter((sub) => examScores[sub.id]).length : 0;
             const mins = Math.max(1, Math.round((s.durationSec || 600) / 60));
+
+            if (isUpdating) {
+              return (
+                <div
+                  key={s.id}
+                  className="min-h-[172px] bg-slate-50/90 border border-dashed border-slate-300 rounded-2xl p-4 text-left flex flex-col gap-3 opacity-85"
+                >
+                  <div className="space-y-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-100/90 text-amber-900">
+                      ⏳ Đang cập nhật
+                    </span>
+                    <h3 className="font-extrabold text-slate-700 text-sm leading-[1.85]">
+                      <RubyText text={s.title} level="N2" enabled={showRuby} />
+                    </h3>
+                    {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
+                  </div>
+                  <div className="mt-auto pt-2 border-t border-slate-200/80 text-[11px] font-semibold text-slate-500">
+                    Đang tổng hợp từ giáo trình gốc
+                  </div>
+                </div>
+              );
+            }
+
             return (
               <button
                 key={s.id}
@@ -267,7 +320,7 @@ export function ShakaiPracticeView({
                       </span>
                     ) : null}
                   </div>
-                  <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-rose-700 transition">
+                  <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-rose-700 transition leading-[1.85]">
                     <RubyText text={s.title} level="N2" enabled={showRuby} />
                   </h3>
                   {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
@@ -280,28 +333,47 @@ export function ShakaiPracticeView({
               </button>
             );
           })}
+          </div>
         </div>
       ) : (
         <div className="space-y-3">
-          {SHAKAI_KNOWLEDGE.map((item) => (
-            <article key={item.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
-              <div>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">
-                  {item.subject}
-                </span>
-                <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-[1.9]"><RubyText text={item.titleJa} level="N2" enabled={showRuby} /></h3>
-                <p className="text-xs font-semibold text-rose-700">{item.titleVi}</p>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-sm text-slate-800 whitespace-pre-line leading-[2.1]"><RubyText text={item.summaryJa} level="N2" enabled={showRuby} /></p>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-700"><strong>Tóm tắt:</strong> {item.summaryVi}</p>
-              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
-                <Award className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <span><strong>Điểm hay bẫy:</strong> {item.examTip}</span>
-              </div>
-            </article>
-          ))}
+          <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 font-semibold">
+            📚 Đã tổng hợp chuẩn xác <strong>科目 01〜15</strong> (15 môn • 1.038 câu 1問1答) theo giáo trình 『社会福祉士の合格教科書 2027』. Kiến thức trọng tâm của <strong>科目 16〜20</strong> hiện đang ở trạng thái <strong>Đang cập nhật</strong>.
+          </div>
+          {SHAKAI_KNOWLEDGE.map((item) => {
+            const jaLines = String(item.summaryJa || '').split('\n').map((l) => l.trim()).filter(Boolean);
+            const viLines = String(item.summaryVi || '').split('\n').map((l) => l.trim()).filter(Boolean);
+            return (
+              <article key={item.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3.5">
+                <div>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">
+                    <RubyText text={item.subject} level="N2" enabled={showRuby} />
+                  </span>
+                  <h3 className="font-bold text-slate-900 text-base mt-1.5 leading-[1.9]">
+                    <RubyText text={item.titleJa} level="N2" enabled={showRuby} />
+                  </h3>
+                  <p className="text-xs font-semibold text-rose-700">{item.titleVi}</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                  {jaLines.map((line, idx) => (
+                    <p key={idx} className="text-sm text-slate-800 leading-[2.15] pl-1">
+                      <RubyText text={line} level="N2" enabled={showRuby} />
+                    </p>
+                  ))}
+                </div>
+                <div className="space-y-1.5 text-xs sm:text-sm text-slate-700 bg-rose-50/40 border border-rose-100 rounded-xl p-3.5">
+                  <p className="font-extrabold text-rose-800 text-xs uppercase tracking-wide">Tóm tắt trọng tâm</p>
+                  {viLines.map((line, idx) => (
+                    <p key={idx} className="leading-relaxed">{line}</p>
+                  ))}
+                </div>
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                  <Award className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span><strong>Điểm hay bẫy:</strong> {item.examTip}</span>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -351,7 +423,13 @@ export function ShakaiPracticeView({
                         ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(社会福祉の原理と政策 p.74–98), 20 giây/câu.'
                         : pendingStartSet.id === 'shakai_subj_05' || pendingStartSet.parentId === 'shakai_subj_05'
                           ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(社会保障 p.99–130), 20 giây/câu.'
-                          : 'Dạng 1問1答 theo dữ liệu gốc 第36回・第37回・第38回 (20 giây/câu kiến thức, 35 giây/câu tình huống).'}
+                          : pendingStartSet.id === 'shakai_subj_06' || pendingStartSet.parentId === 'shakai_subj_06'
+                            ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(権利擁護を支える法制度 p.131–160), 20 giây/câu.'
+                            : pendingStartSet.id === 'shakai_subj_07' || pendingStartSet.parentId === 'shakai_subj_07'
+                              ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(地域福祉と包括的支援体制 p.161–196), 20 giây/câu.'
+                              : pendingStartSet.id === 'shakai_subj_08' || pendingStartSet.parentId === 'shakai_subj_08'
+                                ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(障害者福祉 p.197–232), 20 giây/câu.'
+                                : 'Dạng 1問1答 theo dữ liệu gốc 第36回・第37回・第38回 (20 giây/câu kiến thức, 35 giây/câu tình huống).'}
               </p>
             </div>
 

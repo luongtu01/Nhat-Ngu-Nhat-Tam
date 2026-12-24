@@ -239,6 +239,7 @@ export function AppUrlRouterBridge() {
   // Lắng nghe thao tác click trên toàn hệ thống để đồng bộ thanh địa chỉ URL gọn đẹp (không thêm nút chia sẻ)
   useEffect(() => {
     const handleDocumentClick = (e) => {
+      if (!loadAuthSession()) return;
       const btn = e.target?.closest?.('button');
       if (!btn) return;
       const rawText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
@@ -298,6 +299,7 @@ export function AppUrlRouterBridge() {
 
     // Hỗ trợ nút Back / Forward của trình duyệt
     const handlePopState = () => {
+      if (!loadAuthSession()) return;
       const parsed = parseAppUrl();
       applyParsedRouteToDom(parsed);
     };

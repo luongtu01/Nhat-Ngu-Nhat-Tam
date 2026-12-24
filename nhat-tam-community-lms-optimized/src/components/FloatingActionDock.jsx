@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { YELLOW_SMILEY_ICONS } from '../lib/constants';
 import { isUserOnlineNow } from '../lib/realtimeSyncService';
-import { showOsScreenNotification } from '../lib/deviceNotifications';
 
 const CHAT_RECALL_WINDOW_MS = 48 * 60 * 60 * 1000; // 48 giờ
 
@@ -48,7 +47,6 @@ export function FloatingActionDock({
 }) {
   const dockRef = useRef(null);
   const chatBottomRef = useRef(null);
-  const seenNotiIdsRef = useRef(null);
 
   const [notiFilter, setNotiFilter] = useState('all'); // 'all' | 'unread' | 'friends'
   // 4 mục trong tab 💬 Chat & Bạn bè: 'admin' | 'friends' | 'online' | 'requests'
@@ -129,27 +127,6 @@ export function FloatingActionDock({
   );
 
   const totalChatDockBadge = unreadChatCount + unreadAdminCount + incomingRequests.length;
-
-  // Đẩy thông báo mới ra màn hình điện thoại (iOS / Android) khi có thông báo mới thực sự
-  useEffect(() => {
-    const allItems = [...(notifications || []), ...(adminBroadcasts || [])];
-    if (seenNotiIdsRef.current === null) {
-      seenNotiIdsRef.current = new Set(allItems.map((n) => n?.id).filter(Boolean));
-      return;
-    }
-    for (const item of allItems) {
-      if (!item?.id || seenNotiIdsRef.current.has(item.id)) continue;
-      seenNotiIdsRef.current.add(item.id);
-      if (!item.read) {
-        showOsScreenNotification({
-          title: item.headline || t?.notifications?.newHeadline || 'Bạn có thông báo mới',
-          body: item.detail || '',
-          notificationId: item.id,
-          chatPeerId: item.type === 'friend_chat' ? item.relatedUserId || null : null
-        });
-      }
-    }
-  }, [notifications, adminBroadcasts, t]);
 
   // Phát tổng số lượng thông báo & trạng thái mở panel sang nút trung tâm ⭐
   useEffect(() => {
@@ -975,7 +952,7 @@ export function FloatingActionDock({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[98] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[98] bg-slate-950/65  flex items-center justify-center p-4"
         >
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-rose-200 space-y-4">
             <div className="flex items-start justify-between gap-2">

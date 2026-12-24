@@ -141,7 +141,18 @@ export function MaintenanceGate({ children }) {
     adminWrongPassError: 'Mật khẩu không chính xác. Vui lòng thử lại.'
   };
 
-  if (!maintState.isMaintenance) {
+  // Cho phép Khách mở link chia sẻ bài học tĩnh (học liệu đã nhúng sẵn, 0 lượt ghi Firestore) kể cả khung giờ bảo trì
+  let isPublicSharedLessonLink = false;
+  if (typeof window !== 'undefined') {
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      isPublicSharedLessonLink = Boolean(
+        qs.get('learn') || qs.get('lesson') || qs.get('learn_folder') || qs.get('learnFolder') || qs.get('dokkai')
+      );
+    } catch {}
+  }
+
+  if (!maintState.isMaintenance || isPublicSharedLessonLink) {
     return children;
   }
 

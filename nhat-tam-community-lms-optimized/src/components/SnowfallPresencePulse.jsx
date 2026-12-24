@@ -6,20 +6,14 @@ const SNOWFALL_FADE_OUT_MS = 1_400;   // Mờ dần êm ái ở 1.4 giây cuối
 
 // 14 bông tuyết nhỏ, mỏng nhẹ, độ mờ dịu mắt và rơi nối tiếp nhau liên tục suốt 10 giây
 const FLAKES = [
-  { left: '5%',  size: 9,  delay: '0s',    dur: '5.2s', drift: '14px',  sway: '-8px',  opacity: 0.45 },
-  { left: '12%', size: 11, delay: '1.8s',  dur: '5.8s', drift: '-12px', sway: '10px',  opacity: 0.50 },
-  { left: '20%', size: 8,  delay: '0.6s',  dur: '4.9s', drift: '10px',  sway: '-6px',  opacity: 0.40 },
-  { left: '28%', size: 12, delay: '3.1s',  dur: '6.1s', drift: '-15px', sway: '9px',   opacity: 0.52 },
-  { left: '35%', size: 9,  delay: '1.1s',  dur: '5.4s', drift: '12px',  sway: '-10px', opacity: 0.42 },
-  { left: '43%', size: 10, delay: '2.5s',  dur: '5.6s', drift: '-10px', sway: '8px',   opacity: 0.48 },
-  { left: '51%', size: 8,  delay: '0.3s',  dur: '5.0s', drift: '13px',  sway: '-7px',  opacity: 0.38 },
-  { left: '58%', size: 11, delay: '3.9s',  dur: '6.0s', drift: '-14px', sway: '11px',  opacity: 0.50 },
-  { left: '66%', size: 9,  delay: '1.5s',  dur: '5.3s', drift: '11px',  sway: '-9px',  opacity: 0.44 },
-  { left: '74%', size: 12, delay: '0.8s',  dur: '6.2s', drift: '-16px', sway: '10px',  opacity: 0.52 },
-  { left: '81%', size: 8,  delay: '2.9s',  dur: '5.1s', drift: '12px',  sway: '-6px',  opacity: 0.40 },
-  { left: '88%', size: 10, delay: '2.1s',  dur: '5.7s', drift: '-11px', sway: '9px',   opacity: 0.46 },
-  { left: '94%', size: 9,  delay: '4.2s',  dur: '5.5s', drift: '-9px',  sway: '7px',   opacity: 0.42 },
-  { left: '47%', size: 10, delay: '4.6s',  dur: '5.4s', drift: '10px',  sway: '-8px',  opacity: 0.45 }
+  { left: '8%',  size: 9,  delay: '0s',   dur: '5.4s', drift: '12px',  sway: '-7px', opacity: 0.42 },
+  { left: '21%', size: 11, delay: '1.6s', dur: '5.9s', drift: '-11px', sway: '8px',  opacity: 0.46 },
+  { left: '34%', size: 8,  delay: '0.7s', dur: '5.0s', drift: '10px',  sway: '-6px', opacity: 0.38 },
+  { left: '47%', size: 10, delay: '2.4s', dur: '5.6s', drift: '-10px', sway: '7px',  opacity: 0.44 },
+  { left: '61%', size: 9,  delay: '1.1s', dur: '5.3s', drift: '11px',  sway: '-8px', opacity: 0.42 },
+  { left: '74%', size: 11, delay: '3.0s', dur: '6.0s', drift: '-12px', sway: '9px',  opacity: 0.46 },
+  { left: '86%', size: 8,  delay: '0.4s', dur: '5.1s', drift: '10px',  sway: '-6px', opacity: 0.38 },
+  { left: '94%', size: 9,  delay: '2.8s', dur: '5.5s', drift: '-9px',  sway: '7px',  opacity: 0.40 }
 ];
 
 export function SnowfallPresencePulse() {
@@ -48,7 +42,7 @@ export function SnowfallPresencePulse() {
       if (!active) return;
       waitTimer = setTimeout(() => {
         if (!active) return;
-        if (document.visibilityState === 'visible') {
+        if (document.visibilityState === 'visible' && !document.querySelector('[role="dialog"]')) {
           setFadingOut(false);
           setBurstKey(Date.now());
 

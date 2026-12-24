@@ -1,3 +1,4 @@
+import { fetchSingleUserFromFirestore } from '../lib/realtimeSyncService';
 import React, { useState } from 'react';
 import {
   LogIn, UserPlus, X, KeyRound, User, ShieldAlert,
@@ -83,7 +84,11 @@ export function AuthModal({
     e.preventDefault();
     if (loggingIn) return;
     setError('');
-    const rawTrimmed = loginId.trim();
+    const rawTrimmed = String(loginId || '')
+      .normalize('NFKC')
+      .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '')
+      .trim()
+      .replace(/^@+/, '');
     const normalizedId = rawTrimmed.toLowerCase();
     if (!normalizedId) return;
 
@@ -122,13 +127,23 @@ export function AuthModal({
         }
       }
 
-      // Nếu máy chủ trả lời thành công: ưu tiên danh sách từ Firestore; riêng tài khoản Super Admin gốc (luongtu1st) luôn dự phòng localMatches nếu DB mới tinh
+      // Nếu truy vấn theo username trả rỗng nhưng thiết bị có bản ghi cục bộ (tài khoản cũ lệch usernameLower / cache rỗng), xác minh trực tiếp doc ID trên server
+      let verifiedLocalFallback = [];
+      if (cloudLookupSucceeded && cloudCandidates.length === 0 && localMatches.length > 0) {
+        const checks = await Promise.all(
+          localMatches.slice(0, 3).map((lm) => fetchSingleUserFromFirestore(lm.id).catch(() => null))
+        );
+        verifiedLocalFallback = checks.filter(Boolean);
+      }
+
       const candidates = cloudLookupSucceeded
         ? cloudCandidates.length > 0
           ? cloudCandidates
-          : normalizedId === PRIMARY_SUPER_ADMIN_USERNAME
-            ? localMatches
-            : []
+          : verifiedLocalFallback.length > 0
+            ? verifiedLocalFallback
+            : normalizedId === PRIMARY_SUPER_ADMIN_USERNAME
+              ? localMatches
+              : []
         : localMatches;
 
       if (candidates.length === 0) {

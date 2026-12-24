@@ -450,7 +450,7 @@ export function LearnWithNhatTamSection({
         role="dialog"
         aria-modal="true"
         aria-label={lt.confirmBackTitle || 'Xác nhận quay lại'}
-        className="fixed inset-0 z-[110] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+        className="fixed inset-0 z-[110] bg-slate-950/65  flex items-center justify-center p-4"
       >
         <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
           <div className="flex items-start justify-between gap-2">
@@ -514,7 +514,7 @@ export function LearnWithNhatTamSection({
         role="dialog"
         aria-modal="true"
         aria-label={lt.shareModalTitle || 'Chia sẻ bài học'}
-        className="fixed inset-0 z-[105] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+        className="fixed inset-0 z-[105] bg-slate-950/65  flex items-center justify-center p-4"
       >
         <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-rose-200 space-y-4">
           <div className="flex items-start justify-between gap-2">
@@ -779,7 +779,7 @@ export function LearnWithNhatTamSection({
             role="dialog"
             aria-modal="true"
             aria-label="Xác nhận chỉnh sửa bài học"
-            className="fixed inset-0 z-[112] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-[112] bg-slate-950/80 flex items-center justify-center p-4"
           >
             <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
               <div className="flex items-start justify-between gap-2">
@@ -842,7 +842,7 @@ export function LearnWithNhatTamSection({
             role="dialog"
             aria-modal="true"
             aria-label="Chỉnh sửa nội dung bài học"
-            className="fixed inset-0 z-[113] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+            className="fixed inset-0 z-[113] bg-slate-950/75  flex items-center justify-center p-2.5 sm:p-4"
           >
             <form
               onSubmit={handleRequestFinishEditLesson}
@@ -1063,7 +1063,7 @@ export function LearnWithNhatTamSection({
             role="dialog"
             aria-modal="true"
             aria-label="Xác nhận hoàn thành chỉnh sửa bài học"
-            className="fixed inset-0 z-[115] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-[115] bg-slate-950/75  flex items-center justify-center p-4"
           >
             <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-emerald-200 space-y-4">
               <div className="flex items-start justify-between gap-2">
@@ -2426,7 +2426,7 @@ export function LearnWithNhatTamSection({
               role="dialog"
               aria-modal="true"
               aria-label="Xác nhận bắt đầu Test nhanh"
-              className="fixed inset-0 z-[108] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+              className="fixed inset-0 z-[108] bg-slate-950/80 flex items-center justify-center p-4"
             >
               <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-amber-200 space-y-4">
                 <div className="flex items-start justify-between gap-2">
@@ -2565,7 +2565,7 @@ export function LearnWithNhatTamSection({
               <Clock className="w-7 h-7" />
             </div>
             <h3 className="font-extrabold text-base sm:text-lg text-slate-900">
-              {lt.comingSoonLabel || 'Đang chờ ra mắt'}
+              {lt.comingSoonLabel || 'Đang cập nhật'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
               {lt.comingSoonDesc ||
@@ -2786,7 +2786,7 @@ export function LearnWithNhatTamSection({
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
                       <Clock className="w-3 h-3" />
-                      <span>{lt.comingSoonLabel || 'Đang chờ ra mắt'}</span>
+                      <span>{lt.comingSoonLabel || 'Đang cập nhật'}</span>
                     </span>
                   )}
                 </div>
@@ -2803,7 +2803,7 @@ export function LearnWithNhatTamSection({
                     )
                   ) : (
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      {lt.comingSoonLabel || 'Đang chờ ra mắt'}
+                      {lt.comingSoonLabel || 'Đang cập nhật'}
                     </p>
                   )}
                 </div>
@@ -2831,7 +2831,7 @@ export function LearnWithNhatTamSection({
                   ) : (
                     <>
                       <Clock className="w-3.5 h-3.5" />
-                      <span>{lt.comingSoonLabel || 'Đang chờ ra mắt'}</span>
+                      <span>{lt.comingSoonLabel || 'Đang cập nhật'}</span>
                     </>
                   )}
                 </button>
