@@ -25,6 +25,7 @@ import { buildLearnFolderPath, buildLearnLessonPath, buildLearnLevelPath, parseA
 import { copyTextSafely } from '../lib/deviceNotifications';
 import { RubyText, RubyToggleControl, useRubyEnabled } from '../components/RubyText';
 import { getVocabN3QuickTest } from '../data/vocabN3QuickTestData';
+import { getKanjiN3QuickTest } from '../data/kanjiN3QuickTestData';
 import {
   getSpeechVariants,
   preloadJapaneseSpeech,
@@ -109,6 +110,7 @@ export function LearnWithNhatTamSection({
   );
 
   const [selectedWeek, setSelectedWeek] = useState(0);
+  const [selectedSubLevel, setSelectedSubLevel] = useState('ALL');
   const [lessonSearch, setLessonSearch] = useState('');
 
   const [studyMode, setStudyMode] = useState('list');
@@ -270,13 +272,26 @@ export function LearnWithNhatTamSection({
 
   const orderedFolderLessons = reorderCtrl.orderedItems;
 
-  const availableWeeks = useMemo(() => {
-    return Array.from(new Set(rawFolderLessons.map((l) => l.week).filter(Boolean))).sort((a, b) => a - b);
+  const availableSubLevels = useMemo(() => {
+    const order = ['N3A', 'N3B', 'N3C'];
+    const found = Array.from(new Set(rawFolderLessons.map((l) => l.subLevel).filter(Boolean)));
+    return order.filter((sl) => found.includes(sl));
   }, [rawFolderLessons]);
+
+  const subLevelFilteredLessons = useMemo(() => {
+    return selectedSubLevel === 'ALL'
+      ? rawFolderLessons
+      : rawFolderLessons.filter((l) => l.subLevel === selectedSubLevel);
+  }, [rawFolderLessons, selectedSubLevel]);
+
+  const availableWeeks = useMemo(() => {
+    return Array.from(new Set(subLevelFilteredLessons.map((l) => l.week).filter(Boolean))).sort((a, b) => a - b);
+  }, [subLevelFilteredLessons]);
 
   const visibleFolderLessons = useMemo(() => {
     const q = lessonSearch.trim().toLowerCase();
     return orderedFolderLessons
+      .filter((l) => (selectedSubLevel === 'ALL' ? true : l.subLevel === selectedSubLevel))
       .filter((l) => (selectedWeek === 0 ? true : l.week === selectedWeek))
       .filter((l) => {
         if (!q) return true;
@@ -290,7 +305,7 @@ export function LearnWithNhatTamSection({
             getLocalizedLessonField(w.meaning, lang).toLowerCase().includes(q)
         );
       });
-  }, [orderedFolderLessons, selectedWeek, lessonSearch, lang]);
+  }, [orderedFolderLessons, selectedSubLevel, selectedWeek, lessonSearch, lang]);
 
   const requestGoBack = (destinationLabel, callbackFn) => {
     setPendingBackAction({
@@ -307,6 +322,16 @@ export function LearnWithNhatTamSection({
 
   const startQuickTestForLesson = (lessonObj) => {
     if (!lessonObj) return;
+
+    // Ưu tiên bộ đề gốc Somatome cho 42 bài Hán tự N3 (không gắn ふりがな, không giải thích dư thừa)
+    const kanjiN3AuthenticTest = getKanjiN3QuickTest(lessonObj.id);
+    if (Array.isArray(kanjiN3AuthenticTest) && kanjiN3AuthenticTest.length > 0) {
+      setQuickTestQuestions(kanjiN3AuthenticTest);
+      setQuickTestAnswers({});
+      setQuickTestSubmitted(false);
+      setStudyMode('quicktest');
+      return;
+    }
 
     // Ưu tiên bộ đề 練習 + 実戦問題 gốc từ 日本語総まとめ N3 語彙 cho 36 bài Từ vựng N3
     const vocabN3AuthenticTest = getVocabN3QuickTest(lessonObj.id);
@@ -1173,6 +1198,7 @@ export function LearnWithNhatTamSection({
                     setSelectedFolderId(null);
                     setSelectedLessonId(null);
                     setSelectedWeek(0);
+                    setSelectedSubLevel('ALL');
                     setLessonSearch('');
                   };
                   if (activeLesson && studyMode === 'quicktest') {
@@ -1277,7 +1303,7 @@ export function LearnWithNhatTamSection({
                   {folderLabel}
                 </span>
                 <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900/35">
-                  {activeLesson.level}
+                  {activeLesson.subLevel || activeLesson.level}
                 </span>
               </div>
               <h2 className="font-extrabold text-base sm:text-lg leading-[1.9]"><RubyText text={lessonTitle} level="N4" enabled={showRuby && activeLesson?.category !== 'kanji'} /></h2>
@@ -1776,7 +1802,7 @@ export function LearnWithNhatTamSection({
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>{quickTestQuestions.some((q) => q.isPracticeBank) ? 'Làm lại' : 'Đổi bộ câu hỏi'}</span>
+                <span>{quickTestQuestions.some((q) => q.isPracticeBank || q.isAuthenticKanji) ? 'Làm lại' : 'Đổi bộ câu hỏi'}</span>
               </button>
             </div>
 
@@ -1848,20 +1874,20 @@ export function LearnWithNhatTamSection({
                         <div className={`px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${headerToneCls}`}>
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className={`text-xs font-black px-2.5 py-1 rounded-lg shadow-2xs ${badgeToneCls}`}>
-                              <RubyText text={`問題${secIdx + 1}`} level="N4" enabled={showRuby} />
+                              <RubyText text={`問題${secIdx + 1}`} level="N4" enabled={showRuby && activeLesson?.category !== 'kanji'} />
                             </span>
                             {sec.sectionBadge && (
                               <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/80 border border-black/10 text-slate-700">
                                 <RubyText
                                   text={sec.sectionBadge.replace(/・問題\d+$/, '')}
                                   level="N4"
-                                  enabled={showRuby}
+                                  enabled={showRuby && activeLesson?.category !== 'kanji'}
                                 />
                               </span>
                             )}
                             {sec.instructionJa && (
                               <p className="font-extrabold text-xs sm:text-sm leading-[1.95]">
-                                <RubyText text={sec.instructionJa} level="N4" enabled={showRuby} />
+                                <RubyText text={sec.instructionJa} level="N4" enabled={showRuby && activeLesson?.category !== 'kanji'} />
                               </p>
                             )}
                           </div>
@@ -1891,7 +1917,7 @@ export function LearnWithNhatTamSection({
                                       Câu {globalIdx + 1}
                                     </span>
                                     <p className="font-extrabold text-sm sm:text-base text-slate-900 leading-[2.05]">
-                                      <RubyText text={q.promptJa} level="N4" enabled={showRuby} />
+                                      <RubyText text={q.promptJa} level="N4" enabled={showRuby && activeLesson?.category !== 'kanji'} />
                                     </p>
                                   </div>
                                   {quickTestSubmitted && (
@@ -1944,7 +1970,7 @@ export function LearnWithNhatTamSection({
                                           {optLabel}
                                         </span>
                                         <span className="leading-[1.95]">
-                                          <RubyText text={opt} level="N4" enabled={showRuby} />
+                                          <RubyText text={opt} level="N4" enabled={showRuby && activeLesson?.category !== 'kanji'} />
                                         </span>
                                       </button>
                                     );
@@ -1968,6 +1994,88 @@ export function LearnWithNhatTamSection({
                     );
                   });
                 })()}
+              </div>
+            ) : quickTestQuestions.some((q) => q.isAuthenticKanji) ? (
+              <div className="space-y-3">
+                {quickTestQuestions.map((q, qIdx) => {
+                  const chosen = quickTestAnswers[q.id];
+                  const isCorrect = quickTestSubmitted && chosen === q.correctIndex;
+                  return (
+                    <div
+                      key={q.id}
+                      className={`p-3.5 sm:p-4 rounded-2xl border space-y-3 ${
+                        quickTestSubmitted
+                          ? isCorrect
+                            ? 'bg-emerald-50/50 border-emerald-200'
+                            : 'bg-rose-50/50 border-rose-200'
+                          : 'bg-white border-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-baseline gap-2 flex-wrap min-w-0">
+                          <span className="text-[11px] font-black px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 shrink-0">
+                            Câu {qIdx + 1}
+                          </span>
+                          <p
+                            data-no-auto-translate="true"
+                            className="font-extrabold text-sm sm:text-base text-slate-900 leading-relaxed"
+                          >
+                            {q.promptJa}
+                          </p>
+                        </div>
+                        {quickTestSubmitted && (
+                          <span
+                            className={`text-xs font-extrabold shrink-0 ${
+                              isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                            }`}
+                          >
+                            {isCorrect ? '✓ Chính xác' : '✕ Chưa đúng'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {q.options.map((opt, oIdx) => {
+                          const isPicked = chosen === oIdx;
+                          const isRightOpt = oIdx === q.correctIndex;
+                          let btnCls = 'bg-slate-50/70 border-slate-200 hover:border-indigo-300 hover:bg-white text-slate-800';
+                          if (quickTestSubmitted) {
+                            if (isRightOpt) {
+                              btnCls = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-1 ring-emerald-400';
+                            } else if (isPicked && !isRightOpt) {
+                              btnCls = 'bg-rose-50 border-rose-400 text-rose-900';
+                            }
+                          } else if (isPicked) {
+                            btnCls = 'bg-indigo-600 border-indigo-600 text-white shadow-xs';
+                          }
+                          const optLabel = ['a', 'b', 'c', 'd'][oIdx] || String(oIdx + 1);
+                          return (
+                            <button
+                              key={oIdx}
+                              type="button"
+                              disabled={quickTestSubmitted}
+                              onClick={() =>
+                                setQuickTestAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
+                              }
+                              className={`text-left p-3 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-start gap-2 ${btnCls}`}
+                            >
+                              <span
+                                className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                                  !quickTestSubmitted && isPicked
+                                    ? 'bg-white/25 text-white'
+                                    : 'bg-slate-200/80 text-slate-800'
+                                }`}
+                              >
+                                {optLabel}
+                              </span>
+                              <span data-no-auto-translate="true" className="leading-relaxed">{opt}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="space-y-3.5">
@@ -2413,10 +2521,13 @@ export function LearnWithNhatTamSection({
         {pendingQuickTestConfirm && (() => {
           const targetLesson = pendingQuickTestConfirm.lesson;
           const isRestart = pendingQuickTestConfirm.isRestart;
+          const kanjiAuthentic = getKanjiN3QuickTest(targetLesson?.id);
           const authentic = getVocabN3QuickTest(targetLesson?.id);
-          const totalQ = Array.isArray(authentic) && authentic.length > 0
-            ? authentic.length
-            : Math.min(10, (targetLesson?.words || []).length);
+          const totalQ = Array.isArray(kanjiAuthentic) && kanjiAuthentic.length > 0
+            ? kanjiAuthentic.length
+            : Array.isArray(authentic) && authentic.length > 0
+              ? authentic.length
+              : Math.min(10, (targetLesson?.words || []).length);
           const pracCnt = Array.isArray(authentic) ? authentic.filter((q) => q.kind === 'r1' || q.kind === 'r2').length : 0;
           const examCnt = Array.isArray(authentic) ? authentic.filter((q) => q.kind && q.kind.startsWith('j')).length : 0;
           const targetTitle = getLocalizedLessonField(targetLesson?.title, lang);
@@ -2439,7 +2550,7 @@ export function LearnWithNhatTamSection({
                         {isRestart ? 'Xác nhận làm lại Test nhanh' : 'Xác nhận bắt đầu Test nhanh'}
                       </h4>
                       <p className="text-xs font-semibold text-amber-700">
-                        {targetLesson?.level} • {totalQ} câu hỏi
+                        {targetLesson?.subLevel || targetLesson?.level} • {totalQ} câu hỏi
                       </p>
                     </div>
                   </div>
@@ -2520,6 +2631,7 @@ export function LearnWithNhatTamSection({
                 requestGoBack(selectedLevel, () => {
                   setSelectedFolderId(null);
                   setSelectedWeek(0);
+                    setSelectedSubLevel('ALL');
                   setLessonSearch('');
                 })
               }
@@ -2575,6 +2687,36 @@ export function LearnWithNhatTamSection({
         ) : (
           <>
             <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-2.5">
+              {availableSubLevels.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs font-extrabold">
+                  {[
+                    { id: 'ALL', label: `${t?.common?.all || 'Tất cả'} (${rawFolderLessons.length})` },
+                    { id: 'N3A', label: 'N3A (Tuần 1 - 2)' },
+                    { id: 'N3B', label: 'N3B (Tuần 3 - 4)' },
+                    { id: 'N3C', label: 'N3C (Tuần 5 - 6)' }
+                  ].map((tab) => {
+                    if (tab.id !== 'ALL' && !availableSubLevels.includes(tab.id)) return null;
+                    const active = selectedSubLevel === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedSubLevel(tab.id);
+                          setSelectedWeek(0);
+                        }}
+                        className={`shrink-0 px-3.5 py-1.5 rounded-xl border transition ${
+                          active
+                            ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
+                            : 'bg-rose-50/70 text-rose-800 border-rose-200 hover:bg-rose-100'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               {availableWeeks.length > 0 && (
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs font-bold">
                   <button
@@ -2586,7 +2728,7 @@ export function LearnWithNhatTamSection({
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    {t?.common?.all || 'Tất cả'} ({rawFolderLessons.length})
+                    {t?.common?.all || 'Tất cả'} ({subLevelFilteredLessons.length})
                   </button>
                   {availableWeeks.map((wk) => (
                     <button
@@ -2645,6 +2787,11 @@ export function LearnWithNhatTamSection({
                               {lesson.icon}
                             </span>
                             <div className="flex items-center gap-1.5 flex-wrap">
+                              {lesson.subLevel && (
+                                <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">
+                                  {lesson.subLevel}
+                                </span>
+                              )}
                               <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${cardStyle.badge}`}>
                                 {lt.weekPrefix || 'Tuần'} {lesson.week} • {lt.dayPrefix || 'Ngày'} {lesson.day}
                               </span>
@@ -2815,6 +2962,7 @@ export function LearnWithNhatTamSection({
                   onClick={() => {
                     setSelectedFolderId(sf.id);
                     setSelectedWeek(0);
+                    setSelectedSubLevel('ALL');
                     setLessonSearch('');
                   }}
                   className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition ${
