@@ -533,7 +533,7 @@ export function GuestLearnEntryGate({ children }) {
         )}
       </main>
 
-      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe backdrop-blur border-t flex items-center justify-around py-1.5 px-1 shadow-lg ${activeTheme.bottomNavClass}`}>
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe backdrop-blur border-t flex items-stretch py-1 px-0.5 shadow-lg ${activeTheme.bottomNavClass}`}>
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeView === 'vocab' && item.id === 'vocab';
@@ -548,7 +548,7 @@ export function GuestLearnEntryGate({ children }) {
                   enterFullAppOrLogin();
                 }
               }}
-              className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-xl min-w-[56px] transition ${
+              className={`relative flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition ${
                 isActive
                   ? activeTheme.activeTabMobileClass
                   : item.locked
@@ -557,12 +557,14 @@ export function GuestLearnEntryGate({ children }) {
               }`}
             >
               <div className="relative">
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 shrink-0" />
                 {item.locked && (
                   <Lock className="w-2.5 h-2.5 text-rose-500 absolute -top-1 -right-2" />
                 )}
               </div>
-              <span className="text-[10px] mt-0.5 truncate max-w-[60px]">{item.label}</span>
+              <span className="text-[9.5px] leading-[1.15] font-semibold mt-0.5 text-center w-full break-words">
+                {item.label}
+              </span>
             </button>
           );
         })}

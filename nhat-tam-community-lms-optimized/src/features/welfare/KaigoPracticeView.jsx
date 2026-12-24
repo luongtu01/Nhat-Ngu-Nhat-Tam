@@ -121,7 +121,7 @@ export function KaigoPracticeView({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">
-                      {s.questions.length} câu
+                      {s.questions.length} câu • {Math.max(1, Math.round((s.durationSec || 600) / 60))}p
                     </span>
                     {record && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -186,7 +186,7 @@ export function KaigoPracticeView({
                     Xác nhận bắt đầu làm đề
                   </h4>
                   <p className="text-xs text-emerald-700 font-semibold">
-                    介護福祉士 • {pendingStartSet.title} • {pendingStartSet.questions.length} câu
+                    介護福祉士 • {pendingStartSet.questions.length} câu • {Math.max(1, Math.round((pendingStartSet.durationSec || 600) / 60))} phút
                   </p>
                 </div>
               </div>
@@ -201,7 +201,7 @@ export function KaigoPracticeView({
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
               <p className="font-bold text-slate-900"><RubyText text={pendingStartSet.title} level="N3" enabled={showRuby} /> ({pendingStartSet.questions.length} câu hỏi)</p>
-              <p className="text-xs text-slate-600 mt-1">Dạng câu hỏi theo dữ liệu gốc 第36回・第37回・第38回 (kèm ふりがな N3+).</p>
+              <p className="text-xs text-slate-600 mt-1">Dạng 1問1答 theo dữ liệu gốc 第36回・第37回・第38回 (20 giây/câu kiến thức, 35 giây/câu tình huống, kèm ふりがな N3+).</p>
             </div>
 
             <div className="flex gap-2.5 pt-1">

@@ -373,13 +373,19 @@ ruby.nt-ruby-clean {
   -webkit-ruby-position: before;
 }
 ruby > rt,
-ruby.nt-ruby-clean > rt {
-  font-size: 0.52em;
+ruby.nt-ruby-clean > rt,
+ruby.nt-ruby-clean > rt.nt-ruby-rt {
+  font-size: 0.54em;
   line-height: 1.05;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  color: #64748b;
   user-select: none;
   text-align: center;
+}
+.text-white ruby.nt-ruby-clean > rt,
+.text-white ruby.nt-ruby-clean > rt.nt-ruby-rt {
+  color: rgba(255, 255, 255, 0.85);
 }
 
 /* Ẩn ふりがな lặp lại trên các chữ 漢字 giống nhau trong cùng 1 màn hình/bài học */

@@ -654,7 +654,7 @@ export function WelfareLeaderboardView({
             <div className="space-y-1">
               <h2 className="font-black text-xl sm:text-2xl flex items-center gap-2.5">
                 <span className="text-2xl sm:text-3xl">👑</span>
-                <span>Bảng Xếp Hạng Vinh Danh Học Tập Nhất Tâm</span>
+                <span>Bảng xếp hạng Cộng Đồng Nhất Tâm</span>
               </h2>
               <p className="text-xs sm:text-sm text-indigo-200 leading-relaxed">
                 Chinh phục 21 Bộ sưu tập câu hỏi (1 Bộ sưu tập Lịch sử Nhất Tâm & 20 Bộ sưu tập Học tập) để nâng cao thứ hạng của bạn!
@@ -683,46 +683,29 @@ export function WelfareLeaderboardView({
           </div>
         </div>
 
-        {/* Bộ lọc Bảng xếp hạng tách biệt theo từng Lớp học */}
+        {/* Menu thả xuống Lọc theo Lớp học (đồng bộ giao diện với mục Chọn chủ đề xếp hạng) */}
         {(classes || []).length > 0 && (
-          <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-2xs flex flex-wrap items-center gap-1.5 text-xs font-bold">
-            <span className="text-slate-500 mr-1">🏫 Lọc theo Lớp học:</span>
-            <button
-              type="button"
-              onClick={() => setSelectedClassFilter('all')}
-              className={`px-3 py-1.5 rounded-xl border transition ${
-                selectedClassFilter === 'all'
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-              }`}
+          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-1.5">
+            <label
+              htmlFor="nt-leaderboard-class-filter"
+              className="block text-xs font-extrabold uppercase tracking-wider text-indigo-700"
             >
-              Tất cả lớp
-            </button>
-            {(classes || []).map((cls) => (
-              <button
-                key={cls.id}
-                type="button"
-                onClick={() => setSelectedClassFilter(cls.id)}
-                className={`px-3 py-1.5 rounded-xl border transition ${
-                  selectedClassFilter === cls.id
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50'
-                }`}
-              >
-                {cls.code ? `${cls.code} • ` : ''}{cls.title}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setSelectedClassFilter('unassigned')}
-              className={`px-3 py-1.5 rounded-xl border transition ${
-                selectedClassFilter === 'unassigned'
-                  ? 'bg-amber-500 text-slate-950 border-amber-500'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50'
-              }`}
+              🏫 Lọc theo Lớp học
+            </label>
+            <select
+              id="nt-leaderboard-class-filter"
+              value={selectedClassFilter}
+              onChange={(e) => setSelectedClassFilter(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
             >
-              Chưa xếp lớp
-            </button>
+              <option value="all">Tất cả lớp</option>
+              {(classes || []).map((cls) => (
+                <option key={cls.id} value={cls.id}>
+                  {cls.code ? `${cls.code} • ` : ''}{cls.title}
+                </option>
+              ))}
+              <option value="unassigned">Chưa xếp lớp</option>
+            </select>
           </div>
         )}
 

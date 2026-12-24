@@ -63,6 +63,24 @@ function formatClock(secs) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+// Lọc sạch các câu dẫn thừa, nhãn lặp & đoạn kiến thức tổng quát không liên quan (áp dụng cho cả Sổ tay câu sai lưu cũ)
+function sanitizeExamExplanation(rawText, lang = 'vi') {
+  if (!rawText) return '';
+  let s = String(rawText).trim();
+  if (lang === 'ja') {
+    s = s.replace(/^【要点解説】\s*/g, '');
+    s = s.replace(/^設問の記述は誤り。\s*正しくは/g, '○ ');
+    s = s.replace(/は正しい内容である。?/g, '');
+    s = s.replace(/となる。?(?=\n|$)/g, '');
+  } else {
+    s = s.replace(/^(?:Giải thích|Tại sao sai|Lưu ý)\s*:\s*/i, '');
+    s = s.replace(/^Nội dung\s*(?:「[^」]*」)?\s*là chính xác\.?\s*/i, '');
+    s = s.replace(/^Nhận định trong câu hỏi chưa chính xác\.?\s*/i, '');
+    s = s.replace(/^Kiến thức đúng cần ghi nhớ là\s*:\s*/i, 'Nội dung đúng: ');
+  }
+  return s.trim();
+}
+
 export function ExamRunner({
   t,
   currentUser = null,
@@ -443,7 +461,7 @@ export function ExamRunner({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition"
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>Thi bấm giờ ({Math.round(totalDuration / 60)} phút)</span>
+                <span>Thi bấm giờ ({Math.max(1, Math.round(totalDuration / 60))} phút)</span>
               </button>
             )}
 
@@ -716,37 +734,50 @@ export function ExamRunner({
               </button>
             )}
 
-            {/* Giải thích song ngữ Nhật - Việt */}
-            {isChecked && (
-              <div
-                className={`p-4 rounded-2xl border space-y-2 ${
-                  isRight
-                    ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
-                    : 'bg-amber-50/80 border-amber-200 text-amber-950'
-                }`}
-              >
-                <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm">
-                  <Lightbulb className="w-4 h-4 shrink-0" />
-                  <span>
-                    {q.isTrueFalse
-                      ? `Đáp án đúng: ${(q.optionsJa || [])[(q.correctIndices || [])[0]] || ((q.correctIndices || [])[0] === 0 ? '⭕️' : '❌')}`
-                      : isRight
-                        ? 'Chính xác!'
-                        : `Đáp án đúng: ${(q.correctIndices || []).map((i) => i + 1).join(', ')}`}
-                  </span>
+            {/* Kiến thức trọng tâm & kiến thức liên quan (không câu dẫn thừa) */}
+            {isChecked && (() => {
+              const cleanJa = sanitizeExamExplanation(q.explanationJa, 'ja');
+              const cleanVi = sanitizeExamExplanation(q.explanationVi, 'vi');
+              const isKanjiReadingQuestion =
+                /漢字読み|読み方/.test(q.subject || '') ||
+                /の読み方/.test(q.questionJa || '');
+              const enableExpRuby = showRuby && !isKanjiReadingQuestion;
+              const correctLabel = q.isTrueFalse
+                ? ((q.optionsJa || [])[(q.correctIndices || [])[0]] || ((q.correctIndices || [])[0] === 0 ? '⭕️' : '❌'))
+                : (q.correctIndices || []).map((i) => i + 1).join(', ');
+
+              return (
+                <div
+                  className={`rounded-2xl p-4 border space-y-2 ${
+                    isRight
+                      ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+                      : 'bg-rose-50/75 border-rose-200 text-rose-950'
+                  }`}
+                >
+                  {!isRight && (
+                    <div className="flex items-center gap-1.5 font-extrabold text-xs sm:text-sm text-rose-800">
+                      <Lightbulb className="w-4 h-4 shrink-0" />
+                      <span>Đáp án đúng: {correctLabel}</span>
+                    </div>
+                  )}
+                  {cleanJa && (
+                    <p className={`whitespace-pre-line font-medium ${enableExpRuby && rubyLevel ? 'leading-[2.1]' : ''} ${fontCfg.expCls}`}>
+                      🇯🇵{' '}
+                      {enableExpRuby ? (
+                        <RubyText text={cleanJa} level={rubyLevel || 'N4'} enabled />
+                      ) : (
+                        cleanJa.replace(/([一-龥々]+)｛[ぁ-んァ-ヶー]+｝/g, '$1')
+                      )}
+                    </p>
+                  )}
+                  {showViTranslation && cleanVi && (
+                    <p className={`whitespace-pre-line font-medium ${fontCfg.expCls}`}>
+                      🇻🇳 {cleanVi}
+                    </p>
+                  )}
                 </div>
-                {q.explanationJa && (
-                  <p className={`whitespace-pre-line font-medium ${rubyLevel ? 'leading-[2.1]' : ''} ${fontCfg.expCls}`}>
-                    🇯🇵 <RubyText text={q.explanationJa} level={rubyLevel || 'N4'} enabled={showRuby} />
-                  </p>
-                )}
-                {showViTranslation && q.explanationVi && (
-                  <p className={`whitespace-pre-line font-medium ${fontCfg.expCls}`}>
-                    🇻🇳 {q.explanationVi}
-                  </p>
-                )}
-              </div>
-            )}
+              );
+            })()}
 
             {/* Điều hướng Câu trước / Câu tiếp */}
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
