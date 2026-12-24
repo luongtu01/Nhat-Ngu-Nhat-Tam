@@ -490,6 +490,9 @@ const EXACT_TRANSLATIONS = {
   'Phòng học': { jp: '教室', en: 'Classroom', zh: '教室' },
   'Điểm danh': { jp: '出席確認', en: 'Attendance', zh: '签到' },
   'Đã mở': { jp: '公開中', en: 'Available', zh: '已开放' },
+  'N3A (Tuần 1 - 2)': { jp: 'N3A（第1〜2週）', en: 'N3A (Week 1 - 2)', zh: 'N3A（第1-2周）' },
+  'N3B (Tuần 3 - 4)': { jp: 'N3B（第3〜4週）', en: 'N3B (Week 3 - 4)', zh: 'N3B（第3-4周）' },
+  'N3C (Tuần 5 - 6)': { jp: 'N3C（第5〜6週）', en: 'N3C (Week 5 - 6)', zh: 'N3C（第5-6周）' },
 };
 
 // Mẫu dịch động cho các chuỗi chứa số lượng hoặc tên động

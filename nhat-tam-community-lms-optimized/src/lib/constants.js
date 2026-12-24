@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.93';
+export const APP_VERSION = 'Ver.sw01.95';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,22 +11,17 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Rà soát toàn bộ 142 tệp & sửa triệt để 4 lỗi ẩn (fallback Chat 1-1 không cần index, đồng bộ 振り仮名 trong modal/sau đăng nhập & đủ 7 mẫu dịch động 4 ngôn ngữ)!',
+  headline: 'Rà soát toàn bộ 143 tệp & khắc phục 6 lỗi vận hành/hiển thị sau đợt nâng cấp Test nhanh Hán tự N3!',
   highlights: [
     {
-      icon: '💬',
-      title: 'Bổ sung fallback tự động cho Chat 1-1 khi chưa deploy composite index',
-      desc: 'Đảm bảo nhắn tin 1-1 luôn hoạt động ổn định 100% dù Firebase Console chưa bật index (fromId+ts / toId+ts).'
+      icon: '🧮',
+      title: 'Sửa bộ đếm nút Tất cả (N) trên thanh lọc Tuần theo N3A / N3B / N3C',
+      desc: 'Hiển thị chính xác 14 bài tương ứng từng nhóm cấp độ thay vì luôn hiện tổng 42 bài.'
     },
     {
-      icon: '🔤',
-      title: 'Sửa phạm vi theo dõi RubyGlobalDeduplicator trong modal & sau khi đăng nhập lại',
-      desc: 'Khử lặp 振り仮名 chính xác trên cả hộp thoại [role="dialog"] và sau khi chuyển đổi tài khoản mà vẫn giữ debounce 160ms nhẹ mượt.'
-    },
-    {
-      icon: '🌐',
-      title: 'Kích hoạt đủ 7 mẫu dịch động & đồng bộ thuộc tính React khi đổi ngôn ngữ',
-      desc: 'Hoàn thiện dịch động cho Chọn chương (N), X câu • Yp, N/M chương, bộ lọc Đã mở/Đang cập nhật và cập nhật placeholder/title động.'
+      icon: '🛡️',
+      title: 'Bảo vệ đề bài & đáp án Test nhanh Hán tự N3 khỏi bộ dịch DOM tự động',
+      desc: 'Gắn data-no-auto-translate, đồng bộ nhãn N3A/N3B/N3C ở hộp thoại xác nhận, xóa dấu thừa ở 2 câu gốc và bổ sung dịch 4 ngôn ngữ cho thanh lọc N3A–N3C.'
     }
   ]
 };

@@ -246,7 +246,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Hôm nay không có lịch nên tôi nghỉ ở nhà.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w1_d2",
@@ -495,7 +496,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Đèn giao thông này là loại bấm nút.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w1_d3",
@@ -744,7 +746,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi đã nấu cơm ngon bằng nồi cơm điện mới.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w1_d4",
@@ -993,7 +996,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Mua vé thường và vé tàu đặc cấp.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w1_d5",
@@ -1242,7 +1246,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Thời tiết hôm nay không ổn định.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w1_d6",
@@ -1491,7 +1496,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Mua vé lên tàu ở máy bán vé tự động.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w1_d7",
@@ -1785,7 +1791,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Giúp đỡ người gặp khó khăn là điều quan trọng.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d1",
@@ -2004,7 +2011,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Cửa sắp đóng. Xin quý khách chú ý.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d2",
@@ -2253,7 +2261,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Xin phép hướng dẫn quý khách ạ.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d3",
@@ -2502,7 +2511,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi cầu xin thần linh đỗ kỳ thi ở ngôi đền.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d4",
@@ -2751,7 +2761,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Chủ Nhật tôi đi dạo ở công viên.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d5",
@@ -3000,7 +3011,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Đau họng và mũi nên tôi đi khám khoa Tai-Mũi-Họng.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d6",
@@ -3249,7 +3261,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tính toán và báo cáo kinh phí tổ chức sự kiện.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w2_d7",
@@ -3453,7 +3466,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Hình dáng núi Phú Sĩ nhìn vào mùa nào cũng đẹp.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_k_w3_d1",
@@ -3702,7 +3716,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Anh/chị có biết gần đây có bưu điện không ạ?",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w3_d2",
@@ -3951,7 +3966,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Lắng nghe tiếng nói người tiêu dùng để cải tiến sản phẩm.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w3_d3",
@@ -4200,7 +4216,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Sau khi vận động, uống nước lạnh nghỉ lấy hơi.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w3_d4",
@@ -4464,7 +4481,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi vừa mua nguyên liệu nấu cà ri ở siêu thị về.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w3_d5",
@@ -4713,7 +4731,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Cuốn sách này mỏng và dễ đọc.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w3_d6",
@@ -4947,7 +4966,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Trên màn hình hiển thị thông báo lỗi.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w3_d7",
@@ -5181,7 +5201,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tận dụng kỳ nghỉ hè để đi du học ngắn hạn.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d1",
@@ -5430,7 +5451,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi mua mỹ phẩm ở tầng 1 trung tâm thương mại.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d2",
@@ -5679,7 +5701,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Sống gần nhà ga thì đi làm rất tiện lợi.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d3",
@@ -5913,7 +5936,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Xe tải cỡ lớn đang chạy trên đường cao tốc.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d4",
@@ -6162,7 +6186,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Đồ ăn Nhật, ví dụ như sushi hay ramen tôi rất thích.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d5",
@@ -6411,7 +6436,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi gửi đồ về quê bằng dịch vụ chuyển phát tận nhà.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d6",
@@ -6660,7 +6686,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi học mỗi ngày để lấy chứng chỉ N3.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w4_d7",
@@ -6834,7 +6861,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Kỳ nghỉ dài năm nay tôi dự định về quê.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_k_w5_d1",
@@ -7038,7 +7066,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Những ký ức vui thời thơ ấu vẫn còn đọng lại.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w5_d2",
@@ -7257,7 +7286,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Hướng đi của cơn bão năm nay rất khó dự đoán.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w5_d3",
@@ -7521,7 +7551,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi đã nghỉ việc vì lý do cá nhân.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w5_d4",
@@ -7785,7 +7816,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi luôn ủng hộ để ước mơ của cậu thành hiện thực.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w5_d5",
@@ -8034,7 +8066,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Đánh răng sau mỗi bữa ăn để không bị sâu răng.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w5_d6",
@@ -8208,7 +8241,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Nóng bức mệt mỏi nên không thấy thèm ăn lắm.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w5_d7",
@@ -8382,7 +8416,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "2 giờ chiều mai tôi sẽ đến văn phòng của thầy ạ.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d1",
@@ -8631,7 +8666,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Nộp hồ sơ quyết toán thuế cho chi cục thuế.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d2",
@@ -8880,7 +8916,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Cần có hộ chiếu để làm thủ tục.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d3",
@@ -9099,7 +9136,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Một dòng sông trong xanh chảy qua giữa thị trấn.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d4",
@@ -9348,7 +9386,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Từ chiều tôi có buổi đàm phán quan trọng với đối tác.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d5",
@@ -9567,7 +9606,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Một hội nghị quốc tế lớn được tổ chức tại Tokyo.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d6",
@@ -9786,7 +9826,8 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Tôi muốn du lịch khắp 47 tỉnh thành của Nhật Bản.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_k_w6_d7",
@@ -9975,6 +10016,7 @@ export const KANJI_N3_LESSONS = [
         "exampleVi": "Có vẻ đối phương đang ở nơi không có sóng điện thoại.",
         "note": ""
       }
-    ]
+    ],
+    "subLevel": "N3C"
   }
 ];
