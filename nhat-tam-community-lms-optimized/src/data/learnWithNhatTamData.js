@@ -198,11 +198,21 @@ export function buildLearnFolderShareUrl(folderId) {
   return `${window.location.origin}/?learn_folder=${encodeURIComponent(folderId)}`;
 }
 
+function safeDecodeParam(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    return decodeURIComponent(s).trim();
+  } catch {
+    return s;
+  }
+}
+
 export function getLearnLessonParamFromUrl() {
   if (typeof window === 'undefined') return '';
   try {
     const params = new URLSearchParams(window.location.search || '');
-    return (params.get('learn') || '').trim();
+    return safeDecodeParam(params.get('learn') || params.get('lesson') || '');
   } catch {
     return '';
   }
@@ -212,7 +222,7 @@ export function getLearnFolderParamFromUrl() {
   if (typeof window === 'undefined') return '';
   try {
     const params = new URLSearchParams(window.location.search || '');
-    return (params.get('learn_folder') || '').trim();
+    return safeDecodeParam(params.get('learn_folder') || params.get('learnFolder') || '');
   } catch {
     return '';
   }

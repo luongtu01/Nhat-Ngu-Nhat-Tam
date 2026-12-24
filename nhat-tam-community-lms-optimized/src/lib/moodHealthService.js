@@ -236,7 +236,7 @@ export async function submitUserMoodCheckin(user, moodId, noteText = '') {
   const optimistic = [entry, ...cachedLogs].slice(0, MAX_STORED_MOOD_LOGS);
   setLogsState(optimistic);
   if (!isFirebaseConfigured || !db) return true;
-  const primaryRef = doc(db, getEnvCollection('systemConfigs'), MOOD_HEALTH_DOC_ID);
+  const primaryRef = doc(db, getEnvCollection('systemConfigs'), MOOD_LOGS_DOC_ID);
   try {
     const merged = await runTransaction(db, async (tx) => {
       const snap = await tx.get(primaryRef);
@@ -262,7 +262,7 @@ export async function deleteMoodHealthLog(entryId, deletedBy = '') {
   const optimistic = cachedLogs.filter((item) => item && item.id !== entryId);
   setLogsState(optimistic);
   if (!isFirebaseConfigured || !db) return true;
-  const primaryRef = doc(db, getEnvCollection('systemConfigs'), MOOD_HEALTH_DOC_ID);
+  const primaryRef = doc(db, getEnvCollection('systemConfigs'), MOOD_LOGS_DOC_ID);
   try {
     const merged = await runTransaction(db, async (tx) => {
       const snap = await tx.get(primaryRef);

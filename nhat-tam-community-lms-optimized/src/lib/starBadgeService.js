@@ -114,7 +114,7 @@ export async function fetchAllStarBadgesForAdmin({ force = false } = {}) {
 
   try {
     const [newSnap, legacySnap] = await Promise.all([
-      getDocs(query(collection(db, getEnvCollection('starBadges')), limit(400))).catch(() => null),
+      getDocs(query(collection(db, getEnvCollection('starBadges')), limit(200))).catch(() => null),
       getDoc(doc(db, getEnvCollection('systemConfigs'), LEGACY_STAR_BADGE_DOC_ID)).catch(() => null)
     ]);
     const combined = {};

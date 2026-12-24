@@ -339,7 +339,13 @@ async function persistUserFolderPermRecord(userId, nextRecord) {
   }
 }
 
-export async function requestSubfolderAccessInFirestore(userId, folderId, folderName = '', removeOldFolderId = null) {
+export async function requestSubfolderAccessInFirestore(
+  userId,
+  folderId,
+  folderName = '',
+  removeOldFolderId = null,
+  requesterMeta = null
+) {
   if (!userId || !folderId) return false;
   const current = getUserSubfolderPermissions(cachedFolderPerms, userId);
   let approvedFolderIds = [...current.approvedFolderIds];
@@ -354,7 +360,9 @@ export async function requestSubfolderAccessInFirestore(userId, folderId, folder
     pendingRequests.push({
       folderId,
       folderName: folderName || folderId,
-      requestedAt: Date.now()
+      requestedAt: Date.now(),
+      userName: String(requesterMeta?.name || '').trim(),
+      username: String(requesterMeta?.username || '').trim()
     });
   }
 

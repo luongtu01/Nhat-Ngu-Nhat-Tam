@@ -468,7 +468,28 @@ const EXACT_TRANSLATIONS = {
     jp: 'クラス配属解除の確認',
     en: 'Confirm Unassigning Class',
     zh: '确认取消排班'
-  }
+  },
+  'Đang tổng hợp từ giáo trình gốc': { jp: '公式テキストから整理中', en: 'Compiling from textbook', zh: '正在根据官方教材整理' },
+  'Xem hướng dẫn Tải app': { jp: 'アプリ導入ガイドを見る', en: 'App install guide', zh: '查看应用安装指南' },
+  'Yêu cầu xin vào phòng học đang chờ duyệt': { jp: '教室入室権限の申請待ち', en: 'Pending classroom access requests', zh: '待审批的教室入室申请' },
+  'Đang xin cấp quyền vào phòng học lớp này': { jp: 'このクラスの入室権限を申請中', en: 'Requesting access to this class', zh: '正在申请本班入室权限' },
+  'Chưa mở phòng': { jp: '未開室', en: 'Not open yet', zh: '暂未开课' },
+  'Mở Bảng Tin': { jp: '掲示板を開く', en: 'Open Bulletin', zh: '打开公告栏' },
+  'Bảng Tin Lớp Học': { jp: 'クラス掲示板', en: 'Class Bulletin Board', zh: '班级公告栏' },
+  'Tóm tắt trọng tâm': { jp: '要点まとめ', en: 'Key Summary', zh: '重点总结' },
+  'Điểm hay bẫy:': { jp: 'ひっかけ注意：', en: 'Exam trap:', zh: '易错提示：' },
+  'Chọn chương': { jp: '章を選択', en: 'Select chapter', zh: '选择章节' },
+  'Bắt đầu': { jp: 'スタート', en: 'Start', zh: '开始' },
+  'Luyện lại': { jp: 'もう一度練習', en: 'Practice again', zh: '重新练习' },
+  'Lọc theo Lớp học': { jp: 'クラスで絞り込む', en: 'Filter by Class', zh: '按班级筛选' },
+  'Tất cả lớp': { jp: 'すべてのクラス', en: 'All classes', zh: '所有班级' },
+  'Sổ tay câu sai': { jp: '間違いノート', en: 'Mistake Review Book', zh: '错题本' },
+  'Đăng nhập': { jp: 'ログイン', en: 'Log in', zh: '登录' },
+  'Trang chủ': { jp: 'ホーム', en: 'Home', zh: '首页' },
+  'Xem ngay': { jp: '今すぐ見る', en: 'View now', zh: '立即查看' },
+  'Phòng học': { jp: '教室', en: 'Classroom', zh: '教室' },
+  'Điểm danh': { jp: '出席確認', en: 'Attendance', zh: '签到' },
+  'Đã mở': { jp: '公開中', en: 'Available', zh: '已开放' },
 };
 
 // Mẫu dịch động cho các chuỗi chứa số lượng hoặc tên động
@@ -580,6 +601,48 @@ const REGEX_TRANSLATORS = [
     jp: (m) => `${m[1]} を作成`,
     en: (m) => `Create ${m[1]}`,
     zh: (m) => `创建${m[1]}`
+  },
+  {
+    re: /^Chọn chương\s*\((\d+)\)$/,
+    jp: (m) => `章を選択 (${m[1]})`,
+    en: (m) => `Chapters (${m[1]})`,
+    zh: (m) => `选择章节 (${m[1]})`
+  },
+  {
+    re: /^(\d+)\s*câu\s*•\s*(\d+)p$/,
+    jp: (m) => `${m[1]}問 • ${m[2]}分`,
+    en: (m) => `${m[1]} Qs • ${m[2]}m`,
+    zh: (m) => `${m[1]}题 • ${m[2]}分`
+  },
+  {
+    re: /^(\d+)\/(\d+)\s*chương$/,
+    jp: (m) => `${m[1]}/${m[2]}章`,
+    en: (m) => `${m[1]}/${m[2]} ch.`,
+    zh: (m) => `${m[1]}/${m[2]}章`
+  },
+  {
+    re: /^Tất cả\s*\((\d+)\)$/,
+    jp: (m) => `すべて (${m[1]})`,
+    en: (m) => `All (${m[1]})`,
+    zh: (m) => `全部 (${m[1]})`
+  },
+  {
+    re: /^Đã mở\s*\((\d+)\)$/,
+    jp: (m) => `公開中 (${m[1]})`,
+    en: (m) => `Open (${m[1]})`,
+    zh: (m) => `已开放 (${m[1]})`
+  },
+  {
+    re: /^Đang cập nhật\s*\((\d+)\)$/,
+    jp: (m) => `更新中 (${m[1]})`,
+    en: (m) => `Updating (${m[1]})`,
+    zh: (m) => `更新中 (${m[1]})`
+  },
+  {
+    re: /^Yêu cầu xin vào phòng học đang chờ duyệt\s*\((\d+)\)$/,
+    jp: (m) => `教室入室申請待ち (${m[1]})`,
+    en: (m) => `Pending classroom requests (${m[1]})`,
+    zh: (m) => `待审批教室申请 (${m[1]})`
   }
 ];
 
@@ -620,7 +683,8 @@ export function UiDomTranslator({ lang }) {
     const isInsideProtectedContent = (node) => {
       const el = node.nodeType === 1 ? node : node.parentElement;
       if (!el || typeof el.closest !== 'function') return false;
-      return Boolean(el.closest('[data-no-auto-translate="true"]'));
+      if (el.tagName === 'RUBY' || el.tagName === 'RT') return true;
+      return Boolean(el.closest('[data-no-auto-translate="true"], ruby.nt-ruby-clean'));
     };
 
     const restoreTextNodeToVi = (textNode) => {
@@ -704,8 +768,12 @@ export function UiDomTranslator({ lang }) {
         }
         if (lastMap[attr] === val) return;
 
-        const sourceVi = val;
-        origMap[attr] = sourceVi;
+        let sourceVi = val;
+        if (lastMap[attr] !== undefined && val === lastMap[attr] && origMap[attr]) {
+          sourceVi = origMap[attr];
+        } else {
+          origMap[attr] = val;
+        }
         const nextVal = translateUiString(lang, sourceVi);
         if (nextVal && nextVal !== sourceVi) {
           lastMap[attr] = nextVal;
@@ -748,20 +816,51 @@ export function UiDomTranslator({ lang }) {
 
     // Khi ngôn ngữ là tiếng Việt: khôi phục mọi nút đã dịch trước đó (nếu vừa chuyển từ JP/EN/ZH về VI)
     // và KHÔNG gắn MutationObserver để đảm bảo mọi cập nhật React hiển thị tức thì 0ms!
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.lang = lang === 'jp' ? 'ja' : lang;
+    }
+
+    // Luôn khôi phục bản gốc tiếng Việt trước khi dịch sang ngôn ngữ mới (chống sót chữ Nhật khi đổi JP -> EN/ZH)
+    walkTree(document.body, true);
     if (lang === 'vi') {
-      walkTree(document.body, true);
       return undefined;
     }
 
     walkTree(document.body, false);
 
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type === 'characterData') {
-          translateTextNode(m.target);
-        } else if (m.type === 'childList') {
-          m.addedNodes.forEach((node) => walkTree(node, false));
+    const pendingNodes = new Set();
+    let rafId = null;
+    const flushPending = () => {
+      rafId = null;
+      if (pendingNodes.size === 0) return;
+      const batch = Array.from(pendingNodes);
+      pendingNodes.clear();
+      for (let i = 0; i < batch.length; i += 1) {
+        const node = batch[i];
+        if (!node || !node.isConnected) continue;
+        if (node.nodeType === 3) {
+          translateTextNode(node);
+        } else {
+          walkTree(node, false);
         }
+      }
+    };
+
+    const observer = new MutationObserver((mutations) => {
+      for (let i = 0; i < mutations.length; i += 1) {
+        const m = mutations[i];
+        if (m.type === 'characterData') {
+          pendingNodes.add(m.target);
+        } else if (m.type === 'childList') {
+          for (let j = 0; j < m.addedNodes.length; j += 1) {
+            const node = m.addedNodes[j];
+            if (node.nodeType === 1 && (node.tagName === 'RUBY' || node.tagName === 'RT')) continue;
+            pendingNodes.add(node);
+          }
+        }
+      }
+      if (pendingNodes.size > 0 && rafId === null) {
+        rafId = window.requestAnimationFrame(flushPending);
       }
     });
 
@@ -771,7 +870,11 @@ export function UiDomTranslator({ lang }) {
       characterData: true
     });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      pendingNodes.clear();
+    };
   }, [lang]);
 
   return null;
