@@ -6,6 +6,11 @@ import { useEffect } from 'react';
 // =============================================================================
 
 const EXACT_TRANSLATIONS = {
+  'Quay lại 20 lĩnh vực': { jp: '20科目一覧へ戻る', en: 'Back to 20 Subjects', zh: '返回20个科目' },
+  'Chọn bộ đề theo từng chương hoặc làm tổng hợp toàn môn': { jp: '章別または全範囲（100問）を選択', en: 'Choose by chapter or full subject set', zh: '按章节或全科综合选择试题' },
+  'Bắt đầu chương này': { jp: 'この章を始める', en: 'Start this chapter', zh: '开始本章节' },
+  'Luyện lại chương này': { jp: 'この章をもう一度解く', en: 'Retry this chapter', zh: '重新练习本章节' },
+
   'Xác nhận bắt đầu Test nhanh': { jp: 'クイックテスト開始の確認', en: 'Confirm Quick Test Start', zh: '确认开始快速测试' },
   'Xác nhận làm lại Test nhanh': { jp: 'クイックテスト再挑戦の確認', en: 'Confirm Restart Quick Test', zh: '确认重新开始快速测试' },
   'Xác nhận làm lại': { jp: 'やり直す', en: 'Confirm Restart', zh: '确认重做' },
@@ -213,7 +218,7 @@ const EXACT_TRANSLATIONS = {
     en: 'Select one of the 3 study and leaderboard folders below to get started.',
     zh: '请选择下方三个学习与竞赛文件夹开始使用。'
   },
-  'Bảng Xếp Hạng Vinh Danh Học Tập Nhất Tâm': {
+  'Bảng xếp hạng Cộng Đồng Nhất Tâm': {
     jp: '一心 学習ランキング＆表彰ボード',
     en: 'Nhat Tam Study Honors Leaderboard',
     zh: '一心学习荣誉排行榜'

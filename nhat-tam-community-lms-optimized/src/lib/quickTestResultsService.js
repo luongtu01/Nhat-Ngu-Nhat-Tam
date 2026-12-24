@@ -1,4 +1,4 @@
-import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 import { loadLocalState, saveLocalState } from './storage';
@@ -205,7 +205,28 @@ export async function submitKanjiN3QuickTestResult({
 
   // Lọc bỏ mọi bản ghi quá 90 phút trước khi lưu kết quả mới lên máy chủ
   const activeExisting = pruneExpiredQuickTestResults(cachedResults, nowMs);
-  const nextItems = [entry, ...activeExisting].slice(0, MAX_STORED_QUICK_TEST_RESULTS);
-  setResultsState(nextItems);
-  return persistResultsToCloud(nextItems, entry.userName);
+  const optimisticItems = [entry, ...activeExisting].slice(0, 300);
+  setResultsState(optimisticItems);
+
+  if (!isFirebaseConfigured || !db) return true;
+  const primaryRef = doc(db, getEnvCollection('systemConfigs'), QUICK_TEST_RESULTS_DOC_ID);
+  try {
+    const merged = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(primaryRef);
+      const serverItems = snap.exists() && Array.isArray(snap.data()?.items) ? snap.data().items : [];
+      const activeServer = pruneExpiredQuickTestResults(serverItems, nowMs);
+      const nextItems = [entry, ...activeServer.filter((x) => x && x.id !== entry.id)].slice(0, 300);
+      tx.set(
+        primaryRef,
+        { items: nextItems, updatedBy: String(entry.userName || ''), updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return nextItems;
+    });
+    setResultsState(merged);
+    return true;
+  } catch (txErr) {
+    console.warn('[QuickTestResults] transaction fallback:', txErr?.code || txErr?.message);
+    return persistResultsToCloud(optimisticItems, entry.userName);
+  }
 }

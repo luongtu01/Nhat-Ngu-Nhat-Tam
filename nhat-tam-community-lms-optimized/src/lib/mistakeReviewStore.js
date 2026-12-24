@@ -61,6 +61,8 @@ export function recordMistakeQuestion(question, { trackLabel = '', examCode = ''
     subject: question.subject || '',
     type: question.type || 'knowledge',
     selectCount: question.selectCount || 1,
+    isTrueFalse: Boolean(question.isTrueFalse),
+    refCode: question.refCode || '',
     questionJa: question.questionJa,
     optionsJa: Array.isArray(question.optionsJa) ? [...question.optionsJa] : [],
     correctIndices: Array.isArray(question.correctIndices) ? [...question.correctIndices] : [0],

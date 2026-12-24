@@ -32,8 +32,8 @@ export function detectDeviceOs() {
   return 'Web';
 }
 
-// Ngưỡng hết hạn trạng thái Online (10 phút không có nhịp tim hoạt động -> tự động coi là Offline để tránh "online ảo")
-export const ONLINE_STALE_TIMEOUT_MS = 20 * 60 * 1000;
+// Ngưỡng hết hạn trạng thái Online (6 phút không có nhịp tim hoạt động -> tự động coi là Offline để tránh "online ảo")
+export const ONLINE_STALE_TIMEOUT_MS = 6 * 60 * 1000;
 
 function isPrimarySuperAdminRecord(user) {
   if (!user) return false;
@@ -342,7 +342,7 @@ const presenceMemo = {
   isOnline: null,
   lastWriteAt: 0
 };
-const ONLINE_REFRESH_COOLDOWN_MS = 8 * 60 * 1000;
+const ONLINE_REFRESH_COOLDOWN_MS = 2.5 * 60 * 1000;
 
 export async function syncUserPresence(userId, isOnline, meta = {}) {
   if (!isFirebaseConfigured || !db || !userId) return;
@@ -513,17 +513,64 @@ export function subscribeSingleUserFromFirestore(userId, callback, onMissingCall
   );
 }
 
-// Lắng nghe thời gian thực CHỈ những tài khoản đang Online (where isOnline == true) — không tải toàn bộ hàng chục nghìn user!
-// Đếm số user đang Online bằng Aggregation Query (tốn đúng 1 lượt đọc cho tới 1.000 user!)
-export async function fetchOnlineUsersCountFromFirestore() {
+// Đếm chính xác số user thực sự đang Online (isOnline === true VÀ lastSeenAt trong ngưỡng ONLINE_STALE_TIMEOUT_MS).
+// - Ưu tiên Aggregation Query có composite index (isOnline + lastSeenAt) = 1 lượt đọc.
+// - Nếu Firestore chưa deploy composite index, tự động fallback sang lọc bằng isUserOnlineNow() và dọn ngầm các phiên "online ảo".
+let cachedOnlineCountVal = null;
+let cachedOnlineCountAt = 0;
+
+export async function fetchOnlineUsersCountFromFirestore({ force = false } = {}) {
   if (!isFirebaseConfigured || !db) return null;
+  const nowMs = Date.now();
+  if (!force && typeof cachedOnlineCountVal === 'number' && nowMs - cachedOnlineCountAt < 45_000) {
+    return cachedOnlineCountVal;
+  }
+  const maint = getMaintenanceState(nowMs);
+  const usersRef = collection(db, getEnvCollection('users'));
+
+  // Trong khung giờ bảo trì (00:00 - 03:59:59 JST): chỉ tài khoản gốc luongtu1st được tính Online
+  if (maint.isMaintenance) {
+    try {
+      const snap = await getDocs(query(usersRef, where('isOnline', '==', true), limit(50)));
+      return snap.docs.reduce((acc, d) => {
+        const u = { id: d.id, ...d.data() };
+        return acc + (isPrimarySuperAdminRecord(u) && isUserOnlineNow(u, nowMs) ? 1 : 0);
+      }, 0);
+    } catch {
+      return null;
+    }
+  }
+
+  const cutoffMs = nowMs - ONLINE_STALE_TIMEOUT_MS;
   try {
-    const q = query(collection(db, getEnvCollection('users')), where('isOnline', '==', true));
+    const q = query(
+      usersRef,
+      where('isOnline', '==', true),
+      where('lastSeenAt', '>=', cutoffMs)
+    );
     const snap = await getCountFromServer(q);
-    return Number(snap.data()?.count) || 0;
-  } catch (err) {
-    console.warn('[Sync] fetchOnlineUsersCount:', err?.code || err?.message);
-    return null;
+    const cnt = Number(snap.data()?.count) || 0;
+    cachedOnlineCountVal = cnt;
+    cachedOnlineCountAt = nowMs;
+    return cnt;
+  } catch {
+    // Fallback chỉ đọc (tránh 300 client ghi đè đồng loạt — việc dọn phiên kẹt để Admin sweep đảm nhiệm)
+    try {
+      const snap = await getDocs(query(usersRef, where('isOnline', '==', true), limit(250)));
+      let activeCnt = 0;
+      snap.docs.forEach((d) => {
+        const u = { id: d.id, ...d.data() };
+        if (isUserOnlineNow(u, nowMs)) {
+          activeCnt += 1;
+        }
+      });
+      cachedOnlineCountVal = activeCnt;
+      cachedOnlineCountAt = nowMs;
+      return activeCnt;
+    } catch (fallbackErr) {
+      console.warn('[Sync] fetchOnlineUsersCount fallback:', fallbackErr?.code || fallbackErr?.message);
+      return null;
+    }
   }
 }
 
@@ -537,9 +584,10 @@ export async function fetchOnlineUsersSnapshotFromFirestore(maxOnline = ONLINE_U
       limit(maxOnline)
     );
     const snap = await getDocs(q);
+    const nowMs = Date.now();
     return snap.docs
       .map((d) => ({ id: d.id, ...d.data() }))
-      .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
+      .filter((u) => isUserOnlineNow(u, nowMs));
   } catch (err) {
     console.warn('[Sync] fetchOnlineUsersSnapshot:', err?.code || err?.message);
     return [];
@@ -626,9 +674,10 @@ export function subscribeOnlineUsersFromFirestore(callback, maxOnline = ONLINE_U
   return onSnapshot(
     q,
     (snap) => {
+      const nowMs = Date.now();
       const list = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((u) => u.accessStatus !== 'deleted' && u.deleted !== true);
+        .filter((u) => isUserOnlineNow(u, nowMs));
       callback(list);
     },
     (err) => console.warn('[Sync] subscribeOnlineUsers:', err?.code || err?.message)

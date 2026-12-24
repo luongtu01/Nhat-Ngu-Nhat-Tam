@@ -1,4 +1,4 @@
-import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 import { getEnvCollection } from './envNamespace';
 import { loadLocalState, saveLocalState } from './storage';
@@ -233,14 +233,52 @@ export async function submitUserMoodCheckin(user, moodId, noteText = '') {
     // Bỏ qua lỗi ghi storage
   }
 
-  const nextItems = [entry, ...cachedLogs].slice(0, MAX_STORED_MOOD_LOGS);
-  setLogsState(nextItems);
-  return persistLogsToCloud(nextItems, entry.userName);
+  const optimistic = [entry, ...cachedLogs].slice(0, MAX_STORED_MOOD_LOGS);
+  setLogsState(optimistic);
+  if (!isFirebaseConfigured || !db) return true;
+  const primaryRef = doc(db, getEnvCollection('systemConfigs'), MOOD_HEALTH_DOC_ID);
+  try {
+    const merged = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(primaryRef);
+      const serverItems = snap.exists() && Array.isArray(snap.data()?.items) ? snap.data().items : [];
+      const nextItems = [entry, ...serverItems.filter((x) => x && x.id !== entry.id)].slice(0, MAX_STORED_MOOD_LOGS);
+      tx.set(
+        primaryRef,
+        { items: nextItems, updatedBy: String(entry.userName || ''), updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return nextItems;
+    });
+    setLogsState(merged);
+    return true;
+  } catch (txErr) {
+    console.warn('[MoodHealth] transaction fallback:', txErr?.code || txErr?.message);
+    return persistLogsToCloud(optimistic, entry.userName);
+  }
 }
 
 export async function deleteMoodHealthLog(entryId, deletedBy = '') {
   if (!entryId) return false;
-  const nextItems = cachedLogs.filter((item) => item && item.id !== entryId);
-  setLogsState(nextItems);
-  return persistLogsToCloud(nextItems, deletedBy);
+  const optimistic = cachedLogs.filter((item) => item && item.id !== entryId);
+  setLogsState(optimistic);
+  if (!isFirebaseConfigured || !db) return true;
+  const primaryRef = doc(db, getEnvCollection('systemConfigs'), MOOD_HEALTH_DOC_ID);
+  try {
+    const merged = await runTransaction(db, async (tx) => {
+      const snap = await tx.get(primaryRef);
+      const serverItems = snap.exists() && Array.isArray(snap.data()?.items) ? snap.data().items : [];
+      const nextItems = serverItems.filter((item) => item && item.id !== entryId);
+      tx.set(
+        primaryRef,
+        { items: nextItems, updatedBy: String(deletedBy || ''), updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return nextItems;
+    });
+    setLogsState(merged);
+    return true;
+  } catch (txErr) {
+    console.warn('[MoodHealth] delete transaction fallback:', txErr?.code || txErr?.message);
+    return persistLogsToCloud(optimistic, deletedBy);
+  }
 }
