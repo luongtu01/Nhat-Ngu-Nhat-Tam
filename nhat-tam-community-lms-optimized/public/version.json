@@ -1,17 +1,22 @@
 {
-  "version": "Ver.sw01.86",
-  "releasedAt": "2026-12-24T09:10:00.000Z",
-  "headline": "Tích hợp trọn bộ 170 câu 1問1答 cho 科目 04 (社会福祉の原理と政策) & 科目 05 (社会保障) kèm mở rộng từ điển 振り仮名 toàn hệ thống!",
+  "version": "Ver.sw01.93",
+  "releasedAt": "2026-12-24T17:25:00.000Z",
+  "headline": "Rà soát toàn bộ 142 tệp & sửa triệt để 4 lỗi ẩn (fallback Chat 1-1 không cần index, đồng bộ 振り仮名 trong modal/sau đăng nhập & đủ 7 mẫu dịch động 4 ngôn ngữ)!",
   "highlights": [
     {
-      "icon": "⚖️",
-      "title": "Thêm bộ 1問1答 cho 科目 04 (80 câu • 6 chương) & 科目 05 (90 câu • 4 chương)",
-      "desc": "Trích xuất từ 『社会福祉士の合格教科書 2027』(p.74–130), hỗ trợ chọn từng chương hoặc làm tổng hợp toàn môn với thời gian thi bấm giờ chuẩn 20 giây/câu."
+      "icon": "💬",
+      "title": "Bổ sung fallback tự động cho Chat 1-1 khi chưa deploy composite index",
+      "desc": "Đảm bảo nhắn tin 1-1 luôn hoạt động ổn định 100% dù Firebase Console chưa bật index (fromId+ts / toId+ts)."
     },
     {
       "icon": "🔤",
-      "title": "Bổ sung hơn 250 thuật ngữ 振り仮名 mới về Chính sách phúc lợi & An sinh xã hội",
-      "desc": "Mở rộng từ điển Ruby thống nhất lên hơn 4.100 cụm từ, giữ nguyên quy tắc chỉ gắn 振り仮名 trên phần 漢字 và không lặp lại chữ 漢字 đã xuất hiện trong cùng 1 giao diện."
+      "title": "Sửa phạm vi theo dõi RubyGlobalDeduplicator trong modal & sau khi đăng nhập lại",
+      "desc": "Khử lặp 振り仮名 chính xác trên cả hộp thoại [role='dialog'] và sau khi chuyển đổi tài khoản mà vẫn giữ debounce 160ms nhẹ mượt."
+    },
+    {
+      "icon": "🌐",
+      "title": "Kích hoạt đủ 7 mẫu dịch động & đồng bộ thuộc tính React khi đổi ngôn ngữ",
+      "desc": "Hoàn thiện dịch động cho Chọn chương (N), X câu • Yp, N/M chương, bộ lọc Đã mở/Đang cập nhật và cập nhật placeholder/title động."
     }
   ]
 }
