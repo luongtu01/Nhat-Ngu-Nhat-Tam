@@ -40,6 +40,8 @@ export function ShakaiPracticeView({
   };
 
   const activeSets = useMemo(() => sets.filter((s) => !s.comingSoon), [sets]);
+  const commonSets = useMemo(() => sets.filter((s) => s.section === 'common'), [sets]);
+  const specializedSets = useMemo(() => sets.filter((s) => s.section === 'specialized'), [sets]);
   const completedCount = activeSets.filter(isSubjectCompleted).length;
 
   if (activeSet) {
@@ -79,10 +81,10 @@ export function ShakaiPracticeView({
             className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{expandedParentSet ? 'Quay lại 20 lĩnh vực' : 'Chọn kỳ thi khác'}</span>
+            <span>{expandedParentSet ? 'Quay lại 17 lĩnh vực' : 'Chọn kỳ thi khác'}</span>
           </button>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-rose-100">
-            {expandedParentSet ? `${expandedParentSet.subSets?.length || 0} chương • ${expandedParentSet.questions.length} câu` : '20 lĩnh vực (科目別 1〜20)'}
+            {expandedParentSet ? `${expandedParentSet.subSets?.length || 0} chương • ${expandedParentSet.questions.length} câu` : '17 lĩnh vực (共通12・専門5)'}
           </span>
         </div>
 
@@ -115,7 +117,7 @@ export function ShakaiPracticeView({
                 viewMode === 'sets' ? 'bg-white text-rose-700 shadow-xs' : 'text-slate-600'
               }`}
             >
-              20 Lĩnh vực (科目別 1〜20)
+              17 Lĩnh vực (共通12・専門5)
             </button>
             <button
               type="button"
@@ -131,7 +133,7 @@ export function ShakaiPracticeView({
           <div className="flex flex-wrap items-center gap-2">
             <RubyToggleControl enabled={showRuby} onChange={setShowRuby} />
             <span className="text-xs font-semibold text-slate-500">
-              Hoàn thành: <strong className="text-rose-700">{completedCount}/{activeSets.length}</strong> môn đã mở
+              Hoàn thành: <strong className="text-rose-700">{completedCount}/{activeSets.length}</strong> môn
             </span>
           </div>
         </div>
@@ -234,18 +236,18 @@ export function ShakaiPracticeView({
           })()}
         </div>
       ) : viewMode === 'sets' ? (
-        <div className="space-y-3">
+        <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'all', label: `Tất cả (${sets.length})` },
-              { id: 'open', label: `Đã mở (${activeSets.length})` },
-              { id: 'updating', label: `Đang cập nhật (${sets.length - activeSets.length})` }
+              { id: 'common', label: `共通科目 (${commonSets.length})` },
+              { id: 'specialized', label: `専門科目 (${specializedSets.length})` }
             ].map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setSubjectFilter(f.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
                   subjectFilter === f.id
                     ? 'bg-rose-600 text-white border-rose-600 shadow-2xs'
                     : 'bg-white text-slate-600 border-slate-200 hover:border-rose-300'
@@ -255,90 +257,95 @@ export function ShakaiPracticeView({
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {sets
-            .filter((s) => {
-              if (subjectFilter === 'open') return !s.comingSoon;
-              if (subjectFilter === 'updating') return Boolean(s.comingSoon);
-              return true;
-            })
-            .map((s) => {
-            const isUpdating = Boolean(s.comingSoon);
-            const hasSubSets = !isUpdating && Array.isArray(s.subSets) && s.subSets.length > 0;
-            const record = !isUpdating ? examScores[s.id] : null;
-            const doneSubCount = hasSubSets ? s.subSets.filter((sub) => examScores[sub.id]).length : 0;
-            const mins = Math.max(1, Math.round((s.durationSec || 600) / 60));
 
-            if (isUpdating) {
-              return (
-                <div
-                  key={s.id}
-                  className="min-h-[172px] bg-slate-50/90 border border-dashed border-slate-300 rounded-2xl p-4 text-left flex flex-col gap-3 opacity-85"
-                >
-                  <div className="space-y-2">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-100/90 text-amber-900">
-                      ⏳ Đang cập nhật
-                    </span>
-                    <h3 className="font-extrabold text-slate-700 text-sm leading-[1.85]">
-                      <RubyText text={s.title} level="N2" enabled={showRuby} />
-                    </h3>
-                    {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
-                  </div>
-                  <div className="mt-auto pt-2 border-t border-slate-200/80 text-[11px] font-semibold text-slate-500">
-                    Đang tổng hợp từ giáo trình gốc
-                  </div>
-                </div>
-              );
+          {[
+            {
+              key: 'common',
+              titleJa: '共通科目',
+              titleVi: 'Môn chung (12 môn • 共通 01〜12)',
+              badgeCls: 'bg-rose-600 text-white',
+              items: commonSets
+            },
+            {
+              key: 'specialized',
+              titleJa: '専門科目',
+              titleVi: 'Môn chuyên ngành (5 môn • 専門 01〜05)',
+              badgeCls: 'bg-indigo-600 text-white',
+              items: specializedSets
             }
-
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  if (hasSubSets) {
-                    setExpandedParentSetId(s.id);
-                  } else {
-                    setPendingStartSet(s);
-                  }
-                }}
-                className="bg-white hover:border-rose-400 hover:shadow-md border border-slate-200 rounded-2xl p-4 text-left transition flex flex-col justify-between gap-3 group"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700">
-                      {s.questions.length} câu • {mins}p
+          ]
+            .filter((grp) => subjectFilter === 'all' || subjectFilter === grp.key)
+            .map((grp) => (
+              <div key={grp.key} className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-black px-2.5 py-1 rounded-lg ${grp.badgeCls}`}>
+                      {grp.titleJa}
                     </span>
-                    {record ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>{record.best}/{record.total}</span>
-                      </span>
-                    ) : hasSubSets && doneSubCount > 0 ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                        <span>{doneSubCount}/{s.subSets.length} chương</span>
-                      </span>
-                    ) : null}
+                    <span className="text-xs font-bold text-slate-600">{grp.titleVi}</span>
                   </div>
-                  <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-rose-700 transition leading-[1.85]">
-                    <RubyText text={s.title} level="N2" enabled={showRuby} />
-                  </h3>
-                  {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
+                  <span className="text-[11px] font-bold text-slate-500">
+                    {grp.items.reduce((sum, s) => sum + (s.questions?.length || 0), 0)} câu
+                  </span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
-                  <span>{hasSubSets ? `Chọn chương (${s.subSets.length})` : record ? 'Luyện lại' : 'Bắt đầu'}</span>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {grp.items.map((s) => {
+                    const hasSubSets = Array.isArray(s.subSets) && s.subSets.length > 0;
+                    const record = examScores[s.id] || null;
+                    const doneSubCount = hasSubSets ? s.subSets.filter((sub) => examScores[sub.id]).length : 0;
+                    const mins = Math.max(1, Math.round((s.durationSec || 600) / 60));
+
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          if (hasSubSets) {
+                            setExpandedParentSetId(s.id);
+                          } else {
+                            setPendingStartSet(s);
+                          }
+                        }}
+                        className="min-h-[172px] bg-white hover:border-rose-400 hover:shadow-md border border-slate-200 rounded-2xl p-4 text-left transition flex flex-col gap-3 group"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700">
+                              {s.questions.length} câu • {mins}p
+                            </span>
+                            {record ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>{record.best}/{record.total}</span>
+                              </span>
+                            ) : hasSubSets && doneSubCount > 0 ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                <span>{doneSubCount}/{s.subSets.length} chương</span>
+                              </span>
+                            ) : null}
+                          </div>
+                          <h3 className="font-extrabold text-slate-900 text-sm group-hover:text-rose-700 transition leading-[1.85]">
+                            <RubyText text={s.title} level="N2" enabled={showRuby} />
+                          </h3>
+                          {s.subtitleVi && <p className="text-[11px] font-medium text-slate-500">{s.subtitleVi}</p>}
+                        </div>
+
+                        <div className="mt-auto pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-rose-700">
+                          <span>{hasSubSets ? `Chọn chương (${s.subSets.length})` : record ? 'Luyện lại' : 'Bắt đầu'}</span>
+                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-              </button>
-            );
-          })}
-          </div>
+              </div>
+            ))}
         </div>
       ) : (
         <div className="space-y-3">
           <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 font-semibold">
-            📚 Đã tổng hợp chuẩn xác <strong>科目 01〜15</strong> (15 môn • 1.038 câu 1問1答) theo giáo trình 『社会福祉士の合格教科書 2027』. Kiến thức trọng tâm của <strong>科目 16〜20</strong> hiện đang ở trạng thái <strong>Đang cập nhật</strong>.
+            📚 Đã hoàn thiện trọn bộ <strong>17 môn (共通科目 12 môn • 専門科目 5 môn • 1.106 câu 1問1答)</strong> theo đúng mục lục 『社会福祉士の合格教科書 2027』.
           </div>
           {SHAKAI_KNOWLEDGE.map((item) => {
             const jaLines = String(item.summaryJa || '').split('\n').map((l) => l.trim()).filter(Boolean);
@@ -413,23 +420,7 @@ export function ShakaiPracticeView({
                 <RubyText text={pendingStartSet.title} level="N2" enabled={showRuby} /> ({pendingStartSet.questions.length} câu hỏi)
               </p>
               <p className="text-xs text-slate-600 mt-1">
-                {pendingStartSet.id === 'shakai_subj_01' || pendingStartSet.parentId === 'shakai_subj_01'
-                  ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(医学概論 p.1–26), 20 giây/câu.'
-                  : pendingStartSet.id === 'shakai_subj_02' || pendingStartSet.parentId === 'shakai_subj_02'
-                    ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(心理学と心理的支援 p.28–46), 20 giây/câu.'
-                    : pendingStartSet.id === 'shakai_subj_03' || pendingStartSet.parentId === 'shakai_subj_03'
-                      ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(社会学と社会システム p.48–72), 20 giây/câu.'
-                      : pendingStartSet.id === 'shakai_subj_04' || pendingStartSet.parentId === 'shakai_subj_04'
-                        ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(社会福祉の原理と政策 p.74–98), 20 giây/câu.'
-                        : pendingStartSet.id === 'shakai_subj_05' || pendingStartSet.parentId === 'shakai_subj_05'
-                          ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(社会保障 p.99–130), 20 giây/câu.'
-                          : pendingStartSet.id === 'shakai_subj_06' || pendingStartSet.parentId === 'shakai_subj_06'
-                            ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(権利擁護を支える法制度 p.131–160), 20 giây/câu.'
-                            : pendingStartSet.id === 'shakai_subj_07' || pendingStartSet.parentId === 'shakai_subj_07'
-                              ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(地域福祉と包括的支援体制 p.161–196), 20 giây/câu.'
-                              : pendingStartSet.id === 'shakai_subj_08' || pendingStartSet.parentId === 'shakai_subj_08'
-                                ? 'Dạng 1問1答 ⭕️ / ❌ trích từ 『社会福祉士の合格教科書 2027』(障害者福祉 p.197–232), 20 giây/câu.'
-                                : 'Dạng 1問1答 theo dữ liệu gốc 第36回・第37回・第38回 (20 giây/câu kiến thức, 35 giây/câu tình huống).'}
+                {`Dạng 1問1答 ⭕️ / ❌ theo giáo trình 『社会福祉士の合格教科書 2027』${pendingStartSet.textbookPage ? ` (${pendingStartSet.textbookPage})` : ''}, 20 giây/câu.`}
               </p>
             </div>
 

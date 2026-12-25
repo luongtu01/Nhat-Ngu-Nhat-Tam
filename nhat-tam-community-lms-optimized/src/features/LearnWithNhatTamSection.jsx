@@ -2220,11 +2220,11 @@ export function LearnWithNhatTamSection({
               onClick={() => setCardFlipped((v) => !v)}
               className="w-full min-h-[275px] p-6 rounded-3xl bg-white border-2 border-indigo-200 hover:border-indigo-400 shadow-md text-center flex flex-col items-center justify-center gap-3 transition"
             >
-              <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
-                {cardFlipped
-                  ? (lt.flashcardBackLabel || 'Nghĩa, Ví dụ & Giải thích')
-                  : (lt.flashcardFrontLabel || 'Mặt trước — Chạm để lật thẻ')}
-              </span>
+              {cardFlipped && (
+                <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+                  {lt.flashcardBackLabel || 'Nghĩa, Ví dụ & Giải thích'}
+                </span>
+              )}
 
               {!cardFlipped ? (
                 <>
@@ -2285,11 +2285,6 @@ export function LearnWithNhatTamSection({
                       </span>
                     )}
                   </div>
-                  {currentCard.hanViet && (
-                    <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                      {currentCard.hanViet}
-                    </span>
-                  )}
                   <span className="inline-flex items-center gap-1 text-xs text-slate-400 mt-2">
                     <RotateCw className="w-3.5 h-3.5" />
                     <span>{lt.tapToFlip || 'Nhấn vào thẻ để xem giải thích'}</span>
@@ -2297,7 +2292,12 @@ export function LearnWithNhatTamSection({
                 </>
               ) : (
                 <>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
+                    {currentCard.hanViet && (
+                      <span className="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                        {currentCard.hanViet}
+                      </span>
+                    )}
                     <p className="text-sm sm:text-base font-extrabold text-indigo-700">
                       {isGrammarLesson ? `${lt.connectionLabel || 'Kết nối'}: ${currentCard.reading}` : currentCard.reading}
                     </p>
@@ -2664,7 +2664,7 @@ export function LearnWithNhatTamSection({
             </div>
             <div className="min-w-0">
               <h2 className="font-black text-lg sm:text-xl">{folderTitle}</h2>
-              {folderDesc && (
+              {folderDesc && activeFolder.id !== 'kanji_N3' && (
                 <p className="text-xs sm:text-sm text-white/90 mt-0.5 leading-relaxed">{folderDesc}</p>
               )}
             </div>
@@ -2691,9 +2691,9 @@ export function LearnWithNhatTamSection({
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs font-extrabold">
                   {[
                     { id: 'ALL', label: `${t?.common?.all || 'Tất cả'} (${rawFolderLessons.length})` },
-                    { id: 'N3A', label: 'N3A (Tuần 1 - 2)' },
-                    { id: 'N3B', label: 'N3B (Tuần 3 - 4)' },
-                    { id: 'N3C', label: 'N3C (Tuần 5 - 6)' }
+                    { id: 'N3A', label: 'N3A' },
+                    { id: 'N3B', label: 'N3B' },
+                    { id: 'N3C', label: 'N3C' }
                   ].map((tab) => {
                     if (tab.id !== 'ALL' && !availableSubLevels.includes(tab.id)) return null;
                     const active = selectedSubLevel === tab.id;

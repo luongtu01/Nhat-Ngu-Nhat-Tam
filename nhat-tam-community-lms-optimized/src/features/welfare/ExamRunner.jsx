@@ -102,6 +102,8 @@ export function ExamRunner({
   const [secondsLeft, setSecondsLeft] = useState(examSet.durationSec || 1800);
   const [mockSubmitted, setMockSubmitted] = useState(false);
   const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'wrong' | 'correct'
+  const [showSummaryView, setShowSummaryView] = useState(false);
+  const [summaryFilter, setSummaryFilter] = useState('all'); // 'all' | 'wrong' | 'correct' | 'unanswered'
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const [fontIdx, setFontIdx] = useState(1);
   const [showRuby, toggleRubyMode] = useRubyEnabled(true);
@@ -133,6 +135,8 @@ export function ExamRunner({
     setMockRunning(false);
     setMockSubmitted(false);
     setReviewFilter('all');
+    setShowSummaryView(false);
+    setSummaryFilter('all');
     setSecondsLeft(examSet.durationSec || 1800);
   }, [attemptIdentity, examSet.durationSec, examSet.questions]);
 
@@ -173,6 +177,8 @@ export function ExamRunner({
         syncMistakeForQuestion(q, selectedAnswers);
       });
       setCheckedMap(allChecked);
+      setSummaryFilter('all');
+      setShowSummaryView(true);
     }
   }, [mockRunning, mockSubmitted, secondsLeft, localQuestions]);
 
@@ -238,6 +244,8 @@ export function ExamRunner({
     setCheckedMap({});
     setMockSubmitted(false);
     setReviewFilter('all');
+    setShowSummaryView(false);
+    setSummaryFilter('all');
     setFocusIndex(0);
     setSecondsLeft(examSet.durationSec || 1800);
     setMockRunning(startTimer);
@@ -252,6 +260,42 @@ export function ExamRunner({
       syncMistakeForQuestion(q, selectedAnswers);
     });
     setCheckedMap(allChecked);
+    setSummaryFilter('all');
+    setShowSummaryView(true);
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {}
+  };
+
+  const handleRequestExit = () => {
+    const isFinished =
+      mockSubmitted || (localQuestions.length > 0 && attemptedTotal === localQuestions.length);
+    if (showSummaryView && isFinished) {
+      if (onBackToSets) onBackToSets();
+      return;
+    }
+    setConfirmExitOpen(true);
+  };
+
+  const handleCompleteExam = () => {
+    if (mockRunning && !mockSubmitted) {
+      handleSubmitMock();
+      return;
+    }
+    const nextChecked = { ...checkedMap };
+    localQuestions.forEach((q) => {
+      const hasPicked = (selectedAnswers[q.id] || []).length > 0;
+      if (hasPicked && !nextChecked[q.id]) {
+        nextChecked[q.id] = true;
+        syncMistakeForQuestion(q, selectedAnswers);
+      }
+    });
+    setCheckedMap(nextChecked);
+    setSummaryFilter('all');
+    setShowSummaryView(true);
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {}
   };
 
   const currentVisiblePos = useMemo(() => {
@@ -395,7 +439,7 @@ export function ExamRunner({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setConfirmExitOpen(true)}
+            onClick={handleRequestExit}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -532,6 +576,7 @@ export function ExamRunner({
                     onClick={() => {
                       setReviewFilter('all');
                       setFocusIndex(idx);
+                      setShowSummaryView(false);
                     }}
                     className={`h-7 rounded-lg text-[11px] font-extrabold transition ${cls} ${
                       isActive ? 'ring-2 ring-slate-900 ring-offset-1' : ''
@@ -546,9 +591,9 @@ export function ExamRunner({
         )}
       </div>
 
-      {/* Bảng tổng kết kết quả khi đã nộp bài hoặc hoàn thành toàn bộ */}
-      {(mockSubmitted || (localQuestions.length > 0 && attemptedTotal === localQuestions.length)) && (
-        <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md space-y-3">
+      {/* Thanh kết quả nhanh khi đã hoàn thành nhưng đang xem lại từng câu */}
+      {!showSummaryView && (mockSubmitted || (localQuestions.length > 0 && attemptedTotal === localQuestions.length)) && (
+        <div className="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
@@ -556,13 +601,24 @@ export function ExamRunner({
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-300">Kết quả hoàn thành bộ đề</p>
-                <p className="text-xl font-black">
+                <p className="text-lg sm:text-xl font-black">
                   {correctTotal} / {localQuestions.length} câu đúng ({Math.round((correctTotal / Math.max(1, localQuestions.length)) * 100)}%)
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  setSummaryFilter('all');
+                  setShowSummaryView(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition shadow-xs"
+              >
+                <Award className="w-3.5 h-3.5" />
+                <span>Xem tổng kết</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setReviewFilter('all')}
@@ -595,8 +651,269 @@ export function ExamRunner({
         </div>
       )}
 
-      {/* Khu vực câu hỏi chính */}
-      {!activeQuestion ? (
+      {/* Giao diện Tổng kết & Tóm tắt các câu đã làm */}
+      {showSummaryView ? (() => {
+        const totalQ = localQuestions.length;
+        const unansweredTotal = Math.max(0, totalQ - attemptedTotal);
+        const scorePct = totalQ > 0 ? Math.round((correctTotal / totalQ) * 100) : 0;
+        const gradeLabel =
+          scorePct >= 80
+            ? 'Xuất sắc! Bạn nắm rất chắc kiến thức.'
+            : scorePct >= 60
+              ? 'Khá tốt! Hãy ôn thêm các câu làm sai.'
+              : 'Cần ôn tập thêm để đạt mục tiêu đỗ kỳ thi.';
+        const scoreBarCls =
+          scorePct >= 80 ? 'bg-emerald-400' : scorePct >= 60 ? 'bg-amber-400' : 'bg-rose-400';
+
+        const formatOptLabel = (qObj, indices) => {
+          if (!Array.isArray(indices) || indices.length === 0) return '';
+          if (qObj.isTrueFalse) {
+            return indices.map((i) => (i === 0 ? '⭕️ Đúng' : '❌ Sai')).join(', ');
+          }
+          return indices
+            .map((i) => {
+              const txt = qObj.optionsJa?.[i];
+              return txt ? `${i + 1}. ${txt}` : `${i + 1}`;
+            })
+            .join(' • ');
+        };
+
+        const summaryRows = localQuestions
+          .map((baseQ, idx) => {
+            const qObj = mergeExamQuestionWithOverride(baseQ, questionOverrides[baseQ.id]);
+            const isCheckedRow = !!checkedMap[qObj.id];
+            const isRightRow = isCheckedRow && isQuestionCorrect(qObj);
+            const status = !isCheckedRow ? 'unanswered' : isRightRow ? 'correct' : 'wrong';
+            return { qObj, idx, status };
+          })
+          .filter((row) => (summaryFilter === 'all' ? true : row.status === summaryFilter));
+
+        return (
+          <div className="space-y-4">
+            {/* Thẻ Tổng kết điểm số */}
+            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-300/30 text-amber-300 flex items-center justify-center shrink-0">
+                    <Award className="w-7 h-7" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                      Tổng kết bài làm
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-black">
+                      {correctTotal} / {totalQ} câu đúng ({scorePct}%)
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-300 font-medium">{gradeLabel}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSummaryView(false)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Quay lại câu hỏi</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => triggerFreshAttempt(false)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Làm lại bộ đề</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRequestExit}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold transition"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Về danh sách bộ đề</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Thanh tiến độ tổng kết */}
+              <div className="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-500 ${scoreBarCls}`}
+                  style={{ width: `${scorePct}%` }}
+                />
+              </div>
+
+              {/* 4 ô thống kê nhanh */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="rounded-2xl bg-white/10 border border-white/10 p-3 text-center">
+                  <p className="text-[11px] font-semibold text-slate-300">Tổng số câu</p>
+                  <p className="text-lg font-black text-white mt-0.5">{totalQ}</p>
+                </div>
+                <div className="rounded-2xl bg-emerald-500/20 border border-emerald-400/30 p-3 text-center">
+                  <p className="text-[11px] font-semibold text-emerald-200">Câu đúng</p>
+                  <p className="text-lg font-black text-emerald-300 mt-0.5">{correctTotal}</p>
+                </div>
+                <div className="rounded-2xl bg-rose-500/20 border border-rose-400/30 p-3 text-center">
+                  <p className="text-[11px] font-semibold text-rose-200">Câu sai</p>
+                  <p className="text-lg font-black text-rose-300 mt-0.5">{wrongTotal}</p>
+                </div>
+                <div className="rounded-2xl bg-slate-500/20 border border-slate-400/25 p-3 text-center">
+                  <p className="text-[11px] font-semibold text-slate-300">Chưa làm</p>
+                  <p className="text-lg font-black text-slate-200 mt-0.5">{unansweredTotal}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Bộ lọc danh sách tóm tắt các câu đã làm */}
+            <div className="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900">
+                Tóm tắt các câu đã làm ({summaryRows.length}/{totalQ})
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: `Tất cả (${totalQ})`, activeCls: 'bg-slate-900 text-white border-slate-900' },
+                  { id: 'wrong', label: `Câu sai (${wrongTotal})`, activeCls: 'bg-rose-600 text-white border-rose-600' },
+                  { id: 'correct', label: `Câu đúng (${correctTotal})`, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+                  ...(unansweredTotal > 0
+                    ? [{ id: 'unanswered', label: `Chưa làm (${unansweredTotal})`, activeCls: 'bg-amber-600 text-white border-amber-600' }]
+                    : [])
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setSummaryFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      summaryFilter === f.id
+                        ? f.activeCls
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Danh sách chi tiết từng câu */}
+            {summaryRows.length === 0 ? (
+              <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-2">
+                <p className="text-sm font-bold text-slate-600">Không có câu hỏi nào trong mục lọc này.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {summaryRows.map(({ qObj, idx, status }) => {
+                  const chosenIdx = selectedAnswers[qObj.id] || [];
+                  const chosenText = formatOptLabel(qObj, chosenIdx);
+                  const correctText = formatOptLabel(qObj, qObj.correctIndices || []);
+                  const cleanJa = sanitizeExamExplanation(qObj.explanationJa, 'ja');
+                  const cleanVi = sanitizeExamExplanation(qObj.explanationVi, 'vi');
+                  const isKanjiReadingQ =
+                    /漢字読み|読み方/.test(qObj.subject || '') ||
+                    /の読み方/.test(qObj.questionJa || '');
+                  const enableSummaryRuby = showRuby && !!rubyLevel && !isKanjiReadingQ;
+                  const cardBorder =
+                    status === 'correct'
+                      ? 'border-emerald-200 bg-white'
+                      : status === 'wrong'
+                        ? 'border-rose-200 bg-rose-50/20'
+                        : 'border-slate-200 bg-slate-50/40';
+                  const statusBadge =
+                    status === 'correct'
+                      ? { txt: '✓ Đúng', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                      : status === 'wrong'
+                        ? { txt: '✕ Sai', cls: 'bg-rose-100 text-rose-800 border-rose-200' }
+                        : { txt: 'Chưa làm', cls: 'bg-slate-200/80 text-slate-700 border-slate-300' };
+
+                  return (
+                    <article
+                      key={qObj.id}
+                      className={`rounded-2xl p-4 sm:p-5 border shadow-2xs space-y-3 ${cardBorder}`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-900 text-white">
+                            Câu {idx + 1}
+                          </span>
+                          <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${statusBadge.cls}`}>
+                            {statusBadge.txt}
+                          </span>
+                          {qObj.subject && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">
+                              {qObj.subject}
+                            </span>
+                          )}
+                          {qObj.refCode && (
+                            <span className="text-[11px] font-semibold text-slate-400">{qObj.refCode}</span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReviewFilter('all');
+                            setFocusIndex(idx);
+                            setShowSummaryView(false);
+                          }}
+                          className="text-xs font-bold text-indigo-700 hover:text-indigo-900 hover:underline transition"
+                        >
+                          Xem câu này →
+                        </button>
+                      </div>
+
+                      <p className={`font-bold text-slate-900 whitespace-pre-line ${enableSummaryRuby ? 'leading-[2.1]' : 'leading-relaxed'} text-sm sm:text-base`}>
+                        {enableSummaryRuby ? (
+                          <RubyText text={qObj.questionJa} level={rubyLevel || 'N4'} enabled />
+                        ) : (
+                          String(qObj.questionJa || '').replace(/([一-龥々]+)｛[ぁ-んァ-ヶー]+｝/g, '$1')
+                        )}
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div
+                          className={`p-2.5 rounded-xl border ${
+                            status === 'correct'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                              : status === 'wrong'
+                                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                                : 'bg-slate-100 border-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span className="font-extrabold">Bạn chọn: </span>
+                          <span className="font-semibold">{chosenText || 'Chưa trả lời'}</span>
+                        </div>
+                        <div className="p-2.5 rounded-xl border bg-emerald-50/80 border-emerald-200 text-emerald-950">
+                          <span className="font-extrabold">Đáp án đúng: </span>
+                          <span className="font-semibold">{correctText}</span>
+                        </div>
+                      </div>
+
+                      {(cleanJa || (showViTranslation && cleanVi)) && (
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1 text-xs text-slate-700">
+                          {cleanJa && (
+                            <p className={`whitespace-pre-line font-medium ${enableSummaryRuby ? 'leading-[2.1]' : 'leading-relaxed'}`}>
+                              🇯🇵{' '}
+                              {enableSummaryRuby ? (
+                                <RubyText text={cleanJa} level={rubyLevel || 'N4'} enabled />
+                              ) : (
+                                cleanJa.replace(/([一-龥々]+)｛[ぁ-んァ-ヶー]+｝/g, '$1')
+                              )}
+                            </p>
+                          )}
+                          {showViTranslation && cleanVi && (
+                            <p className="whitespace-pre-line font-medium leading-relaxed text-slate-600">
+                              🇻🇳 {cleanVi}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })() : !activeQuestion ? (
         <div className="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-3">
           <p className="text-sm font-bold text-slate-700">
             Không có câu hỏi nào trong bộ lọc hiện tại.
@@ -797,19 +1114,43 @@ export function ExamRunner({
                 {currentVisiblePos + 1} / {filteredIndices.length}
               </span>
 
-              <button
-                type="button"
-                disabled={currentVisiblePos >= filteredIndices.length - 1}
-                onClick={() => {
-                  if (currentVisiblePos < filteredIndices.length - 1) {
-                    setFocusIndex(filteredIndices[currentVisiblePos + 1]);
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl disabled:opacity-40 text-white text-xs sm:text-sm font-extrabold transition ${btnColors[accentColor] || btnColors.indigo}`}
-              >
-                <span>Câu tiếp</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              {(() => {
+                const isLastVisible = currentVisiblePos >= filteredIndices.length - 1;
+                const isAllFinished =
+                  localQuestions.length > 0 &&
+                  (mockRunning
+                    ? answeredCount === localQuestions.length
+                    : attemptedTotal === localQuestions.length);
+                const showFinishAction = isLastVisible || isAllFinished;
+
+                if (showFinishAction) {
+                  return (
+                    <button
+                      type="button"
+                      onClick={handleCompleteExam}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Hoàn thành</span>
+                    </button>
+                  );
+                }
+
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (currentVisiblePos < filteredIndices.length - 1) {
+                        setFocusIndex(filteredIndices[currentVisiblePos + 1]);
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-extrabold transition ${btnColors[accentColor] || btnColors.indigo}`}
+                  >
+                    <span>Câu tiếp</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                );
+              })()}
             </div>
           </article>
         );
