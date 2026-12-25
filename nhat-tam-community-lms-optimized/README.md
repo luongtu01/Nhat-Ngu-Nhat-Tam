@@ -1,11 +1,10 @@
-# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.95`)
+# Thiện Nguyện Nhật Ngữ Nhất Tâm — Cộng đồng (`Ver.sw01.100`)
 
 **Chia sẻ yêu thương - nâng tầm tri thức**
 
-## Các bản vá từ đợt rà soát toàn bộ 143 tệp (`Ver.sw01.95`)
-1. **Sửa bộ đếm nút `Tất cả (N)` trên thanh lọc Tuần (`src/features/LearnWithNhatTamSection.jsx`):** Tách `subLevelFilteredLessons` để khi chọn `N3A (Tuần 1 - 2)`, `N3B (Tuần 3 - 4)` hoặc `N3C (Tuần 5 - 6)`, nút `Tất cả` hiển thị đúng `14` bài của nhóm thay vì `42`.
-2. **Đồng bộ nhãn cấp độ `N3A / N3B / N3C` trong hộp thoại xác nhận Test nhanh (`src/features/LearnWithNhatTamSection.jsx`):** Hiển thị `targetLesson?.subLevel || targetLesson?.level` thống nhất với tiêu đề bài học.
-3. **Bảo vệ đề bài & đáp án Test nhanh Hán tự N3 khỏi bộ dịch DOM (`src/features/LearnWithNhatTamSection.jsx`):** Gắn `data-no-auto-translate="true"` lên đề bài và 4 lựa chọn tiếng Nhật để không bị ảnh hưởng khi chuyển ngôn ngữ giao diện sang JP/EN/ZH.
-4. **Chuẩn hóa 2 câu hỏi dư dấu hai chấm cuối (`src/data/kanjiN3QuickTestData.js`):** Sửa `"飛行："` → `"飛行"` và `"暖房："` → `"暖房"`.
-5. **Bổ sung dịch 4 ngôn ngữ cho 3 nút lọc `N3A / N3B / N3C` (`src/lib/uiTranslator.js`):** Khớp đồng bộ tiếng Việt, Nhật, Anh, Trung.
-6. **Kế thừa trọn vẹn `Ver.sw01.94`:** Trọn bộ **42 bài Test nhanh Hán tự N3 (652 câu gốc)** không gắn ふりがな & không giải thích dư thừa, cùng **15/20 môn `社会福祉士` (`科目 01〜15` • 1.038 câu `1問1答` • 30 thẻ Kiến thức trọng tâm)**.
+## Các bản vá từ đợt rà soát toàn diện 145 tệp (`Ver.sw01.100`)
+1. **Fix lỗi crash `ReferenceError: handleRequestExit is not defined` (`src/features/welfare/ExamRunner.jsx`):** Định nghĩa đầy đủ `handleRequestExit` (thoát ngay khi đã hoàn thành bài ở màn hình Tổng kết, hoặc mở hộp thoại xác nhận khi đang làm dở) và áp dụng đồng bộ cho cả 2 nút *Danh sách bộ đề* & *Về danh sách bộ đề*.
+2. **Fix lỗi mất giải thích 🇯🇵/🇻🇳 trên giao diện Tổng kết (`src/features/welfare/ExamRunner.jsx`):** Sửa lỗi gọi sai tham số `sanitizeExamExplanation(qObj)` sang đúng chữ ký `sanitizeExamExplanation(qObj.explanationJa, 'ja')` và `sanitizeExamExplanation(qObj.explanationVi, 'vi')`.
+3. **Chặn lộ 振り仮名 cho câu đọc Kanji JLPT trên màn hình Tổng kết (`src/features/welfare/ExamRunner.jsx`):** Áp dụng `isKanjiReadingQ` cho cả phần câu hỏi và phần giải thích khi hiển thị tóm tắt.
+4. **Làm sạch 100% dữ liệu `介護福祉士` (`src/data/kaigoExamBank.js` — 13 bộ / 384 câu):** Gỡ 14 câu dính rác chân trang web (`音声読み上げ用...`, `次の事例を読んで...`, `<領域:...>`, `<総合問題>`, tiêu đề môn kế tiếp), sửa 52 câu ⭕️ cắt cụt/trích nhầm thoại và cân bằng ngoặc cho 16 câu ❌.
+5. **Bổ sung 9 khóa dịch 4 ngôn ngữ (`src/lib/uiTranslator.js`):** Hoàn thiện dịch VI/JP/EN/ZH cho nhận xét tổng kết, `Bạn chọn:`, `Đáp án đúng:`, `✓ Đúng`, `✕ Sai`, `⭕️ Đúng`, `❌ Sai` (316 khóa duy nhất).
