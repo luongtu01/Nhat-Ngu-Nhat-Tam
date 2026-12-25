@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 06: 権利擁護を支える法制度 — 1問1答 (80 câu ○/×, chia 6 chương)
+// 社会福祉士 共通 06: 権利擁護を支える法制度 (p.131–160) — 1問1答 (80 câu ○/×, chia 6 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
     "parentId": "shakai_subj_06",
     "chapter": "I",
     "setNumber": 6,
-    "code": "科目 06 • Chương I",
+    "code": "共通 06 • Chương I",
     "title": "第Ⅰ章：法の基礎",
     "subtitleVi": "Cơ sở pháp luật & hệ thống tòa án",
     "durationSec": 180,
@@ -174,14 +174,17 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
         "explanationVi": "「luôn có hiệu lực cưỡng chế thi hành」→「hòa giải ADR thông thường không tự có hiệu lực cưỡng chế thi hành như bản án tòa (trừ phán quyết trọng tài hoặc thỏa thuận đặc biệt)」.",
         "refCode": "I-1 裁判の種類"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 6,
+    "textbookPage": "p.131–160"
   },
   {
     "id": "shakai_subj_06_ch2",
     "parentId": "shakai_subj_06",
     "chapter": "II",
     "setNumber": 6,
-    "code": "科目 06 • Chương II",
+    "code": "共通 06 • Chương II",
     "title": "第Ⅱ章：ソーシャルワークと法の関わり",
     "subtitleVi": "Hiến pháp, Luật Dân sự & Luật Hành chính",
     "durationSec": 540,
@@ -746,14 +749,17 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
         "explanationVi": "Luật Phân quyền địa phương năm 2000 bãi bỏ sự vụ ủy nhiệm cơ quan và chia thành Sự vụ tự trị và Sự vụ ủy thác theo luật.",
         "refCode": "II-3 地方自治法"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 6,
+    "textbookPage": "p.131–160"
   },
   {
     "id": "shakai_subj_06_ch3",
     "parentId": "shakai_subj_06",
     "chapter": "III",
     "setNumber": 6,
-    "code": "科目 06 • Chương III",
+    "code": "共通 06 • Chương III",
     "title": "第Ⅲ章：権利擁護の意義と支える仕組み",
     "subtitleVi": "Ý nghĩa bảo vệ quyền lợi, hỗ trợ quyết định & chống ngược đãi",
     "durationSec": 180,
@@ -958,14 +964,17 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
         "explanationVi": "Từ tháng 4/2024, cả doanh nghiệp tư nhân cũng có nghĩa vụ pháp lý bắt buộc cung cấp 'điều chỉnh hợp lý' (合理的配慮) cho người khuyết tật.",
         "refCode": "III-1 権利擁護の仕組み"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 6,
+    "textbookPage": "p.131–160"
   },
   {
     "id": "shakai_subj_06_ch4",
     "parentId": "shakai_subj_06",
     "chapter": "IV",
     "setNumber": 6,
-    "code": "科目 06 • Chương IV",
+    "code": "共通 06 • Chương IV",
     "title": "第Ⅳ章：権利擁護に関わる組織・専門職",
     "subtitleVi": "Houterasu, cơ quan nòng cốt, giám hộ công dân & pháp nhân",
     "durationSec": 180,
@@ -1130,14 +1139,17 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
         "explanationVi": "Đường dây nóng bảo vệ người tiêu dùng toàn quốc tại Nhật là số 188.",
         "refCode": "IV-1 関係機関・専門職"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 6,
+    "textbookPage": "p.131–160"
   },
   {
     "id": "shakai_subj_06_ch5",
     "parentId": "shakai_subj_06",
     "chapter": "V",
     "setNumber": 6,
-    "code": "科目 06 • Chương V",
+    "code": "共通 06 • Chương V",
     "title": "第Ⅴ章：成年後見制度",
     "subtitleVi": "Chế độ Giám hộ người trưởng thành (Pháp định & Tự nguyện)",
     "durationSec": 360,
@@ -1502,14 +1514,17 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
         "explanationVi": "3 dạng hợp đồng giám hộ tự nguyện: Tương lai (将来型), Chuyển tiếp (移行型 — phổ biến nhất) và Tức thời (即効型).",
         "refCode": "V-1 任意後見の類型"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 6,
+    "textbookPage": "p.131–160"
   },
   {
     "id": "shakai_subj_06_ch6",
     "parentId": "shakai_subj_06",
     "chapter": "VI",
     "setNumber": 6,
-    "code": "科目 06 • Chương VI",
+    "code": "共通 06 • Chương VI",
     "title": "第Ⅵ章：日常生活自立支援事業",
     "subtitleVi": "Sự nghiệp hỗ trợ tự lập sinh hoạt hằng ngày",
     "durationSec": 180,
@@ -1674,15 +1689,18 @@ export const SHAKAI_KENRI_CHAPTER_SETS = [
         "explanationVi": "Người đang ở viện/cơ sở vẫn dùng được nếu còn khả năng ký hợp đồng; giao dịch bất động sản/thừa kế nằm ngoài phạm vi (phải chuyển sang Giám hộ trưởng thành).",
         "refCode": "VI-1 成年後見との違い"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 6,
+    "textbookPage": "p.131–160"
   }
 ];
 
 export const SHAKAI_KENRI_1MON1TO_SET = {
   "id": "shakai_subj_06",
   "setNumber": 6,
-  "code": "科目 06",
-  "title": "科目 06: 権利擁護を支える法制度",
+  "code": "共通 06",
+  "title": "共通 06: 権利擁護を支える法制度",
   "subtitleVi": "Hệ thống pháp luật bảo vệ quyền lợi (1問1答 • 6 chương)",
   "durationSec": 1620,
   "subSets": [
@@ -1691,7 +1709,7 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
       "parentId": "shakai_subj_06",
       "chapter": "I",
       "setNumber": 6,
-      "code": "科目 06 • Chương I",
+      "code": "共通 06 • Chương I",
       "title": "第Ⅰ章：法の基礎",
       "subtitleVi": "Cơ sở pháp luật & hệ thống tòa án",
       "durationSec": 180,
@@ -1856,14 +1874,17 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
           "explanationVi": "「luôn có hiệu lực cưỡng chế thi hành」→「hòa giải ADR thông thường không tự có hiệu lực cưỡng chế thi hành như bản án tòa (trừ phán quyết trọng tài hoặc thỏa thuận đặc biệt)」.",
           "refCode": "I-1 裁判の種類"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 6,
+      "textbookPage": "p.131–160"
     },
     {
       "id": "shakai_subj_06_ch2",
       "parentId": "shakai_subj_06",
       "chapter": "II",
       "setNumber": 6,
-      "code": "科目 06 • Chương II",
+      "code": "共通 06 • Chương II",
       "title": "第Ⅱ章：ソーシャルワークと法の関わり",
       "subtitleVi": "Hiến pháp, Luật Dân sự & Luật Hành chính",
       "durationSec": 540,
@@ -2428,14 +2449,17 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
           "explanationVi": "Luật Phân quyền địa phương năm 2000 bãi bỏ sự vụ ủy nhiệm cơ quan và chia thành Sự vụ tự trị và Sự vụ ủy thác theo luật.",
           "refCode": "II-3 地方自治法"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 6,
+      "textbookPage": "p.131–160"
     },
     {
       "id": "shakai_subj_06_ch3",
       "parentId": "shakai_subj_06",
       "chapter": "III",
       "setNumber": 6,
-      "code": "科目 06 • Chương III",
+      "code": "共通 06 • Chương III",
       "title": "第Ⅲ章：権利擁護の意義と支える仕組み",
       "subtitleVi": "Ý nghĩa bảo vệ quyền lợi, hỗ trợ quyết định & chống ngược đãi",
       "durationSec": 180,
@@ -2640,14 +2664,17 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
           "explanationVi": "Từ tháng 4/2024, cả doanh nghiệp tư nhân cũng có nghĩa vụ pháp lý bắt buộc cung cấp 'điều chỉnh hợp lý' (合理的配慮) cho người khuyết tật.",
           "refCode": "III-1 権利擁護の仕組み"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 6,
+      "textbookPage": "p.131–160"
     },
     {
       "id": "shakai_subj_06_ch4",
       "parentId": "shakai_subj_06",
       "chapter": "IV",
       "setNumber": 6,
-      "code": "科目 06 • Chương IV",
+      "code": "共通 06 • Chương IV",
       "title": "第Ⅳ章：権利擁護に関わる組織・専門職",
       "subtitleVi": "Houterasu, cơ quan nòng cốt, giám hộ công dân & pháp nhân",
       "durationSec": 180,
@@ -2812,14 +2839,17 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
           "explanationVi": "Đường dây nóng bảo vệ người tiêu dùng toàn quốc tại Nhật là số 188.",
           "refCode": "IV-1 関係機関・専門職"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 6,
+      "textbookPage": "p.131–160"
     },
     {
       "id": "shakai_subj_06_ch5",
       "parentId": "shakai_subj_06",
       "chapter": "V",
       "setNumber": 6,
-      "code": "科目 06 • Chương V",
+      "code": "共通 06 • Chương V",
       "title": "第Ⅴ章：成年後見制度",
       "subtitleVi": "Chế độ Giám hộ người trưởng thành (Pháp định & Tự nguyện)",
       "durationSec": 360,
@@ -3184,14 +3214,17 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
           "explanationVi": "3 dạng hợp đồng giám hộ tự nguyện: Tương lai (将来型), Chuyển tiếp (移行型 — phổ biến nhất) và Tức thời (即効型).",
           "refCode": "V-1 任意後見の類型"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 6,
+      "textbookPage": "p.131–160"
     },
     {
       "id": "shakai_subj_06_ch6",
       "parentId": "shakai_subj_06",
       "chapter": "VI",
       "setNumber": 6,
-      "code": "科目 06 • Chương VI",
+      "code": "共通 06 • Chương VI",
       "title": "第Ⅵ章：日常生活自立支援事業",
       "subtitleVi": "Sự nghiệp hỗ trợ tự lập sinh hoạt hằng ngày",
       "durationSec": 180,
@@ -3356,7 +3389,10 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
           "explanationVi": "Người đang ở viện/cơ sở vẫn dùng được nếu còn khả năng ký hợp đồng; giao dịch bất động sản/thừa kế nằm ngoài phạm vi (phải chuyển sang Giám hộ trưởng thành).",
           "refCode": "VI-1 成年後見との違い"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 6,
+      "textbookPage": "p.131–160"
     }
   ],
   "questions": [
@@ -4960,5 +4996,8 @@ export const SHAKAI_KENRI_1MON1TO_SET = {
       "explanationVi": "Người đang ở viện/cơ sở vẫn dùng được nếu còn khả năng ký hợp đồng; giao dịch bất động sản/thừa kế nằm ngoài phạm vi (phải chuyển sang Giám hộ trưởng thành).",
       "refCode": "VI-1 成年後見との違い"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 6,
+  "textbookPage": "p.131–160"
 };

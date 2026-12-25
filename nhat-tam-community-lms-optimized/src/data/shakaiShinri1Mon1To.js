@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 02: 心理学と心理的支援 — 1問1答 (80 câu ○/×, chia 4 chương I–IV)
+// 社会福祉士 共通 02: 心理学と心理的支援 (p.27–46) — 1問1答 (80 câu ○/×, chia 4 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_SHINRI_CHAPTER_SETS = [
     "parentId": "shakai_subj_02",
     "chapter": "I",
     "setNumber": 2,
-    "code": "科目 02 • Chương I",
+    "code": "共通 02 • Chương I",
     "title": "第Ⅰ章：心理学の視点",
     "subtitleVi": "Góc nhìn & Lịch sử phát triển Tâm lý học",
     "durationSec": 180,
@@ -174,14 +174,17 @@ export const SHAKAI_SHINRI_CHAPTER_SETS = [
         "explanationVi": "「Cá nhân = Jung, Phân tích = Adler」→「個人心理学＝アドラー（Adler）, 分析心理学＝ユング（Jung）」.",
         "refCode": "I-1 心理学の発展"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 2,
+    "textbookPage": "p.27–46"
   },
   {
     "id": "shakai_subj_02_ch2",
     "parentId": "shakai_subj_02",
     "chapter": "II",
     "setNumber": 2,
-    "code": "科目 02 • Chương II",
+    "code": "共通 02 • Chương II",
     "title": "第Ⅱ章：人の心の基本的な仕組みと機能",
     "subtitleVi": "Cấu trúc & chức năng cơ bản của tâm lý",
     "durationSec": 720,
@@ -906,14 +909,17 @@ export const SHAKAI_SHINRI_CHAPTER_SETS = [
         "explanationVi": "Trốn vào mộng tưởng hay bệnh tật để né tránh đau khổ/lo âu gọi là chạy trốn (逃避).",
         "refCode": "II-8 防衛機制"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 2,
+    "textbookPage": "p.27–46"
   },
   {
     "id": "shakai_subj_02_ch3",
     "parentId": "shakai_subj_02",
     "chapter": "III",
     "setNumber": 2,
-    "code": "科目 02 • Chương III",
+    "code": "共通 02 • Chương III",
     "title": "第Ⅲ章：人の心の発達過程",
     "subtitleVi": "Quá trình phát triển tâm lý con người",
     "durationSec": 300,
@@ -1198,14 +1204,17 @@ export const SHAKAI_SHINRI_CHAPTER_SETS = [
         "explanationVi": "Là khái niệm trọng tâm trong thuyết gắn bó của Bowlby.",
         "refCode": "III-1 乳幼児期の発達"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 2,
+    "textbookPage": "p.27–46"
   },
   {
     "id": "shakai_subj_02_ch4",
     "parentId": "shakai_subj_02",
     "chapter": "IV",
     "setNumber": 2,
-    "code": "科目 02 • Chương IV",
+    "code": "共通 02 • Chương IV",
     "title": "第Ⅳ章：心理的支援の方法と実際",
     "subtitleVi": "Trắc nghiệm & Liệu pháp hỗ trợ tâm lý",
     "durationSec": 420,
@@ -1650,15 +1659,18 @@ export const SHAKAI_SHINRI_CHAPTER_SETS = [
         "explanationVi": "「dồn nén mạnh hơn hành vi của Id」→「抑圧の解消（giải tỏa sự dồn nén vô thức, giúp Id và Ego liên kết hài hòa）」.",
         "refCode": "IV-2 精神分析"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 2,
+    "textbookPage": "p.27–46"
   }
 ];
 
 export const SHAKAI_SHINRI_1MON1TO_SET = {
   "id": "shakai_subj_02",
   "setNumber": 2,
-  "code": "科目 02",
-  "title": "科目 02: 心理学と心理的支援",
+  "code": "共通 02",
+  "title": "共通 02: 心理学と心理的支援",
   "subtitleVi": "Tâm lý học & Hỗ trợ tâm lý (1問1答 • 4 chương)",
   "durationSec": 1620,
   "subSets": [
@@ -1667,7 +1679,7 @@ export const SHAKAI_SHINRI_1MON1TO_SET = {
       "parentId": "shakai_subj_02",
       "chapter": "I",
       "setNumber": 2,
-      "code": "科目 02 • Chương I",
+      "code": "共通 02 • Chương I",
       "title": "第Ⅰ章：心理学の視点",
       "subtitleVi": "Góc nhìn & Lịch sử phát triển Tâm lý học",
       "durationSec": 180,
@@ -1832,14 +1844,17 @@ export const SHAKAI_SHINRI_1MON1TO_SET = {
           "explanationVi": "「Cá nhân = Jung, Phân tích = Adler」→「個人心理学＝アドラー（Adler）, 分析心理学＝ユング（Jung）」.",
           "refCode": "I-1 心理学の発展"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 2,
+      "textbookPage": "p.27–46"
     },
     {
       "id": "shakai_subj_02_ch2",
       "parentId": "shakai_subj_02",
       "chapter": "II",
       "setNumber": 2,
-      "code": "科目 02 • Chương II",
+      "code": "共通 02 • Chương II",
       "title": "第Ⅱ章：人の心の基本的な仕組みと機能",
       "subtitleVi": "Cấu trúc & chức năng cơ bản của tâm lý",
       "durationSec": 720,
@@ -2564,14 +2579,17 @@ export const SHAKAI_SHINRI_1MON1TO_SET = {
           "explanationVi": "Trốn vào mộng tưởng hay bệnh tật để né tránh đau khổ/lo âu gọi là chạy trốn (逃避).",
           "refCode": "II-8 防衛機制"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 2,
+      "textbookPage": "p.27–46"
     },
     {
       "id": "shakai_subj_02_ch3",
       "parentId": "shakai_subj_02",
       "chapter": "III",
       "setNumber": 2,
-      "code": "科目 02 • Chương III",
+      "code": "共通 02 • Chương III",
       "title": "第Ⅲ章：人の心の発達過程",
       "subtitleVi": "Quá trình phát triển tâm lý con người",
       "durationSec": 300,
@@ -2856,14 +2874,17 @@ export const SHAKAI_SHINRI_1MON1TO_SET = {
           "explanationVi": "Là khái niệm trọng tâm trong thuyết gắn bó của Bowlby.",
           "refCode": "III-1 乳幼児期の発達"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 2,
+      "textbookPage": "p.27–46"
     },
     {
       "id": "shakai_subj_02_ch4",
       "parentId": "shakai_subj_02",
       "chapter": "IV",
       "setNumber": 2,
-      "code": "科目 02 • Chương IV",
+      "code": "共通 02 • Chương IV",
       "title": "第Ⅳ章：心理的支援の方法と実際",
       "subtitleVi": "Trắc nghiệm & Liệu pháp hỗ trợ tâm lý",
       "durationSec": 420,
@@ -3308,7 +3329,10 @@ export const SHAKAI_SHINRI_1MON1TO_SET = {
           "explanationVi": "「dồn nén mạnh hơn hành vi của Id」→「抑圧の解消（giải tỏa sự dồn nén vô thức, giúp Id và Ego liên kết hài hòa）」.",
           "refCode": "IV-2 精神分析"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 2,
+      "textbookPage": "p.27–46"
     }
   ],
   "questions": [
@@ -4912,5 +4936,8 @@ export const SHAKAI_SHINRI_1MON1TO_SET = {
       "explanationVi": "「dồn nén mạnh hơn hành vi của Id」→「抑圧の解消（giải tỏa sự dồn nén vô thức, giúp Id và Ego liên kết hài hòa）」.",
       "refCode": "IV-2 精神分析"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 2,
+  "textbookPage": "p.27–46"
 };

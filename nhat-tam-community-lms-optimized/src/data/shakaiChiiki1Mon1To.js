@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 07: 地域福祉と包括的支援体制 — 1問1答 (80 câu ○/×, chia 5 chương)
+// 社会福祉士 共通 07: 地域福祉と包括的支援体制 (p.161–196) — 1問1答 (80 câu ○/×, chia 5 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_CHIIKI_CHAPTER_SETS = [
     "parentId": "shakai_subj_07",
     "chapter": "I",
     "setNumber": 7,
-    "code": "科目 07 • Chương I",
+    "code": "共通 07 • Chương I",
     "title": "第Ⅰ章：地域福祉の考え方と歴史",
     "subtitleVi": "Khái niệm, lý thuyết & lịch sử phúc lợi địa phương",
     "durationSec": 300,
@@ -294,14 +294,17 @@ export const SHAKAI_CHIIKI_CHAPTER_SETS = [
         "explanationVi": "Hành động xã hội (Social Action) kết nối vấn đề phát hiện từ từng ca cá nhân để kiến nghị cải cách chế độ và phát triển nguồn lực.",
         "refCode": "I-1 地域福祉の理念"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 7,
+    "textbookPage": "p.161–196"
   },
   {
     "id": "shakai_subj_07_ch2",
     "parentId": "shakai_subj_07",
     "chapter": "II",
     "setNumber": 7,
-    "code": "科目 07 • Chương II",
+    "code": "共通 07 • Chương II",
     "title": "第Ⅱ章：地域福祉の主体と対象",
     "subtitleVi": "Hội đồng Phúc lợi XH, Gây quỹ, Ủy viên Dân sinh, NPO & Tình nguyện",
     "durationSec": 420,
@@ -746,14 +749,17 @@ export const SHAKAI_CHIIKI_CHAPTER_SETS = [
         "explanationVi": "Quy trình cử Ủy viên Dân sinh: Hội đồng đề cử xã/TP → Thống đốc tỉnh (tham vấn Hội đồng Phúc lợi XH) → Bộ trưởng Y tế bổ nhiệm.",
         "refCode": "II-1 民生委員推薦会"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 7,
+    "textbookPage": "p.161–196"
   },
   {
     "id": "shakai_subj_07_ch3",
     "parentId": "shakai_subj_07",
     "chapter": "III",
     "setNumber": 7,
-    "code": "科目 07 • Chương III",
+    "code": "共通 07 • Chương III",
     "title": "第Ⅲ章：包括的支援体制と重層的支援",
     "subtitleVi": "Hệ thống hỗ trợ đa tầng, Outreach & Hội nghị chăm sóc địa phương",
     "durationSec": 300,
@@ -1038,14 +1044,17 @@ export const SHAKAI_CHIIKI_CHAPTER_SETS = [
         "explanationVi": "Cần xây dựng quy tắc chia sẻ thông tin rõ ràng dựa trên đồng ý của đương sự hoặc quy chế địa phương để vừa bảo vệ quyền riêng tư vừa bảo đảm an toàn.",
         "refCode": "III-1 ネットワーキング"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 7,
+    "textbookPage": "p.161–196"
   },
   {
     "id": "shakai_subj_07_ch4",
     "parentId": "shakai_subj_07",
     "chapter": "IV",
     "setNumber": 7,
-    "code": "科目 07 • Chương IV",
+    "code": "共通 07 • Chương IV",
     "title": "第Ⅳ章：地域福祉計画と福祉行財政",
     "subtitleVi": "Kế hoạch phúc lợi địa phương & hành chính tài chính phúc lợi",
     "durationSec": 360,
@@ -1410,14 +1419,17 @@ export const SHAKAI_CHIIKI_CHAPTER_SETS = [
         "explanationVi": "Sửa đổi Luật 2017 bổ sung nội dung chung liên lĩnh vực (người già, khuyết tật, trẻ em) vào Kế hoạch phúc lợi địa phương.",
         "refCode": "IV-1 福祉計画の調和"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 7,
+    "textbookPage": "p.161–196"
   },
   {
     "id": "shakai_subj_07_ch5",
     "parentId": "shakai_subj_07",
     "chapter": "V",
     "setNumber": 7,
-    "code": "科目 07 • Chương V",
+    "code": "共通 07 • Chương V",
     "title": "第Ⅴ章：災害福祉と地域生活課題",
     "subtitleVi": "Phúc lợi thiên tai (DWAT, sơ tán) & các vấn đề cộng đồng",
     "durationSec": 240,
@@ -1662,15 +1674,18 @@ export const SHAKAI_CHIIKI_CHAPTER_SETS = [
         "explanationVi": "Tái sử dụng nhà trống làm quán cà phê sa sút trí tuệ, nhà ở chung hay điểm giao lưu đa thế hệ giúp biến nguồn lực nhàn rỗi thành tài nguyên phúc lợi.",
         "refCode": "V-1 地域生活課題"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 7,
+    "textbookPage": "p.161–196"
   }
 ];
 
 export const SHAKAI_CHIIKI_1MON1TO_SET = {
   "id": "shakai_subj_07",
   "setNumber": 7,
-  "code": "科目 07",
-  "title": "科目 07: 地域福祉と包括的支援体制",
+  "code": "共通 07",
+  "title": "共通 07: 地域福祉と包括的支援体制",
   "subtitleVi": "Phúc lợi địa phương & Hỗ trợ toàn diện (1問1答 • 5 chương)",
   "durationSec": 1620,
   "subSets": [
@@ -1679,7 +1694,7 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
       "parentId": "shakai_subj_07",
       "chapter": "I",
       "setNumber": 7,
-      "code": "科目 07 • Chương I",
+      "code": "共通 07 • Chương I",
       "title": "第Ⅰ章：地域福祉の考え方と歴史",
       "subtitleVi": "Khái niệm, lý thuyết & lịch sử phúc lợi địa phương",
       "durationSec": 300,
@@ -1964,14 +1979,17 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
           "explanationVi": "Hành động xã hội (Social Action) kết nối vấn đề phát hiện từ từng ca cá nhân để kiến nghị cải cách chế độ và phát triển nguồn lực.",
           "refCode": "I-1 地域福祉の理念"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 7,
+      "textbookPage": "p.161–196"
     },
     {
       "id": "shakai_subj_07_ch2",
       "parentId": "shakai_subj_07",
       "chapter": "II",
       "setNumber": 7,
-      "code": "科目 07 • Chương II",
+      "code": "共通 07 • Chương II",
       "title": "第Ⅱ章：地域福祉の主体と対象",
       "subtitleVi": "Hội đồng Phúc lợi XH, Gây quỹ, Ủy viên Dân sinh, NPO & Tình nguyện",
       "durationSec": 420,
@@ -2416,14 +2434,17 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
           "explanationVi": "Quy trình cử Ủy viên Dân sinh: Hội đồng đề cử xã/TP → Thống đốc tỉnh (tham vấn Hội đồng Phúc lợi XH) → Bộ trưởng Y tế bổ nhiệm.",
           "refCode": "II-1 民生委員推薦会"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 7,
+      "textbookPage": "p.161–196"
     },
     {
       "id": "shakai_subj_07_ch3",
       "parentId": "shakai_subj_07",
       "chapter": "III",
       "setNumber": 7,
-      "code": "科目 07 • Chương III",
+      "code": "共通 07 • Chương III",
       "title": "第Ⅲ章：包括的支援体制と重層的支援",
       "subtitleVi": "Hệ thống hỗ trợ đa tầng, Outreach & Hội nghị chăm sóc địa phương",
       "durationSec": 300,
@@ -2708,14 +2729,17 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
           "explanationVi": "Cần xây dựng quy tắc chia sẻ thông tin rõ ràng dựa trên đồng ý của đương sự hoặc quy chế địa phương để vừa bảo vệ quyền riêng tư vừa bảo đảm an toàn.",
           "refCode": "III-1 ネットワーキング"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 7,
+      "textbookPage": "p.161–196"
     },
     {
       "id": "shakai_subj_07_ch4",
       "parentId": "shakai_subj_07",
       "chapter": "IV",
       "setNumber": 7,
-      "code": "科目 07 • Chương IV",
+      "code": "共通 07 • Chương IV",
       "title": "第Ⅳ章：地域福祉計画と福祉行財政",
       "subtitleVi": "Kế hoạch phúc lợi địa phương & hành chính tài chính phúc lợi",
       "durationSec": 360,
@@ -3080,14 +3104,17 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
           "explanationVi": "Sửa đổi Luật 2017 bổ sung nội dung chung liên lĩnh vực (người già, khuyết tật, trẻ em) vào Kế hoạch phúc lợi địa phương.",
           "refCode": "IV-1 福祉計画の調和"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 7,
+      "textbookPage": "p.161–196"
     },
     {
       "id": "shakai_subj_07_ch5",
       "parentId": "shakai_subj_07",
       "chapter": "V",
       "setNumber": 7,
-      "code": "科目 07 • Chương V",
+      "code": "共通 07 • Chương V",
       "title": "第Ⅴ章：災害福祉と地域生活課題",
       "subtitleVi": "Phúc lợi thiên tai (DWAT, sơ tán) & các vấn đề cộng đồng",
       "durationSec": 240,
@@ -3332,7 +3359,10 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
           "explanationVi": "Tái sử dụng nhà trống làm quán cà phê sa sút trí tuệ, nhà ở chung hay điểm giao lưu đa thế hệ giúp biến nguồn lực nhàn rỗi thành tài nguyên phúc lợi.",
           "refCode": "V-1 地域生活課題"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 7,
+      "textbookPage": "p.161–196"
     }
   ],
   "questions": [
@@ -4936,5 +4966,8 @@ export const SHAKAI_CHIIKI_1MON1TO_SET = {
       "explanationVi": "Tái sử dụng nhà trống làm quán cà phê sa sút trí tuệ, nhà ở chung hay điểm giao lưu đa thế hệ giúp biến nguồn lực nhàn rỗi thành tài nguyên phúc lợi.",
       "refCode": "V-1 地域生活課題"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 7,
+  "textbookPage": "p.161–196"
 };

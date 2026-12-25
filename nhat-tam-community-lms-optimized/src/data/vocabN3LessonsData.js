@@ -681,7 +681,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "NHẬT ĐƯƠNG",
         "audioText": "ひあたり"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w1_d2",
@@ -1178,7 +1179,8 @@ export const VOCAB_N3_LESSONS = [
         "note": "アルミホイル = aluminum foil.",
         "audioText": "アルミホイル"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w1_d3",
@@ -1741,7 +1743,8 @@ export const VOCAB_N3_LESSONS = [
         "note": "● できあがり (N: thành phẩm, hoàn tất).",
         "audioText": "できあがる"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w1_d4",
@@ -2235,7 +2238,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "VẬT TRÍ",
         "audioText": "しまう"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w1_d5",
@@ -2621,7 +2625,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "SẮC / LẠC",
         "audioText": "おちる"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w1_d6",
@@ -3136,7 +3141,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "DỮ",
         "audioText": "あたえる"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w2_d1",
@@ -3725,7 +3731,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "LỮ QUÁN / TÚC BẠC",
         "audioText": "しゅくはくする"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w2_d2",
@@ -4151,7 +4158,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "PHẤT LỆ",
         "audioText": "はらいもどす"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w2_d3",
@@ -4591,7 +4599,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "DỊCH / MẠI ĐIẾM",
         "audioText": "えきのばいてん"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w2_d4",
@@ -5048,7 +5057,8 @@ export const VOCAB_N3_LESSONS = [
         "note": "パンク = puncture (thủng lốp).",
         "audioText": "パンクする"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w2_d5",
@@ -5521,7 +5531,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "ĐẠO LỘ / HOÀNH THIẾT",
         "audioText": "よこぎる"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w2_d6",
@@ -5977,7 +5988,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TIỂU BAO",
         "audioText": "こづつみ"
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_v_w3_d1",
@@ -6483,7 +6495,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "ÁI MUỘI / PHẢN SỰ",
         "audioText": "あいまいなへんじ"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w3_d2",
@@ -6936,7 +6949,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "THỦ ĐẠI",
         "audioText": "はめる"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w3_d3",
@@ -7410,7 +7424,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TỔN",
         "audioText": "そん"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w3_d4",
@@ -7817,7 +7832,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "ĐÃI",
         "audioText": "おまたせいたしました"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w3_d5",
@@ -8239,7 +8255,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "MÊ HOẶC",
         "audioText": "きゃくにめいわく"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w3_d6",
@@ -8614,7 +8631,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TÁ KIM",
         "audioText": "しゃっきん"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w4_d1",
@@ -9072,7 +9090,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "KẾ TOÁN",
         "audioText": "けいさん"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w4_d2",
@@ -9499,7 +9518,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "LƯU HỌC",
         "audioText": "りゅうがくする"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w4_d3",
@@ -9890,7 +9910,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "ĐỀ XUẤT KỲ HẠN / THỦ",
         "audioText": "まもる"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w4_d4",
@@ -10311,7 +10332,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "THỦ",
         "audioText": "くび"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w4_d5",
@@ -10665,7 +10687,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "THỦY",
         "audioText": "はじめる"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w4_d6",
@@ -11008,7 +11031,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TỐNG TÍN / HOÀN LIỄU",
         "audioText": "かんりょうする"
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_v_w5_d1",
@@ -11451,7 +11475,8 @@ export const VOCAB_N3_LESSONS = [
         "audioText": "どうきゅうせい",
         "audioAlt": "クラスメート"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w5_d2",
@@ -11826,7 +11851,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "HỐI / THÂN THƯỢNG",
         "audioText": "おくやみもうしあげます"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w5_d3",
@@ -12213,7 +12239,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "ÔN",
         "audioText": "おとなしい"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w5_d4",
@@ -12649,7 +12676,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "DƯỢC / ẨM",
         "audioText": "くすり"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w5_d5",
@@ -13023,7 +13051,8 @@ export const VOCAB_N3_LESSONS = [
         "note": "Cũng dùng: 体がぼろぼろ (cơ thể rã rời).",
         "audioText": "ぼろぼろになる"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w5_d6",
@@ -13414,7 +13443,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "KIẾN",
         "audioText": "くっきりみえる"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w6_d1",
@@ -13817,7 +13847,8 @@ export const VOCAB_N3_LESSONS = [
         "note": "Đồng nghĩa: 少しも〜ない.",
         "audioText": "ちっともない"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w6_d2",
@@ -14172,7 +14203,8 @@ export const VOCAB_N3_LESSONS = [
         "note": "Cách nói trang trọng hơn: 先ほど (さきほど).",
         "audioText": "さっき"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w6_d3",
@@ -14534,7 +14566,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TƯƠNG BIẾN",
         "audioText": "あいかわらず"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w6_d4",
@@ -14910,7 +14943,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "THOẠI HỢP",
         "audioText": "はなしあう"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w6_d5",
@@ -15203,7 +15237,8 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TRÁCH NHIỆM / THỦ",
         "audioText": "せきにん"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_v_w6_d6",
@@ -15546,6 +15581,7 @@ export const VOCAB_N3_LESSONS = [
         "hanViet": "TƯ THIẾT",
         "audioText": "おもいきる"
       }
-    ]
+    ],
+    "subLevel": "N3C"
   }
 ];

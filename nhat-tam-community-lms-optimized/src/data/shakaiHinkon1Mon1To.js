@@ -1,6 +1,6 @@
 // =============================================================================
-// 社会福祉士 科目 15: 貧困に対する支援 — 1問1答 (42 câu ○/×, chia 4 chương)
-// Nguồn: 『社会福祉士の合格教科書 2027』 (貧困に対する支援 p.376–397 / 児童〜貧困_52_trang_full.pdf)
+// 社会福祉士 専門 03: 貧困に対する支援 (p.375–396) — 1問1答 (42 câu ○/×, chia 4 chương)
+// Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
 export const SHAKAI_HINKON_CHAPTER_SETS = [
@@ -9,7 +9,7 @@ export const SHAKAI_HINKON_CHAPTER_SETS = [
     "parentId": "shakai_subj_15",
     "chapter": "I",
     "setNumber": 15,
-    "code": "科目 15 • Chương I",
+    "code": "専門 03 • Chương I",
     "title": "第I章：低所得者を取り巻く社会情勢",
     "subtitleVi": "Tỷ lệ nghèo tương đối, Hệ số Gini, Động thái Bảo hộ sinh hoạt & Tỷ lệ bổ sung (tr.376–378)",
     "durationSec": 180,
@@ -134,14 +134,17 @@ export const SHAKAI_HINKON_CHAPTER_SETS = [
         "explanationVi": "Trong tổng ngân sách Bảo hộ sinh hoạt, Trợ cấp y tế (医療扶助) chiếm tỷ trọng lớn nhất (~50%).",
         "refCode": "I-1 扶助別構成"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 3,
+    "textbookPage": "p.375–396"
   },
   {
     "id": "shakai_subj_15_ch2",
     "parentId": "shakai_subj_15",
     "chapter": "II",
     "setNumber": 15,
-    "code": "科目 15 • Chương II",
+    "code": "専門 03 • Chương II",
     "title": "第II章：生活保護制度",
     "subtitleVi": "4 Nguyên lý & 4 Nguyên tắc, 8 Loại trợ cấp, 5 Cơ sở bảo hộ & Khiếu nại hành chính (tr.379–388)",
     "durationSec": 320,
@@ -466,14 +469,17 @@ export const SHAKAI_HINKON_CHAPTER_SETS = [
         "explanationVi": "Tiền tiết kiệm tích cóp từ trợ cấp cho mục đích học lên/tự lập của con cái có thể được chấp nhận giữ lại chứ không tự động khấu trừ hết.",
         "refCode": "II-1 預貯金 (31-77)"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 3,
+    "textbookPage": "p.375–396"
   },
   {
     "id": "shakai_subj_15_ch3",
     "parentId": "shakai_subj_15",
     "chapter": "III",
     "setNumber": 15,
-    "code": "科目 15 • Chương III",
+    "code": "専門 03 • Chương III",
     "title": "第III章：生活困窮者自立支援制度と関連制度",
     "subtitleVi": "Luật Hỗ trợ tự lập người khó khăn (Sửa đổi 2024), Quỹ cho vay phúc lợi & Nhà ở (tr.389–393)",
     "durationSec": 240,
@@ -718,14 +724,17 @@ export const SHAKAI_HINKON_CHAPTER_SETS = [
         "explanationVi": "Hội đồng hỗ trợ cư trú kết nối địa phương, giới bất động sản và tổ chức hỗ trợ giúp người thu nhập thấp dễ thuê nhà tư nhân.",
         "refCode": "III-3 居住支援"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 3,
+    "textbookPage": "p.375–396"
   },
   {
     "id": "shakai_subj_15_ch4",
     "parentId": "shakai_subj_15",
     "chapter": "IV",
     "setNumber": 15,
-    "code": "科目 15 • Chương IV",
+    "code": "専門 03 • Chương IV",
     "title": "第IV章：関係機関と専門職の役割",
     "subtitleVi": "Văn phòng Phúc lợi, Nhân viên hiện trường, Giám sát viên & Cơ quan hỗ trợ tự lập (tr.394–397)",
     "durationSec": 180,
@@ -890,15 +899,18 @@ export const SHAKAI_HINKON_CHAPTER_SETS = [
         "explanationVi": "Caseworker bảo hộ sinh hoạt không chỉ chi trả tiền mà còn đồng hành kết nối y tế, chăm sóc, việc làm và cộng đồng để giúp hộ tự lập.",
         "refCode": "IV-1 ケースワーカーの役割"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 3,
+    "textbookPage": "p.375–396"
   }
 ];
 
 export const SHAKAI_HINKON_1MON1TO_SET = {
   "id": "shakai_subj_15",
   "setNumber": 15,
-  "code": "科目 15",
-  "title": "科目 15: 貧困に対する支援",
+  "code": "専門 03",
+  "title": "専門 03: 貧困に対する支援",
   "subtitleVi": "Hỗ trợ người có thu nhập thấp / nghèo",
   "durationSec": 840,
   "subSets": [
@@ -907,7 +919,7 @@ export const SHAKAI_HINKON_1MON1TO_SET = {
       "parentId": "shakai_subj_15",
       "chapter": "I",
       "setNumber": 15,
-      "code": "科目 15 • Chương I",
+      "code": "専門 03 • Chương I",
       "title": "第I章：低所得者を取り巻く社会情勢",
       "subtitleVi": "Tỷ lệ nghèo tương đối, Hệ số Gini, Động thái Bảo hộ sinh hoạt & Tỷ lệ bổ sung (tr.376–378)",
       "durationSec": 180,
@@ -1032,14 +1044,17 @@ export const SHAKAI_HINKON_1MON1TO_SET = {
           "explanationVi": "Trong tổng ngân sách Bảo hộ sinh hoạt, Trợ cấp y tế (医療扶助) chiếm tỷ trọng lớn nhất (~50%).",
           "refCode": "I-1 扶助別構成"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 3,
+      "textbookPage": "p.375–396"
     },
     {
       "id": "shakai_subj_15_ch2",
       "parentId": "shakai_subj_15",
       "chapter": "II",
       "setNumber": 15,
-      "code": "科目 15 • Chương II",
+      "code": "専門 03 • Chương II",
       "title": "第II章：生活保護制度",
       "subtitleVi": "4 Nguyên lý & 4 Nguyên tắc, 8 Loại trợ cấp, 5 Cơ sở bảo hộ & Khiếu nại hành chính (tr.379–388)",
       "durationSec": 320,
@@ -1364,14 +1379,17 @@ export const SHAKAI_HINKON_1MON1TO_SET = {
           "explanationVi": "Tiền tiết kiệm tích cóp từ trợ cấp cho mục đích học lên/tự lập của con cái có thể được chấp nhận giữ lại chứ không tự động khấu trừ hết.",
           "refCode": "II-1 預貯金 (31-77)"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 3,
+      "textbookPage": "p.375–396"
     },
     {
       "id": "shakai_subj_15_ch3",
       "parentId": "shakai_subj_15",
       "chapter": "III",
       "setNumber": 15,
-      "code": "科目 15 • Chương III",
+      "code": "専門 03 • Chương III",
       "title": "第III章：生活困窮者自立支援制度と関連制度",
       "subtitleVi": "Luật Hỗ trợ tự lập người khó khăn (Sửa đổi 2024), Quỹ cho vay phúc lợi & Nhà ở (tr.389–393)",
       "durationSec": 240,
@@ -1616,14 +1634,17 @@ export const SHAKAI_HINKON_1MON1TO_SET = {
           "explanationVi": "Hội đồng hỗ trợ cư trú kết nối địa phương, giới bất động sản và tổ chức hỗ trợ giúp người thu nhập thấp dễ thuê nhà tư nhân.",
           "refCode": "III-3 居住支援"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 3,
+      "textbookPage": "p.375–396"
     },
     {
       "id": "shakai_subj_15_ch4",
       "parentId": "shakai_subj_15",
       "chapter": "IV",
       "setNumber": 15,
-      "code": "科目 15 • Chương IV",
+      "code": "専門 03 • Chương IV",
       "title": "第IV章：関係機関と専門職の役割",
       "subtitleVi": "Văn phòng Phúc lợi, Nhân viên hiện trường, Giám sát viên & Cơ quan hỗ trợ tự lập (tr.394–397)",
       "durationSec": 180,
@@ -1788,7 +1809,10 @@ export const SHAKAI_HINKON_1MON1TO_SET = {
           "explanationVi": "Caseworker bảo hộ sinh hoạt không chỉ chi trả tiền mà còn đồng hành kết nối y tế, chăm sóc, việc làm và cộng đồng để giúp hộ tự lập.",
           "refCode": "IV-1 ケースワーカーの役割"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 3,
+      "textbookPage": "p.375–396"
     }
   ],
   "questions": [
@@ -2632,5 +2656,8 @@ export const SHAKAI_HINKON_1MON1TO_SET = {
       "explanationVi": "Caseworker bảo hộ sinh hoạt không chỉ chi trả tiền mà còn đồng hành kết nối y tế, chăm sóc, việc làm và cộng đồng để giúp hộ tự lập.",
       "refCode": "IV-1 ケースワーカーの役割"
     }
-  ]
+  ],
+  "section": "specialized",
+  "sectionNumber": 3,
+  "textbookPage": "p.375–396"
 };

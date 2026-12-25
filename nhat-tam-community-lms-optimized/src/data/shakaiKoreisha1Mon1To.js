@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 13: 高齢者福祉 — 1問1答 (62 câu ○/×, chia 4 chương)
+// 社会福祉士 専門 01: 高齢者福祉 (p.307–344) — 1問1答 (62 câu ○/×, chia 4 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_KOREISHA_CHAPTER_SETS = [
     "parentId": "shakai_subj_13",
     "chapter": "I",
     "setNumber": 13,
-    "code": "科目 13 • Chương I",
+    "code": "専門 01 • Chương I",
     "title": "第I章：高齢者の生活実態とこれを取り巻く社会環境",
     "subtitleVi": "Thực trạng đời sống & nhu cầu chăm sóc người cao tuổi",
     "durationSec": 180,
@@ -174,14 +174,17 @@ export const SHAKAI_KOREISHA_CHAPTER_SETS = [
         "explanationVi": "Trong tổng số người được công nhận, mức 要介護1 chiếm tỷ lệ cao nhất (20,7%) và 要介護5 thấp nhất (8,3%).",
         "refCode": "I-2 要介護度別"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 1,
+    "textbookPage": "p.307–344"
   },
   {
     "id": "shakai_subj_13_ch2",
     "parentId": "shakai_subj_13",
     "chapter": "II",
     "setNumber": 13,
-    "code": "科目 13 • Chương II",
+    "code": "専門 01 • Chương II",
     "title": "第II章：高齢者に対する法制度〜介護保険法",
     "subtitleVi": "Luật Bảo hiểm Chăm sóc (Kaigo Hoken), dịch vụ & cải cách",
     "durationSec": 600,
@@ -786,14 +789,17 @@ export const SHAKAI_KOREISHA_CHAPTER_SETS = [
         "explanationVi": "Điểm sai: Đơn giá 1 đơn vị lấy 10 yên làm gốc nhưng cộng thêm hệ số khu vực (8 vùng) và tỷ lệ chi phí nhân công, KHÔNG đồng nhất toàn quốc.",
         "refCode": "II-7 介護報酬 (37-87)"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 1,
+    "textbookPage": "p.307–344"
   },
   {
     "id": "shakai_subj_13_ch3",
     "parentId": "shakai_subj_13",
     "chapter": "III",
     "setNumber": 13,
-    "code": "科目 13 • Chương III",
+    "code": "専門 01 • Chương III",
     "title": "第III章：高齢者に対する法制度〜関連法",
     "subtitleVi": "Luật Phúc lợi người cao tuổi, Sa sút trí tuệ, Phòng chống ngược đãi & Nhà ở",
     "durationSec": 280,
@@ -1078,14 +1084,17 @@ export const SHAKAI_KOREISHA_CHAPTER_SETS = [
         "explanationVi": "Khi người cao tuổi gặp khó khăn đặc biệt không thể ký hợp đồng bảo hiểm Kaigo (như bị ngược đãi), xã/phường có thể áp dụng biện pháp chỉ định (措置) theo Luật Phúc lợi người cao tuổi.",
         "refCode": "III-1 措置制度"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 1,
+    "textbookPage": "p.307–344"
   },
   {
     "id": "shakai_subj_13_ch4",
     "parentId": "shakai_subj_13",
     "chapter": "IV",
     "setNumber": 13,
-    "code": "科目 13 • Chương IV",
+    "code": "専門 01 • Chương IV",
     "title": "第IV章：高年齢者と家族等の支援における関係機関と専門職の役割",
     "subtitleVi": "Vai trò cơ quan liên quan (Xã, Tỉnh, Quốc bảo liên) & Chuyên môn",
     "durationSec": 200,
@@ -1290,15 +1299,18 @@ export const SHAKAI_KOREISHA_CHAPTER_SETS = [
         "explanationVi": "Điều phối viên hỗ trợ sinh hoạt và điều phối viên hỗ trợ hoạt động việc làm KHÔNG bắt buộc chứng chỉ quốc gia cụ thể.",
         "refCode": "IV-2 コーディネーター"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 1,
+    "textbookPage": "p.307–344"
   }
 ];
 
 export const SHAKAI_KOREISHA_1MON1TO_SET = {
   "id": "shakai_subj_13",
   "setNumber": 13,
-  "code": "科目 13",
-  "title": "科目 13: 高齢者福祉",
+  "code": "専門 01",
+  "title": "専門 01: 高齢者福祉",
   "subtitleVi": "Phúc lợi người cao tuổi",
   "durationSec": 1240,
   "subSets": [
@@ -1307,7 +1319,7 @@ export const SHAKAI_KOREISHA_1MON1TO_SET = {
       "parentId": "shakai_subj_13",
       "chapter": "I",
       "setNumber": 13,
-      "code": "科目 13 • Chương I",
+      "code": "専門 01 • Chương I",
       "title": "第I章：高齢者の生活実態とこれを取り巻く社会環境",
       "subtitleVi": "Thực trạng đời sống & nhu cầu chăm sóc người cao tuổi",
       "durationSec": 180,
@@ -1472,14 +1484,17 @@ export const SHAKAI_KOREISHA_1MON1TO_SET = {
           "explanationVi": "Trong tổng số người được công nhận, mức 要介護1 chiếm tỷ lệ cao nhất (20,7%) và 要介護5 thấp nhất (8,3%).",
           "refCode": "I-2 要介護度別"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 1,
+      "textbookPage": "p.307–344"
     },
     {
       "id": "shakai_subj_13_ch2",
       "parentId": "shakai_subj_13",
       "chapter": "II",
       "setNumber": 13,
-      "code": "科目 13 • Chương II",
+      "code": "専門 01 • Chương II",
       "title": "第II章：高齢者に対する法制度〜介護保険法",
       "subtitleVi": "Luật Bảo hiểm Chăm sóc (Kaigo Hoken), dịch vụ & cải cách",
       "durationSec": 600,
@@ -2084,14 +2099,17 @@ export const SHAKAI_KOREISHA_1MON1TO_SET = {
           "explanationVi": "Điểm sai: Đơn giá 1 đơn vị lấy 10 yên làm gốc nhưng cộng thêm hệ số khu vực (8 vùng) và tỷ lệ chi phí nhân công, KHÔNG đồng nhất toàn quốc.",
           "refCode": "II-7 介護報酬 (37-87)"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 1,
+      "textbookPage": "p.307–344"
     },
     {
       "id": "shakai_subj_13_ch3",
       "parentId": "shakai_subj_13",
       "chapter": "III",
       "setNumber": 13,
-      "code": "科目 13 • Chương III",
+      "code": "専門 01 • Chương III",
       "title": "第III章：高齢者に対する法制度〜関連法",
       "subtitleVi": "Luật Phúc lợi người cao tuổi, Sa sút trí tuệ, Phòng chống ngược đãi & Nhà ở",
       "durationSec": 280,
@@ -2376,14 +2394,17 @@ export const SHAKAI_KOREISHA_1MON1TO_SET = {
           "explanationVi": "Khi người cao tuổi gặp khó khăn đặc biệt không thể ký hợp đồng bảo hiểm Kaigo (như bị ngược đãi), xã/phường có thể áp dụng biện pháp chỉ định (措置) theo Luật Phúc lợi người cao tuổi.",
           "refCode": "III-1 措置制度"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 1,
+      "textbookPage": "p.307–344"
     },
     {
       "id": "shakai_subj_13_ch4",
       "parentId": "shakai_subj_13",
       "chapter": "IV",
       "setNumber": 13,
-      "code": "科目 13 • Chương IV",
+      "code": "専門 01 • Chương IV",
       "title": "第IV章：高年齢者と家族等の支援における関係機関と専門職の役割",
       "subtitleVi": "Vai trò cơ quan liên quan (Xã, Tỉnh, Quốc bảo liên) & Chuyên môn",
       "durationSec": 200,
@@ -2588,7 +2609,10 @@ export const SHAKAI_KOREISHA_1MON1TO_SET = {
           "explanationVi": "Điều phối viên hỗ trợ sinh hoạt và điều phối viên hỗ trợ hoạt động việc làm KHÔNG bắt buộc chứng chỉ quốc gia cụ thể.",
           "refCode": "IV-2 コーディネーター"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 1,
+      "textbookPage": "p.307–344"
     }
   ],
   "questions": [
@@ -3832,5 +3856,8 @@ export const SHAKAI_KOREISHA_1MON1TO_SET = {
       "explanationVi": "Điều phối viên hỗ trợ sinh hoạt và điều phối viên hỗ trợ hoạt động việc làm KHÔNG bắt buộc chứng chỉ quốc gia cụ thể.",
       "refCode": "IV-2 コーディネーター"
     }
-  ]
+  ],
+  "section": "specialized",
+  "sectionNumber": 1,
+  "textbookPage": "p.307–344"
 };

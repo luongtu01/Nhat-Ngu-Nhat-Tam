@@ -9,10 +9,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 1: Biển báo, Bãi đỗ xe & Cấm kỵ",
-      "jp": "第1週 1日目：Biển báo, Bãi đỗ xe & Cấm kỵ",
-      "en": "Week 1 - Day 1: Biển báo, Bãi đỗ xe & Cấm kỵ",
-      "zh": "第1周 第1天：Biển báo, Bãi đỗ xe & Cấm kỵ"
+      "vi": "Tuần 1 - Ngày 1: 看板・駐車場・禁止",
+      "jp": "第1週 1日目：看板・駐車場・禁止",
+      "en": "Week 1 - Day 1: 看板・駐車場・禁止",
+      "zh": "第1周 第1天：看板・駐車場・禁止"
     },
     "summary": {
       "vi": "",
@@ -259,10 +259,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 2: Tín hiệu, Xác nhận & Hành động thường ngày",
-      "jp": "第1週 2日目：Tín hiệu, Xác nhận & Hành động thường ngày",
-      "en": "Week 1 - Day 2: Tín hiệu, Xác nhận & Hành động thường ngày",
-      "zh": "第1周 第2天：Tín hiệu, Xác nhận & Hành động thường ngày"
+      "vi": "Tuần 1 - Ngày 2: 信号・確認・日常動作",
+      "jp": "第1週 2日目：信号・確認・日常動作",
+      "en": "Week 1 - Day 2: 信号・確認・日常動作",
+      "zh": "第1周 第2天：信号・確認・日常動作"
     },
     "summary": {
       "vi": "",
@@ -509,10 +509,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 3: An toàn, Khẩn cấp & Nấu ăn cơ bản",
-      "jp": "第1週 3日目：An toàn, Khẩn cấp & Nấu ăn cơ bản",
-      "en": "Week 1 - Day 3: An toàn, Khẩn cấp & Nấu ăn cơ bản",
-      "zh": "第1周 第3天：An toàn, Khẩn cấp & Nấu ăn cơ bản"
+      "vi": "Tuần 1 - Ngày 3: 安全・非常・基本の料理",
+      "jp": "第1週 3日目：安全・非常・基本の料理",
+      "en": "Week 1 - Day 3: 安全・非常・基本の料理",
+      "zh": "第1周 第3天：安全・非常・基本の料理"
     },
     "summary": {
       "vi": "",
@@ -759,10 +759,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 4: Tàu điện, Tốc độ & Phương hướng",
-      "jp": "第1週 4日目：Tàu điện, Tốc độ & Phương hướng",
-      "en": "Week 1 - Day 4: Tàu điện, Tốc độ & Phương hướng",
-      "zh": "第1周 第4天：Tàu điện, Tốc độ & Phương hướng"
+      "vi": "Tuần 1 - Ngày 4: 電車・速度・方面",
+      "jp": "第1週 4日目：電車・速度・方面",
+      "en": "Week 1 - Day 4: 電車・速度・方面",
+      "zh": "第1周 第4天：電車・速度・方面"
     },
     "summary": {
       "vi": "",
@@ -1009,10 +1009,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 5: Chỗ ngồi, Vé tàu & Đường xá",
-      "jp": "第1週 5日目：Chỗ ngồi, Vé tàu & Đường xá",
-      "en": "Week 1 - Day 5: Chỗ ngồi, Vé tàu & Đường xá",
-      "zh": "第1周 第5天：Chỗ ngồi, Vé tàu & Đường xá"
+      "vi": "Tuần 1 - Ngày 5: 座席・切符・道路",
+      "jp": "第1週 5日目：座席・切符・道路",
+      "en": "Week 1 - Day 5: 座席・切符・道路",
+      "zh": "第1周 第5天：座席・切符・道路"
     },
     "summary": {
       "vi": "",
@@ -1259,10 +1259,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 6: Xe buýt, Tiền tệ & Đối nhân xử thế",
-      "jp": "第1週 6日目：Xe buýt, Tiền tệ & Đối nhân xử thế",
-      "en": "Week 1 - Day 6: Xe buýt, Tiền tệ & Đối nhân xử thế",
-      "zh": "第1周 第6天：Xe buýt, Tiền tệ & Đối nhân xử thế"
+      "vi": "Tuần 1 - Ngày 6: バス・両替・人との接し方",
+      "jp": "第1週 6日目：バス・両替・人との接し方",
+      "en": "Week 1 - Day 6: バス・両替・人との接し方",
+      "zh": "第1周 第6天：バス・両替・人との接し方"
     },
     "summary": {
       "vi": "",
@@ -1509,10 +1509,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 7: Ôn tập tổng hợp",
-      "jp": "第1週 7日目：まとめ練習",
-      "en": "Week 1 - Day 7: Review",
-      "zh": "第1周 第7天：综合复习"
+      "vi": "Tuần 1 - Ngày 7: 実践問題（第1週まとめ）",
+      "jp": "第1週 7日目：実践問題（第1週まとめ）",
+      "en": "Week 1 - Day 7: 実践問題（第1週まとめ）",
+      "zh": "第1周 第7天：実践問題（第1週まとめ）"
     },
     "summary": {
       "vi": "",
@@ -1804,10 +1804,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🏥",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 1: Cửa hàng, Giờ mở cửa & Đặt trước",
-      "jp": "第2週 1日目：Cửa hàng, Giờ mở cửa & Đặt trước",
-      "en": "Week 2 - Day 1: Cửa hàng, Giờ mở cửa & Đặt trước",
-      "zh": "第2周 第1天：Cửa hàng, Giờ mở cửa & Đặt trước"
+      "vi": "Tuần 2 - Ngày 1: お店・営業時間・予約",
+      "jp": "第2週 1日目：お店・営業時間・予約",
+      "en": "Week 2 - Day 1: お店・営業時間・予約",
+      "zh": "第2周 第1天：お店・営業時間・予約"
     },
     "summary": {
       "vi": "",
@@ -2024,10 +2024,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🏥",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 2: Cửa hàng, An toàn & Giải thích",
-      "jp": "第2週 2日目：Cửa hàng, An toàn & Giải thích",
-      "en": "Week 2 - Day 2: Cửa hàng, An toàn & Giải thích",
-      "zh": "第2周 第2天：Cửa hàng, An toàn & Giải thích"
+      "vi": "Tuần 2 - Ngày 2: 店舗案内・安全・解説",
+      "jp": "第2週 2日目：店舗案内・安全・解説",
+      "en": "Week 2 - Day 2: 店舗案内・安全・解説",
+      "zh": "第2周 第2天：店舗案内・安全・解説"
     },
     "summary": {
       "vi": "",
@@ -2274,10 +2274,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🏥",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 3: Du lịch, Nghệ thuật & Tín ngưỡng",
-      "jp": "第2週 3日目：Du lịch, Nghệ thuật & Tín ngưỡng",
-      "en": "Week 2 - Day 3: Du lịch, Nghệ thuật & Tín ngưỡng",
-      "zh": "第2周 第3天：Du lịch, Nghệ thuật & Tín ngưỡng"
+      "vi": "Tuần 2 - Ngày 3: 観光・美術・神社とお寺",
+      "jp": "第2週 3日目：観光・美術・神社とお寺",
+      "en": "Week 2 - Day 3: 観光・美術・神社とお寺",
+      "zh": "第2周 第3天：観光・美術・神社とお寺"
     },
     "summary": {
       "vi": "",
@@ -2524,10 +2524,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🏥",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 4: Bưu điện, Cơ quan hành chính & Giao thông",
-      "jp": "第2週 4日目：Bưu điện, Cơ quan hành chính & Giao thông",
-      "en": "Week 2 - Day 4: Bưu điện, Cơ quan hành chính & Giao thông",
-      "zh": "第2周 第4天：Bưu điện, Cơ quan hành chính & Giao thông"
+      "vi": "Tuần 2 - Ngày 4: 郵便局・役所・交通",
+      "jp": "第2週 4日目：郵便局・役所・交通",
+      "en": "Week 2 - Day 4: 郵便局・役所・交通",
+      "zh": "第2周 第4天：郵便局・役所・交通"
     },
     "summary": {
       "vi": "",
@@ -2774,10 +2774,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🏥",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 5: Thi cử, Bệnh viện & Hình khối",
-      "jp": "第2週 5日目：Thi cử, Bệnh viện & Hình khối",
-      "en": "Week 2 - Day 5: Thi cử, Bệnh viện & Hình khối",
-      "zh": "第2周 第5天：Thi cử, Bệnh viện & Hình khối"
+      "vi": "Tuần 2 - Ngày 5: 受験・病院・図形",
+      "jp": "第2週 5日目：受験・病院・図形",
+      "en": "Week 2 - Day 5: 受験・病院・図形",
+      "zh": "第2周 第5天：受験・病院・図形"
     },
     "summary": {
       "vi": "",
@@ -3024,10 +3024,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🏥",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 6: Sự cố, Cấp cứu & Phòng ngừa",
-      "jp": "第2週 6日目：Sự cố, Cấp cứu & Phòng ngừa",
-      "en": "Week 2 - Day 6: Sự cố, Cấp cứu & Phòng ngừa",
-      "zh": "第2周 第6天：Sự cố, Cấp cứu & Phòng ngừa"
+      "vi": "Tuần 2 - Ngày 6: 事故・救急・予防",
+      "jp": "第2週 6日目：事故・救急・予防",
+      "en": "Week 2 - Day 6: 事故・救急・予防",
+      "zh": "第2周 第6天：事故・救急・予防"
     },
     "summary": {
       "vi": "",
@@ -3274,10 +3274,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 7: Ôn tập tổng hợp",
-      "jp": "第2週 7日目：まとめ練習",
-      "en": "Week 2 - Day 7: Review",
-      "zh": "第2周 第7天：综合复习"
+      "vi": "Tuần 2 - Ngày 7: 実践問題（第2週まとめ）",
+      "jp": "第2週 7日目：実践問題（第2週まとめ）",
+      "en": "Week 2 - Day 7: 実践問題（第2週まとめ）",
+      "zh": "第2周 第7天：実践問題（第2週まとめ）"
     },
     "summary": {
       "vi": "",
@@ -3479,10 +3479,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🍱",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 1: Bảo quản thực phẩm & Kính ngữ cơ bản",
-      "jp": "第3週 1日目：Bảo quản thực phẩm & Kính ngữ cơ bản",
-      "en": "Week 3 - Day 1: Bảo quản thực phẩm & Kính ngữ cơ bản",
-      "zh": "第3周 第1天：Bảo quản thực phẩm & Kính ngữ cơ bản"
+      "vi": "Tuần 3 - Ngày 1: 食品の保存・敬語",
+      "jp": "第3週 1日目：食品の保存・敬語",
+      "en": "Week 3 - Day 1: 食品の保存・敬語",
+      "zh": "第3周 第1天：食品の保存・敬語"
     },
     "summary": {
       "vi": "",
@@ -3729,10 +3729,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🍱",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 2: Hạn sử dụng, Sản phẩm & Thời hạn",
-      "jp": "第3週 2日目：Hạn sử dụng, Sản phẩm & Thời hạn",
-      "en": "Week 3 - Day 2: Hạn sử dụng, Sản phẩm & Thời hạn",
-      "zh": "第3周 第2天：Hạn sử dụng, Sản phẩm & Thời hạn"
+      "vi": "Tuần 3 - Ngày 2: 賞味期限・製品・期間",
+      "jp": "第3週 2日目：賞味期限・製品・期間",
+      "en": "Week 3 - Day 2: 賞味期限・製品・期間",
+      "zh": "第3周 第2天：賞味期限・製品・期間"
     },
     "summary": {
       "vi": "",
@@ -3979,10 +3979,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🍱",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 3: Máy bán hàng tự động, Số lượng & Phản hồi",
-      "jp": "第3週 3日目：Máy bán hàng tự động, Số lượng & Phản hồi",
-      "en": "Week 3 - Day 3: Máy bán hàng tự động, Số lượng & Phản hồi",
-      "zh": "第3周 第3天：Máy bán hàng tự động, Số lượng & Phản hồi"
+      "vi": "Tuần 3 - Ngày 3: 自動販売機・数量・返事",
+      "jp": "第3週 3日目：自動販売機・数量・返事",
+      "en": "Week 3 - Day 3: 自動販売機・数量・返事",
+      "zh": "第3周 第3天：自動販売機・数量・返事"
     },
     "summary": {
       "vi": "",
@@ -4229,10 +4229,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🍱",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 4: Nguyên liệu nấu ăn, Biểu đồ & Mặt trước-sau",
-      "jp": "第3週 4日目：Nguyên liệu nấu ăn, Biểu đồ & Mặt trước-sau",
-      "en": "Week 3 - Day 4: Nguyên liệu nấu ăn, Biểu đồ & Mặt trước-sau",
-      "zh": "第3周 第4天：Nguyên liệu nấu ăn, Biểu đồ & Mặt trước-sau"
+      "vi": "Tuần 3 - Ngày 4: 材料・表と裏・発表",
+      "jp": "第3週 4日目：材料・表と裏・発表",
+      "en": "Week 3 - Day 4: 材料・表と裏・発表",
+      "zh": "第3周 第4天：材料・表と裏・発表"
     },
     "summary": {
       "vi": "",
@@ -4494,10 +4494,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🍱",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 5: Du học, Công việc, Bưu phẩm & Độ đậm nhạt",
-      "jp": "第3週 5日目：Du học, Công việc, Bưu phẩm & Độ đậm nhạt",
-      "en": "Week 3 - Day 5: Du học, Công việc, Bưu phẩm & Độ đậm nhạt",
-      "zh": "第3周 第5天：Du học, Công việc, Bưu phẩm & Độ đậm nhạt"
+      "vi": "Tuần 3 - Ngày 5: 留学・用件・書留・濃さ",
+      "jp": "第3週 5日目：留学・用件・書留・濃さ",
+      "en": "Week 3 - Day 5: 留学・用件・書留・濃さ",
+      "zh": "第3周 第5天：留学・用件・書留・濃さ"
     },
     "summary": {
       "vi": "",
@@ -4744,10 +4744,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🍱",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 6: Kết nối, Đăng ký, Phỏng vấn & Hoàn tất",
-      "jp": "第3週 6日目：Kết nối, Đăng ký, Phỏng vấn & Hoàn tất",
-      "en": "Week 3 - Day 6: Kết nối, Đăng ký, Phỏng vấn & Hoàn tất",
-      "zh": "第3周 第6天：Kết nối, Đăng ký, Phỏng vấn & Hoàn tất"
+      "vi": "Tuần 3 - Ngày 6: 接続・登録・面接・完了",
+      "jp": "第3週 6日目：接続・登録・面接・完了",
+      "en": "Week 3 - Day 6: 接続・登録・面接・完了",
+      "zh": "第3周 第6天：接続・登録・面接・完了"
     },
     "summary": {
       "vi": "",
@@ -4979,10 +4979,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 7: Ôn tập tổng hợp",
-      "jp": "第3週 7日目：まとめ練習",
-      "en": "Week 3 - Day 7: Review",
-      "zh": "第3周 第7天：综合复习"
+      "vi": "Tuần 3 - Ngày 7: 実践問題（第3週まとめ）",
+      "jp": "第3週 7日目：実践問題（第3週まとめ）",
+      "en": "Week 3 - Day 7: 実践問題（第3週まとめ）",
+      "zh": "第3周 第7天：実践問題（第3週まとめ）"
     },
     "summary": {
       "vi": "",
@@ -5214,10 +5214,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🛍️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 1: Nhiên liệu, Gia vị, Màu sắc & Số đếm",
-      "jp": "第4週 1日目：Nhiên liệu, Gia vị, Màu sắc & Số đếm",
-      "en": "Week 4 - Day 1: Nhiên liệu, Gia vị, Màu sắc & Số đếm",
-      "zh": "第4周 第1天：Nhiên liệu, Gia vị, Màu sắc & Số đếm"
+      "vi": "Tuần 4 - Ngày 1: 燃料・調味料・色と数え方",
+      "jp": "第4週 1日目：燃料・調味料・色と数え方",
+      "en": "Week 4 - Day 1: 燃料・調味料・色と数え方",
+      "zh": "第4周 第1天：燃料・調味料・色と数え方"
     },
     "summary": {
       "vi": "",
@@ -5464,10 +5464,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🛍️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 2: Quảng cáo, Giảm giá, Thanh toán & Tỷ lệ",
-      "jp": "第4週 2日目：Quảng cáo, Giảm giá, Thanh toán & Tỷ lệ",
-      "en": "Week 4 - Day 2: Quảng cáo, Giảm giá, Thanh toán & Tỷ lệ",
-      "zh": "第4周 第2天：Quảng cáo, Giảm giá, Thanh toán & Tỷ lệ"
+      "vi": "Tuần 4 - Ngày 2: 広告・割引・支払い・割合",
+      "jp": "第4週 2日目：広告・割引・支払い・割合",
+      "en": "Week 4 - Day 2: 広告・割引・支払い・割合",
+      "zh": "第4周 第2天：広告・割引・支払い・割合"
     },
     "summary": {
       "vi": "",
@@ -5714,10 +5714,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🛍️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 3: Thuế, Giá niêm yết, Ngân hàng & Tăng ca",
-      "jp": "第4週 3日目：Thuế, Giá niêm yết, Ngân hàng & Tăng ca",
-      "en": "Week 4 - Day 3: Thuế, Giá niêm yết, Ngân hàng & Tăng ca",
-      "zh": "第4周 第3天：Thuế, Giá niêm yết, Ngân hàng & Tăng ca"
+      "vi": "Tuần 4 - Ngày 3: 税金・定価・振込・残業",
+      "jp": "第4週 3日目：税金・定価・振込・残業",
+      "en": "Week 4 - Day 3: 税金・定価・振込・残業",
+      "zh": "第4周 第3天：税金・定価・振込・残業"
     },
     "summary": {
       "vi": "",
@@ -5949,10 +5949,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🛍️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 4: Kỳ nghỉ, Khai báo, Độ tuổi & Hồ sơ",
-      "jp": "第4週 4日目：Kỳ nghỉ, Khai báo, Độ tuổi & Hồ sơ",
-      "en": "Week 4 - Day 4: Kỳ nghỉ, Khai báo, Độ tuổi & Hồ sơ",
-      "zh": "第4周 第4天：Kỳ nghỉ, Khai báo, Độ tuổi & Hồ sơ"
+      "vi": "Tuần 4 - Ngày 4: 連休・申告・年齢・記入",
+      "jp": "第4週 4日目：連休・申告・年齢・記入",
+      "en": "Week 4 - Day 4: 連休・申告・年齢・記入",
+      "zh": "第4周 第4天：連休・申告・年齢・記入"
     },
     "summary": {
       "vi": "",
@@ -6199,10 +6199,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🛍️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 5: Mua sắm, Giao hàng & Mong ước",
-      "jp": "第4週 5日目：Mua sắm, Giao hàng & Mong ước",
-      "en": "Week 4 - Day 5: Mua sắm, Giao hàng & Mong ước",
-      "zh": "第4周 第5天：Mua sắm, Giao hàng & Mong ước"
+      "vi": "Tuần 4 - Ngày 5: 買い物・配達・希望",
+      "jp": "第4週 5日目：買い物・配達・希望",
+      "en": "Week 4 - Day 5: 買い物・配達・希望",
+      "zh": "第4周 第5天：買い物・配達・希望"
     },
     "summary": {
       "vi": "",
@@ -6449,10 +6449,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🛍️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 6: Đi làm, Trang phục, Tiết kiệm & Tiến bộ",
-      "jp": "第4週 6日目：Đi làm, Trang phục, Tiết kiệm & Tiến bộ",
-      "en": "Week 4 - Day 6: Đi làm, Trang phục, Tiết kiệm & Tiến bộ",
-      "zh": "第4周 第6天：Đi làm, Trang phục, Tiết kiệm & Tiến bộ"
+      "vi": "Tuần 4 - Ngày 6: 通勤・衣類・貯金・上達",
+      "jp": "第4週 6日目：通勤・衣類・貯金・上達",
+      "en": "Week 4 - Day 6: 通勤・衣類・貯金・上達",
+      "zh": "第4周 第6天：通勤・衣類・貯金・上達"
     },
     "summary": {
       "vi": "",
@@ -6699,10 +6699,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 7: Ôn tập tổng hợp",
-      "jp": "第4週 7日目：まとめ練習",
-      "en": "Week 4 - Day 7: Review",
-      "zh": "第4周 第7天：综合复习"
+      "vi": "Tuần 4 - Ngày 7: 実践問題（第4週まとめ）",
+      "jp": "第4週 7日目：実践問題（第4週まとめ）",
+      "en": "Week 4 - Day 7: 実践問題（第4週まとめ）",
+      "zh": "第4周 第7天：実践問題（第4週まとめ）"
     },
     "summary": {
       "vi": "",
@@ -6874,10 +6874,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 1: Cảm xúc, Lễ phép & Sinh hoạt thường nhật",
-      "jp": "第5週 1日目：Cảm xúc, Lễ phép & Sinh hoạt thường nhật",
-      "en": "Week 5 - Day 1: Cảm xúc, Lễ phép & Sinh hoạt thường nhật",
-      "zh": "第5周 第1天：Cảm xúc, Lễ phép & Sinh hoạt thường nhật"
+      "vi": "Tuần 5 - Ngày 1: 気持ち・礼儀・日常生活",
+      "jp": "第5週 1日目：気持ち・礼儀・日常生活",
+      "en": "Week 5 - Day 1: 気持ち・礼儀・日常生活",
+      "zh": "第5周 第1天：気持ち・礼儀・日常生活"
     },
     "summary": {
       "vi": "",
@@ -7079,10 +7079,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 2: Điều tra, Dự đoán & Độ khó",
-      "jp": "第5週 2日目：Điều tra, Dự đoán & Độ khó",
-      "en": "Week 5 - Day 2: Điều tra, Dự đoán & Độ khó",
-      "zh": "第5周 第2天：Điều tra, Dự đoán & Độ khó"
+      "vi": "Tuần 5 - Ngày 2: 調査・予想・難しさ",
+      "jp": "第5週 2日目：調査・予想・難しさ",
+      "en": "Week 5 - Day 2: 調査・予想・難しさ",
+      "zh": "第5周 第2天：調査・予想・難しさ"
     },
     "summary": {
       "vi": "",
@@ -7299,10 +7299,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 3: Tính cách, Thái độ & Ôn tập hồi phục",
-      "jp": "第5週 3日目：Tính cách, Thái độ & Ôn tập hồi phục",
-      "en": "Week 5 - Day 3: Tính cách, Thái độ & Ôn tập hồi phục",
-      "zh": "第5周 第3天：Tính cách, Thái độ & Ôn tập hồi phục"
+      "vi": "Tuần 5 - Ngày 3: 性格・態度・復習と回復",
+      "jp": "第5週 3日目：性格・態度・復習と回復",
+      "en": "Week 5 - Day 3: 性格・態度・復習と回復",
+      "zh": "第5周 第3天：性格・態度・復習と回復"
     },
     "summary": {
       "vi": "",
@@ -7564,10 +7564,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 4: Hôn nhân, Chúc mừng, Ngày lễ & Giấc ngủ",
-      "jp": "第5週 4日目：Hôn nhân, Chúc mừng, Ngày lễ & Giấc ngủ",
-      "en": "Week 5 - Day 4: Hôn nhân, Chúc mừng, Ngày lễ & Giấc ngủ",
-      "zh": "第5周 第4天：Hôn nhân, Chúc mừng, Ngày lễ & Giấc ngủ"
+      "vi": "Tuần 5 - Ngày 4: 結婚・お祝い・祝日・睡眠",
+      "jp": "第5週 4日目：結婚・お祝い・祝日・睡眠",
+      "en": "Week 5 - Day 4: 結婚・お祝い・祝日・睡眠",
+      "zh": "第5周 第4天：結婚・お祝い・祝日・睡眠"
     },
     "summary": {
       "vi": "",
@@ -7829,10 +7829,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 5: Phản xạ cơ thể, Y tế & Bệnh viện",
-      "jp": "第5週 5日目：Phản xạ cơ thể, Y tế & Bệnh viện",
-      "en": "Week 5 - Day 5: Phản xạ cơ thể, Y tế & Bệnh viện",
-      "zh": "第5周 第5天：Phản xạ cơ thể, Y tế & Bệnh viện"
+      "vi": "Tuần 5 - Ngày 5: 体の反応・医療・病院",
+      "jp": "第5週 5日目：体の反応・医療・病院",
+      "en": "Week 5 - Day 5: 体の反応・医療・病院",
+      "zh": "第5周 第5天：体の反応・医療・病院"
     },
     "summary": {
       "vi": "",
@@ -8079,10 +8079,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 6: Sức khỏe, Gia đình & Thói quen sống",
-      "jp": "第5週 6日目：Sức khỏe, Gia đình & Thói quen sống",
-      "en": "Week 5 - Day 6: Sức khỏe, Gia đình & Thói quen sống",
-      "zh": "第5周 第6天：Sức khỏe, Gia đình & Thói quen sống"
+      "vi": "Tuần 5 - Ngày 6: 健康・家族・生活習慣",
+      "jp": "第5週 6日目：健康・家族・生活習慣",
+      "en": "Week 5 - Day 6: 健康・家族・生活習慣",
+      "zh": "第5周 第6天：健康・家族・生活習慣"
     },
     "summary": {
       "vi": "",
@@ -8254,10 +8254,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 7: Ôn tập tổng hợp",
-      "jp": "第5週 7日目：まとめ練習",
-      "en": "Week 5 - Day 7: Review",
-      "zh": "第5周 第7天：综合复习"
+      "vi": "Tuần 5 - Ngày 7: 実践問題（第5週まとめ）",
+      "jp": "第5週 7日目：実践問題（第5週まとめ）",
+      "en": "Week 5 - Day 7: 実践問題（第5週まとめ）",
+      "zh": "第5周 第7天：実践問題（第5週まとめ）"
     },
     "summary": {
       "vi": "",
@@ -8429,10 +8429,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🌏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 1: Thời tiết, Thiên tai & Dự báo",
-      "jp": "第6週 1日目：Thời tiết, Thiên tai & Dự báo",
-      "en": "Week 6 - Day 1: Thời tiết, Thiên tai & Dự báo",
-      "zh": "第6周 第1天：Thời tiết, Thiên tai & Dự báo"
+      "vi": "Tuần 6 - Ngày 1: 天気・地震・予報",
+      "jp": "第6週 1日目：天気・地震・予報",
+      "en": "Week 6 - Day 1: 天気・地震・予報",
+      "zh": "第6周 第1天：天気・地震・予報"
     },
     "summary": {
       "vi": "",
@@ -8679,10 +8679,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🌏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 2: Nghề nghiệp, Tuyển dụng & Văn phòng",
-      "jp": "第6週 2日目：Nghề nghiệp, Tuyển dụng & Văn phòng",
-      "en": "Week 6 - Day 2: Nghề nghiệp, Tuyển dụng & Văn phòng",
-      "zh": "第6周 第2天：Nghề nghiệp, Tuyển dụng & Văn phòng"
+      "vi": "Tuần 6 - Ngày 2: 仕事・求人・事務所",
+      "jp": "第6週 2日目：仕事・求人・事務所",
+      "en": "Week 6 - Day 2: 仕事・求人・事務所",
+      "zh": "第6周 第2天：仕事・求人・事務所"
     },
     "summary": {
       "vi": "",
@@ -8929,10 +8929,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🌏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 3: Thể thao, Thi đấu & Kết quả",
-      "jp": "第6週 3日目：Thể thao, Thi đấu & Kết quả",
-      "en": "Week 6 - Day 3: Thể thao, Thi đấu & Kết quả",
-      "zh": "第6周 第3天：Thể thao, Thi đấu & Kết quả"
+      "vi": "Tuần 6 - Ngày 3: スポーツ・勝負・結果",
+      "jp": "第6週 3日目：スポーツ・勝負・結果",
+      "en": "Week 6 - Day 3: スポーツ・勝負・結果",
+      "zh": "第6周 第3天：スポーツ・勝負・結果"
     },
     "summary": {
       "vi": "",
@@ -9149,10 +9149,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🌏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 4: Kinh tế, Thương mại, Trưởng thành & Đàm phán",
-      "jp": "第6週 4日目：Kinh tế, Thương mại, Trưởng thành & Đàm phán",
-      "en": "Week 6 - Day 4: Kinh tế, Thương mại, Trưởng thành & Đàm phán",
-      "zh": "第6周 第4天：Kinh tế, Thương mại, Trưởng thành & Đàm phán"
+      "vi": "Tuần 6 - Ngày 4: 経済・貿易・成長・相談",
+      "jp": "第6週 4日目：経済・貿易・成長・相談",
+      "en": "Week 6 - Day 4: 経済・貿易・成長・相談",
+      "zh": "第6周 第4天：経済・貿易・成長・相談"
     },
     "summary": {
       "vi": "",
@@ -9399,10 +9399,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🌏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 5: Khoa học, Văn hóa, Biến đổi & Quốc tế",
-      "jp": "第6週 5日目：Khoa học, Văn hóa, Biến đổi & Quốc tế",
-      "en": "Week 6 - Day 5: Khoa học, Văn hóa, Biến đổi & Quốc tế",
-      "zh": "第6周 第5天：Khoa học, Văn hóa, Biến đổi & Quốc tế"
+      "vi": "Tuần 6 - Ngày 5: 科学・文化・変化・国際",
+      "jp": "第6週 5日目：科学・文化・変化・国際",
+      "en": "Week 6 - Day 5: 科学・文化・変化・国際",
+      "zh": "第6周 第5天：科学・文化・変化・国際"
     },
     "summary": {
       "vi": "",
@@ -9619,10 +9619,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "🌏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 6: Chuyên môn, Chính phủ, Cải cách & Hành chính",
-      "jp": "第6週 6日目：Chuyên môn, Chính phủ, Cải cách & Hành chính",
-      "en": "Week 6 - Day 6: Chuyên môn, Chính phủ, Cải cách & Hành chính",
-      "zh": "第6周 第6天：Chuyên môn, Chính phủ, Cải cách & Hành chính"
+      "vi": "Tuần 6 - Ngày 6: 専門・政府・改革・行政",
+      "jp": "第6週 6日目：専門・政府・改革・行政",
+      "en": "Week 6 - Day 6: 専門・政府・改革・行政",
+      "zh": "第6周 第6天：専門・政府・改革・行政"
     },
     "summary": {
       "vi": "",
@@ -9839,10 +9839,10 @@ export const KANJI_N3_LESSONS = [
     "icon": "📝",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 7: Ôn tập tổng hợp",
-      "jp": "第6週 7日目：まとめ練習",
-      "en": "Week 6 - Day 7: Review",
-      "zh": "第6周 第7天：综合复习"
+      "vi": "Tuần 6 - Ngày 7: 実践問題（第6週まとめ）",
+      "jp": "第6週 7日目：実践問題（第6週まとめ）",
+      "en": "Week 6 - Day 7: 実践問題（第6週まとめ）",
+      "zh": "第6周 第7天：実践問題（第6週まとめ）"
     },
     "summary": {
       "vi": "",

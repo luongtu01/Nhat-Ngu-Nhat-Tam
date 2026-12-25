@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 12: 社会福祉調査の基礎 — 1問1答 (70 câu ○/×, chia 5 chương)
+// 社会福祉士 共通 12: 社会福祉調査の基礎 (p.289–306) — 1問1答 (70 câu ○/×, chia 5 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_CHOSA_CHAPTER_SETS = [
     "parentId": "shakai_subj_12",
     "chapter": "I",
     "setNumber": 12,
-    "code": "科目 12 • Chương I",
+    "code": "共通 12 • Chương I",
     "title": "第I章：社会福祉調査の意義と目的",
     "subtitleVi": "Ý nghĩa, mục đích điều tra & Luật Thống kê",
     "durationSec": 200,
@@ -214,14 +214,17 @@ export const SHAKAI_CHOSA_CHAPTER_SETS = [
         "explanationVi": "Các thống kê cơ bản dạng điều tra của Bộ Y tế-Lao động-Phúc lợi gồm: Biến động dân số, Lao động hàng tháng, Bệnh nhân, Điều tra cơ bản đời sống nhân dân.",
         "refCode": "I-1 厚労省基幹統計"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 12,
+    "textbookPage": "p.289–306"
   },
   {
     "id": "shakai_subj_12_ch2",
     "parentId": "shakai_subj_12",
     "chapter": "II",
     "setNumber": 12,
-    "code": "科目 12 • Chương II",
+    "code": "共通 12 • Chương II",
     "title": "第II章：社会福祉調査における倫理と個人情報保護",
     "subtitleVi": "Đạo đức điều tra & Bảo vệ thông tin cá nhân",
     "durationSec": 200,
@@ -426,14 +429,17 @@ export const SHAKAI_CHOSA_CHAPTER_SETS = [
         "explanationVi": "Không được công bố các thuộc tính giúp nhận diện đối tượng điều tra; nghiên cứu tình huống phải ẩn danh tối đa và lưu trữ an toàn.",
         "refCode": "II-1 属性の公表禁止"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 12,
+    "textbookPage": "p.289–306"
   },
   {
     "id": "shakai_subj_12_ch3",
     "parentId": "shakai_subj_12",
     "chapter": "III",
     "setNumber": 12,
-    "code": "科目 12 • Chương III",
+    "code": "共通 12 • Chương III",
     "title": "第III章：量的調査の方法",
     "subtitleVi": "Phương pháp điều tra định lượng, thang đo & phân tích",
     "durationSec": 480,
@@ -918,14 +924,17 @@ export const SHAKAI_CHOSA_CHAPTER_SETS = [
         "explanationVi": "Điều tra thử nghiệm quy mô nhỏ trước khi triển khai chính thức để kiểm tra kế hoạch/chi phí gọi là Pilot study (パイロット調査).",
         "refCode": "III-1 パイロット調査"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 12,
+    "textbookPage": "p.289–306"
   },
   {
     "id": "shakai_subj_12_ch4",
     "parentId": "shakai_subj_12",
     "chapter": "IV",
     "setNumber": 12,
-    "code": "科目 12 • Chương IV",
+    "code": "共通 12 • Chương IV",
     "title": "第IV章：質的調査の方法",
     "subtitleVi": "Phương pháp điều tra định tính (Quan sát, Phỏng vấn, KJ, GT)",
     "durationSec": 320,
@@ -1250,14 +1259,17 @@ export const SHAKAI_CHOSA_CHAPTER_SETS = [
         "explanationVi": "Điểm sai: Sự khác biệt nằm ở việc người quan sát có tham gia vào bên trong nhóm đối tượng hay đứng ngoài làm bên thứ 3, không phải việc có ra chỉ thị hay không.",
         "refCode": "IV-1 参与・非参与"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 12,
+    "textbookPage": "p.289–306"
   },
   {
     "id": "shakai_subj_12_ch5",
     "parentId": "shakai_subj_12",
     "chapter": "V",
     "setNumber": 12,
-    "code": "科目 12 • Chương V",
+    "code": "共通 12 • Chương V",
     "title": "第V章：ソーシャルワークにおける評価",
     "subtitleVi": "Đánh giá hiệu quả trong Công tác xã hội",
     "durationSec": 200,
@@ -1462,15 +1474,18 @@ export const SHAKAI_CHOSA_CHAPTER_SETS = [
         "explanationVi": "Đo lường hiệu quả giúp nhìn lại quá trình công tác xã hội/quản lý chăm sóc và kiểm chứng khách quan kết quả đạt được.",
         "refCode": "V-1 効果測定"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 12,
+    "textbookPage": "p.289–306"
   }
 ];
 
 export const SHAKAI_CHOSA_1MON1TO_SET = {
   "id": "shakai_subj_12",
   "setNumber": 12,
-  "code": "科目 12",
-  "title": "科目 12: 社会福祉調査の基礎",
+  "code": "共通 12",
+  "title": "共通 12: 社会福祉調査の基礎",
   "subtitleVi": "Cơ sở điều tra phúc lợi xã hội",
   "durationSec": 1400,
   "subSets": [
@@ -1479,7 +1494,7 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
       "parentId": "shakai_subj_12",
       "chapter": "I",
       "setNumber": 12,
-      "code": "科目 12 • Chương I",
+      "code": "共通 12 • Chương I",
       "title": "第I章：社会福祉調査の意義と目的",
       "subtitleVi": "Ý nghĩa, mục đích điều tra & Luật Thống kê",
       "durationSec": 200,
@@ -1684,14 +1699,17 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
           "explanationVi": "Các thống kê cơ bản dạng điều tra của Bộ Y tế-Lao động-Phúc lợi gồm: Biến động dân số, Lao động hàng tháng, Bệnh nhân, Điều tra cơ bản đời sống nhân dân.",
           "refCode": "I-1 厚労省基幹統計"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 12,
+      "textbookPage": "p.289–306"
     },
     {
       "id": "shakai_subj_12_ch2",
       "parentId": "shakai_subj_12",
       "chapter": "II",
       "setNumber": 12,
-      "code": "科目 12 • Chương II",
+      "code": "共通 12 • Chương II",
       "title": "第II章：社会福祉調査における倫理と個人情報保護",
       "subtitleVi": "Đạo đức điều tra & Bảo vệ thông tin cá nhân",
       "durationSec": 200,
@@ -1896,14 +1914,17 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
           "explanationVi": "Không được công bố các thuộc tính giúp nhận diện đối tượng điều tra; nghiên cứu tình huống phải ẩn danh tối đa và lưu trữ an toàn.",
           "refCode": "II-1 属性の公表禁止"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 12,
+      "textbookPage": "p.289–306"
     },
     {
       "id": "shakai_subj_12_ch3",
       "parentId": "shakai_subj_12",
       "chapter": "III",
       "setNumber": 12,
-      "code": "科目 12 • Chương III",
+      "code": "共通 12 • Chương III",
       "title": "第III章：量的調査の方法",
       "subtitleVi": "Phương pháp điều tra định lượng, thang đo & phân tích",
       "durationSec": 480,
@@ -2388,14 +2409,17 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
           "explanationVi": "Điều tra thử nghiệm quy mô nhỏ trước khi triển khai chính thức để kiểm tra kế hoạch/chi phí gọi là Pilot study (パイロット調査).",
           "refCode": "III-1 パイロット調査"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 12,
+      "textbookPage": "p.289–306"
     },
     {
       "id": "shakai_subj_12_ch4",
       "parentId": "shakai_subj_12",
       "chapter": "IV",
       "setNumber": 12,
-      "code": "科目 12 • Chương IV",
+      "code": "共通 12 • Chương IV",
       "title": "第IV章：質的調査の方法",
       "subtitleVi": "Phương pháp điều tra định tính (Quan sát, Phỏng vấn, KJ, GT)",
       "durationSec": 320,
@@ -2720,14 +2744,17 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
           "explanationVi": "Điểm sai: Sự khác biệt nằm ở việc người quan sát có tham gia vào bên trong nhóm đối tượng hay đứng ngoài làm bên thứ 3, không phải việc có ra chỉ thị hay không.",
           "refCode": "IV-1 参与・非参与"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 12,
+      "textbookPage": "p.289–306"
     },
     {
       "id": "shakai_subj_12_ch5",
       "parentId": "shakai_subj_12",
       "chapter": "V",
       "setNumber": 12,
-      "code": "科目 12 • Chương V",
+      "code": "共通 12 • Chương V",
       "title": "第V章：ソーシャルワークにおける評価",
       "subtitleVi": "Đánh giá hiệu quả trong Công tác xã hội",
       "durationSec": 200,
@@ -2932,7 +2959,10 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
           "explanationVi": "Đo lường hiệu quả giúp nhìn lại quá trình công tác xã hội/quản lý chăm sóc và kiểm chứng khách quan kết quả đạt được.",
           "refCode": "V-1 効果測定"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 12,
+      "textbookPage": "p.289–306"
     }
   ],
   "questions": [
@@ -4336,5 +4366,8 @@ export const SHAKAI_CHOSA_1MON1TO_SET = {
       "explanationVi": "Đo lường hiệu quả giúp nhìn lại quá trình công tác xã hội/quản lý chăm sóc và kiểm chứng khách quan kết quả đạt được.",
       "refCode": "V-1 効果測定"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 12,
+  "textbookPage": "p.289–306"
 };

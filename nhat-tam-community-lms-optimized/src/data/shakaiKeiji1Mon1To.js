@@ -1,6 +1,6 @@
 // =============================================================================
-// 社会福祉士 科目 09: 刑事司法と福祉 — 1問1答 (56 câu ○/×, chia 4 chương)
-// Nguồn: 『社会福祉士の合格教科書 2027』 (刑事司法と福祉 p.234–250)
+// 社会福祉士 共通 09: 刑事司法と福祉 (p.233–250) — 1問1答 (56 câu ○/×, chia 4 chương)
+// Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
 export const SHAKAI_KEIJI_CHAPTER_SETS = [
@@ -9,7 +9,7 @@ export const SHAKAI_KEIJI_CHAPTER_SETS = [
     "parentId": "shakai_subj_09",
     "chapter": "I",
     "setNumber": 9,
-    "code": "科目 09 • Chương I",
+    "code": "共通 09 • Chương I",
     "title": "第I章：刑事司法",
     "subtitleVi": "Xu hướng tội phạm (Sách trắng R7), Hình luật & Thủ tục hình sự (tr.234–236)",
     "durationSec": 280,
@@ -294,14 +294,17 @@ export const SHAKAI_KEIJI_CHAPTER_SETS = [
         "explanationVi": "Hình phạt chính chia 3 nhóm: sinh mệnh (tử hình), tự do (拘禁刑・拘留), tài sản (罰金・科料); còn 没収 là hình phạt phụ.",
         "refCode": "I-2 刑罰の種類"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 9,
+    "textbookPage": "p.233–250"
   },
   {
     "id": "shakai_subj_09_ch2",
     "parentId": "shakai_subj_09",
     "chapter": "II",
     "setNumber": 9,
-    "code": "科目 09 • Chương II",
+    "code": "共通 09 • Chương II",
     "title": "第II章：更生保護制度",
     "subtitleVi": "Cơ sở cải tạo, Luật Vị thành niên, Hogoshi, Quản chế, Tha tù, Điều chỉnh đặc biệt & Khẩn cấp (tr.237–246)",
     "durationSec": 480,
@@ -786,14 +789,17 @@ export const SHAKAI_KEIJI_CHAPTER_SETS = [
         "explanationVi": "Điểm sai: Bảo hộ khẩn cấp tái hòa nhập KHÔNG chi trả học phí đại học/học lên cao, và cũng không áp đặt Nghĩa vụ tuân thủ (遵守事項).",
         "refCode": "II-7 更生緊急保護の内容"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 9,
+    "textbookPage": "p.233–250"
   },
   {
     "id": "shakai_subj_09_ch3",
     "parentId": "shakai_subj_09",
     "chapter": "III",
     "setNumber": 9,
-    "code": "科目 09 • Chương III",
+    "code": "共通 09 • Chương III",
     "title": "第III章：医療観察制度",
     "subtitleVi": "Đối tượng, Hội đồng xét xử, Điều phối viên tái hòa nhập & Quan sát tâm thần (tr.247–248)",
     "durationSec": 200,
@@ -998,14 +1004,17 @@ export const SHAKAI_KEIJI_CHAPTER_SETS = [
         "explanationVi": "Sau khi kết thúc thời hạn điều trị theo Luật Quan sát y tế, người bệnh tiếp tục được chăm sóc qua hệ thống y tế tâm thần thông thường hoặc Luật Phúc lợi sức khỏe tâm thần.",
         "refCode": "III-1 処遇終了後"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 9,
+    "textbookPage": "p.233–250"
   },
   {
     "id": "shakai_subj_09_ch4",
     "parentId": "shakai_subj_09",
     "chapter": "IV",
     "setNumber": 9,
-    "code": "科目 09 • Chương IV",
+    "code": "共通 09 • Chương IV",
     "title": "第IV章：犯罪被害者支援",
     "subtitleVi": "Luật cơ bản hỗ trợ nạn nhân, 5 chế độ hỗ trợ, Luật sư hỗ trợ 2026 & Chống bám đuôi (tr.249–250)",
     "durationSec": 180,
@@ -1170,15 +1179,18 @@ export const SHAKAI_KEIJI_CHAPTER_SETS = [
         "explanationVi": "Hành vi Stalker gồm lặp đi lặp lại việc bám đuôi hoặc thu thập vị trí trái phép (GPS...) nhắm vào cùng một người.",
         "refCode": "IV-1 ストーカー規制法"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 9,
+    "textbookPage": "p.233–250"
   }
 ];
 
 export const SHAKAI_KEIJI_1MON1TO_SET = {
   "id": "shakai_subj_09",
   "setNumber": 9,
-  "code": "科目 09",
-  "title": "科目 09: 刑事司法と福祉",
+  "code": "共通 09",
+  "title": "共通 09: 刑事司法と福祉",
   "subtitleVi": "Tư pháp hình sự & Phúc lợi",
   "durationSec": 1120,
   "subSets": [
@@ -1187,7 +1199,7 @@ export const SHAKAI_KEIJI_1MON1TO_SET = {
       "parentId": "shakai_subj_09",
       "chapter": "I",
       "setNumber": 9,
-      "code": "科目 09 • Chương I",
+      "code": "共通 09 • Chương I",
       "title": "第I章：刑事司法",
       "subtitleVi": "Xu hướng tội phạm (Sách trắng R7), Hình luật & Thủ tục hình sự (tr.234–236)",
       "durationSec": 280,
@@ -1472,14 +1484,17 @@ export const SHAKAI_KEIJI_1MON1TO_SET = {
           "explanationVi": "Hình phạt chính chia 3 nhóm: sinh mệnh (tử hình), tự do (拘禁刑・拘留), tài sản (罰金・科料); còn 没収 là hình phạt phụ.",
           "refCode": "I-2 刑罰の種類"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 9,
+      "textbookPage": "p.233–250"
     },
     {
       "id": "shakai_subj_09_ch2",
       "parentId": "shakai_subj_09",
       "chapter": "II",
       "setNumber": 9,
-      "code": "科目 09 • Chương II",
+      "code": "共通 09 • Chương II",
       "title": "第II章：更生保護制度",
       "subtitleVi": "Cơ sở cải tạo, Luật Vị thành niên, Hogoshi, Quản chế, Tha tù, Điều chỉnh đặc biệt & Khẩn cấp (tr.237–246)",
       "durationSec": 480,
@@ -1964,14 +1979,17 @@ export const SHAKAI_KEIJI_1MON1TO_SET = {
           "explanationVi": "Điểm sai: Bảo hộ khẩn cấp tái hòa nhập KHÔNG chi trả học phí đại học/học lên cao, và cũng không áp đặt Nghĩa vụ tuân thủ (遵守事項).",
           "refCode": "II-7 更生緊急保護の内容"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 9,
+      "textbookPage": "p.233–250"
     },
     {
       "id": "shakai_subj_09_ch3",
       "parentId": "shakai_subj_09",
       "chapter": "III",
       "setNumber": 9,
-      "code": "科目 09 • Chương III",
+      "code": "共通 09 • Chương III",
       "title": "第III章：医療観察制度",
       "subtitleVi": "Đối tượng, Hội đồng xét xử, Điều phối viên tái hòa nhập & Quan sát tâm thần (tr.247–248)",
       "durationSec": 200,
@@ -2176,14 +2194,17 @@ export const SHAKAI_KEIJI_1MON1TO_SET = {
           "explanationVi": "Sau khi kết thúc thời hạn điều trị theo Luật Quan sát y tế, người bệnh tiếp tục được chăm sóc qua hệ thống y tế tâm thần thông thường hoặc Luật Phúc lợi sức khỏe tâm thần.",
           "refCode": "III-1 処遇終了後"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 9,
+      "textbookPage": "p.233–250"
     },
     {
       "id": "shakai_subj_09_ch4",
       "parentId": "shakai_subj_09",
       "chapter": "IV",
       "setNumber": 9,
-      "code": "科目 09 • Chương IV",
+      "code": "共通 09 • Chương IV",
       "title": "第IV章：犯罪被害者支援",
       "subtitleVi": "Luật cơ bản hỗ trợ nạn nhân, 5 chế độ hỗ trợ, Luật sư hỗ trợ 2026 & Chống bám đuôi (tr.249–250)",
       "durationSec": 180,
@@ -2348,7 +2369,10 @@ export const SHAKAI_KEIJI_1MON1TO_SET = {
           "explanationVi": "Hành vi Stalker gồm lặp đi lặp lại việc bám đuôi hoặc thu thập vị trí trái phép (GPS...) nhắm vào cùng một người.",
           "refCode": "IV-1 ストーカー規制法"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 9,
+      "textbookPage": "p.233–250"
     }
   ],
   "questions": [
@@ -3472,5 +3496,8 @@ export const SHAKAI_KEIJI_1MON1TO_SET = {
       "explanationVi": "Hành vi Stalker gồm lặp đi lặp lại việc bám đuôi hoặc thu thập vị trí trái phép (GPS...) nhắm vào cùng một người.",
       "refCode": "IV-1 ストーカー規制法"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 9,
+  "textbookPage": "p.233–250"
 };

@@ -74,7 +74,7 @@ export const LEARN_SUBFOLDERS = [
     icon: '🈷️',
     colorKey: 'indigo',
     title: { vi: 'Hán tự N3', jp: 'N3 漢字', en: 'N3 Kanji', zh: 'N3 汉字' },
-    desc: { vi: 'N3A (Tuần 1–2) • N3B (Tuần 3–4) • N3C (Tuần 5–6) — 42 bài', jp: 'N3A・N3B・N3C 全42課', en: 'N3A • N3B • N3C (42 Lessons)', zh: 'N3A・N3B・N3C 共 42 课' }
+    desc: { vi: 'Trọn bộ 42 bài', jp: '全42課', en: '42 Complete Lessons', zh: '共 42 课' }
   },
   {
     id: 'vocab_N3',

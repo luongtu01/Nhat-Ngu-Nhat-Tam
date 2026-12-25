@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 04: 社会福祉の原理と政策 — 1問1答 (80 câu ○/×, chia 6 chương)
+// 社会福祉士 共通 04: 社会福祉の原理と政策 (p.73–98) — 1問1答 (80 câu ○/×, chia 6 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
     "parentId": "shakai_subj_04",
     "chapter": "I",
     "setNumber": 4,
-    "code": "科目 04 • Chương I",
+    "code": "共通 04 • Chương I",
     "title": "第Ⅰ章：社会福祉の歴史",
     "subtitleVi": "Lịch sử, tư tưởng & Luật Phúc lợi xã hội",
     "durationSec": 480,
@@ -494,14 +494,17 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
         "explanationVi": "Năm 1997 ban hành thêm Luật Nhân viên Công tác Xã hội Sức khỏe Tâm thần (精神保健福祉士法).",
         "refCode": "I-1 福祉の歴史（日本）"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 4,
+    "textbookPage": "p.73–98"
   },
   {
     "id": "shakai_subj_04_ch2",
     "parentId": "shakai_subj_04",
     "chapter": "II",
     "setNumber": 4,
-    "code": "科目 04 • Chương II",
+    "code": "共通 04 • Chương II",
     "title": "第Ⅱ章：社会福祉の原理・思想・哲学・倫理",
     "subtitleVi": "Lý thuyết nước ngoài/Nhật Bản & khái niệm nhu cầu",
     "durationSec": 420,
@@ -946,14 +949,17 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
         "explanationVi": "Ngoài tái phân phối dọc (giàu→nghèo) và ngang (khỏe→ốm) còn có tái phân phối giữa các thế hệ và theo vòng đời cá nhân.",
         "refCode": "II-2 所得再分配"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 4,
+    "textbookPage": "p.73–98"
   },
   {
     "id": "shakai_subj_04_ch3",
     "parentId": "shakai_subj_04",
     "chapter": "III",
     "setNumber": 4,
-    "code": "科目 04 • Chương III",
+    "code": "共通 04 • Chương III",
     "title": "第Ⅲ章：社会問題と社会構造",
     "subtitleVi": "Các vấn đề xã hội hiện đại (nghèo đói, 8050, Young Carer)",
     "durationSec": 180,
@@ -1158,14 +1164,17 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
         "explanationVi": "Là lưới an toàn thứ 2 trước Bảo hộ sinh hoạt, với 2 sự nghiệp bắt buộc: Tư vấn hỗ trợ tự lập và Trợ cấp đảm bảo nhà ở.",
         "refCode": "III-1 現代の社会問題"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 4,
+    "textbookPage": "p.73–98"
   },
   {
     "id": "shakai_subj_04_ch4",
     "parentId": "shakai_subj_04",
     "chapter": "IV",
     "setNumber": 4,
-    "code": "科目 04 • Chương IV",
+    "code": "共通 04 • Chương IV",
     "title": "第Ⅳ章：福祉政策の構成要素と過程",
     "subtitleVi": "Các luận điểm, khu vực & quy trình cung ứng phúc lợi",
     "durationSec": 240,
@@ -1410,14 +1419,17 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
         "explanationVi": "Một lý do quan trọng khiến bảo hiểm xã hội bắt buộc tham gia toàn dân là để ngăn hiện tượng lựa chọn bất lợi (逆選択).",
         "refCode": "IV-1 福祉政策の論点"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 4,
+    "textbookPage": "p.73–98"
   },
   {
     "id": "shakai_subj_04_ch5",
     "parentId": "shakai_subj_04",
     "chapter": "V",
     "setNumber": 4,
-    "code": "科目 04 • Chương V",
+    "code": "共通 04 • Chương V",
     "title": "第Ⅴ章：福祉政策の動向と課題",
     "subtitleVi": "Hệ thống chăm sóc cộng đồng toàn diện & Xã hội cộng sinh",
     "durationSec": 180,
@@ -1542,14 +1554,17 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
         "explanationVi": "Chuyển trọng tâm từ chỉ người cao tuổi sang bảo vệ toàn bộ các thế hệ bao gồm nuôi dạy trẻ và hỗ trợ thế hệ lao động.",
         "refCode": "V-1 福祉政策の動向"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 4,
+    "textbookPage": "p.73–98"
   },
   {
     "id": "shakai_subj_04_ch6",
     "parentId": "shakai_subj_04",
     "chapter": "VI",
     "setNumber": 4,
-    "code": "科目 04 • Chương VI",
+    "code": "共通 04 • Chương VI",
     "title": "第Ⅵ章：福祉政策と関連施策",
     "subtitleVi": "Chính sách liên quan (nhà ở, nông-phúc, phổ quát, thiên tai)",
     "durationSec": 180,
@@ -1674,15 +1689,18 @@ export const SHAKAI_GENRI_CHAPTER_SETS = [
         "explanationVi": "Cơ quan Trẻ em & Gia đình (こども家庭庁) thành lập tháng 4/2023 làm đầu mối thống nhất chính sách lấy trẻ em làm trung tâm.",
         "refCode": "VI-1 関連施策"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 4,
+    "textbookPage": "p.73–98"
   }
 ];
 
 export const SHAKAI_GENRI_1MON1TO_SET = {
   "id": "shakai_subj_04",
   "setNumber": 4,
-  "code": "科目 04",
-  "title": "科目 04: 社会福祉の原理と政策",
+  "code": "共通 04",
+  "title": "共通 04: 社会福祉の原理と政策",
   "subtitleVi": "Nguyên lý & Chính sách phúc lợi xã hội (1問1答 • 6 chương)",
   "durationSec": 1620,
   "subSets": [
@@ -1691,7 +1709,7 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
       "parentId": "shakai_subj_04",
       "chapter": "I",
       "setNumber": 4,
-      "code": "科目 04 • Chương I",
+      "code": "共通 04 • Chương I",
       "title": "第Ⅰ章：社会福祉の歴史",
       "subtitleVi": "Lịch sử, tư tưởng & Luật Phúc lợi xã hội",
       "durationSec": 480,
@@ -2176,14 +2194,17 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
           "explanationVi": "Năm 1997 ban hành thêm Luật Nhân viên Công tác Xã hội Sức khỏe Tâm thần (精神保健福祉士法).",
           "refCode": "I-1 福祉の歴史（日本）"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 4,
+      "textbookPage": "p.73–98"
     },
     {
       "id": "shakai_subj_04_ch2",
       "parentId": "shakai_subj_04",
       "chapter": "II",
       "setNumber": 4,
-      "code": "科目 04 • Chương II",
+      "code": "共通 04 • Chương II",
       "title": "第Ⅱ章：社会福祉の原理・思想・哲学・倫理",
       "subtitleVi": "Lý thuyết nước ngoài/Nhật Bản & khái niệm nhu cầu",
       "durationSec": 420,
@@ -2628,14 +2649,17 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
           "explanationVi": "Ngoài tái phân phối dọc (giàu→nghèo) và ngang (khỏe→ốm) còn có tái phân phối giữa các thế hệ và theo vòng đời cá nhân.",
           "refCode": "II-2 所得再分配"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 4,
+      "textbookPage": "p.73–98"
     },
     {
       "id": "shakai_subj_04_ch3",
       "parentId": "shakai_subj_04",
       "chapter": "III",
       "setNumber": 4,
-      "code": "科目 04 • Chương III",
+      "code": "共通 04 • Chương III",
       "title": "第Ⅲ章：社会問題と社会構造",
       "subtitleVi": "Các vấn đề xã hội hiện đại (nghèo đói, 8050, Young Carer)",
       "durationSec": 180,
@@ -2840,14 +2864,17 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
           "explanationVi": "Là lưới an toàn thứ 2 trước Bảo hộ sinh hoạt, với 2 sự nghiệp bắt buộc: Tư vấn hỗ trợ tự lập và Trợ cấp đảm bảo nhà ở.",
           "refCode": "III-1 現代の社会問題"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 4,
+      "textbookPage": "p.73–98"
     },
     {
       "id": "shakai_subj_04_ch4",
       "parentId": "shakai_subj_04",
       "chapter": "IV",
       "setNumber": 4,
-      "code": "科目 04 • Chương IV",
+      "code": "共通 04 • Chương IV",
       "title": "第Ⅳ章：福祉政策の構成要素と過程",
       "subtitleVi": "Các luận điểm, khu vực & quy trình cung ứng phúc lợi",
       "durationSec": 240,
@@ -3092,14 +3119,17 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
           "explanationVi": "Một lý do quan trọng khiến bảo hiểm xã hội bắt buộc tham gia toàn dân là để ngăn hiện tượng lựa chọn bất lợi (逆選択).",
           "refCode": "IV-1 福祉政策の論点"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 4,
+      "textbookPage": "p.73–98"
     },
     {
       "id": "shakai_subj_04_ch5",
       "parentId": "shakai_subj_04",
       "chapter": "V",
       "setNumber": 4,
-      "code": "科目 04 • Chương V",
+      "code": "共通 04 • Chương V",
       "title": "第Ⅴ章：福祉政策の動向と課題",
       "subtitleVi": "Hệ thống chăm sóc cộng đồng toàn diện & Xã hội cộng sinh",
       "durationSec": 180,
@@ -3224,14 +3254,17 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
           "explanationVi": "Chuyển trọng tâm từ chỉ người cao tuổi sang bảo vệ toàn bộ các thế hệ bao gồm nuôi dạy trẻ và hỗ trợ thế hệ lao động.",
           "refCode": "V-1 福祉政策の動向"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 4,
+      "textbookPage": "p.73–98"
     },
     {
       "id": "shakai_subj_04_ch6",
       "parentId": "shakai_subj_04",
       "chapter": "VI",
       "setNumber": 4,
-      "code": "科目 04 • Chương VI",
+      "code": "共通 04 • Chương VI",
       "title": "第Ⅵ章：福祉政策と関連施策",
       "subtitleVi": "Chính sách liên quan (nhà ở, nông-phúc, phổ quát, thiên tai)",
       "durationSec": 180,
@@ -3356,7 +3389,10 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
           "explanationVi": "Cơ quan Trẻ em & Gia đình (こども家庭庁) thành lập tháng 4/2023 làm đầu mối thống nhất chính sách lấy trẻ em làm trung tâm.",
           "refCode": "VI-1 関連施策"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 4,
+      "textbookPage": "p.73–98"
     }
   ],
   "questions": [
@@ -4960,5 +4996,8 @@ export const SHAKAI_GENRI_1MON1TO_SET = {
       "explanationVi": "Cơ quan Trẻ em & Gia đình (こども家庭庁) thành lập tháng 4/2023 làm đầu mối thống nhất chính sách lấy trẻ em làm trung tâm.",
       "refCode": "VI-1 関連施策"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 4,
+  "textbookPage": "p.73–98"
 };

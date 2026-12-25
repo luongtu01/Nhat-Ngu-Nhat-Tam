@@ -1,6 +1,6 @@
 // =============================================================================
-// 社会福祉士 科目 14: 児童・家庭福祉 — 1問1答 (46 câu ○/×, chia 5 chương)
-// Nguồn: 『社会福祉士の合格教科書 2027』 (児童・家庭福祉 p.345–375 / 児童〜貧困_52_trang_full.pdf)
+// 社会福祉士 専門 02: 児童・家庭福祉 (p.345–374) — 1問1答 (46 câu ○/×, chia 5 chương)
+// Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
 export const SHAKAI_JIDO_CHAPTER_SETS = [
@@ -9,7 +9,7 @@ export const SHAKAI_JIDO_CHAPTER_SETS = [
     "parentId": "shakai_subj_14",
     "chapter": "I",
     "setNumber": 14,
-    "code": "科目 14 • Chương I",
+    "code": "専門 02 • Chương I",
     "title": "第I章：児童・家庭の生活実態とこれを取り巻く社会情勢",
     "subtitleVi": "Thực trạng đời sống trẻ em, Nghèo đói ở trẻ em & Gia đình đơn thân (tr.346)",
     "durationSec": 180,
@@ -134,14 +134,17 @@ export const SHAKAI_JIDO_CHAPTER_SETS = [
         "explanationVi": "Để cắt đứt vòng luẩn quẩn nghèo đói giữa các thế hệ, cần kết hợp trợ cấp tài chính với hỗ trợ học tập, không gian sinh hoạt và việc làm cho cha mẹ.",
         "refCode": "I-1 貧困対策"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 2,
+    "textbookPage": "p.345–374"
   },
   {
     "id": "shakai_subj_14_ch2",
     "parentId": "shakai_subj_14",
     "chapter": "II",
     "setNumber": 14,
-    "code": "科目 14 • Chương II",
+    "code": "専門 02 • Chương II",
     "title": "第II章：児童の定義と権利",
     "subtitleVi": "Định nghĩa trẻ em theo từng luật, Công ước Quyền trẻ em & Luật Cơ bản trẻ em (tr.347–350)",
     "durationSec": 180,
@@ -266,14 +269,17 @@ export const SHAKAI_JIDO_CHAPTER_SETS = [
         "explanationVi": "Sửa đổi Luật Phúc lợi trẻ em 2016 khẳng định trẻ là chủ thể có quyền và đề cao nguyên tắc ưu tiên nuôi dưỡng tại gia đình (家庭養育優先原則).",
         "refCode": "II-2 家庭養育優先原則"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 2,
+    "textbookPage": "p.345–374"
   },
   {
     "id": "shakai_subj_14_ch3",
     "parentId": "shakai_subj_14",
     "chapter": "III",
     "setNumber": 14,
-    "code": "科目 14 • Chương III",
+    "code": "専門 02 • Chương III",
     "title": "第III章：児童・家庭に対する法制度〜児童福祉法",
     "subtitleVi": "Cơ sở phúc lợi trẻ em, Chăm sóc thay thế, Cha mẹ nuôi (里親) & Dịch vụ trẻ khuyết tật (tr.351–358)",
     "durationSec": 240,
@@ -518,14 +524,17 @@ export const SHAKAI_JIDO_CHAPTER_SETS = [
         "explanationVi": "Các cơ sở chăm sóc xã hội trẻ em bắt buộc thẩm định bên thứ 3 tối thiểu 3 năm/lần và tự đánh giá hàng năm.",
         "refCode": "III-1 第三者評価"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 2,
+    "textbookPage": "p.345–374"
   },
   {
     "id": "shakai_subj_14_ch4",
     "parentId": "shakai_subj_14",
     "chapter": "IV",
     "setNumber": 14,
-    "code": "科目 14 • Chương IV",
+    "code": "専門 02 • Chương IV",
     "title": "第IV章：児童・家庭に対する法制度〜関連法",
     "subtitleVi": "Chống bạo hành trẻ em, Hỗ trợ phụ nữ khó khăn, Mẹ-bé, Trợ cấp trẻ em & Chống bắt nạt (tr.359–370)",
     "durationSec": 280,
@@ -810,14 +819,17 @@ export const SHAKAI_JIDO_CHAPTER_SETS = [
         "explanationVi": "Luật Cơ bản ứng phó xã hội ít trẻ em quy định trách nhiệm tổng thể của Nhà nước, địa phương, doanh nghiệp và người dân.",
         "refCode": "IV-6 少子化社会対策基本法"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 2,
+    "textbookPage": "p.345–374"
   },
   {
     "id": "shakai_subj_14_ch5",
     "parentId": "shakai_subj_14",
     "chapter": "V",
     "setNumber": 14,
-    "code": "科目 14 • Chương V",
+    "code": "専門 02 • Chương V",
     "title": "第V章：児童・家庭に対する支援における関係機関と専門職の役割",
     "subtitleVi": "Trung tâm tư vấn trẻ em (児童相談所), Tạm bảo hộ, Chức danh & Cơ quan liên quan (tr.371–375)",
     "durationSec": 180,
@@ -982,15 +994,18 @@ export const SHAKAI_JIDO_CHAPTER_SETS = [
         "explanationVi": "Đường dây nóng báo cáo bạo hành trẻ em 24/7 miễn phí toàn quốc của Nhật Bản là 189 (Ichihayaku — nhanh chóng nhất).",
         "refCode": "V-1 189ダイヤル"
       }
-    ]
+    ],
+    "section": "specialized",
+    "sectionNumber": 2,
+    "textbookPage": "p.345–374"
   }
 ];
 
 export const SHAKAI_JIDO_1MON1TO_SET = {
   "id": "shakai_subj_14",
   "setNumber": 14,
-  "code": "科目 14",
-  "title": "科目 14: 児童・家庭福祉",
+  "code": "専門 02",
+  "title": "専門 02: 児童・家庭福祉",
   "subtitleVi": "Phúc lợi trẻ em & gia đình",
   "durationSec": 920,
   "subSets": [
@@ -999,7 +1014,7 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
       "parentId": "shakai_subj_14",
       "chapter": "I",
       "setNumber": 14,
-      "code": "科目 14 • Chương I",
+      "code": "専門 02 • Chương I",
       "title": "第I章：児童・家庭の生活実態とこれを取り巻く社会情勢",
       "subtitleVi": "Thực trạng đời sống trẻ em, Nghèo đói ở trẻ em & Gia đình đơn thân (tr.346)",
       "durationSec": 180,
@@ -1124,14 +1139,17 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
           "explanationVi": "Để cắt đứt vòng luẩn quẩn nghèo đói giữa các thế hệ, cần kết hợp trợ cấp tài chính với hỗ trợ học tập, không gian sinh hoạt và việc làm cho cha mẹ.",
           "refCode": "I-1 貧困対策"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 2,
+      "textbookPage": "p.345–374"
     },
     {
       "id": "shakai_subj_14_ch2",
       "parentId": "shakai_subj_14",
       "chapter": "II",
       "setNumber": 14,
-      "code": "科目 14 • Chương II",
+      "code": "専門 02 • Chương II",
       "title": "第II章：児童の定義と権利",
       "subtitleVi": "Định nghĩa trẻ em theo từng luật, Công ước Quyền trẻ em & Luật Cơ bản trẻ em (tr.347–350)",
       "durationSec": 180,
@@ -1256,14 +1274,17 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
           "explanationVi": "Sửa đổi Luật Phúc lợi trẻ em 2016 khẳng định trẻ là chủ thể có quyền và đề cao nguyên tắc ưu tiên nuôi dưỡng tại gia đình (家庭養育優先原則).",
           "refCode": "II-2 家庭養育優先原則"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 2,
+      "textbookPage": "p.345–374"
     },
     {
       "id": "shakai_subj_14_ch3",
       "parentId": "shakai_subj_14",
       "chapter": "III",
       "setNumber": 14,
-      "code": "科目 14 • Chương III",
+      "code": "専門 02 • Chương III",
       "title": "第III章：児童・家庭に対する法制度〜児童福祉法",
       "subtitleVi": "Cơ sở phúc lợi trẻ em, Chăm sóc thay thế, Cha mẹ nuôi (里親) & Dịch vụ trẻ khuyết tật (tr.351–358)",
       "durationSec": 240,
@@ -1508,14 +1529,17 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
           "explanationVi": "Các cơ sở chăm sóc xã hội trẻ em bắt buộc thẩm định bên thứ 3 tối thiểu 3 năm/lần và tự đánh giá hàng năm.",
           "refCode": "III-1 第三者評価"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 2,
+      "textbookPage": "p.345–374"
     },
     {
       "id": "shakai_subj_14_ch4",
       "parentId": "shakai_subj_14",
       "chapter": "IV",
       "setNumber": 14,
-      "code": "科目 14 • Chương IV",
+      "code": "専門 02 • Chương IV",
       "title": "第IV章：児童・家庭に対する法制度〜関連法",
       "subtitleVi": "Chống bạo hành trẻ em, Hỗ trợ phụ nữ khó khăn, Mẹ-bé, Trợ cấp trẻ em & Chống bắt nạt (tr.359–370)",
       "durationSec": 280,
@@ -1800,14 +1824,17 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
           "explanationVi": "Luật Cơ bản ứng phó xã hội ít trẻ em quy định trách nhiệm tổng thể của Nhà nước, địa phương, doanh nghiệp và người dân.",
           "refCode": "IV-6 少子化社会対策基本法"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 2,
+      "textbookPage": "p.345–374"
     },
     {
       "id": "shakai_subj_14_ch5",
       "parentId": "shakai_subj_14",
       "chapter": "V",
       "setNumber": 14,
-      "code": "科目 14 • Chương V",
+      "code": "専門 02 • Chương V",
       "title": "第V章：児童・家庭に対する支援における関係機関と専門職の役割",
       "subtitleVi": "Trung tâm tư vấn trẻ em (児童相談所), Tạm bảo hộ, Chức danh & Cơ quan liên quan (tr.371–375)",
       "durationSec": 180,
@@ -1972,7 +1999,10 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
           "explanationVi": "Đường dây nóng báo cáo bạo hành trẻ em 24/7 miễn phí toàn quốc của Nhật Bản là 189 (Ichihayaku — nhanh chóng nhất).",
           "refCode": "V-1 189ダイヤル"
         }
-      ]
+      ],
+      "section": "specialized",
+      "sectionNumber": 2,
+      "textbookPage": "p.345–374"
     }
   ],
   "questions": [
@@ -2896,5 +2926,8 @@ export const SHAKAI_JIDO_1MON1TO_SET = {
       "explanationVi": "Đường dây nóng báo cáo bạo hành trẻ em 24/7 miễn phí toàn quốc của Nhật Bản là 189 (Ichihayaku — nhanh chóng nhất).",
       "refCode": "V-1 189ダイヤル"
     }
-  ]
+  ],
+  "section": "specialized",
+  "sectionNumber": 2,
+  "textbookPage": "p.345–374"
 };

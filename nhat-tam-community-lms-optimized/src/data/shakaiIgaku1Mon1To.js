@@ -1,8 +1,6 @@
 // =============================================================================
-// 社会福祉士 科目 01: 医学概論 — 1問1答 (100 câu ○/×, chia 4 chương I–IV)
-// Nguồn: 『社会福祉士の合格教科書 2027』(医学概論 p.1–26)
-// - Thời gian thi chuẩn 一問一答: 20 giây/câu kiến thức (làm tròn phút chẵn).
-// - Hỗ trợ làm trọn bộ 100 câu hoặc chọn riêng từng chương I, II, III, IV.
+// 社会福祉士 共通 01: 医学概論 (p.1–26) — 1問1答 (100 câu ○/×, chia 4 chương)
+// Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
 export const SHAKAI_IGAKU_CHAPTER_SETS = [
@@ -11,7 +9,7 @@ export const SHAKAI_IGAKU_CHAPTER_SETS = [
     "parentId": "shakai_subj_01",
     "chapter": "I",
     "setNumber": 1,
-    "code": "科目 01 • Chương I",
+    "code": "共通 01 • Chương I",
     "title": "第Ⅰ章：心身の変化と健康課題",
     "subtitleVi": "Thay đổi thể chất, tâm lý & vấn đề sức khỏe",
     "durationSec": 420,
@@ -416,14 +414,17 @@ export const SHAKAI_IGAKU_CHAPTER_SETS = [
         "explanationVi": "Nguyên nhân gốc là do rối loạn tuần hoàn máu khi da bị tì đè lâu ngày do khó thay đổi tư thế.",
         "refCode": "I-2 褥瘡"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 1,
+    "textbookPage": "p.1–26"
   },
   {
     "id": "shakai_subj_01_ch2",
     "parentId": "shakai_subj_01",
     "chapter": "II",
     "setNumber": 1,
-    "code": "科目 01 • Chương II",
+    "code": "共通 01 • Chương II",
     "title": "第Ⅱ章：健康及び疾病の捉え方",
     "subtitleVi": "Cách tiếp cận sức khỏe & bệnh tật (WHO・ICF・SDH)",
     "durationSec": 180,
@@ -608,14 +609,17 @@ export const SHAKAI_IGAKU_CHAPTER_SETS = [
         "explanationVi": "Cần xem xét định kỳ đơn thuốc dựa trên suy giảm chức năng nội tạng, nhận thức và tương tác thuốc.",
         "refCode": "II-2 SDH・薬害"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 1,
+    "textbookPage": "p.1–26"
   },
   {
     "id": "shakai_subj_01_ch3",
     "parentId": "shakai_subj_01",
     "chapter": "III",
     "setNumber": 1,
-    "code": "科目 01 • Chương III",
+    "code": "共通 01 • Chương III",
     "title": "第Ⅲ章：身体構造と心身機能及び疾病",
     "subtitleVi": "Cấu trúc cơ thể, chức năng & bệnh lý chính",
     "durationSec": 1020,
@@ -1660,14 +1664,17 @@ export const SHAKAI_IGAKU_CHAPTER_SETS = [
         "explanationVi": "Loại 4 (sốt xuất huyết Dengue qua muỗi, viêm gan A/E…) khai báo ngay; bệnh hô hấp cấp, thủy đậu, tay chân miệng báo thứ Hai tuần kế tiếp.",
         "refCode": "III-2 感染症法"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 1,
+    "textbookPage": "p.1–26"
   },
   {
     "id": "shakai_subj_01_ch4",
     "parentId": "shakai_subj_01",
     "chapter": "IV",
     "setNumber": 1,
-    "code": "科目 01 • Chương IV",
+    "code": "共通 01 • Chương IV",
     "title": "第Ⅳ章：疾病と障害の成り立ち及び回復過程",
     "subtitleVi": "Hình thành bệnh tật, khuyết tật & quá trình phục hồi",
     "durationSec": 360,
@@ -2052,15 +2059,18 @@ export const SHAKAI_IGAKU_CHAPTER_SETS = [
         "explanationVi": "「神経発達症群 / 二次予防」→「統合失調症スペクトラム障害および他の精神病性障害群 / 一次予防（dự phòng cấp 1 — ngăn ngừa từ đầu）」.\nICD-11 do WHO ban hành năm 2018 cho mọi loại bệnh tật.",
         "refCode": "IV-1 DSM・ICD・産業保健"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 1,
+    "textbookPage": "p.1–26"
   }
 ];
 
 export const SHAKAI_IGAKU_1MON1TO_SET = {
   "id": "shakai_subj_01",
   "setNumber": 1,
-  "code": "科目 01",
-  "title": "科目 01: 医学概論",
+  "code": "共通 01",
+  "title": "共通 01: 医学概論",
   "subtitleVi": "Khái luận Y học (1問1答 • 4 chương)",
   "durationSec": 1980,
   "questions": [
@@ -4071,7 +4081,7 @@ export const SHAKAI_IGAKU_1MON1TO_SET = {
       "parentId": "shakai_subj_01",
       "chapter": "I",
       "setNumber": 1,
-      "code": "科目 01 • Chương I",
+      "code": "共通 01 • Chương I",
       "title": "第Ⅰ章：心身の変化と健康課題",
       "subtitleVi": "Thay đổi thể chất, tâm lý & vấn đề sức khỏe",
       "durationSec": 420,
@@ -4476,14 +4486,17 @@ export const SHAKAI_IGAKU_1MON1TO_SET = {
           "explanationVi": "Nguyên nhân gốc là do rối loạn tuần hoàn máu khi da bị tì đè lâu ngày do khó thay đổi tư thế.",
           "refCode": "I-2 褥瘡"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 1,
+      "textbookPage": "p.1–26"
     },
     {
       "id": "shakai_subj_01_ch2",
       "parentId": "shakai_subj_01",
       "chapter": "II",
       "setNumber": 1,
-      "code": "科目 01 • Chương II",
+      "code": "共通 01 • Chương II",
       "title": "第Ⅱ章：健康及び疾病の捉え方",
       "subtitleVi": "Cách tiếp cận sức khỏe & bệnh tật (WHO・ICF・SDH)",
       "durationSec": 180,
@@ -4668,14 +4681,17 @@ export const SHAKAI_IGAKU_1MON1TO_SET = {
           "explanationVi": "Cần xem xét định kỳ đơn thuốc dựa trên suy giảm chức năng nội tạng, nhận thức và tương tác thuốc.",
           "refCode": "II-2 SDH・薬害"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 1,
+      "textbookPage": "p.1–26"
     },
     {
       "id": "shakai_subj_01_ch3",
       "parentId": "shakai_subj_01",
       "chapter": "III",
       "setNumber": 1,
-      "code": "科目 01 • Chương III",
+      "code": "共通 01 • Chương III",
       "title": "第Ⅲ章：身体構造と心身機能及び疾病",
       "subtitleVi": "Cấu trúc cơ thể, chức năng & bệnh lý chính",
       "durationSec": 1020,
@@ -5720,14 +5736,17 @@ export const SHAKAI_IGAKU_1MON1TO_SET = {
           "explanationVi": "Loại 4 (sốt xuất huyết Dengue qua muỗi, viêm gan A/E…) khai báo ngay; bệnh hô hấp cấp, thủy đậu, tay chân miệng báo thứ Hai tuần kế tiếp.",
           "refCode": "III-2 感染症法"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 1,
+      "textbookPage": "p.1–26"
     },
     {
       "id": "shakai_subj_01_ch4",
       "parentId": "shakai_subj_01",
       "chapter": "IV",
       "setNumber": 1,
-      "code": "科目 01 • Chương IV",
+      "code": "共通 01 • Chương IV",
       "title": "第Ⅳ章：疾病と障害の成り立ち及び回復過程",
       "subtitleVi": "Hình thành bệnh tật, khuyết tật & quá trình phục hồi",
       "durationSec": 360,
@@ -6112,7 +6131,13 @@ export const SHAKAI_IGAKU_1MON1TO_SET = {
           "explanationVi": "「神経発達症群 / 二次予防」→「統合失調症スペクトラム障害および他の精神病性障害群 / 一次予防（dự phòng cấp 1 — ngăn ngừa từ đầu）」.\nICD-11 do WHO ban hành năm 2018 cho mọi loại bệnh tật.",
           "refCode": "IV-1 DSM・ICD・産業保健"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 1,
+      "textbookPage": "p.1–26"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 1,
+  "textbookPage": "p.1–26"
 };

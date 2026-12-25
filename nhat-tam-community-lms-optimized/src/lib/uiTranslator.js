@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 // =============================================================================
 
 const EXACT_TRANSLATIONS = {
-  'Quay lại 20 lĩnh vực': { jp: '20科目一覧へ戻る', en: 'Back to 20 Subjects', zh: '返回20个科目' },
+  'Quay lại 17 lĩnh vực': { jp: '17科目一覧へ戻る', en: 'Back to 17 Subjects', zh: '返回17个科目' },
   'Chọn bộ đề theo từng chương hoặc làm tổng hợp toàn môn': { jp: '章別または全範囲（100問）を選択', en: 'Choose by chapter or full subject set', zh: '按章节或全科综合选择试题' },
   'Bắt đầu chương này': { jp: 'この章を始める', en: 'Start this chapter', zh: '开始本章节' },
   'Luyện lại chương này': { jp: 'この章をもう一度解く', en: 'Retry this chapter', zh: '重新练习本章节' },
@@ -30,9 +30,9 @@ const EXACT_TRANSLATIONS = {
 
   '75 Bộ đề (N5 – N1)': { jp: '全75セット（N5〜N1）', en: '75 Sets (N5 – N1)', zh: '75 套试题（N5–N1）' },
   '13 Lĩnh vực (科目別 1〜13)': { jp: '13科目別（1〜13）', en: '13 Subjects (1–13)', zh: '13个科目（1〜13）' },
-  '20 Lĩnh vực (科目別 1〜20)': { jp: '20科目別（1〜20）', en: '20 Subjects (1–20)', zh: '20个科目（1〜20）' },
+  '17 Lĩnh vực (共通12・専門5)': { jp: '17科目別（共通12・専門5）', en: '17 Subjects (Common 12 / Spec 5)', zh: '17个科目（共通12・专门5）' },
   '13 lĩnh vực (科目別 1〜13)': { jp: '13科目別（1〜13）', en: '13 Subjects (1–13)', zh: '13个科目（1〜13）' },
-  '20 lĩnh vực (科目別 1〜20)': { jp: '20科目別（1〜20）', en: '20 Subjects (1–20)', zh: '20个科目（1〜20）' },
+  '17 lĩnh vực (共通12・専門5)': { jp: '17科目別（共通12・専門5）', en: '17 Subjects (Common 12 / Spec 5)', zh: '17个科目（共通12・专门5）' },
   '15 bộ đề chuẩn (20 câu/đề, theo thứ tự) cho mỗi cấp độ N5, N4, N3, N2, N1 sát định dạng kỳ thi chính thức (文字・語彙・文法・★・読解).': { jp: '各レベル（N5〜N1）全15セット・各20問（出題順固定・本試験形式の文字・語彙・文法・★・読解）。', en: '15 ordered sets (20 Qs each) per level N5–N1 matching official exam format.', zh: '每个级别（N5–N1）15套顺序试题（每套20题，紧贴真题题型）。' },
   'Luyện đề 介護福祉士': { jp: '介護福祉士 試験対策', en: 'Kaigo Fukushishi Practice', zh: '介护福祉士 备考练习' },
   'Luyện đề 社会福祉士': { jp: '社会福祉士 試験対策', en: 'Shakai Fukushishi Practice', zh: '社会福祉士 备考练习' },
@@ -493,6 +493,31 @@ const EXACT_TRANSLATIONS = {
   'N3A (Tuần 1 - 2)': { jp: 'N3A（第1〜2週）', en: 'N3A (Week 1 - 2)', zh: 'N3A（第1-2周）' },
   'N3B (Tuần 3 - 4)': { jp: 'N3B（第3〜4週）', en: 'N3B (Week 3 - 4)', zh: 'N3B（第3-4周）' },
   'N3C (Tuần 5 - 6)': { jp: 'N3C（第5〜6週）', en: 'N3C (Week 5 - 6)', zh: 'N3C（第5-6周）' },
+  'Trọn bộ 42 bài': { jp: '全42課', en: '42 Complete Lessons', zh: '共 42 课' },
+  'Môn chung (12 môn • 共通 01〜12)': { jp: '共通科目（12科目・共通 01〜12）', en: 'Common Subjects (12 • 共通 01–12)', zh: '共通科目（12科・共通 01〜12）' },
+  'Môn chuyên ngành (5 môn • 専門 01〜05)': { jp: '専門科目（5科目・専門 01〜05）', en: 'Specialized Subjects (5 • 専門 01–05)', zh: '专门科目（5科・専門 01〜05）' },
+  'Trọn bộ 17 lĩnh vực 社会 chuẩn mục lục 合格教科書 (共通科目 12 môn • 専門科目 5 môn).': { jp: '合格教科書目次準拠 社会福祉士 全17科目（共通12科目・専門5科目）。', en: 'All 17 Shakai subjects following the official textbook TOC (12 Common • 5 Specialized).', zh: '按合格教科书目录整理的社会福祉士全部17科（共通12科・专门5科）。' },
+  'Xem tổng kết': { jp: '結果まとめを見る', en: 'View Summary', zh: '查看总结' },
+  'Tổng kết bài làm': { jp: 'テスト結果まとめ', en: 'Exam Summary', zh: '答题总结' },
+  'Quay lại câu hỏi': { jp: '問題に戻る', en: 'Back to Questions', zh: '返回题目' },
+  'Làm lại bộ đề': { jp: 'もう一度解く', en: 'Retry Exam', zh: '重新做题' },
+  'Về danh sách bộ đề': { jp: '問題集一覧へ', en: 'Back to Exam List', zh: '返回题库列表' },
+  'Tổng số câu': { jp: '全問題数', en: 'Total Questions', zh: '总题数' },
+  'Câu đúng': { jp: '正解', en: 'Correct', zh: '答对' },
+  'Câu sai': { jp: '不正解', en: 'Wrong', zh: '答错' },
+  'Chưa làm': { jp: '未回答', en: 'Unanswered', zh: '未作答' },
+  'Chưa trả lời': { jp: '未回答', en: 'Not answered', zh: '未回答' },
+  'Xem câu này →': { jp: 'この問題を見る →', en: 'View question →', zh: '查看此题 →' },
+  'Không có câu hỏi nào trong mục lọc này.': { jp: '該当する問題はありません。', en: 'No questions match this filter.', zh: '该筛选条件下没有题目。' },
+  'Xuất sắc! Bạn nắm rất chắc kiến thức.': { jp: '素晴らしい！知識がしっかり身についています。', en: 'Excellent! You have a strong grasp of the material.', zh: '太棒了！您对知识掌握得非常扎实。' },
+  'Khá tốt! Hãy ôn thêm các câu làm sai.': { jp: 'よくできました！間違えた問題を中心に復習しましょう。', en: 'Good job! Review the questions you missed.', zh: '表现不错！请重点复习答错的题目。' },
+  'Cần ôn tập thêm để đạt mục tiêu đỗ kỳ thi.': { jp: '合格目標に向けて、もう少し復習を続けましょう。', en: 'Keep reviewing to reach your exam passing goal.', zh: '请继续加强复习，争取早日通过考试目标。' },
+  'Bạn chọn:': { jp: 'あなたの回答：', en: 'Your answer:', zh: '您的选择：' },
+  'Đáp án đúng:': { jp: '正解：', en: 'Correct answer:', zh: '正确答案：' },
+  '✓ Đúng': { jp: '✓ 正解', en: '✓ Correct', zh: '✓ 正确' },
+  '✕ Sai': { jp: '✕ 不正解', en: '✕ Wrong', zh: '✕ 错误' },
+  '⭕️ Đúng': { jp: '⭕️ 正しい', en: '⭕️ True', zh: '⭕️ 正确' },
+  '❌ Sai': { jp: '❌ 誤り', en: '❌ False', zh: '❌ 错误' },
 };
 
 // Mẫu dịch động cho các chuỗi chứa số lượng hoặc tên động
@@ -646,6 +671,30 @@ const REGEX_TRANSLATORS = [
     jp: (m) => `教室入室申請待ち (${m[1]})`,
     en: (m) => `Pending classroom requests (${m[1]})`,
     zh: (m) => `待审批教室申请 (${m[1]})`
+  },
+  {
+    re: /^(\d+)\/(\d+)\s*lĩnh vực đã làm$/,
+    jp: (m) => `${m[1]}/${m[2]}科目 完了`,
+    en: (m) => `${m[1]}/${m[2]} subjects done`,
+    zh: (m) => `已完成 ${m[1]}/${m[2]} 科`
+  },
+  {
+    re: /^(\d+)\s*câu$/,
+    jp: (m) => `全${m[1]}問`,
+    en: (m) => `${m[1]} Qs`,
+    zh: (m) => `共${m[1]}题`
+  },
+  {
+    re: /^Tóm tắt các câu đã làm\s*\((\d+)\/(\d+)\)$/,
+    jp: (m) => `回答した問題のまとめ (${m[1]}/${m[2]})`,
+    en: (m) => `Summary of Attempted Questions (${m[1]}/${m[2]})`,
+    zh: (m) => `已做题目总结 (${m[1]}/${m[2]})`
+  },
+  {
+    re: /^Chưa làm\s*\((\d+)\)$/,
+    jp: (m) => `未回答 (${m[1]})`,
+    en: (m) => `Unanswered (${m[1]})`,
+    zh: (m) => `未作答 (${m[1]})`
   }
 ];
 

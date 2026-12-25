@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 08: 障害者福祉 — 1問1答 (80 câu ○/×, chia 5 chương)
+// 社会福祉士 共通 08: 障害者福祉 (p.197–232) — 1問1答 (80 câu ○/×, chia 5 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_SHOGAI_CHAPTER_SETS = [
     "parentId": "shakai_subj_08",
     "chapter": "I",
     "setNumber": 8,
-    "code": "科目 08 • Chương I",
+    "code": "共通 08 • Chương I",
     "title": "第Ⅰ章：障害の概念と基本法・権利条約",
     "subtitleVi": "Mô hình xã hội, Luật Cơ bản, Công ước LHQ & Luật Xóa bỏ phân biệt",
     "durationSec": 300,
@@ -334,14 +334,17 @@ export const SHAKAI_SHOGAI_CHAPTER_SETS = [
         "explanationVi": "Sửa đổi năm 2022 (có hiệu lực 2024–2025) bổ sung hỗ trợ chuyển ra sống độc lập từ Group Home và dịch vụ 'Hỗ trợ lựa chọn việc làm' (就労選択支援).",
         "refCode": "I-1 障害者福祉の歴史"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 8,
+    "textbookPage": "p.197–232"
   },
   {
     "id": "shakai_subj_08_ch2",
     "parentId": "shakai_subj_08",
     "chapter": "II",
     "setNumber": 8,
-    "code": "科目 08 • Chương II",
+    "code": "共通 08 • Chương II",
     "title": "第Ⅱ章：障害者総合支援法と給付体系",
     "subtitleVi": "Mức hỗ trợ khuyết tật (1–6), Trợ cấp chăm sóc, đào tạo & y tế tự lập",
     "durationSec": 480,
@@ -826,14 +829,17 @@ export const SHAKAI_SHOGAI_CHAPTER_SETS = [
         "explanationVi": "Nội trú ngắn hạn (Short stay) giúp gia đình có thời gian nghỉ ngơi (respite care) hoặc xử lý việc đột xuất.",
         "refCode": "II-1 短期入所"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 8,
+    "textbookPage": "p.197–232"
   },
   {
     "id": "shakai_subj_08_ch3",
     "parentId": "shakai_subj_08",
     "chapter": "III",
     "setNumber": 8,
-    "code": "科目 08 • Chương III",
+    "code": "共通 08 • Chương III",
     "title": "第Ⅲ章：障害児支援と児童福祉法",
     "subtitleVi": "Hỗ trợ trẻ khuyết tật, trẻ cần chăm sóc y tế & giáo dục đặc biệt",
     "durationSec": 240,
@@ -1078,14 +1084,17 @@ export const SHAKAI_SHOGAI_CHAPTER_SETS = [
         "explanationVi": "Trợ cấp phúc lợi trẻ khuyết tật cấp cho bản thân trẻ nặng tại nhà; Trợ cấp nuôi trẻ khuyết tật đặc biệt cấp cho cha mẹ nuôi dưỡng.",
         "refCode": "III-1 障害児福祉手当"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 8,
+    "textbookPage": "p.197–232"
   },
   {
     "id": "shakai_subj_08_ch4",
     "parentId": "shakai_subj_08",
     "chapter": "IV",
     "setNumber": 8,
-    "code": "科目 08 • Chương IV",
+    "code": "共通 08 • Chương IV",
     "title": "第Ⅳ章：虐待防止法と障害者雇用促進法",
     "subtitleVi": "Phòng chống ngược đãi & Luật Thúc đẩy tuyển dụng người khuyết tật",
     "durationSec": 300,
@@ -1410,14 +1419,17 @@ export const SHAKAI_SHOGAI_CHAPTER_SETS = [
         "explanationVi": "Luật Ưu tiên Mua sắm (2013) khuyến khích cơ quan công lập mua hàng hóa/dịch vụ từ cơ sở việc làm của người khuyết tật để nâng cao thu nhập.",
         "refCode": "IV-1 優先調達推進法"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 8,
+    "textbookPage": "p.197–232"
   },
   {
     "id": "shakai_subj_08_ch5",
     "parentId": "shakai_subj_08",
     "chapter": "V",
     "setNumber": 8,
-    "code": "科目 08 • Chương V",
+    "code": "共通 08 • Chương V",
     "title": "第Ⅴ章：障害福祉計画・相談支援・専門職",
     "subtitleVi": "Kế hoạch phúc lợi, các hình thức nhập viện tâm thần & chuyên môn",
     "durationSec": 240,
@@ -1662,15 +1674,18 @@ export const SHAKAI_SHOGAI_CHAPTER_SETS = [
         "explanationVi": "Hỗ trợ viên đồng đẳng (Peer Supporter) là chính người khuyết tật chia sẻ kinh nghiệm thực tế để tiếp sức cho người cùng cảnh ngộ.",
         "refCode": "V-1 ピアサポーター"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 8,
+    "textbookPage": "p.197–232"
   }
 ];
 
 export const SHAKAI_SHOGAI_1MON1TO_SET = {
   "id": "shakai_subj_08",
   "setNumber": 8,
-  "code": "科目 08",
-  "title": "科目 08: 障害者福祉",
+  "code": "共通 08",
+  "title": "共通 08: 障害者福祉",
   "subtitleVi": "Phúc lợi người khuyết tật (1問1答 • 5 chương)",
   "durationSec": 1620,
   "subSets": [
@@ -1679,7 +1694,7 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
       "parentId": "shakai_subj_08",
       "chapter": "I",
       "setNumber": 8,
-      "code": "科目 08 • Chương I",
+      "code": "共通 08 • Chương I",
       "title": "第Ⅰ章：障害の概念と基本法・権利条約",
       "subtitleVi": "Mô hình xã hội, Luật Cơ bản, Công ước LHQ & Luật Xóa bỏ phân biệt",
       "durationSec": 300,
@@ -2004,14 +2019,17 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
           "explanationVi": "Sửa đổi năm 2022 (có hiệu lực 2024–2025) bổ sung hỗ trợ chuyển ra sống độc lập từ Group Home và dịch vụ 'Hỗ trợ lựa chọn việc làm' (就労選択支援).",
           "refCode": "I-1 障害者福祉の歴史"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 8,
+      "textbookPage": "p.197–232"
     },
     {
       "id": "shakai_subj_08_ch2",
       "parentId": "shakai_subj_08",
       "chapter": "II",
       "setNumber": 8,
-      "code": "科目 08 • Chương II",
+      "code": "共通 08 • Chương II",
       "title": "第Ⅱ章：障害者総合支援法と給付体系",
       "subtitleVi": "Mức hỗ trợ khuyết tật (1–6), Trợ cấp chăm sóc, đào tạo & y tế tự lập",
       "durationSec": 480,
@@ -2496,14 +2514,17 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
           "explanationVi": "Nội trú ngắn hạn (Short stay) giúp gia đình có thời gian nghỉ ngơi (respite care) hoặc xử lý việc đột xuất.",
           "refCode": "II-1 短期入所"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 8,
+      "textbookPage": "p.197–232"
     },
     {
       "id": "shakai_subj_08_ch3",
       "parentId": "shakai_subj_08",
       "chapter": "III",
       "setNumber": 8,
-      "code": "科目 08 • Chương III",
+      "code": "共通 08 • Chương III",
       "title": "第Ⅲ章：障害児支援と児童福祉法",
       "subtitleVi": "Hỗ trợ trẻ khuyết tật, trẻ cần chăm sóc y tế & giáo dục đặc biệt",
       "durationSec": 240,
@@ -2748,14 +2769,17 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
           "explanationVi": "Trợ cấp phúc lợi trẻ khuyết tật cấp cho bản thân trẻ nặng tại nhà; Trợ cấp nuôi trẻ khuyết tật đặc biệt cấp cho cha mẹ nuôi dưỡng.",
           "refCode": "III-1 障害児福祉手当"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 8,
+      "textbookPage": "p.197–232"
     },
     {
       "id": "shakai_subj_08_ch4",
       "parentId": "shakai_subj_08",
       "chapter": "IV",
       "setNumber": 8,
-      "code": "科目 08 • Chương IV",
+      "code": "共通 08 • Chương IV",
       "title": "第Ⅳ章：虐待防止法と障害者雇用促進法",
       "subtitleVi": "Phòng chống ngược đãi & Luật Thúc đẩy tuyển dụng người khuyết tật",
       "durationSec": 300,
@@ -3080,14 +3104,17 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
           "explanationVi": "Luật Ưu tiên Mua sắm (2013) khuyến khích cơ quan công lập mua hàng hóa/dịch vụ từ cơ sở việc làm của người khuyết tật để nâng cao thu nhập.",
           "refCode": "IV-1 優先調達推進法"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 8,
+      "textbookPage": "p.197–232"
     },
     {
       "id": "shakai_subj_08_ch5",
       "parentId": "shakai_subj_08",
       "chapter": "V",
       "setNumber": 8,
-      "code": "科目 08 • Chương V",
+      "code": "共通 08 • Chương V",
       "title": "第Ⅴ章：障害福祉計画・相談支援・専門職",
       "subtitleVi": "Kế hoạch phúc lợi, các hình thức nhập viện tâm thần & chuyên môn",
       "durationSec": 240,
@@ -3332,7 +3359,10 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
           "explanationVi": "Hỗ trợ viên đồng đẳng (Peer Supporter) là chính người khuyết tật chia sẻ kinh nghiệm thực tế để tiếp sức cho người cùng cảnh ngộ.",
           "refCode": "V-1 ピアサポーター"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 8,
+      "textbookPage": "p.197–232"
     }
   ],
   "questions": [
@@ -4936,5 +4966,8 @@ export const SHAKAI_SHOGAI_1MON1TO_SET = {
       "explanationVi": "Hỗ trợ viên đồng đẳng (Peer Supporter) là chính người khuyết tật chia sẻ kinh nghiệm thực tế để tiếp sức cho người cùng cảnh ngộ.",
       "refCode": "V-1 ピアサポーター"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 8,
+  "textbookPage": "p.197–232"
 };

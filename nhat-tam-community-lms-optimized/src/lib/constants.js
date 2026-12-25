@@ -1,4 +1,4 @@
-export const APP_VERSION = 'Ver.sw01.95';
+export const APP_VERSION = 'Ver.sw01.100';
 
 // Chuẩn hóa tên phiên bản gốc Ver.sw01 (và các bản nâng cấp Ver.sw01.1, Ver.sw01.2...), loại bỏ hoàn toàn chữ "vsw01"
 export function formatAppVersion(version) {
@@ -11,17 +11,22 @@ export function formatAppVersion(version) {
 export const APP_SLOGAN = 'Chia sẻ yêu thương - nâng tầm tri thức';
 export const APP_RELEASE_NOTES = {
   version: APP_VERSION,
-  headline: 'Rà soát toàn bộ 143 tệp & khắc phục 6 lỗi vận hành/hiển thị sau đợt nâng cấp Test nhanh Hán tự N3!',
+  headline: 'Rà soát toàn bộ 145 tệp & sửa triệt để 2 lỗi nghiêm trọng ở màn hình Tổng kết Luyện đề cùng 82 lỗi dữ liệu trong 介護福祉士!',
   highlights: [
     {
-      icon: '🧮',
-      title: 'Sửa bộ đếm nút Tất cả (N) trên thanh lọc Tuần theo N3A / N3B / N3C',
-      desc: 'Hiển thị chính xác 14 bài tương ứng từng nhóm cấp độ thay vì luôn hiện tổng 42 bài.'
+      icon: '🛠️',
+      title: 'Khắc phục triệt để lỗi crash nút “Về danh sách bộ đề” & lỗi ẩn giải thích trên giao diện Tổng kết',
+      desc: 'Định nghĩa đầy đủ handleRequestExit, sửa sai tham số gọi sanitizeExamExplanation(qObj) để hiển thị đủ giải thích 🇯🇵/🇻🇳, và tắt 振り仮名 cho câu đọc Kanji JLPT trên màn hình Tổng kết.'
     },
     {
-      icon: '🛡️',
-      title: 'Bảo vệ đề bài & đáp án Test nhanh Hán tự N3 khỏi bộ dịch DOM tự động',
-      desc: 'Gắn data-no-auto-translate, đồng bộ nhãn N3A/N3B/N3C ở hộp thoại xác nhận, xóa dấu thừa ở 2 câu gốc và bổ sung dịch 4 ngôn ngữ cho thanh lọc N3A–N3C.'
+      icon: '🧹',
+      title: 'Làm sạch 100% dữ liệu 介護福祉士 (384 câu / 13 bộ đề)',
+      desc: 'Xóa sạch 14 câu dính rác chân trang web / nhãn phân khu / đề câu kế tiếp, sửa 52 câu ⭕️ cắt cụt hoặc trích nhầm lời thoại và cân bằng ngoặc cho 16 câu ❌.'
+    },
+    {
+      icon: '🌐',
+      title: 'Bổ sung đủ bản dịch 4 ngôn ngữ cho màn hình Tổng kết Luyện đề',
+      desc: 'Thêm 9 khóa dịch nhận xét kết quả, nhãn đáp án và trạng thái Đúng/Sai trong uiTranslator.js (316 khóa duy nhất, 0 trùng lặp).'
     }
   ]
 };

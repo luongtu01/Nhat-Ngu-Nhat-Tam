@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 03: 社会学と社会システム — 1問1答 (80 câu ○/×, chia 4 chương I–IV)
+// 社会福祉士 共通 03: 社会学と社会システム (p.47–72) — 1問1答 (80 câu ○/×, chia 4 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_SHAKAIGAKU_CHAPTER_SETS = [
     "parentId": "shakai_subj_03",
     "chapter": "I",
     "setNumber": 3,
-    "code": "科目 03 • Chương I",
+    "code": "共通 03 • Chương I",
     "title": "第Ⅰ章：社会構造と変動",
     "subtitleVi": "Cấu trúc xã hội, biến đổi, dân số, đô thị & tổ chức",
     "durationSec": 960,
@@ -974,14 +974,17 @@ export const SHAKAI_SHAKAIGAKU_CHAPTER_SETS = [
         "explanationVi": "Đô thị tập trung công nghiệp tài chính và thông tin toàn cầu gọi là Đô thị tài chính quốc tế (Global City).",
         "refCode": "I-4 都市の類型"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 3,
+    "textbookPage": "p.47–72"
   },
   {
     "id": "shakai_subj_03_ch2",
     "parentId": "shakai_subj_03",
     "chapter": "II",
     "setNumber": 3,
-    "code": "科目 03 • Chương II",
+    "code": "共通 03 • Chương II",
     "title": "第Ⅱ章：生活と人生",
     "subtitleVi": "Gia đình, thế hệ, quấy rối & phòng chống cô lập",
     "durationSec": 180,
@@ -1186,14 +1189,17 @@ export const SHAKAI_SHAKAIGAKU_CHAPTER_SETS = [
         "explanationVi": "Hai hay nhiều gia đình hạt nhân (vợ chồng con và cha mẹ) sống chung gọi là gia đình mở rộng (拡大家族).",
         "refCode": "II-1 家族"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 3,
+    "textbookPage": "p.47–72"
   },
   {
     "id": "shakai_subj_03_ch3",
     "parentId": "shakai_subj_03",
     "chapter": "III",
     "setNumber": 3,
-    "code": "科目 03 • Chương III",
+    "code": "共通 03 • Chương III",
     "title": "第Ⅲ章：自己と他者",
     "subtitleVi": "Vai trò xã hội, xã hội hóa, vốn xã hội & nghịch lý",
     "durationSec": 240,
@@ -1438,14 +1444,17 @@ export const SHAKAI_SHAKAIGAKU_CHAPTER_SETS = [
         "explanationVi": "Xã hội hóa sơ cấp diễn ra từ tuổi sơ sinh đến nhi đồng trong môi trường gia đình.",
         "refCode": "III-1 社会化"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 3,
+    "textbookPage": "p.47–72"
   },
   {
     "id": "shakai_subj_03_ch4",
     "parentId": "shakai_subj_03",
     "chapter": "IV",
     "setNumber": 3,
-    "code": "科目 03 • Chương IV",
+    "code": "共通 03 • Chương IV",
     "title": "第Ⅳ章：社会問題の理解",
     "subtitleVi": "Lệch chuẩn, gán nhãn, định kiến & phân biệt đối xử",
     "durationSec": 180,
@@ -1650,15 +1659,18 @@ export const SHAKAI_SHAKAIGAKU_CHAPTER_SETS = [
         "explanationVi": "「gắn bó, phần thưởng, cạnh tranh, quyền uy」→「愛着・投資・巻き込み・信念（gắn bó, đầu tư, tham gia, niềm tin）」.",
         "refCode": "IV-1 社会統制論"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 3,
+    "textbookPage": "p.47–72"
   }
 ];
 
 export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
   "id": "shakai_subj_03",
   "setNumber": 3,
-  "code": "科目 03",
-  "title": "科目 03: 社会学と社会システム",
+  "code": "共通 03",
+  "title": "共通 03: 社会学と社会システム",
   "subtitleVi": "Xã hội học & Hệ thống xã hội (1問1答 • 4 chương)",
   "durationSec": 1620,
   "subSets": [
@@ -1667,7 +1679,7 @@ export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
       "parentId": "shakai_subj_03",
       "chapter": "I",
       "setNumber": 3,
-      "code": "科目 03 • Chương I",
+      "code": "共通 03 • Chương I",
       "title": "第Ⅰ章：社会構造と変動",
       "subtitleVi": "Cấu trúc xã hội, biến đổi, dân số, đô thị & tổ chức",
       "durationSec": 960,
@@ -2632,14 +2644,17 @@ export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
           "explanationVi": "Đô thị tập trung công nghiệp tài chính và thông tin toàn cầu gọi là Đô thị tài chính quốc tế (Global City).",
           "refCode": "I-4 都市の類型"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 3,
+      "textbookPage": "p.47–72"
     },
     {
       "id": "shakai_subj_03_ch2",
       "parentId": "shakai_subj_03",
       "chapter": "II",
       "setNumber": 3,
-      "code": "科目 03 • Chương II",
+      "code": "共通 03 • Chương II",
       "title": "第Ⅱ章：生活と人生",
       "subtitleVi": "Gia đình, thế hệ, quấy rối & phòng chống cô lập",
       "durationSec": 180,
@@ -2844,14 +2859,17 @@ export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
           "explanationVi": "Hai hay nhiều gia đình hạt nhân (vợ chồng con và cha mẹ) sống chung gọi là gia đình mở rộng (拡大家族).",
           "refCode": "II-1 家族"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 3,
+      "textbookPage": "p.47–72"
     },
     {
       "id": "shakai_subj_03_ch3",
       "parentId": "shakai_subj_03",
       "chapter": "III",
       "setNumber": 3,
-      "code": "科目 03 • Chương III",
+      "code": "共通 03 • Chương III",
       "title": "第Ⅲ章：自己と他者",
       "subtitleVi": "Vai trò xã hội, xã hội hóa, vốn xã hội & nghịch lý",
       "durationSec": 240,
@@ -3096,14 +3114,17 @@ export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
           "explanationVi": "Xã hội hóa sơ cấp diễn ra từ tuổi sơ sinh đến nhi đồng trong môi trường gia đình.",
           "refCode": "III-1 社会化"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 3,
+      "textbookPage": "p.47–72"
     },
     {
       "id": "shakai_subj_03_ch4",
       "parentId": "shakai_subj_03",
       "chapter": "IV",
       "setNumber": 3,
-      "code": "科目 03 • Chương IV",
+      "code": "共通 03 • Chương IV",
       "title": "第Ⅳ章：社会問題の理解",
       "subtitleVi": "Lệch chuẩn, gán nhãn, định kiến & phân biệt đối xử",
       "durationSec": 180,
@@ -3308,7 +3329,10 @@ export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
           "explanationVi": "「gắn bó, phần thưởng, cạnh tranh, quyền uy」→「愛着・投資・巻き込み・信念（gắn bó, đầu tư, tham gia, niềm tin）」.",
           "refCode": "IV-1 社会統制論"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 3,
+      "textbookPage": "p.47–72"
     }
   ],
   "questions": [
@@ -4912,5 +4936,8 @@ export const SHAKAI_SHAKAIGAKU_1MON1TO_SET = {
       "explanationVi": "「gắn bó, phần thưởng, cạnh tranh, quyền uy」→「愛着・投資・巻き込み・信念（gắn bó, đầu tư, tham gia, niềm tin）」.",
       "refCode": "IV-1 社会統制論"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 3,
+  "textbookPage": "p.47–72"
 };

@@ -1,5 +1,5 @@
 // =============================================================================
-// 社会福祉士 科目 05: 社会保障 — 1問1答 (90 câu ○/×, chia 4 chương)
+// 社会福祉士 共通 05: 社会保障 (p.99–130) — 1問1答 (90 câu ○/×, chia 4 chương)
 // Nguồn: 『社会福祉士の合格教科書 2027』
 // =============================================================================
 
@@ -9,7 +9,7 @@ export const SHAKAI_HOSHO_CHAPTER_SETS = [
     "parentId": "shakai_subj_05",
     "chapter": "I",
     "setNumber": 5,
-    "code": "科目 05 • Chương I",
+    "code": "共通 05 • Chương I",
     "title": "第Ⅰ章：社会保障の概念・歴史・財源",
     "subtitleVi": "Khái niệm, lịch sử, nguồn tài chính & thống kê chi trả",
     "durationSec": 360,
@@ -374,14 +374,17 @@ export const SHAKAI_HOSHO_CHAPTER_SETS = [
         "explanationVi": "Nhóm từ 65 tuổi trở lên chiếm khoảng 60% tổng chi phí y tế quốc dân.",
         "refCode": "I-1 社会保障の財源"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 5,
+    "textbookPage": "p.99–130"
   },
   {
     "id": "shakai_subj_05_ch2",
     "parentId": "shakai_subj_05",
     "chapter": "II",
     "setNumber": 5,
-    "code": "科目 05 • Chương II",
+    "code": "共通 05 • Chương II",
     "title": "第Ⅱ章：医療保険制度",
     "subtitleVi": "Hệ thống Bảo hiểm Y tế công lập & các chế độ trợ cấp",
     "durationSec": 420,
@@ -826,14 +829,17 @@ export const SHAKAI_HOSHO_CHAPTER_SETS = [
         "explanationVi": "「chỉ khi tử vong do tai nạn lao động」→「業務外の死亡（tử vong NGOÀI công việc — chi trả 50.000 yên; tử vong do tai nạn lao động thuộc Bảo hiểm Tai nạn Lao động）」.",
         "refCode": "II-1 医療保険の給付"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 5,
+    "textbookPage": "p.99–130"
   },
   {
     "id": "shakai_subj_05_ch3",
     "parentId": "shakai_subj_05",
     "chapter": "III",
     "setNumber": 5,
-    "code": "科目 05 • Chương III",
+    "code": "共通 05 • Chương III",
     "title": "第Ⅲ章：公的年金制度",
     "subtitleVi": "Hệ thống Lương hưu công lập (Cơ bản & Phúc lợi)",
     "durationSec": 540,
@@ -1358,14 +1364,17 @@ export const SHAKAI_HOSHO_CHAPTER_SETS = [
         "explanationVi": "Trợ cấp hỗ trợ người sống bằng lương hưu (từ 10/2019) chi trả bổ sung từ nguồn thuế tiêu dùng cho người nhận lương hưu cơ bản có thu nhập thấp.",
         "refCode": "III-1 年金生活者支援給付金"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 5,
+    "textbookPage": "p.99–130"
   },
   {
     "id": "shakai_subj_05_ch4",
     "parentId": "shakai_subj_05",
     "chapter": "IV",
     "setNumber": 5,
-    "code": "科目 05 • Chương IV",
+    "code": "共通 05 • Chương IV",
     "title": "第Ⅳ章：労働保険と関連給付",
     "subtitleVi": "Bảo hiểm Tai nạn lao động, Thất nghiệp, Trợ cấp trẻ em & Điều dưỡng",
     "durationSec": 480,
@@ -1850,15 +1859,18 @@ export const SHAKAI_HOSHO_CHAPTER_SETS = [
         "explanationVi": "BHXH (Y tế/Lương hưu): 2 cấp (Thẩm tra viên → Hội đồng thẩm tra BHXH); BH Lao động: 2 cấp; BH Điều dưỡng: 1 cấp (Hội đồng cấp tỉnh).",
         "refCode": "IV-3 不服申立て"
       }
-    ]
+    ],
+    "section": "common",
+    "sectionNumber": 5,
+    "textbookPage": "p.99–130"
   }
 ];
 
 export const SHAKAI_HOSHO_1MON1TO_SET = {
   "id": "shakai_subj_05",
   "setNumber": 5,
-  "code": "科目 05",
-  "title": "科目 05: 社会保障",
+  "code": "共通 05",
+  "title": "共通 05: 社会保障",
   "subtitleVi": "An sinh xã hội (1問1答 • 4 chương)",
   "durationSec": 1800,
   "subSets": [
@@ -1867,7 +1879,7 @@ export const SHAKAI_HOSHO_1MON1TO_SET = {
       "parentId": "shakai_subj_05",
       "chapter": "I",
       "setNumber": 5,
-      "code": "科目 05 • Chương I",
+      "code": "共通 05 • Chương I",
       "title": "第Ⅰ章：社会保障の概念・歴史・財源",
       "subtitleVi": "Khái niệm, lịch sử, nguồn tài chính & thống kê chi trả",
       "durationSec": 360,
@@ -2232,14 +2244,17 @@ export const SHAKAI_HOSHO_1MON1TO_SET = {
           "explanationVi": "Nhóm từ 65 tuổi trở lên chiếm khoảng 60% tổng chi phí y tế quốc dân.",
           "refCode": "I-1 社会保障の財源"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 5,
+      "textbookPage": "p.99–130"
     },
     {
       "id": "shakai_subj_05_ch2",
       "parentId": "shakai_subj_05",
       "chapter": "II",
       "setNumber": 5,
-      "code": "科目 05 • Chương II",
+      "code": "共通 05 • Chương II",
       "title": "第Ⅱ章：医療保険制度",
       "subtitleVi": "Hệ thống Bảo hiểm Y tế công lập & các chế độ trợ cấp",
       "durationSec": 420,
@@ -2684,14 +2699,17 @@ export const SHAKAI_HOSHO_1MON1TO_SET = {
           "explanationVi": "「chỉ khi tử vong do tai nạn lao động」→「業務外の死亡（tử vong NGOÀI công việc — chi trả 50.000 yên; tử vong do tai nạn lao động thuộc Bảo hiểm Tai nạn Lao động）」.",
           "refCode": "II-1 医療保険の給付"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 5,
+      "textbookPage": "p.99–130"
     },
     {
       "id": "shakai_subj_05_ch3",
       "parentId": "shakai_subj_05",
       "chapter": "III",
       "setNumber": 5,
-      "code": "科目 05 • Chương III",
+      "code": "共通 05 • Chương III",
       "title": "第Ⅲ章：公的年金制度",
       "subtitleVi": "Hệ thống Lương hưu công lập (Cơ bản & Phúc lợi)",
       "durationSec": 540,
@@ -3216,14 +3234,17 @@ export const SHAKAI_HOSHO_1MON1TO_SET = {
           "explanationVi": "Trợ cấp hỗ trợ người sống bằng lương hưu (từ 10/2019) chi trả bổ sung từ nguồn thuế tiêu dùng cho người nhận lương hưu cơ bản có thu nhập thấp.",
           "refCode": "III-1 年金生活者支援給付金"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 5,
+      "textbookPage": "p.99–130"
     },
     {
       "id": "shakai_subj_05_ch4",
       "parentId": "shakai_subj_05",
       "chapter": "IV",
       "setNumber": 5,
-      "code": "科目 05 • Chương IV",
+      "code": "共通 05 • Chương IV",
       "title": "第Ⅳ章：労働保険と関連給付",
       "subtitleVi": "Bảo hiểm Tai nạn lao động, Thất nghiệp, Trợ cấp trẻ em & Điều dưỡng",
       "durationSec": 480,
@@ -3708,7 +3729,10 @@ export const SHAKAI_HOSHO_1MON1TO_SET = {
           "explanationVi": "BHXH (Y tế/Lương hưu): 2 cấp (Thẩm tra viên → Hội đồng thẩm tra BHXH); BH Lao động: 2 cấp; BH Điều dưỡng: 1 cấp (Hội đồng cấp tỉnh).",
           "refCode": "IV-3 不服申立て"
         }
-      ]
+      ],
+      "section": "common",
+      "sectionNumber": 5,
+      "textbookPage": "p.99–130"
     }
   ],
   "questions": [
@@ -5512,5 +5536,8 @@ export const SHAKAI_HOSHO_1MON1TO_SET = {
       "explanationVi": "BHXH (Y tế/Lương hưu): 2 cấp (Thẩm tra viên → Hội đồng thẩm tra BHXH); BH Lao động: 2 cấp; BH Điều dưỡng: 1 cấp (Hội đồng cấp tỉnh).",
       "refCode": "IV-3 不服申立て"
     }
-  ]
+  ],
+  "section": "common",
+  "sectionNumber": 5,
+  "textbookPage": "p.99–130"
 };

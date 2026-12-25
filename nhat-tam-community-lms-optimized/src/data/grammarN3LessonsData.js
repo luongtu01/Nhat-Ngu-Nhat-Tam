@@ -9,7 +9,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🙋",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 1 - Ngày 1: ぼくにもやらせて (Hãy cho con cùng làm với!)",
+      "vi": "Tuần 1 - Ngày 1: ぼくにもやらせて",
       "jp": "第1週 1日目：ぼくにもやらせて",
       "en": "Week 1 - Day 1: ぼくにもやらせて",
       "zh": "第1周 第1天：ぼくにもやらせて"
@@ -63,7 +63,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Vì trong người không được khỏe, xin hãy cho phép tôi về sớm.",
         "note": "Dùng khi xin phép đối phương cho bản thân thực hiện một hành động (聞かせてください, 手を洗わせてください)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w1_d2",
@@ -75,7 +76,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "📦",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 1 - Ngày 2: そこに置いといて (Cứ để ở đó đi)",
+      "vi": "Tuần 1 - Ngày 2: そこに置いといて",
       "jp": "第1週 2日目：そこに置いといて",
       "en": "Week 1 - Day 2: そこに置いといて",
       "zh": "第1周 第2天：そこに置いといて"
@@ -129,7 +130,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Những chỗ làm sai trong bài thi, tôi sẽ ghi sẵn vào vở.",
         "note": "Dạng phủ định: Vておかない → Vとかない (買っとかないと, 洗濯しといて, 読んどきます)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w1_d3",
@@ -141,7 +143,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🌸",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 1 - Ngày 3: 女らしい (Ra dáng thiếu nữ / Nữ tính)",
+      "vi": "Tuần 1 - Ngày 3: 女らしい",
       "jp": "第1週 3日目：女らしい",
       "en": "Week 1 - Day 3: 女らしい",
       "zh": "第1周 第3天：女らしい"
@@ -195,7 +197,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Cậu học sinh tiểu học ấy trông như người lớn vậy.",
         "note": "Dùng với: 子どもっぽい(-), 油っぽい, 黒っぽい, 白っぽい, 水っぽい(-). Không dùng いいっぽい."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w1_d4",
@@ -207,7 +210,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "✨",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 1 - Ngày 4: できるようになった！ (Tôi đã làm được rồi!)",
+      "vi": "Tuần 1 - Ngày 4: できるようになった！",
       "jp": "第1週 4日目：できるようになった！",
       "en": "Week 1 - Day 4: できるようになった！",
       "zh": "第1周 第4天：できるようになった！"
@@ -261,7 +264,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tôi đã nhờ sửa hộ nên lại dùng được rồi đấy!",
         "note": "Mô tả sự biến đổi trạng thái hoặc thiết kế tự động (人が通るとつくようになっています)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w1_d5",
@@ -273,7 +277,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🗣️",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 1 - Ngày 5: 言ったように (Như (tôi) đã nói)",
+      "vi": "Tuần 1 - Ngày 5: 言ったように",
       "jp": "第1週 5日目：言ったように",
       "en": "Week 1 - Day 5: 言ったように",
       "zh": "第1周 第5天：言ったように"
@@ -327,7 +331,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Cầu mong cho tôi sẽ thi đỗ.",
         "note": "Dùng bày tỏ lời cầu nguyện, ước nguyện (母の病気が治りますように, インフルエンザにかかりませんように)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w1_d6",
@@ -339,7 +344,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🙉",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 1 - Ngày 6: 話を聞こうとしない (Không chịu nghe tôi nói)",
+      "vi": "Tuần 1 - Ngày 6: 話を聞こうとしない",
       "jp": "第1週 6日目：話を聞こうとしない",
       "en": "Week 1 - Day 6: 話を聞こうとしない",
       "zh": "第1周 第6天：話を聞こうとしない"
@@ -393,7 +398,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Anh ta không chịu nói gì về bản thân cả.",
         "note": "Dùng cho ngôi thứ 3 khi không cảm nhận được ý muốn hành động từ đối phương (ご飯を食べようとしない)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w2_d1",
@@ -405,7 +411,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "😤",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 2 - Ngày 1: うそばっかり！ (Anh chỉ toàn nói xạo!)",
+      "vi": "Tuần 2 - Ngày 1: うそばっかり！",
       "jp": "第2週 1日目：うそばっかり！",
       "en": "Week 2 - Day 1: うそばっかり！",
       "zh": "第2周 第1天：うそばっかり！"
@@ -473,7 +479,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Chính vì thương yêu nên mới mắng con.",
         "note": "Dùng để nhấn mạnh mạnh mẽ (明日こそ勉強するぞ！, 難しい仕事だからこそおもしろい)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w2_d2",
@@ -485,7 +492,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🚦",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 2 - Ngày 2: 事故などによる渋滞 (Tắc đường do tai nạn)",
+      "vi": "Tuần 2 - Ngày 2: 事故などによる渋滞",
       "jp": "第2週 2日目：事故などによる渋滞",
       "en": "Week 2 - Day 2: 事故などによる渋滞",
       "zh": "第2周 第2天：事故などによる渋滞"
@@ -553,7 +560,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tùy theo mỗi người mà cách suy nghĩ khác nhau.",
         "note": "3 nghĩa chính: phương pháp (努力によって克服した), nguyên nhân (台風によって飛ばされた), tùy thuộc (人によって)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w2_d3",
@@ -565,7 +573,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "💭",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 2 - Ngày 3: あなたのこと (Về chuyện của anh)",
+      "vi": "Tuần 2 - Ngày 3: あなたのこと",
       "jp": "第2週 3日目：あなたのこと",
       "en": "Week 2 - Day 3: あなたのこと",
       "zh": "第2周 第3天：あなたのこと"
@@ -633,7 +641,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tôi hoàn toàn quên mất việc gọi điện thoại cho anh Tanaka.",
         "note": "Dùng tự nhiên với động từ cảm giác, quên/nhớ, sở thích (見るのが好き, 電話するのを忘れた)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w2_d4",
@@ -645,7 +654,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "💡",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 2 - Ngày 4: 省エネというのは… (“Sho-ene” có nghĩa là...)",
+      "vi": "Tuần 2 - Ngày 4: 省エネというのは…",
       "jp": "第2週 4日目：省エネというのは…",
       "en": "Week 2 - Day 4: 省エネというのは…",
       "zh": "第2周 第4天：省エネというのは…"
@@ -699,7 +708,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tôi bất ngờ khi nghe chuyện Linh sắp về nước.",
         "note": "Biến cả một mệnh đề thành danh từ làm chủ ngữ hoặc tân ngữ (医者だというのを知らなかった)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w2_d5",
@@ -711,7 +721,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🌷",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 2 - Ngày 5: 美人というより (Thay vì nói là người đẹp...)",
+      "vi": "Tuần 2 - Ngày 5: 美人というより",
       "jp": "第2週 5日目：美人というより",
       "en": "Week 2 - Day 5: 美人というより",
       "zh": "第2周 第5天：美人というより"
@@ -765,7 +775,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Cuối tuần tôi đã đi du lịch. Tuy nói là du lịch nhưng chỉ đi suối nước nóng gần đây thôi.",
         "note": "Bổ sung thông tin thực tế khiêm tốn hơn hoặc khác với hình dung ban đầu (忙しいといっても先週ほどじゃない)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w2_d6",
@@ -777,7 +788,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🍽️",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 2 - Ngày 6: 食べてごらん (Hãy ăn thử xem)",
+      "vi": "Tuần 2 - Ngày 6: 食べてごらん",
       "jp": "第2週 6日目：食べてごらん",
       "en": "Week 2 - Day 6: 食べてごらん",
       "zh": "第2周 第6天：食べてごらん"
@@ -845,7 +856,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tôi được người bạn nhờ chỉ giùm số điện thoại của anh Tanaka.",
         "note": "Truyền đạt gián tiếp lời nhờ vả 「～てください / ～ないでください」 (自転車を置かないでくれと言われた)."
       }
-    ]
+    ],
+    "subLevel": "N3A"
   },
   {
     "id": "n3_g_w3_d1",
@@ -857,7 +869,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🏷️",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 3 - Ngày 1: いくら安くても (Dù rẻ mấy cũng...)",
+      "vi": "Tuần 3 - Ngày 1: いくら安くても",
       "jp": "第3週 1日目：いくら安くても",
       "en": "Week 3 - Day 1: いくら安くても",
       "zh": "第3周 第1天：いくら安くても"
@@ -911,7 +923,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Vì tôi viết mà không dùng từ điển nên không tự tin lắm.",
         "note": "Lưu ý bất quy tắc: する → せずに (tuyệt đối không dùng しずに)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w3_d2",
@@ -923,7 +936,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🐻",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 3 - Ngày 2: それにしては (Vậy mà...)",
+      "vi": "Tuần 3 - Ngày 2: それにしては",
       "jp": "第3週 2日目：それにしては",
       "en": "Week 3 - Day 2: それにしては",
       "zh": "第3周 第2天：それにしては"
@@ -991,7 +1004,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Nếu câu chuyện đó là thật thì tôi mừng lắm.",
         "note": "Đặt giả định một tình huống chưa chắc chắn (飛行機で行くとしたら、いくらぐらいかかりますか)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w3_d3",
@@ -1003,7 +1017,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "📚",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 3 - Ngày 3: 勉強するつもりでしたが… (Tôi đã định học rồi nhưng...)",
+      "vi": "Tuần 3 - Ngày 3: 勉強するつもりでしたが…",
       "jp": "第3週 3日目：勉強するつもりでしたが…",
       "en": "Week 3 - Day 3: 勉強するつもりでしたが…",
       "zh": "第3周 第3天：勉強するつもりでしたが…"
@@ -1071,7 +1085,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Hồi còn nhỏ tôi thường hay chơi đùa ở ven sông.",
         "note": "Bày tỏ cảm giác hoài niệm về thói quen xưa (学生時代は毎日図書館へ通ったものだ)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w3_d4",
@@ -1083,7 +1098,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🔁",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 3 - Ngày 4: 会うたびに (Cứ mỗi lần gặp...)",
+      "vi": "Tuần 3 - Ngày 4: 会うたびに",
       "jp": "第3週 4日目：会うたびに",
       "en": "Week 3 - Day 4: 会うたびに",
       "zh": "第3周 第4天：会うたびに"
@@ -1151,7 +1166,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Đúng lúc đang ăn cơm thì có khách đến.",
         "note": "Vế sau thường là sự việc xen ngang làm gián đoạn (会議をしている最中に携帯電話が鳴った)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w3_d5",
@@ -1163,7 +1179,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🧍",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 3 - Ngày 5: 一人っきり (Chỉ có một mình)",
+      "vi": "Tuần 3 - Ngày 5: 一人っきり",
       "jp": "第3週 5日目：一人っきり",
       "en": "Week 3 - Day 5: 一人っきり",
       "zh": "第3周 第5天：一人っきり"
@@ -1231,7 +1247,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tôi muốn nói chuyện chỉ riêng hai người với nhau.",
         "note": "Đi với số lượng rất nhỏ như 一人っきり, 二人きり, 1回きり, 一度きりの人生."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w3_d6",
@@ -1243,7 +1260,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🙏",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 3 - Ngày 6: 教えてほしい (Xin hãy chỉ cho tôi)",
+      "vi": "Tuần 3 - Ngày 6: 教えてほしい",
       "jp": "第3週 6日目：教えてほしい",
       "en": "Week 3 - Day 6: 教えてほしい",
       "zh": "第3周 第6天：教えてほしい"
@@ -1297,7 +1314,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Anh ấy làm bộ như biết chuyện đó nhưng tôi nghĩ thật ra anh ta không biết.",
         "note": "Hành động cố tình tỏ vẻ khác với sự thật (独身のふりをしている, 病気のふりをして電話を切った)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w4_d1",
@@ -1309,7 +1327,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "💄",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 4 - Ngày 1: 子どものくせに (Trẻ con mà lại...)",
+      "vi": "Tuần 4 - Ngày 1: 子どものくせに",
       "jp": "第4週 1日目：子どものくせに",
       "en": "Week 4 - Day 1: 子どものくせに",
       "zh": "第4周 第1天：子どものくせに"
@@ -1377,7 +1395,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Không được trang điểm gì cả!",
         "note": "Nhấn mạnh thái độ phủ định hoặc xem nhẹ (納豆なんて嫌いだ, 泣いてなんかいないよ)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w4_d2",
@@ -1389,7 +1408,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🔄",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 4 - Ngày 2: そのかわり (Thay vào đó...)",
+      "vi": "Tuần 4 - Ngày 2: そのかわり",
       "jp": "第4週 2日目：そのかわり",
       "en": "Week 4 - Day 2: そのかわり",
       "zh": "第4周 第2天：そのかわり"
@@ -1457,7 +1476,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Thay mặt trưởng phòng đang đi công tác, tôi xin phép gửi lời chào.",
         "note": "Trang trọng hơn Nのかわりに; không dùng cho đồ ăn uống."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w4_d3",
@@ -1469,7 +1489,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "✨",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 4 - Ngày 3: 見れば見るほど (Càng nhìn càng...)",
+      "vi": "Tuần 4 - Ngày 3: 見れば見るほど",
       "jp": "第4週 3日目：見れば見るほど",
       "en": "Week 4 - Day 3: 見れば見るほど",
       "zh": "第4周 第3天：見れば見るほど"
@@ -1537,7 +1557,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Không có ai tốt bụng bằng cô ấy (Cô ấy tốt bụng nhất).",
         "note": "Dùng để nhấn mạnh bậc nhất (今年ほど雪の降った年はなかった)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w4_d4",
@@ -1549,7 +1570,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "💪",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 4 - Ngày 4: やってみることだ (Hãy cứ thử làm xem)",
+      "vi": "Tuần 4 - Ngày 4: やってみることだ",
       "jp": "第4週 4日目：やってみることだ",
       "en": "Week 4 - Day 4: やってみることだ",
       "zh": "第4周 第4天：やってみることだ"
@@ -1617,7 +1638,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Nếu thi đỗ được thì sẽ vui biết chừng nào!",
         "note": "Bày tỏ cảm xúc mãnh liệt, cảm thán (何度注意したことか)."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w4_d5",
@@ -1629,7 +1651,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "❓",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 4 - Ngày 5: 聞いてみるしかない (Chỉ còn cách hỏi thử thôi)",
+      "vi": "Tuần 4 - Ngày 5: 聞いてみるしかない",
       "jp": "第4週 5日目：聞いてみるしかない",
       "en": "Week 4 - Day 5: 聞いてみるしかない",
       "zh": "第4周 第5天：聞いてみるしかない"
@@ -1697,7 +1719,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "“Tại sao không ăn?” “Tại vì dở quá chứ bộ.”",
         "note": "Dùng trong giao tiếp thân mật, gia đình, bạn bè."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w4_d6",
@@ -1709,7 +1732,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🧩",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 4 - Ngày 6: つまり… (Tức là / Tóm lại...)",
+      "vi": "Tuần 4 - Ngày 6: つまり…",
       "jp": "第4週 6日目：つまり…",
       "en": "Week 4 - Day 6: つまり…",
       "zh": "第4周 第6天：つまり…"
@@ -1777,7 +1800,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tuần tới tôi dự định về nước. Bởi vì tôi sẽ dự lễ cưới của bạn thân.",
         "note": "Dùng để nêu kết luận trước rồi giải thích nguyên nhân phía sau."
       }
-    ]
+    ],
+    "subLevel": "N3B"
   },
   {
     "id": "n3_g_w5_d1",
@@ -1789,7 +1813,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "📖",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 5 - Ngày 1: 子どもばかりか (Không chỉ trẻ em mà...)",
+      "vi": "Tuần 5 - Ngày 1: 子どもばかりか",
       "jp": "第5週 1日目：子どもばかりか",
       "en": "Week 5 - Day 1: 子どもばかりか",
       "zh": "第5周 第1天：子どもばかりか"
@@ -1857,7 +1881,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Thầy Tanaka rất nghiêm khắc đối với học sinh.",
         "note": "Nghĩa thứ 2 biểu thị sự đối lập giữa hai vế."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w5_d2",
@@ -1869,7 +1894,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🍚",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 5 - Ngày 2: 炊きたて (Cơm vừa mới nấu)",
+      "vi": "Tuần 5 - Ngày 2: 炊きたて",
       "jp": "第5週 2日目：炊きたて",
       "en": "Week 5 - Day 2: 炊きたて",
       "zh": "第5周 第2天：炊きたて"
@@ -1937,7 +1962,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Bánh mì vừa mới nướng xong rất ngon.",
         "note": "Dùng với: 炊きたて, とりたて, ペンキ塗りたて, 入社したて. Không dùng 読みたて/寝たて."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w5_d3",
@@ -1949,7 +1975,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🌠",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 5 - Ngày 3: 受かっていたらいいなあ (Nếu đậu thì hay biết mấy)",
+      "vi": "Tuần 5 - Ngày 3: 受かっていたらいいなあ",
       "jp": "第5週 3日目：受かっていたらいいなあ",
       "en": "Week 5 - Day 3: 受かっていたらいいなあ",
       "zh": "第5周 第3天：受かっていたらいいなあ"
@@ -2017,7 +2043,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Xe buýt sao không tới sớm lên nhỉ?",
         "note": "Vないかなあ mang nghĩa mong chờ; Vるかなあ mang nghĩa tự hỏi, băn khoăn."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w5_d4",
@@ -2029,7 +2056,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "❄️",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 5 - Ngày 4: 今晩から明日の朝にかけて (Từ tối nay đến sáng mai)",
+      "vi": "Tuần 5 - Ngày 4: 今晩から明日の朝にかけて",
       "jp": "第5週 4日目：今晩から明日の朝にかけて",
       "en": "Week 5 - Day 4: 今晩から明日の朝にかけて",
       "zh": "第5周 第4天：今晩から明日の朝にかけて"
@@ -2097,7 +2124,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Hội nghị quốc tế đã được tổ chức tại Osaka.",
         "note": "Văn phong cứng, hay dùng trong thông báo, tin tức."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w5_d5",
@@ -2109,7 +2137,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "💎",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 5 - Ngày 5: たとえ高くても (Cho dù có đắt đi nữa)",
+      "vi": "Tuần 5 - Ngày 5: たとえ高くても",
       "jp": "第5週 5日目：たとえ高くても",
       "en": "Week 5 - Day 5: たとえ高くても",
       "zh": "第5周 第5天：たとえ高くても"
@@ -2177,7 +2205,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Thi đỗ rồi! Cứ giống hệt như đang nằm mơ vậy.",
         "note": "Nghĩa mở rộng với phủ định: まるで理解できない (=全然理解できない)."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w5_d6",
@@ -2189,7 +2218,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "💬",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 5 - Ngày 6: ところで… (Nhân tiện / À này...)",
+      "vi": "Tuần 5 - Ngày 6: ところで…",
       "jp": "第5週 6日目：ところで…",
       "en": "Week 5 - Day 6: ところで…",
       "zh": "第5周 第6天：ところで…"
@@ -2257,7 +2286,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Ngày mai thi nhỉ, cố lên nhé. À này, thứ Hai tuần sau cậu có rảnh không?",
         "note": "Liên từ dùng để đổi đề tài cuộc trò chuyện một cách tự nhiên."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w6_d1",
@@ -2269,7 +2299,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🌟",
     "colorKey": "rose",
     "title": {
-      "vi": "Tuần 6 - Ngày 1: もし私じゃなかったら (Nếu không phải là tôi)",
+      "vi": "Tuần 6 - Ngày 1: もし私じゃなかったら",
       "jp": "第6週 1日目：もし私じゃなかったら",
       "en": "Week 6 - Day 1: もし私じゃなかったら",
       "zh": "第6周 第1天：もし私じゃなかったら"
@@ -2323,7 +2353,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Giả sử nếu được sinh lại lần nữa, tôi muốn trở thành đàn ông.",
         "note": "Cụm danh từ cố định: もしものこと / もしもの場合 / もしもの時."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w6_d2",
@@ -2335,7 +2366,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🗣️",
     "colorKey": "emerald",
     "title": {
-      "vi": "Tuần 6 - Ngày 2: 話せることは話せますが… (Nói thì nói được đấy, nhưng...)",
+      "vi": "Tuần 6 - Ngày 2: 話せることは話せますが…",
       "jp": "第6週 2日目：話せることは話せますが…",
       "en": "Week 6 - Day 2: 話せることは話せますが…",
       "zh": "第6周 第2天：話せることは話せますが…"
@@ -2403,7 +2434,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Không phải là tôi không ăn thịt gà, nhưng tôi không thích lắm.",
         "note": "Phủ định 2 lần để khẳng định mức độ nhẹ (走れば間に合わないことはないよ)."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w6_d3",
@@ -2415,7 +2447,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🚆",
     "colorKey": "indigo",
     "title": {
-      "vi": "Tuần 6 - Ngày 3: もう少しで乗り遅れるところだった (Suýt nữa thì lỡ tàu)",
+      "vi": "Tuần 6 - Ngày 3: もう少しで乗り遅れるところだった",
       "jp": "第6週 3日目：もう少しで乗り遅れるところだった",
       "en": "Week 6 - Day 3: もう少しで乗り遅れるところだった",
       "zh": "第6周 第3天：もう少しで乗り遅れるところだった"
@@ -2483,7 +2515,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Trong lúc trời còn sáng thì hãy về nhà đi.",
         "note": "3 sắc thái: tranh thủ, trước khi đổi trạng thái, biến đổi tự nhiên."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w6_d4",
@@ -2495,7 +2528,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🚫",
     "colorKey": "teal",
     "title": {
-      "vi": "Tuần 6 - Ngày 4: できるわけがない (Làm sao mà làm được!)",
+      "vi": "Tuần 6 - Ngày 4: できるわけがない",
       "jp": "第6週 4日目：できるわけがない",
       "en": "Week 6 - Day 4: できるわけがない",
       "zh": "第6周 第4天：できるわけがない"
@@ -2563,7 +2596,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Vì có cuộc họp quan trọng nên tôi không thể nào nghỉ được.",
         "note": "Vないわけにはいかない = bắt buộc phải làm."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w6_d5",
@@ -2575,7 +2609,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "🚫",
     "colorKey": "amber",
     "title": {
-      "vi": "Tuần 6 - Ngày 5: めったに行かない (Hiếm khi đi)",
+      "vi": "Tuần 6 - Ngày 5: めったに行かない",
       "jp": "第6週 5日目：めったに行かない",
       "en": "Week 6 - Day 5: めったに行かない",
       "zh": "第6周 第5天：めったに行かない"
@@ -2643,7 +2677,8 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Tiếng Anh mà người đó nói, tôi chẳng hiểu chút nào cả.",
         "note": "Nhấn mạnh phủ định hoàn toàn (ちっともおもしろくない)."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   },
   {
     "id": "n3_g_w6_d6",
@@ -2655,7 +2690,7 @@ export const GRAMMAR_N3_LESSONS = [
     "icon": "➕",
     "colorKey": "purple",
     "title": {
-      "vi": "Tuần 6 - Ngày 6: その上… (Hơn nữa...)",
+      "vi": "Tuần 6 - Ngày 6: その上…",
       "jp": "第6週 6日目：その上…",
       "en": "Week 6 - Day 6: その上…",
       "zh": "第6周 第6天：その上…"
@@ -2709,6 +2744,7 @@ export const GRAMMAR_N3_LESSONS = [
         "exampleVi": "Đồ ăn của quán này rất ngon. Hơn nữa giá cả lại còn rẻ nữa.",
         "note": "Tương đương それに, bổ sung thêm một đặc điểm cùng chiều."
       }
-    ]
+    ],
+    "subLevel": "N3C"
   }
 ];
